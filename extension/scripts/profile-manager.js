@@ -134,6 +134,7 @@
       const name=overlay.querySelector('#ssos-profile-name').value.trim().slice(0,40);
       if(!name)throw new Error('Bitte gib einen Profilnamen ein.');
       profiles=readRegistry();if(profiles.length>=MAX_PROFILES)throw new Error('Maximal 12 Profile sind möglich.');
+      if(profiles.some(profile=>profile.name.toLocaleLowerCase()===name.toLocaleLowerCase()))throw new Error('Dieser Profilname ist bereits vergeben.');
       if(sessionStorage.getItem(GUEST_KEY)!=='1')saveActive();
       const id=crypto.randomUUID();
       profiles.push({id,name,createdAt:new Date().toISOString(),data:{}});
@@ -154,6 +155,9 @@
   });
   window.addEventListener('pagehide',saveActive);
   window.addEventListener('storage',event=>{if(event.key===ACTIVE_KEY&&event.newValue&&sessionStorage.getItem(TAB_PROFILE_KEY)!==event.newValue)location.reload();});
+  const activeProfileId=localStorage.getItem(ACTIVE_KEY);
+  const activeProfile=profiles.find(p=>p.id===activeProfileId);
+  window.SSOS_ACTIVE_PROFILE=Object.freeze({id:activeProfileId||'guest',name:bootstrap.profileName||activeProfile?.name||(sessionStorage.getItem(GUEST_KEY)==='1'?'Gast':'Standard'),guest:sessionStorage.getItem(GUEST_KEY)==='1'});
   trigger.textContent=sessionStorage.getItem(GUEST_KEY)==='1'?'Gast':(profiles.find(p=>p.id===localStorage.getItem(ACTIVE_KEY))?.name||'Profil');
   if(!localStorage.getItem(ACTIVE_KEY)&&sessionStorage.getItem(GUEST_KEY)!=='1')showPicker();
 })();
