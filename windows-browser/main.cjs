@@ -59,7 +59,7 @@ async function openProfile(profile, guest=false) {
   win.contentView.addChildView(view);
   const bounds=()=>{const [w,h]=win.getContentSize();view.setBounds({x:0,y:62,width:w,height:Math.max(0,h-62)});};
   bounds();win.on('resize',bounds);
-  await win.loadFile(path.join(__dirname,'browser.html'));
+  await win.loadFile(path.join(__dirname,'browser.html'), { additionalArguments: ['--schleim-window-id=' + win.id] });
   await view.webContents.loadURL(home);
   const channel='browser:command:'+win.id;
   ipcMain.on(channel,async(_event,cmd)=>{
