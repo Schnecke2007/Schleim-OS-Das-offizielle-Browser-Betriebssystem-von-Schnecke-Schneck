@@ -59,7 +59,8 @@ test('Photos and Camera are first-class Schleim OS apps', () => {
   assert.match(appSource, /id:'camera',name:'Kamera'/);
   assert.match(appSource, /camera:renderCamera/);
   assert.match(appSource, /ssos-app-opened/);
-  assert.match(newtabSource, /schleim-photos-cloud\.js/);
+  assert.match(newtabSource, /profile-bootstrap\.js/);
+  assert.match(profileBootstrapSource, /schleim-photos-cloud\.js/);
 });
 
 test('Photo cloud uses the unified private Schleim account repository and migrates legacy media safely', () => {
@@ -136,7 +137,7 @@ test('Photos search combines metadata fallback with optional on-device AI', () =
   assert.match(photosAISource, /api\.create/);
   assert.match(photosAISource, /type:\s*'image'/);
   assert.match(photosAISource, /No API key/i);
-  assert.match(newtabSource, /schleim-photo-ai\.js/);
+  assert.match(profileBootstrapSource, /schleim-photo-ai\.js/);
   assert.match(appSource, /data-photos-ai-search/);
 });
 
