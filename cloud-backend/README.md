@@ -1,22 +1,37 @@
 # Schleim Cloud
 
-Schleim Cloud is the authenticated personal file-storage area used by Schleim OS and its Android companion.
+Schleim Cloud uses the existing private GitHub repository `schleim-os-cloud` as its only data store.
 
-## Current architecture
+## Architecture
 
-- Static portal: `site/cloud/index.html`
-- Authentication: Supabase Auth with GitHub OAuth
-- Storage: private Supabase Storage bucket `schleim-cloud`
-- Object paths: `<authenticated-user-id>/<file-name>`
-- Access control: Storage RLS policies restrict list, upload, download, update and delete to the authenticated user's own folder.
-- Browser integration: Schleim OS opens the portal from its Cloud app; the Android/extension media-cloud modules remain part of the project.
+- **Authentication:** GitHub App `Schleim OS Account` using GitHub Device Flow.
+- **Repository:** `<GitHub account>/schleim-os-cloud`; it must be private and owned by the authenticated account.
+- **Cloud portal:** `site/cloud/index.html`; it talks directly to the GitHub REST API.
+- **Browser account and settings backup:** `extension/scripts/schleim-account.js`.
+- **Photo/video library:** `extension/scripts/schleim-photos-cloud.js`.
+- **Android profile sync:** `android/app/src/main/java/de/schneckeschneck/schleimos/BrowserCloudSync.kt`.
 
-## Payments
+## Existing repository data
 
-Subscriptions, Stripe Checkout, payment links and customer-portal functionality have been removed. Schleim Cloud is free. There is no subscription tier or payment activation.
+The portal does not move, overwrite, or recreate existing data:
 
-## Storage notes
+- `schleim-os-backup.json` — Schleim OS settings backup.
+- `schleim-browser/profile-v1.enc` — encrypted Android/browser profile backup.
+- `Foto- und Video-Cloud/` — photos, videos, thumbnails and media index.
+- `schleim-browser/VPN/Server/*.conf.enc` — encrypted VPN profile envelopes.
 
-The bucket is private and configured with a 10 GiB per-file maximum. This is a per-file ceiling, not a per-user total quota. A total account quota is not currently enforced. Do not display a hard total quota as enforced until server-side quota checks are implemented.
+New general-purpose files are stored under `Schleim Cloud/Dateien/`. The current portal lists, uploads, downloads and deletes files in that folder. Existing account backup/restore, photo/video management and Android synchronization continue to use their existing GitHub repository paths.
 
-Never place Supabase service-role keys, OAuth client secrets or other private credentials in browser code. The publishable/anon key in the portal is public by design; row-level and storage policies enforce access.
+## Authentication and security
+
+- The portal uses the public GitHub App client ID and Device Flow; no GitHub password is requested by Schleim OS.
+- The GitHub App must be installed for the signed-in account.
+- The portal verifies that `schleim-os-cloud` belongs to the authenticated GitHub account and is private before showing or changing repository content.
+- Access tokens remain in the browser's local storage and are never committed to the repository.
+- Never put a GitHub App client secret, private key, or any other secret in browser code.
+- The repository must remain private. Do not add public sharing or expose raw private repository files.
+- GitHub Contents API uploads are limited by the portal to 50 MiB per file. GitHub is version control storage, not unlimited object storage; deleted files can remain in repository history.
+
+## Supabase and payments
+
+The cloud portal does not use Supabase Auth, Supabase Storage, a Storage bucket, or Supabase Edge Functions. There is no separate storage provider, subscription, checkout, or payment activation in Schleim Cloud.
