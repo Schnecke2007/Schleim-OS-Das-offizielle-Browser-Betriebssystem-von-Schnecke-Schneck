@@ -17,6 +17,16 @@ Die ZIP-Datei ist das fertige Original-Extension-Paket und wird direkt aus GitHu
 
 [Release-Downloads](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) · [Installationsanleitung](../docs/Deutsch/INSTALLATION.md)
 
+## Gemeinsames Profil- und Kontosystem
+
+Die erste Einrichtung bietet eine Profilauswahl. In der Chromium-Extension können mehrere lokale Profile angelegt und gewechselt werden. Die Android-App zeigt die Profilauswahl beim Start und ermöglicht den Wechsel über das Schnecken-Symbol in der Browserleiste. Die Windows-Ausgabe verwaltet Profile über ihren Desktop-Startdialog und das Menü **Datei → Neues Profil / Benutzer wechseln**.
+
+Profile trennen lokale Einstellungen und Erweiterungs-Kontositzungen. Android verwendet zusätzlich getrennte verschlüsselte Profileinstellungen, Android-Keystore-Schlüssel und GeckoView-Kontexte für Cookies und Website-Speicher. Gast-Sitzungen werden separat geführt.
+
+## Windows-Desktop-Ausgabe
+
+Die Windows-Version befindet sich unter [windows-browser](../windows-browser/README.md). Sie lädt dieselbe Extension aus dem gemeinsamen Repository und erzeugt Installer- und portable EXE-Pakete. Electron unterstützt nur einen Teil der Chrome-Extensions-APIs; Funktionen mit nicht unterstützten APIs müssen auf Windows gesondert getestet und gegebenenfalls angepasst werden.
+
 ## Separate Android-App
 
 Neben der Chromium-Extension gibt es **Schleim Browser** als eigenständige Android-App auf Basis von Mozilla GeckoView. Sie enthält die Schleim-OS-Oberfläche und wird unabhängig von der Extension installiert und aktualisiert. Die Android-App ist nicht Bestandteil dieses Extension-ZIP-Pakets.
