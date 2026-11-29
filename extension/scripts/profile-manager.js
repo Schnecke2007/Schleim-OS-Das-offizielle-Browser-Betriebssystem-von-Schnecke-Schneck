@@ -36,7 +36,7 @@
         const previous=profiles.find(p=>p.id===previousId);
         if (previous) { previous.data=snapshot(); writeRegistry(profiles); }
       }
-      if (previousId!==bootstrap.profileId || !wasGuest) clearState();
+      if (previousId!==bootstrap.profileId) clearState();
       localStorage.setItem(ACTIVE_KEY,bootstrap.profileId);
       sessionStorage.setItem(GUEST_KEY,'1');
       sessionStorage.setItem(TAB_PROFILE_KEY,'guest');
