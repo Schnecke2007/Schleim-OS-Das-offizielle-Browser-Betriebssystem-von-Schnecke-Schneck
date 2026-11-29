@@ -7,6 +7,8 @@ const PROFILE_FILE = path.join(app.getPath('userData'), 'profiles.json');
 const EXTENSION_DIR = app.isPackaged ? path.join(process.resourcesPath, 'extension') : path.resolve(__dirname, '../extension');
 let pickerWindow = null;
 const profileSessions = new Map();
+const commandHandlers = new Map();
+ipcMain.on('browser:command', (event, command) => commandHandlers.get(event.sender.id)?.(command));
 
 function readProfiles() {
   try {
@@ -61,8 +63,7 @@ async function openProfile(profile, guest=false) {
   bounds();win.on('resize',bounds);
   await win.loadFile(path.join(__dirname,'browser.html'), { additionalArguments: ['--schleim-window-id=' + win.id] });
   await view.webContents.loadURL(home);
-  const channel='browser:command:'+win.id;
-  ipcMain.on(channel,async(_event,cmd)=>{
+  commandHandlers.set(win.webContents.id, async(cmd)=>{
     try{
       if(cmd?.type==='navigate'){
         const value=String(cmd.value||'').trim();if(!value)return;
@@ -76,8 +77,7 @@ async function openProfile(profile, guest=false) {
   });
   view.webContents.setWindowOpenHandler(({url})=>{const target=safeExternal(url);if(target)shell.openExternal(target);return{action:'deny'};});
   view.webContents.on('will-navigate',(event,url)=>{if(url.startsWith('chrome-extension://')||safeExternal(url))return;event.preventDefault();});
-  win.on('closed',()=>ipcMain.removeAllListeners(channel));
-  win.webContents.on('did-finish-load',()=>win.webContents.send('profile:active',{id:profile.id,name:profile.name,guest}));
+  win.on('closed',()=>commandHandlers.delete(win.webContents.id));
   win.setMenu(Menu.buildFromTemplate([
     {label:'Datei',submenu:[{label:'Neues Profil / Benutzer wechseln',click:createPicker},{type:'separator'},{role:'quit',label:'Beenden'}]},
     {label:'Navigation',submenu:[{label:'Zurück',accelerator:'Alt+Left',click:()=>view.webContents.goBack()},{label:'Vorwärts',accelerator:'Alt+Right',click:()=>view.webContents.goForward()},{label:'Neu laden',accelerator:'F5',click:()=>view.webContents.reload()},{label:'Startseite',accelerator:'Alt+Home',click:()=>view.webContents.loadURL(home)}]}
