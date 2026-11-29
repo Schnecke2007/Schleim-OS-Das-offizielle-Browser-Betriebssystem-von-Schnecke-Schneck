@@ -705,7 +705,7 @@
   function portalEncodePath(path){return String(path).split('/').map(encodeURIComponent).join('/');}
   function requirePortalSession(){if(!session?.user||!session?.repo?.private)throw new Error('Bitte melde dich zuerst über Einstellungen → Schleim-Konto an.');}
   function portalFileName(value){
-    const name=String(value||'').normalize('NFKC').replace(/[\\/\\\\]/g,'_').replace(/[\\u0000-\\u001f]/g,'').trim().slice(0,120);
+    const name=String(value||'').normalize('NFKC').replace(/[\\/\\\\]/g,'_').replace(/[\u0000-\u001f]/g,'').trim().slice(0,120);
     if(!name||name==='.'||name==='..')throw new Error('Ungültiger Dateiname.');
     return name;
   }
