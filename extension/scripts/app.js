@@ -890,6 +890,54 @@
   },{passive:true});
   window.addEventListener('pointercancel',()=>{gestureStart=null;},{passive:true});
 
+
+  // The hosted Schleim Cloud portal never receives the GitHub token. The extension
+  // proxies a small, path-restricted set of repository operations to its iframe.
+  const CLOUD_PORTAL_ORIGIN='https://schnecke2007.github.io';
+  window.addEventListener('message',async event=>{
+    if(event.origin!==CLOUD_PORTAL_ORIGIN||!event.source)return;
+    const frame=[...document.querySelectorAll('iframe')].find(item=>{
+      try{return item.contentWindow===event.source&&new URL(item.src).origin===CLOUD_PORTAL_ORIGIN&&new URL(item.src).pathname.includes('/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/cloud/');}
+      catch{return false;}
+    });
+    const message=event.data;
+    if(!frame||message?.channel!=='SSOS_CLOUD_PORTAL'||typeof message.requestId!=='string')return;
+    const respond=(ok,result)=>event.source.postMessage({channel:'SSOS_CLOUD_PORTAL_RESPONSE',requestId:message.requestId,ok,...(ok?{result}:{error:String(result?.message||result||'Cloud-Anfrage fehlgeschlagen.')})},CLOUD_PORTAL_ORIGIN);
+    try{
+      const account=window.SSOSCloudAccount;
+      if(!account)throw new Error('Schleim-Konto wird noch geladen. Bitte erneut versuchen.');
+      let result;
+      switch(message.action){
+        case 'state':
+          result={state:account.getState(),account:account.getAccount()};
+          break;
+        case 'open-settings':
+          openApp('settings');
+          account.mount();
+          result={opened:true};
+          break;
+        case 'overview':
+          result=await account.getPortalOverview();
+          break;
+        case 'list-files':
+          result=await account.listPortalFiles();
+          break;
+        case 'download-file':
+          result=await account.downloadPortalBlob(message.sha);
+          break;
+        case 'upload-file':
+          result=await account.uploadPortalFile(message.name,message.contentBase64);
+          break;
+        case 'delete-file':
+          result=await account.deletePortalFile(message.name,message.sha);
+          break;
+        default:
+          throw new Error('Nicht unterstützte Cloud-Anfrage.');
+      }
+      respond(true,result);
+    }catch(error){respond(false,error);}
+  });
+
   applySettings();updateClock();setInterval(updateClock,15000);
   const requestedApp = new URLSearchParams(window.location.search).get('openApp');
   if (requestedApp && APPS.some(app => app.id === requestedApp)) {
