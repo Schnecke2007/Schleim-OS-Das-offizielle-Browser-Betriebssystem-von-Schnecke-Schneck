@@ -99,7 +99,7 @@ async function openProfile(profile, guest=false, openAccount=false) {
       const active=tabs.find(tab=>tab.id===activeTabId);
       if(cmd?.type==='navigate'&&active){
         const value=String(cmd.value||'').trim();if(!value)return;
-        const target=safeExternal(value.includes('://')?value:(/^[\\w.-]+\\.[a-z]{2,}(\\/.*)?$/i.test(value)?'https://'+value:'https://www.google.com/search?q='+encodeURIComponent(value)));
+        const target=safeExternal(value.includes('://')?value:(/^[\w.-]+\.[a-z]{2,}(\/.*)?$/i.test(value)?'https://'+value:'https://www.google.com/search?q='+encodeURIComponent(value)));
         if(target)await active.view.webContents.loadURL(target);
       }else if(cmd?.type==='home'&&active)await active.view.webContents.loadURL(home);
       else if(cmd?.type==='back'&&active?.view.webContents.canGoBack())active.view.webContents.goBack();
