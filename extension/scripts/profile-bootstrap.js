@@ -4,6 +4,7 @@
   const desktopId = params.get('desktopProfile');
   const desktopName = params.get('desktopName');
   const desktopGuest = params.get('desktopGuest') === '1';
+  const desktopOpenAccount = params.get('desktopOpenAccount') === '1';
   async function getNativeProfile() {
     if (desktopId) return { profileId: desktopId, profileName: desktopName || (desktopGuest ? 'Gast' : 'Windows-Profil'), guest: desktopGuest, managed: true };
     try {
@@ -36,6 +37,7 @@
       '../scripts/slime-store-admin.js'
     ];
     for (const src of scripts) await load(src);
+    if (desktopOpenAccount) setTimeout(() => document.querySelector('#openProfile')?.click(), 350);
   }).catch(error => {
     const message=document.createElement('p');
     message.textContent=error.message||'Schleim OS konnte nicht gestartet werden.';
