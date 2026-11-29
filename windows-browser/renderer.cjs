@@ -15,6 +15,7 @@ if($('#profiles')){
     catch(e){report(e.message);}
   });
   $('#guest').addEventListener('click',async()=>{try{await api.startGuest();}catch(e){report(e.message);}});
+  $('#account').addEventListener('click',async()=>{try{await api.openAccount();}catch(e){report(e.message);}});
   renderProfiles().catch(e=>report(e.message));
 }else{
   document.querySelectorAll('[data-command]').forEach(button=>button.addEventListener('click',()=>api.sendBrowserCommand({type:button.dataset.command})));
