@@ -20,3 +20,8 @@ Profile sind lokale Chromium-Sitzungen mit getrennten Cookies, Website-Daten und
 Die Desktop-Ausgabe lädt die gemeinsame Schleim-OS-Extension. Electron unterstützt allerdings nur einen Teil der Chrome-Extensions-APIs; deshalb müssen einzelne Extension-Funktionen (insbesondere Medien-Upload und API-abhängige Hintergrundfunktionen) auf Windows separat getestet werden. Die GitHub-Cloud-Anmeldung und die geräteübergreifende Synchronisierung müssen zusätzlich mit dem bestehenden Android-Konto- und SecureProfileStore-Modell vereinheitlicht werden; dieser Windows-Unterbau behauptet noch keine gemeinsame native Sitzung zwischen Android und Windows. GitHub-Tokens werden nicht an Webseiten weitergereicht.
 
 Vor einer öffentlichen Veröffentlichung sind Windows-Installer und portable EXE auf Windows zu testen und zu signieren. Ohne Code-Signatur kann Windows SmartScreen eine Warnung anzeigen.
+
+
+## Cross-device profile sync
+
+For Schleim OS settings backups, use the same GitHub account and the same profile name on each device. The default profile `Standard` keeps the existing backup location. Other profiles use a normalized name-based folder in the private `schleim-os-cloud` repository, so a profile named `Privat` on Android and Windows resolves to the same backup path. Settings backup and restore remain explicit account actions; website cookies, passwords and local browsing history are not uploaded as plain data. The encrypted Android browser/VPN backup remains separately protected by the cloud passphrase.
