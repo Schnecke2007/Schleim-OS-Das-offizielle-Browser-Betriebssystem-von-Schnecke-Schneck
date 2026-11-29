@@ -2,7 +2,7 @@ name: Build Schleim Browser for Windows
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feature/schleim-cloud-subscriptions]
     paths:
       - 'windows-browser/**'
       - 'extension/**'
