@@ -24,7 +24,7 @@ function writeProfiles(profiles) {
   fs.renameSync(temp, PROFILE_FILE);
 }
 function getProfileSession(id, guest = false) {
-  if (guest) return session.fromPartition('guest:schleim-' + crypto.randomUUID());
+  if (guest) return session.fromPartition('persist:schleim-guest-' + crypto.randomUUID());
   if (!/^[a-f0-9-]{36}$/.test(id)) throw new Error('Ungültiges Profil.');
   if (!profileSessions.has(id)) profileSessions.set(id, session.fromPartition('persist:schleim-profile-' + id));
   return profileSessions.get(id);
@@ -43,8 +43,8 @@ function createPicker() {
 }
 async function loadExtension(ses) {
   if (!fs.existsSync(path.join(EXTENSION_DIR,'manifest.json'))) throw new Error('Gemeinsame Schleim-OS-Extension fehlt.');
-  const existing = ses.getAllExtensions().find(ext => ext.name?.includes('Schleim OS'));
-  return existing || ses.loadExtension(EXTENSION_DIR, { allowFileAccess:false });
+  const existing = ses.extensions.getAllExtensions().find(ext => ext.name?.includes('Schleim OS'));
+  return existing || ses.extensions.loadExtension(EXTENSION_DIR, { allowFileAccess:false });
 }
 async function openProfile(profile, guest=false) {
   const ses = getProfileSession(profile.id,guest);
@@ -74,7 +74,13 @@ async function openProfile(profile, guest=false) {
   });
   view.webContents.setWindowOpenHandler(({url})=>{const target=safeExternal(url);if(target)shell.openExternal(target);return{action:'deny'};});
   view.webContents.on('will-navigate',(event,url)=>{if(url.startsWith('chrome-extension://')||safeExternal(url))return;event.preventDefault();});
-  win.on('closed',()=>commandHandlers.delete(win.webContents.id));
+  win.on('closed',()=>{
+    commandHandlers.delete(win.webContents.id);
+    if (guest) {
+      ses.clearData().catch(()=>{});
+      ses.clearCache().catch(()=>{});
+    }
+  });
   win.setMenu(Menu.buildFromTemplate([
     {label:'Datei',submenu:[{label:'Neues Profil / Benutzer wechseln',click:createPicker},{type:'separator'},{role:'quit',label:'Beenden'}]},
     {label:'Navigation',submenu:[{label:'Zurück',accelerator:'Alt+Left',click:()=>view.webContents.goBack()},{label:'Vorwärts',accelerator:'Alt+Right',click:()=>view.webContents.goForward()},{label:'Neu laden',accelerator:'F5',click:()=>view.webContents.reload()},{label:'Startseite',accelerator:'Alt+Home',click:()=>view.webContents.loadURL(home)}]}
