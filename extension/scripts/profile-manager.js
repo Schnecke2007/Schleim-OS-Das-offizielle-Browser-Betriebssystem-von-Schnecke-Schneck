@@ -3,6 +3,7 @@
   const REGISTRY_KEY = 'ssos-profile-registry-v1';
   const ACTIVE_KEY = 'ssos-profile-active-id';
   const GUEST_KEY = 'ssos-profile-guest-session';
+  const TAB_PROFILE_KEY = 'ssos-profile-tab-id';
   const MAX_PROFILES = 12;
   const isManagerKey = key => key.startsWith('ssos-profile-');
   const stateKeys = () => Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(key=>key && key.startsWith('ssos-') && !isManagerKey(key));
@@ -15,7 +16,7 @@
   const saveActive = () => {
     if (sessionStorage.getItem(GUEST_KEY)==='1') return;
     const id=localStorage.getItem(ACTIVE_KEY);
-    if (!id) return;
+    if (!id || sessionStorage.getItem(TAB_PROFILE_KEY)!==id) return;
     const profiles=readRegistry(),profile=profiles.find(p=>p.id===id);
     if (!profile) return;
     profile.data=snapshot();writeRegistry(profiles);
@@ -41,11 +42,20 @@
   if (activeId && sessionStorage.getItem(GUEST_KEY)!=='1') {
     const active=profiles.find(p=>p.id===activeId);
     if (active) {
-      const current=snapshot();
-      if (Object.keys(current).length===0 && Object.keys(active.data).length) {
-        for (const [key,value] of Object.entries(active.data)) localStorage.setItem(key,value);
+      const tabProfile=sessionStorage.getItem(TAB_PROFILE_KEY);
+      if (tabProfile && tabProfile!==activeId) {
+        clearState();
+        for (const [key,value] of Object.entries(active.data||{})) localStorage.setItem(key,value);
+      } else if (!tabProfile) {
+        const current=snapshot();
+        if (Object.keys(current).length===0 && Object.keys(active.data||{}).length) {
+          for (const [key,value] of Object.entries(active.data)) localStorage.setItem(key,value);
+        }
       }
+      sessionStorage.setItem(TAB_PROFILE_KEY,activeId);
     } else localStorage.removeItem(ACTIVE_KEY);
+  } else if (sessionStorage.getItem(GUEST_KEY)==='1') {
+    sessionStorage.setItem(TAB_PROFILE_KEY,'guest');
   }
   const style=document.createElement('style');
   style.textContent=`
@@ -92,6 +102,7 @@
     clearState();
     for(const [key,value] of Object.entries(target.data||{})) if(key.startsWith('ssos-')&&!isManagerKey(key))localStorage.setItem(key,String(value));
     localStorage.setItem(ACTIVE_KEY,id);
+    sessionStorage.setItem(TAB_PROFILE_KEY,id);
     sessionStorage.removeItem(GUEST_KEY);
     location.reload();
   }
@@ -108,7 +119,7 @@
   });
   overlay.querySelector('#ssos-profile-guest').addEventListener('click',()=>{
     if(sessionStorage.getItem(GUEST_KEY)!=='1')saveActive();
-    clearState();localStorage.removeItem(ACTIVE_KEY);sessionStorage.setItem(GUEST_KEY,'1');location.reload();
+    clearState();localStorage.removeItem(ACTIVE_KEY);sessionStorage.setItem(GUEST_KEY,'1');sessionStorage.setItem(TAB_PROFILE_KEY,'guest');location.reload();
   });
   overlay.querySelector('#ssos-profile-account').addEventListener('click',()=>{
     overlay.classList.remove('open');
@@ -119,6 +130,7 @@
     else error.textContent='Bitte wähle zuerst ein Profil oder starte als Gast.';
   });
   window.addEventListener('pagehide',saveActive);
+  window.addEventListener('storage',event=>{if(event.key===ACTIVE_KEY&&event.newValue&&sessionStorage.getItem(TAB_PROFILE_KEY)!==event.newValue)location.reload();});
   trigger.textContent=sessionStorage.getItem(GUEST_KEY)==='1'?'Gast':(profiles.find(p=>p.id===localStorage.getItem(ACTIVE_KEY))?.name||'Profil');
   if(!localStorage.getItem(ACTIVE_KEY)&&sessionStorage.getItem(GUEST_KEY)!=='1')showPicker();
 })();
