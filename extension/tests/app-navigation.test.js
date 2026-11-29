@@ -13,6 +13,7 @@ const uploadWorkerSource = fs.readFileSync(path.join(root, 'scripts/media-upload
 const uploadOffscreenSource = fs.readFileSync(path.join(root, 'scripts/media-upload-offscreen.js'), 'utf8');
 const photosAISource = fs.readFileSync(path.join(root, 'scripts/schleim-photo-ai.js'), 'utf8');
 const newtabSource = fs.readFileSync(path.join(root, 'pages/newtab.html'), 'utf8');
+const profileBootstrapSource = fs.readFileSync(path.join(root, 'scripts/profile-bootstrap.js'), 'utf8');
 const personalizationCss = fs.readFileSync(path.join(root, 'styles/personalization.css'), 'utf8');
 const storeCatalog = JSON.parse(fs.readFileSync(path.join(root, 'data/store-apps.json'), 'utf8'));
 const sonosStoreRecord = JSON.parse(fs.readFileSync(path.join(root, '../Store/media/sonos-control.json'), 'utf8'));
