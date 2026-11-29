@@ -859,7 +859,7 @@ class MainActivity : Activity() {
 
     private fun sessionSettings(): GeckoSessionSettings =
         GeckoSessionSettings.Builder()
-            .contextId(if (isGuestMode) guestContextId else activeProfileId)
+            .contextId(if (isGuestMode) guestContextId else activeProfileId.takeIf { it != BrowserProfileRegistry.DEFAULT_ID })
             .usePrivateMode(isGuestMode)
             .userAgentMode(
                 if (desktopMode) GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
