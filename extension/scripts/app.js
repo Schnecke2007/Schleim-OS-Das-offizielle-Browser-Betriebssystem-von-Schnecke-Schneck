@@ -635,8 +635,9 @@
     <div class="language-settings"><h3 class="content-heading">Sprache ändern</h3><div class="language-options setting-language-options"><button class="language-option" type="button" data-set-language="de"><span>🇩🇪</span><b>Deutsch</b></button><button class="language-option" type="button" data-set-language="en"><span>🇬🇧</span><b>English</b></button><button class="language-option" type="button" data-set-language="nl"><span>🇳🇱</span><b>Nederlands</b></button></div></div><button class="app-button" id="resetSettings" type="button">Einstellungen zurücksetzen</button>`;}
 
   function renderCloud(){
-    const extensionId=globalThis.browser?.runtime?.id||globalThis.chrome?.runtime?.id||'';
-    const bridgeOrigin=extensionId?(globalThis.browser?.runtime?.id?'moz-extension://':'chrome-extension://')+extensionId:'';
+    const runtime=globalThis.browser?.runtime||globalThis.chrome?.runtime;
+    let bridgeOrigin='';
+    try{if(runtime?.getURL)bridgeOrigin=new URL(runtime.getURL('/')).origin;}catch{}
     const cloudUrl='https://schnecke2007.github.io/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/cloud/'+(bridgeOrigin?'?bridge_origin='+encodeURIComponent(bridgeOrigin):'');
     return '<div class="app-hero"><p class="eyebrow">PERSÖNLICHE SCHLEIM CLOUD</p><h2>Schleim Cloud</h2><p>Verwalte Dateien und Sicherungen direkt in deinem privaten GitHub-Repository. Anmeldung und Zugriff bleiben beim Schleim-Konto dieser Extension.</p><div class="embed-shell" style="min-height:760px"><iframe src="'+cloudUrl+'" title="Schleim Cloud" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;min-height:760px;border:0;border-radius:16px;background:#251205"></iframe></div><p class="body-copy">Die Cloud nutzt das private Repository <code>schleim-os-cloud</code>. Es wird kein zusätzlicher Cloud-Speicher verwendet.</p></div>';
   }
