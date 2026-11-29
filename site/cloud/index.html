@@ -1,140 +1,36 @@
 <!doctype html>
 <html lang="de">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#251205">
-  <meta name="description" content="Schleim Cloud – persönlicher Speicher und Aboverwaltung für Schleim OS.">
-  <title>Schleim Cloud · Schnecke Schneck</title>
-  <style>
-    :root{color-scheme:dark;--bg:#170d07;--panel:#251205;--panel2:#321b0b;--line:#604127;--text:#fff8ef;--muted:#c8b6a3;--accent:#d6a36d;--danger:#ffb4a4;--ok:#b8d5ad}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#68401f 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
-    a{color:inherit}.wrap{width:min(920px,calc(100% - 32px));margin:0 auto;padding:28px 0 56px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}.brand{display:flex;align-items:center;gap:12px}.mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#d8b27b,#805b3d);display:grid;place-items:center;color:#211813;font-size:25px}.brand strong{display:block}.brand small,.muted,small{color:var(--muted)}.pill{border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--muted);font-size:12px}
-    h1{font-size:clamp(30px,6vw,48px);line-height:1.08;margin:0 0 12px}h2{font-size:20px;margin:0 0 12px}.intro{max-width:650px;margin-bottom:26px}.intro p{color:var(--muted);margin:0}
-    .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.card{background:linear-gradient(160deg,rgba(58,34,17,.96),rgba(37,18,5,.96));border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 16px 44px #0004}.wide{grid-column:1/-1}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.plan{font-size:23px;font-weight:700}.price{font-size:28px;font-weight:750;color:var(--accent)}.meter{height:10px;background:#ffffff19;border-radius:99px;overflow:hidden;margin:14px 0 8px}.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#9b673c,#e0b37e);border-radius:99px}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-    button,.button{border:1px solid #a9794b;background:linear-gradient(135deg,#9b673c,#70421f);color:#fff8ef;border-radius:12px;padding:11px 16px;font:inherit;font-weight:650;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:44px}
-    button.secondary,.button.secondary{background:#ffffff0a;border-color:var(--line)}button:disabled{opacity:.45;cursor:not-allowed}.notice{padding:12px 14px;border-radius:12px;background:#ffffff0a;border:1px solid var(--line);color:var(--muted);font-size:14px;margin-top:14px}.status{min-height:22px;margin-top:12px;color:var(--ok);overflow-wrap:anywhere}.status.error{color:var(--danger)}.account{overflow-wrap:anywhere}.hidden{display:none!important}.footer{margin-top:24px;color:var(--muted);font-size:12px;text-align:center}
-    @media(max-width:680px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.card{padding:18px}.top{align-items:flex-start}.pill{white-space:nowrap}}
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#251205">
+<meta name="description" content="Schleim Cloud – einfacher Dateispeicher direkt auf deinem Gerät.">
+<title>Schleim Cloud · Schnecke Schneck</title>
+<style>
+:root{color-scheme:dark;--bg:#170d07;--panel:#251205;--line:#604127;--text:#fff8ef;--muted:#c8b6a3;--accent:#d6a36d;--danger:#ffb4a4;--ok:#b8d5ad}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#68401f 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}a{color:inherit}.wrap{width:min(920px,calc(100% - 32px));margin:auto;padding:28px 0 52px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:12px}.mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#d8b27b,#805b3d);display:grid;place-items:center;color:#211813;font-size:25px}.brand strong,.brand small{display:block}.muted,small{color:var(--muted)}.pill{border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--muted);font-size:12px}h1{font-size:clamp(30px,6vw,46px);line-height:1.08;margin:0 0 12px}h2{font-size:20px;margin:0 0 12px}.intro{max-width:680px;margin-bottom:24px}.intro p{color:var(--muted);margin:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:linear-gradient(160deg,#3a2211f5,#251205f5);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 16px 44px #0004}.wide{grid-column:1/-1}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.big{font-size:24px;font-weight:750;color:var(--accent)}.meter{height:10px;background:#ffffff19;border-radius:99px;overflow:hidden;margin:12px 0 8px}.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#9b673c,#e0b37e);border-radius:99px}button,.button,label.filebtn{border:1px solid #a9794b;background:linear-gradient(135deg,#9b673c,#70421f);color:#fff8ef;border-radius:12px;padding:10px 15px;font:inherit;font-weight:650;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:44px}button.secondary,.button.secondary{background:#ffffff0a;border-color:var(--line)}button.danger{background:#482018;border-color:#824538}button:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.notice{padding:12px 14px;border-radius:12px;background:#ffffff0a;border:1px solid var(--line);color:var(--muted);font-size:14px;margin-top:14px}.status{min-height:24px;margin-top:12px;color:var(--ok);overflow-wrap:anywhere}.status.error{color:var(--danger)}.files{display:grid;gap:9px;margin-top:14px}.file{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0002}.fileinfo{min-width:0}.filename{font-weight:650;overflow-wrap:anywhere}.filemeta{font-size:12px;color:var(--muted)}.fileactions{display:flex;gap:8px;flex-shrink:0}.fileactions button{min-height:36px;padding:6px 10px;font-size:13px}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}.hidden{display:none!important}@media(max-width:650px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.card{padding:17px}.top{align-items:flex-start}.file{align-items:flex-start;flex-direction:column}.fileactions{width:100%}.fileactions button{flex:1}}
+</style>
 </head>
-<body>
-  <main class="wrap">
-    <header class="top">
-      <div class="brand"><div class="mark" aria-hidden="true">🐌</div><div><strong>Schleim Cloud</strong><small>Teil von Schleim OS</small></div></div>
-      <span class="pill">Sicheres Konto · Supabase</span>
-    </header>
-    <section class="intro">
-      <h1>Deine Dateien.<br>Deine Schleim Cloud.</h1>
-      <p>Ein gemeinsamer Cloud-Bereich für Schleim OS und die Android-App. Melde dich mit deinem GitHub-Konto an. Die Anmeldung wird sicher über Supabase Auth abgewickelt.</p>
-    </section>
-    <section class="grid">
-      <article class="card wide">
-        <div class="row"><div><h2>Dein Schleim-Konto</h2><div id="account" class="account muted">Nicht angemeldet</div></div><span class="pill" id="authBadge">Gast</span></div>
-        <div class="actions">
-          <button id="login">Mit GitHub anmelden</button>
-          <button id="logout" class="secondary hidden">Abmelden</button>
-        </div>
-        <p id="status" class="status" role="status" aria-live="polite">Bitte melde dich an, um deinen Cloud-Status abzurufen.</p>
-      </article>
-      <article class="card">
-        <h2>Dein Speicher</h2>
-        <div class="row"><span class="plan" id="plan">Free</span><span id="usageText" class="muted">0 B / 1 GiB</span></div>
-        <div class="meter" aria-label="Speichernutzung"><span id="usageBar"></span></div>
-        <small id="usageHint">1 GiB kostenloser Speicherplatz</small>
-      </article>
-      <article class="card">
-        <h2>Premium</h2>
-        <div class="price">2,99 € <small>/ Monat</small></div>
-        <p class="muted">10 GiB Cloud-Speicher, monatlich kündbar über die Aboverwaltung.</p>
-        <div class="actions"><button id="upgrade" disabled>Premium abonnieren</button><button id="portal" class="secondary hidden">Abo verwalten / kündigen</button></div>
-        <div class="notice" id="paymentNotice">Zahlungen sind derzeit noch nicht freigeschaltet. Es wird keine Abbuchung ausgelöst.</div>
-      </article>
-      <article class="card wide">
-        <h2>So funktioniert die Cloud</h2>
-        <p class="muted">Dein Konto und der Abostatus werden über Supabase verwaltet. Stripe übernimmt später die Kartenzahlung. Premium wird erst nach einer serverseitig bestätigten Zahlung aktiviert.</p>
-        <div class="notice">Hinweis: Die Speicherübersicht zeigt erst dann echte Nutzungsdaten, wenn du angemeldet bist und die Cloud-Backend-Funktionen bereitgestellt wurden. Die technische Speicherbegrenzung und die vollständigen Zahlungstests sind noch nicht abgeschlossen.</div>
-        <div class="actions"><a class="button secondary" href="https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck" target="_blank" rel="noopener noreferrer">Schleim OS auf GitHub ↗</a></div>
-      </article>
-    </section>
-    <footer class="footer">Schleim Cloud · Entwickelt und gepflegt von Schnecke Schneck · © 2026</footer>
-  </main>
-  <script type="module">
-    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
-    const SUPABASE_URL = 'https://hrtunnupqcpklejpfsvq.supabase.co';
-    // Publishable/anon key is public by design. Never place service-role or Stripe secret keys here.
-    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_87WPVR-4mWS3hluaI7G4PQ_9RFe8aQO';
-    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-    });
-    const $ = id => document.getElementById(id);
-    const status = (message, error=false) => { $('status').textContent = message; $('status').classList.toggle('error',error); };
-    const bytes = value => {
-      const n = Math.max(0,Number(value)||0);
-      if(n < 1024) return n.toFixed(0)+' B';
-      if(n < 1024**2) return (n/1024).toFixed(1)+' KiB';
-      if(n < 1024**3) return (n/1024**2).toFixed(1)+' MiB';
-      return (n/1024**3).toFixed(2)+' GiB';
-    };
-    async function loadSummary(session) {
-      if(!session) return;
-      status('Cloud-Kontostand wird geladen …');
-      const {data,error} = await supabase.functions.invoke('account-summary',{headers:{Authorization:'Bearer '+session.access_token}});
-      if(error || !data) { status('Kontostand noch nicht verfügbar. Prüfe, ob die Supabase-Funktion account-summary bereitgestellt wurde.',true); return; }
-      const used = Number(data.usage?.used_bytes||0), limit = Number(data.usage?.limit_bytes||1073741824);
-      $('plan').textContent = data.subscription?.plan_id === 'premium' ? 'Premium' : 'Free';
-      $('usageText').textContent = bytes(used)+' / '+bytes(limit);
-      $('usageBar').style.width = Math.min(100,limit ? used/limit*100 : 0)+'%';
-      $('usageHint').textContent = data.subscription?.current_period_end ? 'Abo-Zeitraum endet: '+new Date(data.subscription.current_period_end).toLocaleDateString('de-DE') : '1 GiB kostenloser Speicherplatz';
-      const premium = data.subscription?.plan_id === 'premium';
-      $('upgrade').disabled = !data.payments_enabled || premium;
-      $('upgrade').textContent = premium ? 'Premium ist aktiv' : data.payments_enabled ? 'Premium abonnieren' : 'Noch nicht freigeschaltet';
-      $('paymentNotice').textContent = data.payments_enabled ? 'Zahlungen sind freigeschaltet. Checkout wird sicher über das Backend gestartet.' : 'Zahlungen sind derzeit noch nicht freigeschaltet. Es wird keine Abbuchung ausgelöst.';
-      $('portal').classList.toggle('hidden',!premium);
-      status('Cloud-Kontostand erfolgreich geladen.');
-    }
-    async function renderSession(session) {
-      const signedIn = Boolean(session?.user);
-      $('login').classList.toggle('hidden',signedIn);
-      $('logout').classList.toggle('hidden',!signedIn);
-      $('authBadge').textContent = signedIn ? 'Angemeldet' : 'Gast';
-      $('account').textContent = signedIn ? (session.user.email || session.user.user_metadata?.user_name || 'GitHub-Konto verbunden') : 'Nicht angemeldet';
-      $('upgrade').disabled = true;
-      $('portal').classList.add('hidden');
-      if(signedIn) await loadSummary(session);
-      else { $('plan').textContent='Free'; $('usageText').textContent='0 B / 1 GiB'; $('usageBar').style.width='0%'; status('Bitte melde dich an, um deinen Cloud-Status abzurufen.'); }
-    }
-    $('login').addEventListener('click',async()=>{
-      status('GitHub-Anmeldung wird geöffnet …');
-      const {error} = await supabase.auth.signInWithOAuth({provider:'github',options:{redirectTo:window.location.href.split('?')[0].split('#')[0]}});
-      if(error) status('Anmeldung fehlgeschlagen: '+error.message,true);
-    });
-    $('logout').addEventListener('click',async()=>{
-      const {error} = await supabase.auth.signOut();
-      if(error) status('Abmeldung fehlgeschlagen: '+error.message,true);
-      else await renderSession(null);
-    });
-    $('upgrade').addEventListener('click',async()=>{
-      const {data:{session}} = await supabase.auth.getSession();
-      if(!session) return status('Bitte zuerst anmelden.',true);
-      status('Sicherer Checkout wird vorbereitet …');
-      const {data,error} = await supabase.functions.invoke('create-checkout',{headers:{Authorization:'Bearer '+session.access_token}});
-      if(error || !data?.checkout_url) return status('Checkout ist noch nicht verfügbar. Es wurde keine Zahlung ausgelöst.',true);
-      window.location.assign(data.checkout_url);
-    });
-    $('portal').addEventListener('click',async()=>{
-      const {data:{session}} = await supabase.auth.getSession();
-      if(!session) return status('Bitte zuerst anmelden.',true);
-      status('Aboverwaltung wird geöffnet …');
-      const {data,error} = await supabase.functions.invoke('create-customer-portal',{headers:{Authorization:'Bearer '+session.access_token}});
-      if(error || !data?.portal_url) return status('Aboverwaltung ist derzeit nicht verfügbar.',true);
-      window.location.assign(data.portal_url);
-    });
-    const params = new URLSearchParams(window.location.search);
-    if(params.get('checkout')==='success') status('Checkout abgeschlossen. Die Premium-Aktivierung wird über den Stripe-Webhook bestätigt.');
-    if(params.get('checkout')==='cancel') status('Checkout wurde abgebrochen. Es wurde keine Zahlung bestätigt.');
-    supabase.auth.onAuthStateChange((_event,session)=>{ void renderSession(session); });
-    const {data:{session}} = await supabase.auth.getSession();
-    await renderSession(session);
-  </script>
-</body>
-</html>
+<body><main class="wrap">
+<header class="top"><div class="brand"><div class="mark" aria-hidden="true">🐌</div><div><strong>Schleim Cloud</strong><small>Einfacher Gerätespeicher</small></div></div><span class="pill">Ohne Konto · Ohne Abo</span></header>
+<section class="intro"><h1>Deine Dateien.<br>Einfach gespeichert.</h1><p>Lege Dateien direkt in deinem Browser ab und lade sie bei Bedarf wieder herunter. Keine Anmeldung, keine Zahlungsdaten und keine Einrichtung.</p></section>
+<section class="grid">
+<article class="card"><h2>Speicher auf diesem Gerät</h2><div class="row"><span class="big" id="used">Lädt …</span><span class="muted" id="available">Browser-Speicher</span></div><div class="meter"><span id="meter"></span></div><small id="metertext">Speicher wird geprüft</small><div class="actions"><label class="filebtn" for="picker">Dateien hinzufügen</label><input id="picker" type="file" multiple class="hidden"><button class="secondary" id="refresh">Aktualisieren</button></div><p class="status" id="status" role="status" aria-live="polite"></p></article>
+<article class="card"><h2>Deine Dateien</h2><div class="row"><span class="big" id="count">0 Dateien</span><span class="muted">Privat auf diesem Gerät</span></div><div class="actions"><button class="secondary" id="export">Backup exportieren</button><label class="button secondary" for="importer">Backup importieren</label><input id="importer" type="file" accept=".json,application/json" class="hidden"></div><div class="notice">Wichtig: Die Dateien werden nicht automatisch mit anderen Geräten synchronisiert. Browserdaten löschen kann gespeicherte Dateien entfernen. Exportiere regelmäßig ein Backup.</div></article>
+<article class="card wide"><h2>Dateiablage</h2><p class="muted">Deine Dateien erscheinen hier. Du kannst sie herunterladen oder aus dem lokalen Speicher entfernen.</p><div id="files" class="files"><p class="muted">Noch keine Dateien gespeichert.</p></div></article>
+</section>
+<footer class="footer">Schleim Cloud · Entwickelt und gepflegt von Schnecke Schneck · © 2026</footer>
+</main>
+<script>
+const DB_NAME='schleim-cloud-local-v1',STORE='files';let db;
+const $=id=>document.getElementById(id);
+function setStatus(msg,error=false){$('status').textContent=msg;$('status').classList.toggle('error',error)}
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id',autoIncrement:true})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+function tx(mode,fn){return new Promise((resolve,reject)=>{const t=db.transaction(STORE,mode),s=t.objectStore(STORE);let result;try{result=fn(s)}catch(e){reject(e);return}t.oncomplete=()=>resolve(result?.result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}
+function allFiles(){return new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function formatBytes(n){if(n<1024)return n+' B';const u=['KiB','MiB','GiB','TiB'];let i=-1;do{n/=1024;i++}while(n>=1024&&i<u.length-1);return n.toFixed(1)+' '+u[i]}
+function saveBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+async function render(){const items=await allFiles();$('count').textContent=items.length+' '+(items.length===1?'Datei':'Dateien');const total=items.reduce((n,x)=>n+x.size,0);$('used').textContent=formatBytes(total);const est=await navigator.storage?.estimate?.();const quota=est?.quota||0,usage=est?.usage||total;$('available').textContent=quota?formatBytes(Math.max(0,quota-usage))+' frei':'Browser';$('meter').style.width=quota?Math.min(100,usage/quota*100)+'%':'0%';$('metertext').textContent=quota?formatBytes(usage)+' von ungefähr '+formatBytes(quota)+' Browser-Speicher verwendet':'Browser-Speicherlimit hängt vom Gerät ab';const root=$('files');root.replaceChildren();if(!items.length){const p=document.createElement('p');p.className='muted';p.textContent='Noch keine Dateien gespeichert.';root.append(p);return}for(const item of items.sort((a,b)=>b.created-a.created)){const row=document.createElement('div');row.className='file';const info=document.createElement('div');info.className='fileinfo';const name=document.createElement('div');name.className='filename';name.textContent=item.name;const meta=document.createElement('div');meta.className='filemeta';meta.textContent=formatBytes(item.size)+' · '+new Date(item.created).toLocaleString('de-DE');info.append(name,meta);const actions=document.createElement('div');actions.className='fileactions';const dl=document.createElement('button');dl.textContent='Herunterladen';dl.onclick=()=>saveBlob(item.blob,item.name);const del=document.createElement('button');del.className='danger';del.textContent='Löschen';del.onclick=async()=>{if(confirm('Datei „'+item.name+'“ wirklich löschen?')){await tx('readwrite',s=>s.delete(item.id));await render();setStatus('Datei gelöscht.')}};actions.append(dl,del);row.append(info,actions);root.append(row)}}
+$('picker').addEventListener('change',async e=>{const files=[...e.target.files];if(!files.length)return;try{for(const file of files){await tx('readwrite',s=>s.add({name:file.name,size:file.size,type:file.type,created:Date.now(),blob:file}))}await render();setStatus(files.length+' Datei(en) gespeichert.')}catch(err){setStatus('Speichern fehlgeschlagen: möglicherweise ist der Browser-Speicher voll.',true)}e.target.value=''});
+$('refresh').onclick=()=>render().then(()=>setStatus('Speicherübersicht aktualisiert.'));
+$('export').onclick=async()=>{const items=await allFiles();if(!items.length)return setStatus('Es gibt noch keine Dateien für ein Backup.',true);setStatus('Backup wird erstellt …');try{const records=[];for(const x of items){const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(x.blob)});records.push({name:x.name,size:x.size,type:x.type,created:x.created,data})}saveBlob(new Blob([JSON.stringify({format:'schleim-cloud-backup-v1',files:records})],{type:'application/json'}),'schleim-cloud-backup.json');setStatus('Backup heruntergeladen. Bewahre es an einem sicheren Ort auf.')}catch(e){setStatus('Backup konnte nicht erstellt werden.',true)}};
+$('importer').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const backup=JSON.parse(await file.text());if(backup.format!=='schleim-cloud-backup-v1'||!Array.isArray(backup.files))throw Error('Ungültiges Backup');for(const x of backup.files){const res=await fetch(x.data);const blob=await res.blob();await tx('readwrite',s=>s.add({name:x.name,size:blob.size,type:x.type||blob.type,created:x.created||Date.now(),blob}))}await render();setStatus('Backup importiert.')}catch(err){setStatus('Backup ungültig oder konnte nicht importiert werden.',true)}e.target.value=''};
+(async()=>{try{db=await openDB();await render();setStatus('Bereit. Dateien bleiben in diesem Browser auf diesem Gerät.')}catch(e){setStatus('Dein Browser unterstützt den lokalen Speicher nicht oder hat ihn blockiert.',true)}})();
+</script></body></html>
