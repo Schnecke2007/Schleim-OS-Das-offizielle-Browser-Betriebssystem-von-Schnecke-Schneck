@@ -634,12 +634,19 @@
     <div class="notice">WLAN, Bluetooth, mobile Daten, Taschenlampe und Rotation werden in dieser Webapp nur optisch simuliert. Ein Browser darf diese Systemfunktionen des Galaxy S24 nicht selbstständig umschalten.</div>
     <div class="language-settings"><h3 class="content-heading">Sprache ändern</h3><div class="language-options setting-language-options"><button class="language-option" type="button" data-set-language="de"><span>🇩🇪</span><b>Deutsch</b></button><button class="language-option" type="button" data-set-language="en"><span>🇬🇧</span><b>English</b></button><button class="language-option" type="button" data-set-language="nl"><span>🇳🇱</span><b>Nederlands</b></button></div></div><button class="app-button" id="resetSettings" type="button">Einstellungen zurücksetzen</button>`;}
 
+  function renderCloud(){
+    const extensionId=globalThis.browser?.runtime?.id||globalThis.chrome?.runtime?.id||'';
+    const bridgeOrigin=extensionId?(globalThis.browser?.runtime?.id?'moz-extension://':'chrome-extension://')+extensionId:'';
+    const cloudUrl='https://schnecke2007.github.io/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/cloud/'+(bridgeOrigin?'?bridge_origin='+encodeURIComponent(bridgeOrigin):'');
+    return '<div class="app-hero"><p class="eyebrow">PERSÖNLICHE SCHLEIM CLOUD</p><h2>Schleim Cloud</h2><p>Verwalte Dateien und Sicherungen direkt in deinem privaten GitHub-Repository. Anmeldung und Zugriff bleiben beim Schleim-Konto dieser Extension.</p><div class="embed-shell" style="min-height:760px"><iframe src="'+cloudUrl+'" title="Schleim Cloud" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;min-height:760px;border:0;border-radius:16px;background:#251205"></iframe></div><p class="body-copy">Die Cloud nutzt das private Repository <code>schleim-os-cloud</code>. Es wird kein zusätzlicher Cloud-Speicher verwendet.</p></div>';
+  }
+
   const RENDERERS={
     home:renderHome,about:renderAbout,social:renderSocial,projects:renderProjects,studio:renderStudio,website:renderWebsite,
     websitehome:renderWebsiteHome,shop:renderShop,websiteinfo:renderWebsiteInfo,fanapp:renderFanApp,tech:renderTech,images:renderImages,camera:renderCamera,legal:renderLegalHub,
     contact:renderContact,whatsapp:renderWhatsApp,email:renderEmail,google:renderGoogle,settings:renderSettings,
     slimestore:()=>window.SSOSPersonalization?.renderStore?.() || '<p class="body-copy">Schleim-Store konnte nicht geladen werden.</p>',
-    cloud:()=>'<div class="app-hero"><p class="eyebrow">PERSÖNLICHER CLOUD-SPEICHER</p><h2>Schleim Cloud</h2><p>Melde dich an, verwalte deine Dateien und greife über Schleim OS auf deinen persönlichen Cloud-Speicher zu – kostenlos und ohne Abo.</p><div class="embed-shell" style="min-height:680px"><iframe src="https://schnecke2007.github.io/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/cloud/" title="Schleim Cloud" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;min-height:680px;border:0;border-radius:16px;background:#251205"></iframe></div><p class="body-copy">Falls die Cloud nicht eingebettet werden kann, <a href="https://schnecke2007.github.io/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/cloud/" target="_blank" rel="noopener noreferrer">öffne sie in einem neuen Tab ↗</a>.</p></div>',
+    cloud:renderCloud,
     chatgpt:()=>renderProjectDetail('chatgpt'),parentsettings:()=>renderProjectDetail('parentsettings'),schildi:()=>renderProjectDetail('schildi'),
     voiceassistant:()=>renderProjectDetail('voiceassistant'),scratch:()=>renderProjectDetail('scratch'),
     schleimcloud:()=>renderProjectDetail('schleimcloud'),iptv:()=>renderProjectDetail('iptv')
