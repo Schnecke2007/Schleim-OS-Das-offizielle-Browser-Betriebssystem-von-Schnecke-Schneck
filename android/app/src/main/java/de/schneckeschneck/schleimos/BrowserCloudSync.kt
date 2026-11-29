@@ -24,7 +24,9 @@ class BrowserCloudSync(
         .take(40)
         .ifBlank { "profile" }
     private val profileBackupPath = if (profileName.equals("Standard", ignoreCase = true)) BACKUP_PATH else "schleim-browser/profiles/$profileSlug/profile-v1.enc"
+    private val legacyProfileBackupPath = if (profileName.equals("Standard", ignoreCase = true)) BACKUP_PATH else "schleim-browser/profiles/$profileId/profile-v1.enc"
     private val vpnServerDirectory = if (profileName.equals("Standard", ignoreCase = true)) VPN_SERVER_DIRECTORY else "schleim-browser/profiles/$profileSlug/VPN/Server"
+    private val legacyVpnServerDirectory = if (profileName.equals("Standard", ignoreCase = true)) VPN_SERVER_DIRECTORY else "schleim-browser/profiles/$profileId/VPN/Server"
     data class DeviceCode(
         val deviceCode: String,
         val userCode: String,
@@ -197,24 +199,29 @@ class BrowserCloudSync(
         val session = requireSession()
         verifyPrivateRepository(session)
         val repository = session.optString("repository")
-        val path = "/repos/$repository/contents/$profileBackupPath?ref=" + encode(session.optString("defaultBranch"))
-        val connection = (URL(API_BASE + path).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 15_000
-            readTimeout = 60_000
-            setRequestProperty("Accept", "application/vnd.github.raw+json")
-            setRequestProperty("Authorization", "Bearer " + session.getString("accessToken"))
-            setRequestProperty("X-GitHub-Api-Version", API_VERSION)
-            setRequestProperty("User-Agent", USER_AGENT)
+        val candidates = listOf(profileBackupPath, legacyProfileBackupPath).distinct()
+        for (candidate in candidates) {
+            val path = "/repos/$repository/contents/$candidate?ref=" + encode(session.optString("defaultBranch"))
+            val connection = (URL(API_BASE + path).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 15_000
+                readTimeout = 60_000
+                setRequestProperty("Accept", "application/vnd.github.raw+json")
+                setRequestProperty("Authorization", "Bearer " + session.getString("accessToken"))
+                setRequestProperty("X-GitHub-Api-Version", API_VERSION)
+                setRequestProperty("User-Agent", USER_AGENT)
+            }
+            try {
+                val code = connection.responseCode
+                val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+                val text = stream?.bufferedReader(StandardCharsets.UTF_8)?.use { it.readText() }.orEmpty()
+                if (code == 404) continue
+                if (code !in 200..299) throw IllegalStateException("GitHub API HTTP $code: " + text.take(300))
+                return JSONObject(text)
+            } finally {
+                connection.disconnect()
+            }
         }
-        try {
-            val code = connection.responseCode
-            val stream = if (code in 200..299) connection.inputStream else connection.errorStream
-            val text = stream?.bufferedReader(StandardCharsets.UTF_8)?.use { it.readText() }.orEmpty()
-            if (code !in 200..299) throw IllegalStateException("GitHub API HTTP $code: " + text.take(300))
-            return JSONObject(text)
-        } finally {
-            connection.disconnect()
-        }
+        throw IllegalStateException("Für dieses Profil wurde noch keine Cloud-Sicherung gefunden.")
     }
 
     /** Lists profile names; the corresponding config files are encrypted envelopes, never plain .conf files. */
@@ -222,19 +229,21 @@ class BrowserCloudSync(
         val session = requireSession()
         verifyPrivateRepository(session)
         val repository = session.optString("repository")
-        val path = "/repos/$repository/contents/$vpnServerDirectory?ref=" + encode(session.optString("defaultBranch"))
-        val entries = try {
-            githubApiArray(session, path)
-        } catch (error: Exception) {
-            if (error.message.orEmpty().contains("HTTP 404")) return emptyList()
-            throw error
-        }
         val names = mutableListOf<String>()
-        for (index in 0 until entries.length()) {
-            val item = entries.optJSONObject(index) ?: continue
-            if (item.optString("type") != "file") continue
-            val decoded = vpnProfileNameFromFile(item.optString("name")) ?: continue
-            names.add(decoded)
+        for (directory in listOf(vpnServerDirectory, legacyVpnServerDirectory).distinct()) {
+            val path = "/repos/$repository/contents/$directory?ref=" + encode(session.optString("defaultBranch"))
+            val entries = try {
+                githubApiArray(session, path)
+            } catch (error: Exception) {
+                if (error.message.orEmpty().contains("HTTP 404")) continue
+                throw error
+            }
+            for (index in 0 until entries.length()) {
+                val item = entries.optJSONObject(index) ?: continue
+                if (item.optString("type") != "file") continue
+                val decoded = vpnProfileNameFromFile(item.optString("name")) ?: continue
+                names.add(decoded)
+            }
         }
         return names.distinct().sortedWith(String.CASE_INSENSITIVE_ORDER)
     }
@@ -265,10 +274,18 @@ class BrowserCloudSync(
         val session = requireSession()
         verifyPrivateRepository(session)
         val repository = session.optString("repository")
-        val path = "/repos/$repository/contents/$vpnServerDirectory/" +
-            vpnProfileFileName(profileName) + "?ref=" + encode(session.optString("defaultBranch"))
-        val item = githubApi(session, path)
-        val encoded = item.optString("content")
+        var item: JSONObject? = null
+        for (directory in listOf(vpnServerDirectory, legacyVpnServerDirectory).distinct()) {
+            val path = "/repos/$repository/contents/$directory/" +
+                vpnProfileFileName(profileName) + "?ref=" + encode(session.optString("defaultBranch"))
+            item = try {
+                githubApi(session, path)
+            } catch (error: Exception) {
+                if (error.message.orEmpty().contains("HTTP 404")) null else throw error
+            }
+            if (item != null) break
+        }
+        val encoded = item?.optString("content").orEmpty()
         require(encoded.isNotBlank()) { "Die verschlüsselte VPN-Datei enthält keine Daten." }
         val bytes = Base64.decode(encoded.replace("\\s".toRegex(), ""), Base64.DEFAULT)
         val envelope = JSONObject(String(bytes, StandardCharsets.UTF_8))
