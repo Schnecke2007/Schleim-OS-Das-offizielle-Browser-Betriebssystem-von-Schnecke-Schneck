@@ -4,7 +4,7 @@
   const ACTIVE_KEY = 'ssos-profile-active-id';
   const GUEST_KEY = 'ssos-profile-guest-session';
   const MAX_PROFILES = 12;
-  const isManagerKey = key => key === REGISTRY_KEY || key === ACTIVE_KEY;
+  const isManagerKey = key => key.startsWith('ssos-profile-');
   const stateKeys = () => Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(key=>key && key.startsWith('ssos-') && !isManagerKey(key));
   const readRegistry = () => {
     try { const data=JSON.parse(localStorage.getItem(REGISTRY_KEY)||'[]'); return Array.isArray(data)?data.filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string'&&p.data&&typeof p.data==='object'):[]; }
