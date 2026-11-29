@@ -14,6 +14,7 @@
   const PROFILE_NAME = window.SSOS_ACTIVE_PROFILE?.name || (PROFILE_ID === 'default' ? 'Standard' : 'Profil');
   const PROFILE_SLUG = PROFILE_NAME.normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40) || 'profile';
   const BACKUP_PATH = PROFILE_NAME.toLowerCase() === 'standard' ? 'schleim-os-backup.json' : 'schleim-browser/profiles/' + PROFILE_SLUG + '/schleim-os-backup.json';
+  const LEGACY_BACKUP_PATH = PROFILE_ID === 'default' ? null : 'profiles/' + encodeURIComponent(PROFILE_ID) + '/schleim-os-backup.json';
   const STORAGE_KEY = 'ssos-schleim-account-session-v1:' + PROFILE_ID;
   const LEGACY_STORAGE_KEY = 'ssos-schleim-account-session-v1';
   const API_VERSION = '2022-11-28';
@@ -630,7 +631,13 @@
     const path='/repos/'+session.repo.full_name+'/contents/'+BACKUP_PATH+'?ref='+encodeURIComponent(session.repo.default_branch);
     let file;
     try{file=await githubApi(path);}
-    catch(error){if(error.status===404){setStatus(t('noBackup'),true);return;}throw error;}
+    catch(error){
+      if(error.status===404&&LEGACY_BACKUP_PATH){
+        try{file=await githubApi('/repos/'+session.repo.full_name+'/contents/'+LEGACY_BACKUP_PATH+'?ref='+encodeURIComponent(session.repo.default_branch));}
+        catch(legacyError){if(legacyError.status===404){setStatus(t('noBackup'),true);return;}throw legacyError;}
+      }else if(error.status===404){setStatus(t('noBackup'),true);return;}
+      else throw error;
+    }
     const backup=JSON.parse(decodeBase64Utf8(file.content));
     if(backup?.format!=='schleim-os-cloud-backup'||![1,2].includes(backup.schemaVersion)||
        Number(backup.owner?.id)!==Number(session.user.id)||
