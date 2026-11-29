@@ -10,7 +10,7 @@
   const DEVICE_CODE_URL = 'https://github.com/login/device/code';
   const TOKEN_URL = 'https://github.com/login/oauth/access_token';
   const REPO_NAME = 'schleim-os-cloud';
-  const BACKUP_PATH = 'schleim-os-backup.json';
+  const BACKUP_PATH = PROFILE_ID === 'default' ? 'schleim-os-backup.json' : 'profiles/' + encodeURIComponent(PROFILE_ID) + '/schleim-os-backup.json';
   const PROFILE_ID = localStorage.getItem('ssos-profile-active-id') || 'default';
   const STORAGE_KEY = 'ssos-schleim-account-session-v1:' + PROFILE_ID;
   const LEGACY_STORAGE_KEY = 'ssos-schleim-account-session-v1';
