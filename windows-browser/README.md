@@ -1,0 +1,22 @@
+# Schleim Browser für Windows
+
+Dieses Verzeichnis enthält die Windows-Desktop-Ausgabe. Sie lädt die Original-Extension aus dem gemeinsamen Repository und verwendet pro lokalem Profil eine eigene persistente Chromium-Sitzung.
+
+## Entwicklung
+
+- Node.js 22 oder neuer
+- npm install
+- npm start
+
+## Windows-Pakete
+
+- npm run dist:win erzeugt einen NSIS-Installer und eine portable EXE.
+- Der GitHub-Actions-Workflow baut beide Varianten auf Windows x64 und ARM64.
+
+## Profile und Datenschutz
+
+Profile sind lokale Chromium-Sitzungen mit getrennten Cookies, Website-Daten und Extension-Speicherbereichen. Gast startet in einer isolierten Sitzung. Das Profilverzeichnis wird unter Electron userData abgelegt.
+
+Die Desktop-Ausgabe lädt die gemeinsame Schleim-OS-Extension. Die GitHub-Cloud-Anmeldung und die geräteübergreifende Synchronisierung müssen zusätzlich mit dem bestehenden Android-Konto- und SecureProfileStore-Modell vereinheitlicht werden; dieser Windows-Unterbau behauptet noch keine gemeinsame native Sitzung zwischen Android und Windows. GitHub-Tokens werden nicht an Webseiten weitergereicht.
+
+Vor einer öffentlichen Veröffentlichung sind Windows-Installer und portable EXE auf Windows zu testen und zu signieren. Ohne Code-Signatur kann Windows SmartScreen eine Warnung anzeigen.
