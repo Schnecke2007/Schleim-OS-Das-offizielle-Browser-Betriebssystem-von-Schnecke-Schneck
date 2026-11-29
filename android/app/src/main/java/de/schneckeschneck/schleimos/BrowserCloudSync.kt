@@ -11,7 +11,9 @@ import java.nio.charset.StandardCharsets
  * Native counterpart of the Schleim OS account flow used by extension/scripts/schleim-account.js.
  * It uses the public GitHub App Device Flow; it never asks for or stores a GitHub account password.
  */
-class BrowserCloudSync(private val secureStore: SecureProfileStore) {
+class BrowserCloudSync(private val secureStore: SecureProfileStore, private val profileId: String = BrowserProfileRegistry.DEFAULT_ID) {
+    private val backupPath = if (profileId == BrowserProfileRegistry.DEFAULT_ID) BACKUP_PATH else "schleim-browser/profiles/$profileId/profile-v1.enc"
+    private val vpnServerDirectory = if (profileId == BrowserProfileRegistry.DEFAULT_ID) VPN_SERVER_DIRECTORY else "schleim-browser/profiles/$profileId/VPN/Server"
     data class DeviceCode(
         val deviceCode: String,
         val userCode: String,
@@ -162,7 +164,7 @@ class BrowserCloudSync(private val secureStore: SecureProfileStore) {
         val session = requireSession()
         verifyPrivateRepository(session)
         val repository = session.optString("repository")
-        val path = "/repos/$repository/contents/$BACKUP_PATH"
+        val path = "/repos/$repository/contents/$backupPath"
         val existing = try {
             githubApi(session, "$path?ref=" + encode(session.optString("defaultBranch")))
         } catch (error: Exception) {
@@ -209,7 +211,7 @@ class BrowserCloudSync(private val secureStore: SecureProfileStore) {
         val session = requireSession()
         verifyPrivateRepository(session)
         val repository = session.optString("repository")
-        val path = "/repos/$repository/contents/$VPN_SERVER_DIRECTORY?ref=" + encode(session.optString("defaultBranch"))
+        val path = "/repos/$repository/contents/$vpnServerDirectory?ref=" + encode(session.optString("defaultBranch"))
         val entries = try {
             githubApiArray(session, path)
         } catch (error: Exception) {
