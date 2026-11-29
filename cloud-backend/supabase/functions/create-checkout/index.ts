@@ -13,6 +13,11 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return Response.json({ error: "Method not allowed" }, { status: 405, headers: cors });
 
+  // Keep live checkout disabled until webhook, storage quota enforcement, and end-to-end billing tests are verified.
+  if (Deno.env.get("SCHLEIM_CLOUD_PAYMENTS_ENABLED") !== "true") {
+    return Response.json({ error: "PAYMENTS_NOT_ENABLED" }, { status: 503, headers: cors });
+  }
+
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
