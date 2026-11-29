@@ -6,5 +6,6 @@ contextBridge.exposeInMainWorld('schleimDesktop',Object.freeze({
   startGuest:()=>ipcRenderer.invoke('profiles:guest'),
   sendBrowserCommand:command=>ipcRenderer.send('browser:command',command),
   onProfileActive:callback=>ipcRenderer.on('profile:active',(_event,profile)=>callback(profile)),
-  onBrowserError:callback=>ipcRenderer.on('browser:error',(_event,message)=>callback(message))
+  onBrowserError:callback=>ipcRenderer.on('browser:error',(_event,message)=>callback(message)),
+  onTabsChanged:callback=>ipcRenderer.on('tabs:changed',(_event,tabs)=>callback(tabs))
 }));
