@@ -7,6 +7,8 @@ on:
       - 'extension/scripts/**'
       - 'extension/tests/**'
       - 'extension/docs/**'
+      - 'site/cloud/**'
+      - 'extension/manifest.json'
       - 'android/app/src/main/java/**'
       - '.github/workflows/unified-cloud-validation.yml'
 
@@ -35,6 +37,20 @@ jobs:
           for file in extension/scripts/*.js; do
             node --check "$file"
           done
+      - name: Validate hosted Schleim Cloud portal script and backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('site/cloud/index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(match => match[1]);
+          if (scripts.length !== 1) throw new Error('Expected exactly one inline Schleim Cloud portal script.');
+          fs.writeFileSync('/tmp/schleim-cloud-portal.js', scripts[0]);
+          if (/supabase|SUPABASE/i.test(html)) throw new Error('Supabase must not be used by the Schleim Cloud portal.');
+          if (!html.includes('SSOS_CLOUD_PORTAL')) throw new Error('Secure extension bridge is missing.');
+          NODE
+          node --check /tmp/schleim-cloud-portal.js
       - name: Run Schleim OS extension tests
         run: node --test extension/tests/app-navigation.test.js
 
