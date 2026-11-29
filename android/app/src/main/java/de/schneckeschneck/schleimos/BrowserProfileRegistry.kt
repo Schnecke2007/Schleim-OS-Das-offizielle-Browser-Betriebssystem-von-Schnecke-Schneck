@@ -35,6 +35,7 @@ class BrowserProfileRegistry(context: Context) {
         val clean = name.trim().take(40)
         require(clean.isNotBlank()) { "Bitte gib einen Profilnamen ein." }
         val current = profiles()
+        require(current.none { it.name.equals(clean, ignoreCase = true) }) { "Dieser Profilname ist bereits vergeben." }
         require(current.size < 12) { "Maximal 12 lokale Profile sind möglich." }
         val profile = Profile(UUID.randomUUID().toString(), clean)
         save(current + profile)
