@@ -175,7 +175,12 @@ class MainActivity : Activity() {
         requestNotificationPermissionIfNeeded()
         checkForAppUpdates()
 
-        showProfilePicker()
+        val requestedProfileId = intent?.getStringExtra(EXTRA_PROFILE_ID)
+        if (requestedProfileId != null && profileRegistry.profiles().any { it.id == requestedProfileId }) {
+            startWithProfile(requestedProfileId)
+        } else {
+            showProfilePicker()
+        }
     }
 
     private fun profilePreferences() = getSharedPreferences(
@@ -189,7 +194,7 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this)
             .setTitle("Schleim Browser – Profil auswählen")
             .setMessage("Wähle dein Benutzerprofil. Du kannst auch ein neues Profil erstellen oder als Gast weitersurfen.")
-            .setItems(labels) { _, index -> startWithProfile(profiles[index].id) }
+            .setItems(labels) { _, index -> selectProfile(profiles[index].id) }
             .setNeutralButton("Neues Profil") { _, _ ->
                 val input = EditText(this).apply {
                     hint = "Profilname"
@@ -202,7 +207,7 @@ class MainActivity : Activity() {
                     .setNegativeButton("Abbrechen", null)
                     .setPositiveButton("Erstellen") { _, _ ->
                         runCatching { profileRegistry.create(input.text.toString()) }
-                            .onSuccess { startWithProfile(it.id) }
+                            .onSuccess { selectProfile(it.id) }
                             .onFailure { showToast(it.message ?: "Profil konnte nicht erstellt werden.") }
                     }
                     .show()
@@ -213,6 +218,17 @@ class MainActivity : Activity() {
             }
             .setCancelable(false)
             .show()
+    }
+
+    private fun selectProfile(profileId: String) {
+        if (::runtime.isInitialized) {
+            if (profileId == activeProfileId && !isGuestMode) return
+            if (!isGuestMode) saveOpenTabs()
+            startActivity(Intent(this, MainActivity::class.java).putExtra(EXTRA_PROFILE_ID, profileId))
+            finish()
+            return
+        }
+        startWithProfile(profileId)
     }
 
     private fun startWithProfile(profileId: String) {
@@ -276,6 +292,10 @@ class MainActivity : Activity() {
             background = roundedBackground(surfaceRaised, border, 10)
             contentDescription = "Schleim Browser"
         }
+        snailMark.setOnClickListener { showProfilePicker() }
+        snailMark.isClickable = true
+        snailMark.isFocusable = true
+        snailMark.contentDescription = "Benutzerprofil wechseln"
         brandRow.addView(snailMark, LinearLayout.LayoutParams(dp(38), dp(38)))
         val brandCopy = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -4551,6 +4571,7 @@ class MainActivity : Activity() {
         private const val REQUEST_VPN_PERMISSION = 1508
         private const val REQUEST_VPN_IMPORT = 1509
         private const val EXTRA_OPEN_APP = "schleim_os_open_app"
+        private const val EXTRA_PROFILE_ID = "schleim_os_profile_id"
         private const val PREFERENCES = "schleim_os_browser_settings"
         private const val KEY_DESKTOP_MODE = "desktop_mode"
         private const val KEY_SAVED_TABS = "saved_open_tabs"
