@@ -23,7 +23,6 @@ class BrowserCloudSync(
         .trim('-')
         .take(40)
         .ifBlank { "profile" }
-    private val backupPath = if (profileName.equals("Standard", ignoreCase = true)) BACKUP_PATH else "schleim-browser/profiles/$profileSlug/schleim-os-backup.enc.json"
     private val profileBackupPath = if (profileName.equals("Standard", ignoreCase = true)) BACKUP_PATH else "schleim-browser/profiles/$profileSlug/profile-v1.enc"
     private val vpnServerDirectory = if (profileName.equals("Standard", ignoreCase = true)) VPN_SERVER_DIRECTORY else "schleim-browser/profiles/$profileSlug/VPN/Server"
     data class DeviceCode(
