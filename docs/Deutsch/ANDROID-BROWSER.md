@@ -42,6 +42,12 @@ Android kann eine Warnung anzeigen, weil die APK außerhalb des Play Stores vert
 - **Standardbrowser:** Unter Einstellungen kannst du Android bitten, Schleim Browser als Standardbrowser festzulegen.
 - **Downloads und Dateien:** Heruntergeladene Dateien werden im App-eigenen Downloadbereich gespeichert. Dateiauswahl und Speicherdialoge werden von Android angezeigt.
 
+## Benutzerprofile
+
+Beim Start erscheint eine Profilauswahl. Du kannst ein vorhandenes Profil öffnen, ein neues Benutzerprofil erstellen oder als Gast weitersurfen. Über das Schnecken-Symbol links oben in der Browserleiste kannst du später das Profil wechseln.
+
+Die Browser-Einstellungen, geöffneten Tabs, Lesezeichen, Verlauf, Passwortspeicher und Schleim-Konto-Sitzung werden profilbezogen abgelegt. Website-Cookies und Website-Speicher werden zusätzlich über GeckoView-Kontexte getrennt. Das bisherige Standardprofil und dessen verschlüsselte Daten bleiben erhalten.
+
 ## Funktionen und Grenzen
 
 Die Android-App bündelt die Schleim-OS-Extension in GeckoView. Dazu gehören die Startseite, Apps, Personalisierung, Schleim-Store, Schleim-Konto und die Cloud-Funktionen.
