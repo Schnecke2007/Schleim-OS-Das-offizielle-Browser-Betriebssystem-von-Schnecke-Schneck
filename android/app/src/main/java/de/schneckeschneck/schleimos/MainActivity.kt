@@ -241,6 +241,8 @@ class MainActivity : Activity() {
             letterSpacing = 0.18f
         })
         brandRow.addView(brandCopy, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        brandRow.addView(makeIconButton("👤", "Schleim Account öffnen") { openSchleimAccountDashboard() },
+            LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginEnd = dp(6) })
         brandRow.addView(makeIconButton("⌂", "Schleim-OS-Startseite öffnen") { openHomePage() },
             LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginEnd = dp(6) })
         tabsButton = makeIconButton("▢ 1", "Registerkarten anzeigen") { showTabsDialog() }
@@ -835,6 +837,23 @@ class MainActivity : Activity() {
 
     private fun createUserTab() {
         createTab(if (isGuestMode) "about:blank" else (extensionHomeUrl ?: "https://www.google.com"))
+    }
+
+    private fun openSchleimAccountDashboard() {
+        if (isGuestMode) {
+            showToast("Der Schleim Account ist im Gastmodus nicht verfügbar.")
+            return
+        }
+        val base = extensionHomeUrl
+        if (base.isNullOrBlank()) {
+            showToast("Schleim OS wird noch vorbereitet.")
+            return
+        }
+        val dashboardUrl = Uri.parse(base).buildUpon()
+            .appendQueryParameter("openApp", "cloud")
+            .build()
+            .toString()
+        createTab(dashboardUrl)
     }
 
     private fun openHomePage() {
