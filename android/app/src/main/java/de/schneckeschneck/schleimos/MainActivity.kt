@@ -175,11 +175,16 @@ class MainActivity : Activity() {
         requestNotificationPermissionIfNeeded()
         checkForAppUpdates()
 
-        val requestedProfileId = intent?.getStringExtra(EXTRA_PROFILE_ID)
-        if (requestedProfileId != null && profileRegistry.profiles().any { it.id == requestedProfileId }) {
-            startWithProfile(requestedProfileId)
+        if (intent?.getBooleanExtra(EXTRA_GUEST_MODE, false) == true) {
+            isGuestMode = true
+            startBrowserRuntime()
         } else {
-            showProfilePicker()
+            val requestedProfileId = intent?.getStringExtra(EXTRA_PROFILE_ID)
+            if (requestedProfileId != null && profileRegistry.profiles().any { it.id == requestedProfileId }) {
+                startWithProfile(requestedProfileId)
+            } else {
+                showProfilePicker()
+            }
         }
     }
 
@@ -213,8 +218,14 @@ class MainActivity : Activity() {
                     .show()
             }
             .setNegativeButton("Als Gast") { _, _ ->
-                isGuestMode = true
-                startBrowserRuntime()
+                if (::runtime.isInitialized) {
+                    if (!isGuestMode) saveOpenTabs()
+                    startActivity(Intent(this, MainActivity::class.java).putExtra(EXTRA_GUEST_MODE, true))
+                    finish()
+                } else {
+                    isGuestMode = true
+                    startBrowserRuntime()
+                }
             }
             .setCancelable(false)
             .show()
@@ -4572,6 +4583,7 @@ class MainActivity : Activity() {
         private const val REQUEST_VPN_IMPORT = 1509
         private const val EXTRA_OPEN_APP = "schleim_os_open_app"
         private const val EXTRA_PROFILE_ID = "schleim_os_profile_id"
+        private const val EXTRA_GUEST_MODE = "schleim_os_guest_mode"
         private const val PREFERENCES = "schleim_os_browser_settings"
         private const val KEY_DESKTOP_MODE = "desktop_mode"
         private const val KEY_SAVED_TABS = "saved_open_tabs"
