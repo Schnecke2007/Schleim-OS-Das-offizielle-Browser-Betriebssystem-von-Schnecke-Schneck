@@ -1,6 +1,6 @@
 # Schleim Browser für Windows
 
-Dieses Verzeichnis enthält die Windows-Desktop-Ausgabe. Sie lädt die Original-Extension aus dem gemeinsamen Repository und verwendet pro lokalem Profil eine eigene persistente Chromium-Sitzung.
+Dieses Verzeichnis enthält die Windows-Desktop-Ausgabe. Sie lädt die Original-Extension aus dem gemeinsamen Repository und verwendet pro lokalem Profil eine eigene persistente Chromium-Sitzung. Der Browser besitzt eine eigene Adressleiste, Zurück/Vorwärts/Neu-laden, Startseite, mehrere Tabs und eine Profilauswahl.
 
 ## Entwicklung
 
@@ -15,8 +15,8 @@ Dieses Verzeichnis enthält die Windows-Desktop-Ausgabe. Sie lädt die Original-
 
 ## Profile und Datenschutz
 
-Profile sind lokale Chromium-Sitzungen mit getrennten Cookies, Website-Daten und Extension-Speicherbereichen. Gast startet in einer isolierten Sitzung. Das Profilverzeichnis wird unter Electron userData abgelegt.
+Profile sind lokale Chromium-Sitzungen mit getrennten Cookies, Website-Daten und Extension-Speicherbereichen. Gast startet in einer frischen Sitzung, deren Daten beim Schließen gelöscht werden. Das Profilverzeichnis wird unter Electron userData abgelegt.
 
-Die Desktop-Ausgabe lädt die gemeinsame Schleim-OS-Extension. Die GitHub-Cloud-Anmeldung und die geräteübergreifende Synchronisierung müssen zusätzlich mit dem bestehenden Android-Konto- und SecureProfileStore-Modell vereinheitlicht werden; dieser Windows-Unterbau behauptet noch keine gemeinsame native Sitzung zwischen Android und Windows. GitHub-Tokens werden nicht an Webseiten weitergereicht.
+Die Desktop-Ausgabe lädt die gemeinsame Schleim-OS-Extension. Electron unterstützt allerdings nur einen Teil der Chrome-Extensions-APIs; deshalb müssen einzelne Extension-Funktionen (insbesondere Medien-Upload und API-abhängige Hintergrundfunktionen) auf Windows separat getestet werden. Die GitHub-Cloud-Anmeldung und die geräteübergreifende Synchronisierung müssen zusätzlich mit dem bestehenden Android-Konto- und SecureProfileStore-Modell vereinheitlicht werden; dieser Windows-Unterbau behauptet noch keine gemeinsame native Sitzung zwischen Android und Windows. GitHub-Tokens werden nicht an Webseiten weitergereicht.
 
 Vor einer öffentlichen Veröffentlichung sind Windows-Installer und portable EXE auf Windows zu testen und zu signieren. Ohne Code-Signatur kann Windows SmartScreen eine Warnung anzeigen.
