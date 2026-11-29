@@ -63,7 +63,7 @@ $('login').addEventListener('click',async()=>{
  status('GitHub-Anmeldung wird geöffnet …');
  const {data,error}=await supabase.auth.signInWithOAuth({provider:'github',options:{redirectTo:window.location.href.split('?')[0].split('#')[0],skipBrowserRedirect:true}});
  if(error)return status('Anmeldung fehlgeschlagen: '+error.message,true);
- if(data?.url){const popup=window.open(data.url,'_blank','noopener,noreferrer');if(!popup)window.top.location.assign(data.url)}
+ if(data?.url){const popup=window.open(data.url,'_blank');if(popup)popup.opener=null;else window.top.location.assign(data.url)}
 });
 $('logout').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error)return status('Abmeldung fehlgeschlagen: '+error.message,true);await renderSession(null)});
 $('refresh').addEventListener('click',()=>void renderFiles());
