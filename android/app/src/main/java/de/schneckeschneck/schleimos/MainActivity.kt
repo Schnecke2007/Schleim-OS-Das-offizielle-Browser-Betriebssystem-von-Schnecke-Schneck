@@ -243,7 +243,10 @@ class MainActivity : Activity() {
 
     private fun selectProfile(profileId: String, openAccount: Boolean = false) {
         if (::runtime.isInitialized) {
-            if (profileId == activeProfileId && !isGuestMode) return
+            if (profileId == activeProfileId && !isGuestMode) {
+                if (openAccount) showAccountDialog()
+                return
+            }
             if (!isGuestMode) saveOpenTabs()
             startActivity(Intent(this, MainActivity::class.java).putExtra(EXTRA_PROFILE_ID, profileId).putExtra(EXTRA_OPEN_ACCOUNT, openAccount))
             finish()
@@ -274,7 +277,7 @@ class MainActivity : Activity() {
                     .trustedRecursiveResolverUri(PRIMARY_DNS_URL)
                     .loginAutofillEnabled(true)
                     .build()
-                runtime = GeckoRuntime.create(applicationContext, runtimeSettings)
+                runtime = sharedRuntime ?: GeckoRuntime.create(applicationContext, runtimeSettings).also { sharedRuntime = it }
                 configureAutocompleteStorage()
                 configureExtensionPrompts()
                 openBrowser(intent?.data?.toString())
@@ -4596,6 +4599,8 @@ class MainActivity : Activity() {
     }
 
     companion object {
+        // GeckoView permits one runtime per Android process. Reuse it when the user switches local profiles.
+        private var sharedRuntime: GeckoRuntime? = null
         private const val TAG = "SchleimOS"
         private const val BUNDLED_EXTENSION_URI = "resource://android/assets/extension/"
         private const val EXTENSION_ID = "schleim-os-android@schneckeschneck.de"
