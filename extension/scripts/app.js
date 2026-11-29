@@ -924,6 +924,10 @@
           account.mount();
           result={opened:true};
           break;
+        case 'open-media':
+          openApp('images');
+          result={opened:true};
+          break;
         case 'overview':
           result=await account.getPortalOverview();
           break;
