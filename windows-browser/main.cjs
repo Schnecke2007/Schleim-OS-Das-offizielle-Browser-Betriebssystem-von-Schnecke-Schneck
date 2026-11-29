@@ -124,6 +124,7 @@ ipcMain.handle('profiles:list',()=>readProfiles());
 ipcMain.handle('profiles:create',(_event,name)=>{
   const clean=String(name||'').trim().slice(0,40);if(!clean)throw new Error('Bitte gib einen Profilnamen ein.');
   const profiles=readProfiles();if(profiles.length>=12)throw new Error('Maximal 12 lokale Profile sind möglich.');
+  if(profiles.some(profile=>profile.name.toLowerCase()===clean.toLowerCase()))throw new Error('Dieser Profilname ist bereits vergeben.');
   profiles.push({id:crypto.randomUUID(),name:clean,createdAt:new Date().toISOString()});writeProfiles(profiles);return profiles;
 });
 ipcMain.handle('profiles:open',async(_event,id)=>{
@@ -132,7 +133,7 @@ ipcMain.handle('profiles:open',async(_event,id)=>{
 });
 ipcMain.handle('profiles:account',async()=>{
   let profiles=readProfiles();
-  if(!profiles.length){profiles=[{id:crypto.randomUUID(),name:'Schleim-Konto',createdAt:new Date().toISOString()}];writeProfiles(profiles);}
+  if(!profiles.length){profiles=[{id:crypto.randomUUID(),name:'Standard',createdAt:new Date().toISOString()}];writeProfiles(profiles);}
   if(pickerWindow&&!pickerWindow.isDestroyed())pickerWindow.close();
   await openProfile(profiles[0],false,true);return true;
 });
