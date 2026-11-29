@@ -114,6 +114,7 @@ class MainActivity : Activity() {
     private val sessionTitles = mutableMapOf<GeckoSession, String>()
     private var desktopMode = false
     private var isGuestMode = false
+    private var openAccountAfterStartup = false
     private var passwordVaultUnlocked = false
     private var pendingVaultUnlock: (() -> Unit)? = null
     private var pendingVaultCancelled: (() -> Unit)? = null
@@ -182,7 +183,7 @@ class MainActivity : Activity() {
         } else {
             val requestedProfileId = intent?.getStringExtra(EXTRA_PROFILE_ID)
             if (requestedProfileId != null && profileRegistry.profiles().any { it.id == requestedProfileId }) {
-                startWithProfile(requestedProfileId)
+                startWithProfile(requestedProfileId, intent?.getBooleanExtra(EXTRA_OPEN_ACCOUNT, false) == true)
             } else {
                 showProfilePicker()
             }
@@ -222,6 +223,10 @@ class MainActivity : Activity() {
                     }
                     .show()
             }
+            .setPositiveButton("Mit Schleim-Konto anmelden") { _, _ ->
+                val profile = profiles.firstOrNull() ?: profileRegistry.create("Standard")
+                selectProfile(profile.id, openAccount = true)
+            }
             .setNegativeButton("Als Gast") { _, _ ->
                 if (::runtime.isInitialized) {
                     if (!isGuestMode) saveOpenTabs()
@@ -236,18 +241,19 @@ class MainActivity : Activity() {
             .show()
     }
 
-    private fun selectProfile(profileId: String) {
+    private fun selectProfile(profileId: String, openAccount: Boolean = false) {
         if (::runtime.isInitialized) {
             if (profileId == activeProfileId && !isGuestMode) return
             if (!isGuestMode) saveOpenTabs()
-            startActivity(Intent(this, MainActivity::class.java).putExtra(EXTRA_PROFILE_ID, profileId))
+            startActivity(Intent(this, MainActivity::class.java).putExtra(EXTRA_PROFILE_ID, profileId).putExtra(EXTRA_OPEN_ACCOUNT, openAccount))
             finish()
             return
         }
-        startWithProfile(profileId)
+        startWithProfile(profileId, openAccount)
     }
 
-    private fun startWithProfile(profileId: String) {
+    private fun startWithProfile(profileId: String, openAccount: Boolean = false) {
+        openAccountAfterStartup = openAccount
         activeProfileId = profileId
         desktopMode = profilePreferences().getBoolean(KEY_DESKTOP_MODE, false)
         secureProfileStore = SecureProfileStore(this, activeProfileId)
@@ -508,7 +514,10 @@ class MainActivity : Activity() {
                 installed.setMessageDelegate(nativeMessageDelegate(), NATIVE_APP_ID)
                 restoreOpenTabs(initialUrl)
                 rootFrame.postDelayed({
-                    if (!isFinishing && !isDestroyed && !isGuestMode &&
+                    if (!isFinishing && !isDestroyed && openAccountAfterStartup) {
+                        openAccountAfterStartup = false
+                        showAccountDialog()
+                    } else if (!isFinishing && !isDestroyed && !isGuestMode &&
                         !profilePreferences().getBoolean(KEY_ONBOARDING_DONE, false)
                     ) showOnboarding()
                 }, 500)
@@ -4602,6 +4611,7 @@ class MainActivity : Activity() {
         private const val REQUEST_VPN_PERMISSION = 1508
         private const val REQUEST_VPN_IMPORT = 1509
         private const val EXTRA_OPEN_APP = "schleim_os_open_app"
+        private const val EXTRA_OPEN_ACCOUNT = "open_account_after_profile_selection"
         private const val EXTRA_PROFILE_ID = "schleim_os_profile_id"
         private const val EXTRA_GUEST_MODE = "schleim_os_guest_mode"
         private const val PREFERENCES = "schleim_os_browser_settings"
