@@ -11,7 +11,9 @@
   const TOKEN_URL = 'https://github.com/login/oauth/access_token';
   const REPO_NAME = 'schleim-os-cloud';
   const PROFILE_ID = localStorage.getItem('ssos-profile-active-id') || 'default';
-  const BACKUP_PATH = PROFILE_ID === 'default' ? 'schleim-os-backup.json' : 'profiles/' + encodeURIComponent(PROFILE_ID) + '/schleim-os-backup.json';
+  const PROFILE_NAME = window.SSOS_ACTIVE_PROFILE?.name || (PROFILE_ID === 'default' ? 'Standard' : 'Profil');
+  const PROFILE_SLUG = PROFILE_NAME.normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40) || 'profile';
+  const BACKUP_PATH = PROFILE_NAME.toLowerCase() === 'standard' ? 'schleim-os-backup.json' : 'schleim-browser/profiles/' + PROFILE_SLUG + '/schleim-os-backup.json';
   const STORAGE_KEY = 'ssos-schleim-account-session-v1:' + PROFILE_ID;
   const LEGACY_STORAGE_KEY = 'ssos-schleim-account-session-v1';
   const API_VERSION = '2022-11-28';
