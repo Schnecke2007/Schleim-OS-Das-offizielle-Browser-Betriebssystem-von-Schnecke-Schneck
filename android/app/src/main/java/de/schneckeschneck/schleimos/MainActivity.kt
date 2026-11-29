@@ -100,6 +100,7 @@ class MainActivity : Activity() {
     private lateinit var cloudSync: BrowserCloudSync
     private lateinit var profileRegistry: BrowserProfileRegistry
     private var activeProfileId: String = BrowserProfileRegistry.DEFAULT_ID
+    private var activeProfileName: String = "Standard"
     private val guestContextId: String = "guest-" + UUID.randomUUID().toString()
     private lateinit var guestBanner: TextView
     private lateinit var deviceCodeBanner: LinearLayout
@@ -168,7 +169,7 @@ class MainActivity : Activity() {
         profileRegistry = BrowserProfileRegistry(this)
         profileRegistry.ensureDefault()
         secureProfileStore = SecureProfileStore(this, BrowserProfileRegistry.DEFAULT_ID)
-        cloudSync = BrowserCloudSync(secureProfileStore, activeProfileId)
+        cloudSync = BrowserCloudSync(secureProfileStore, activeProfileId, activeProfileName)
         window.statusBarColor = pageBackground
         window.navigationBarColor = pageBackground
         window.decorView.systemUiVisibility = 0
@@ -258,9 +259,10 @@ class MainActivity : Activity() {
     private fun startWithProfile(profileId: String, openAccount: Boolean = false) {
         openAccountAfterStartup = openAccount
         activeProfileId = profileId
+        activeProfileName = profileRegistry.profiles().firstOrNull { it.id == profileId }?.name ?: "Standard"
         desktopMode = profilePreferences().getBoolean(KEY_DESKTOP_MODE, false)
         secureProfileStore = SecureProfileStore(this, activeProfileId)
-        cloudSync = BrowserCloudSync(secureProfileStore, activeProfileId)
+        cloudSync = BrowserCloudSync(secureProfileStore, activeProfileId, activeProfileName)
         startBrowserRuntime()
     }
 
@@ -270,7 +272,7 @@ class MainActivity : Activity() {
             try {
                 if (!isGuestMode) {
                     secureProfileStore = SecureProfileStore(this, activeProfileId)
-                    cloudSync = BrowserCloudSync(secureProfileStore, activeProfileId)
+                    cloudSync = BrowserCloudSync(secureProfileStore, activeProfileId, activeProfileName)
                 }
                 val runtimeSettings = GeckoRuntimeSettings.Builder()
                     .trustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_ONLY)
