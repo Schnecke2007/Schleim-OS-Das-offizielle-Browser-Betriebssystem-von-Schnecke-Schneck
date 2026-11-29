@@ -670,6 +670,16 @@ class MainActivity : Activity() {
                 is Map<*, *> -> JSONObject(message.entries.associate { it.key.toString() to it.value })
                 else -> JSONObject()
             }
+            if (payload.optString("action") == "profile.current") {
+                val profile = profileRegistry.profiles().firstOrNull { it.id == activeProfileId }
+                return GeckoResult.fromValue(
+                    JSONObject()
+                        .put("ok", true)
+                        .put("profileId", if (isGuestMode) guestContextId else activeProfileId)
+                        .put("profileName", if (isGuestMode) "Gast" else (profile?.name ?: "Standard"))
+                        .put("guest", isGuestMode)
+                )
+            }
             if (isGuestMode) {
                 return GeckoResult.fromValue(JSONObject().put("ok", false).put("error", "Native Speicherung und Cloud-Funktionen sind im Gastmodus deaktiviert."))
             }
