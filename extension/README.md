@@ -25,7 +25,7 @@ Profile trennen lokale Einstellungen und Erweiterungs-Kontositzungen. Android ve
 
 ## Windows-Desktop-Ausgabe
 
-Die Windows-Version befindet sich unter [windows-browser](../windows-browser/README.md). Sie lädt dieselbe Extension aus dem gemeinsamen Repository und erzeugt Installer- und portable EXE-Pakete. Electron unterstützt nur einen Teil der Chrome-Extensions-APIs; Funktionen mit nicht unterstützten APIs müssen auf Windows gesondert getestet und gegebenenfalls angepasst werden.
+Die Windows-Version befindet sich unter [windows-browser](../windows-browser/README.md). Sie lädt dieselbe Extension aus dem gemeinsamen Repository und bietet Profile, Tabs und Browsernavigation. Der Build erzeugt Installer- und portable EXE-Pakete. Electron unterstützt nur einen Teil der Chrome-Extensions-APIs; Funktionen mit nicht unterstützten APIs müssen auf Windows gesondert getestet und gegebenenfalls angepasst werden.
 
 ## Separate Android-App
 
