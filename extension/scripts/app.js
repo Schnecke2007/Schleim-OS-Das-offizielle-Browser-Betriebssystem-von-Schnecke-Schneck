@@ -639,7 +639,7 @@
     let bridgeOrigin='';
     try{if(runtime?.getURL)bridgeOrigin=new URL(runtime.getURL('/')).origin;}catch{}
     const cloudUrl='https://schnecke2007.github.io/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/cloud/'+(bridgeOrigin?'?bridge_origin='+encodeURIComponent(bridgeOrigin):'');
-    return '<div class="app-hero"><p class="eyebrow">PERSÖNLICHE SCHLEIM CLOUD</p><h2>Schleim Cloud</h2><p>Verwalte Dateien und Sicherungen direkt in deinem privaten GitHub-Repository. Anmeldung und Zugriff bleiben beim Schleim-Konto dieser Extension.</p><div class="embed-shell" style="min-height:760px"><iframe src="'+cloudUrl+'" title="Schleim Cloud" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;min-height:760px;border:0;border-radius:16px;background:#251205"></iframe></div><p class="body-copy">Die Cloud nutzt das private Repository <code>schleim-os-cloud</code>. Es wird kein zusätzlicher Cloud-Speicher verwendet.</p></div>';
+    return '<div class="app-hero"><p class="eyebrow">ZENTRALES BENUTZERKONTO</p><h2>Schleim Account</h2><p>Dein zentrales Dashboard für Anmeldung, Profil und Schleim Cloud. Melde dich hier einmal mit GitHub an.</p><section class="ssos-account-dashboard" data-ssos-cloud-account></section><h3 class="content-heading">Schleim Cloud</h3><div class="embed-shell" style="min-height:760px"><iframe src="'+cloudUrl+'" title="Schleim Cloud" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;min-height:760px;border:0;border-radius:16px;background:#251205"></iframe></div><p class="body-copy">Die Cloud nutzt das private Repository <code>schleim-os-cloud</code>. Es wird kein zusätzlicher Cloud-Speicher verwendet.</p></div>';
   }
 
   const RENDERERS={
@@ -849,7 +849,7 @@
     if(actionLink){e.preventDefault();if(actionLink.hash==='#control')openControl();if(actionLink.hash==='#theme')toggleTheme();if(actionLink.hash==='#lock')els.lock.classList.remove('hidden');return;}
   });
   $('#heroStudio').addEventListener('click',()=>openApp('studio'));
-  $('#openProfile').addEventListener('click',()=>openApp('about'));
+  $('#openProfile').addEventListener('click',()=>openApp('cloud'));
   $('#showAllApps').addEventListener('click',openSearch);
   $('#openCloud').addEventListener('click',()=>openApp('projects'));
   $('#schleimVpn')?.addEventListener('click',async()=>{
