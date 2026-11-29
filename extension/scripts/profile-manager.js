@@ -29,14 +29,37 @@
     writeRegistry(profiles);
   }
   if (bootstrap.managed && bootstrap.profileId) {
-    let managed=profiles.find(p=>p.id===bootstrap.profileId);
-    if (!managed) {
-      managed={id:bootstrap.profileId,name:bootstrap.profileName||'Benutzerprofil',createdAt:new Date().toISOString(),data:snapshot()};
-      profiles.push(managed);writeRegistry(profiles);
+    const previousId=localStorage.getItem(ACTIVE_KEY);
+    const wasGuest=sessionStorage.getItem(GUEST_KEY)==='1';
+    if (bootstrap.guest) {
+      if (previousId && !wasGuest && previousId!==bootstrap.profileId) {
+        const previous=profiles.find(p=>p.id===previousId);
+        if (previous) { previous.data=snapshot(); writeRegistry(profiles); }
+      }
+      if (previousId!==bootstrap.profileId || !wasGuest) clearState();
+      localStorage.setItem(ACTIVE_KEY,bootstrap.profileId);
+      sessionStorage.setItem(GUEST_KEY,'1');
+      sessionStorage.setItem(TAB_PROFILE_KEY,'guest');
+    } else {
+      let managed=profiles.find(p=>p.id===bootstrap.profileId);
+      if (!managed) {
+        managed={id:bootstrap.profileId,name:bootstrap.profileName||'Benutzerprofil',createdAt:new Date().toISOString(),data:{}};
+        profiles.push(managed);writeRegistry(profiles);
+      }
+      if (previousId!==bootstrap.profileId || wasGuest) {
+        if (previousId && !wasGuest) {
+          const previous=profiles.find(p=>p.id===previousId);
+          if (previous) { previous.data=snapshot(); writeRegistry(profiles); }
+        }
+        clearState();
+        for (const [key,value] of Object.entries(managed.data||{})) {
+          if (key.startsWith('ssos-') && !isManagerKey(key)) localStorage.setItem(key,String(value));
+        }
+      }
+      localStorage.setItem(ACTIVE_KEY,bootstrap.profileId);
+      sessionStorage.removeItem(GUEST_KEY);
+      sessionStorage.setItem(TAB_PROFILE_KEY,bootstrap.profileId);
     }
-    localStorage.setItem(ACTIVE_KEY,bootstrap.profileId);
-    if (bootstrap.guest) sessionStorage.setItem(GUEST_KEY,'1');
-    else sessionStorage.removeItem(GUEST_KEY);
   }
   const activeId=localStorage.getItem(ACTIVE_KEY);
   if (activeId && sessionStorage.getItem(GUEST_KEY)!=='1') {
