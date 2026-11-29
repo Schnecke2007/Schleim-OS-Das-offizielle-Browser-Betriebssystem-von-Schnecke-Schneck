@@ -13,6 +13,7 @@
   const BACKUP_PATH = 'schleim-os-backup.json';
   const PROFILE_ID = localStorage.getItem('ssos-profile-active-id') || 'default';
   const STORAGE_KEY = 'ssos-schleim-account-session-v1:' + PROFILE_ID;
+  const LEGACY_STORAGE_KEY = 'ssos-schleim-account-session-v1';
   const API_VERSION = '2022-11-28';
 
   const TEXT = {
@@ -127,18 +128,30 @@
     window.dispatchEvent(new Event('ssos-account-state-changed'));
   }
 
-  function storageGet() {
+  async function storageGet() {
+    const keys = PROFILE_ID === 'default' ? [STORAGE_KEY, LEGACY_STORAGE_KEY] : [STORAGE_KEY];
     const browserArea = globalThis.browser?.storage?.local;
-    if (browserArea) return browserArea.get(STORAGE_KEY).then(result => result?.[STORAGE_KEY] || null);
-    return new Promise((resolve, reject) => {
-      const area = globalThis.chrome?.storage?.local;
-      if (!area) return reject(new Error('Erweiterungsspeicher ist in diesem Browser nicht verfügbar.'));
-      area.get(STORAGE_KEY, result => {
-        const error = globalThis.chrome?.runtime?.lastError;
-        if (error) reject(new Error(error.message));
-        else resolve(result?.[STORAGE_KEY] || null);
+    let result;
+    if (browserArea) {
+      result = await browserArea.get(keys);
+    } else {
+      result = await new Promise((resolve, reject) => {
+        const area = globalThis.chrome?.storage?.local;
+        if (!area) return reject(new Error('Erweiterungsspeicher ist in diesem Browser nicht verfügbar.'));
+        area.get(keys, value => {
+          const error = globalThis.chrome?.runtime?.lastError;
+          if (error) reject(new Error(error.message));
+          else resolve(value || {});
+        });
       });
-    });
+    }
+    const value = result?.[STORAGE_KEY] || result?.[LEGACY_STORAGE_KEY] || null;
+    if (!result?.[STORAGE_KEY] && value && PROFILE_ID === 'default') {
+      await storageSet(value);
+      if (browserArea) await browserArea.remove(LEGACY_STORAGE_KEY);
+      else await new Promise(resolve => globalThis.chrome.storage.local.remove(LEGACY_STORAGE_KEY, resolve));
+    }
+    return value;
   }
   function storageSet(value) {
     const browserArea = globalThis.browser?.storage?.local;
@@ -567,7 +580,7 @@
     for(let index=0;index<localStorage.length;index++){
       const key=localStorage.key(index);
       if(!key||!/^ssos-[a-zA-Z0-9_-]{1,64}$/.test(key))continue;
-      if(key===STORAGE_KEY||key.startsWith('ssosGithubCloud'))continue;
+      if(key===STORAGE_KEY||key.startsWith('ssosGithubCloud')||key.startsWith('ssos-profile-'))continue;
       try{preferences[key]=JSON.parse(localStorage.getItem(key));}
       catch{preferences[key]=localStorage.getItem(key);}
     }
@@ -636,12 +649,12 @@
       restoredPreferences['ssos-wallpaper']=backup.design.wallpaper.system??'midnight';
     }
     const entries=Object.entries(restoredPreferences).filter(([key])=>
-      /^ssos-[a-zA-Z0-9_-]{1,64}$/.test(key)&&key!==STORAGE_KEY&&!key.startsWith('ssosGithubCloud')
+      /^ssos-[a-zA-Z0-9_-]{1,64}$/.test(key)&&key!==STORAGE_KEY&&!key.startsWith('ssosGithubCloud')&&!key.startsWith('ssos-profile-')
     );
     if(!entries.length)throw new Error('The cloud backup does not contain Schleim OS settings.');
     for(let index=localStorage.length-1;index>=0;index--){
       const key=localStorage.key(index);
-      if(key?.startsWith('ssos-')&&key!==STORAGE_KEY&&!key.startsWith('ssosGithubCloud'))localStorage.removeItem(key);
+      if(key?.startsWith('ssos-')&&key!==STORAGE_KEY&&!key.startsWith('ssosGithubCloud')&&!key.startsWith('ssos-profile-'))localStorage.removeItem(key);
     }
     for(const [key,value] of entries)localStorage.setItem(key,JSON.stringify(value));
     setStatus(t('restored'));
