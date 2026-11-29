@@ -24,13 +24,10 @@ function writeProfiles(profiles) {
   fs.renameSync(temp, PROFILE_FILE);
 }
 function getProfileSession(id, guest = false) {
-  if (!guest && !/^[a-f0-9-]{36}$/.test(id)) throw new Error('Ungültiges Profil.');
-  const key = guest ? 'guest' : id;
-  if (!profileSessions.has(key)) {
-    const partition = guest ? 'guest:schleim-' + crypto.randomUUID() : 'persist:schleim-profile-' + id;
-    profileSessions.set(key, session.fromPartition(partition));
-  }
-  return profileSessions.get(key);
+  if (guest) return session.fromPartition('guest:schleim-' + crypto.randomUUID());
+  if (!/^[a-f0-9-]{36}$/.test(id)) throw new Error('Ungültiges Profil.');
+  if (!profileSessions.has(id)) profileSessions.set(id, session.fromPartition('persist:schleim-profile-' + id));
+  return profileSessions.get(id);
 }
 function safeExternal(value) {
   try { const u = new URL(value); return ['https:', 'http:'].includes(u.protocol) ? u.href : null; } catch { return null; }
