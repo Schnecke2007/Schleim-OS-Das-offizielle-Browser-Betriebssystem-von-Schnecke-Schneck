@@ -31,8 +31,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: windows-browser/package.json
       - name: Install Windows browser dependencies
         working-directory: windows-browser
         run: npm install --no-audit --no-fund
