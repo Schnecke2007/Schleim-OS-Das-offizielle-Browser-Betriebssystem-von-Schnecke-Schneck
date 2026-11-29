@@ -46,10 +46,10 @@ async function loadExtension(ses) {
   const existing = ses.extensions.getAllExtensions().find(ext => ext.name?.includes('Schleim OS'));
   return existing || ses.extensions.loadExtension(EXTENSION_DIR, { allowFileAccess:false });
 }
-async function openProfile(profile, guest=false) {
+async function openProfile(profile, guest=false, openAccount=false) {
   const ses = getProfileSession(profile.id,guest);
   const ext = await loadExtension(ses);
-  const home = 'chrome-extension://' + ext.id + '/pages/newtab.html?desktopProfile=' + encodeURIComponent(profile.id) + '&desktopName=' + encodeURIComponent(profile.name) + (guest ? '&desktopGuest=1' : '');
+  const home = 'chrome-extension://' + ext.id + '/pages/newtab.html?desktopProfile=' + encodeURIComponent(profile.id) + '&desktopName=' + encodeURIComponent(profile.name) + (guest ? '&desktopGuest=1' : '') + (openAccount ? '&desktopOpenAccount=1' : '');
   const win = new BrowserWindow({
     width:1440,height:920,minWidth:900,minHeight:620,title:'Schleim Browser',backgroundColor:'#251205',autoHideMenuBar:true,
     webPreferences:{preload:path.join(__dirname,'preload.cjs'),session:ses,contextIsolation:true,nodeIntegration:false,sandbox:true}
@@ -129,6 +129,12 @@ ipcMain.handle('profiles:create',(_event,name)=>{
 ipcMain.handle('profiles:open',async(_event,id)=>{
   const profile=readProfiles().find(p=>p.id===id);if(!profile)throw new Error('Profil wurde nicht gefunden.');
   if(pickerWindow&&!pickerWindow.isDestroyed())pickerWindow.close();await openProfile(profile,false);return true;
+});
+ipcMain.handle('profiles:account',async()=>{
+  let profiles=readProfiles();
+  if(!profiles.length){profiles=[{id:crypto.randomUUID(),name:'Schleim-Konto',createdAt:new Date().toISOString()}];writeProfiles(profiles);}
+  if(pickerWindow&&!pickerWindow.isDestroyed())pickerWindow.close();
+  await openProfile(profiles[0],false,true);return true;
 });
 ipcMain.handle('profiles:guest',async()=>{
   if(pickerWindow&&!pickerWindow.isDestroyed())pickerWindow.close();
