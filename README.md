@@ -209,6 +209,12 @@ Du möchtest kurze Sätze und einfache Erklärungen? Hier findest du die [deutsc
 └── README.nl.md
 ```
 
+## 🪟 Schleim Browser für Windows
+
+Die Windows-Desktop-Ausgabe liegt im Ordner [windows-browser](windows-browser/README.md). Sie verwendet die Original-Extension aus diesem Repository und bietet eine Profilauswahl mit getrennten Chromium-Sitzungen. Der Build erzeugt einen Windows-Installer und eine portable EXE für x64 und ARM64.
+
+Die Windows-Pakete werden über den GitHub-Actions-Workflow **Build Schleim Browser for Windows** gebaut. Die Desktop-Ausgabe ist noch in der Integrations- und Testphase; insbesondere Erweiterungsfunktionen, Downloads und Medien-Cloud müssen auf Windows praktisch geprüft werden.
+
 ## 📱 Schleim Browser für Android
 
 Mit **Schleim Browser** gibt es eine eigenständige Android-App. Sie bündelt die originale Schleim-OS-Extension in Mozilla GeckoView und ergänzt sie um Browserleiste, Tabs, Downloads, XPI-Erweiterungsverwaltung und Android-Dateidialoge.
