@@ -165,6 +165,8 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         profileRegistry = BrowserProfileRegistry(this)
         profileRegistry.ensureDefault()
+        secureProfileStore = SecureProfileStore(this, BrowserProfileRegistry.DEFAULT_ID)
+        cloudSync = BrowserCloudSync(secureProfileStore)
         window.statusBarColor = pageBackground
         window.navigationBarColor = pageBackground
         window.decorView.systemUiVisibility = 0
