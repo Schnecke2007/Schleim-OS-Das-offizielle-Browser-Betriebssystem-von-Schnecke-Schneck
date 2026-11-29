@@ -21,10 +21,21 @@
     profile.data=snapshot();writeRegistry(profiles);
   };
   const clearState = () => stateKeys().forEach(key=>localStorage.removeItem(key));
+  const bootstrap=window.SSOS_PROFILE_BOOTSTRAP||{};
   let profiles=readRegistry();
   if (!profiles.length) {
     profiles=[{id:'default',name:'Standard',createdAt:new Date().toISOString(),data:snapshot()}];
     writeRegistry(profiles);
+  }
+  if (bootstrap.managed && bootstrap.profileId) {
+    let managed=profiles.find(p=>p.id===bootstrap.profileId);
+    if (!managed) {
+      managed={id:bootstrap.profileId,name:bootstrap.profileName||'Benutzerprofil',createdAt:new Date().toISOString(),data:snapshot()};
+      profiles.push(managed);writeRegistry(profiles);
+    }
+    localStorage.setItem(ACTIVE_KEY,bootstrap.profileId);
+    if (bootstrap.guest) sessionStorage.setItem(GUEST_KEY,'1');
+    else sessionStorage.removeItem(GUEST_KEY);
   }
   const activeId=localStorage.getItem(ACTIVE_KEY);
   if (activeId && sessionStorage.getItem(GUEST_KEY)!=='1') {
@@ -59,6 +70,7 @@
   trigger.id='ssos-profile-trigger';trigger.type='button';trigger.textContent='Profil';
   trigger.addEventListener('click',()=>showPicker());
   document.body.appendChild(trigger);
+  if (bootstrap.managed) trigger.hidden=true;
   function showPicker(){
     profiles=readRegistry();list.replaceChildren();
     profiles.forEach(profile=>{
