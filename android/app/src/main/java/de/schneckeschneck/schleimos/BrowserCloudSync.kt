@@ -11,9 +11,21 @@ import java.nio.charset.StandardCharsets
  * Native counterpart of the Schleim OS account flow used by extension/scripts/schleim-account.js.
  * It uses the public GitHub App Device Flow; it never asks for or stores a GitHub account password.
  */
-class BrowserCloudSync(private val secureStore: SecureProfileStore, private val profileId: String = BrowserProfileRegistry.DEFAULT_ID) {
-    private val backupPath = if (profileId == BrowserProfileRegistry.DEFAULT_ID) BACKUP_PATH else "schleim-browser/profiles/$profileId/profile-v1.enc"
-    private val vpnServerDirectory = if (profileId == BrowserProfileRegistry.DEFAULT_ID) VPN_SERVER_DIRECTORY else "schleim-browser/profiles/$profileId/VPN/Server"
+class BrowserCloudSync(
+    private val secureStore: SecureProfileStore,
+    private val profileId: String = BrowserProfileRegistry.DEFAULT_ID,
+    profileName: String = if (profileId == BrowserProfileRegistry.DEFAULT_ID) "Standard" else profileId
+) {
+    private val profileSlug = java.text.Normalizer.normalize(profileName, java.text.Normalizer.Form.NFKD)
+        .replace(Regex("\\p{Mn}+"), "")
+        .lowercase(java.util.Locale.ROOT)
+        .replace(Regex("[^a-z0-9]+"), "-")
+        .trim('-')
+        .take(40)
+        .ifBlank { "profile" }
+    private val backupPath = if (profileName.equals("Standard", ignoreCase = true)) BACKUP_PATH else "schleim-browser/profiles/$profileSlug/schleim-os-backup.enc.json"
+    private val profileBackupPath = if (profileName.equals("Standard", ignoreCase = true)) BACKUP_PATH else "schleim-browser/profiles/$profileSlug/profile-v1.enc"
+    private val vpnServerDirectory = if (profileName.equals("Standard", ignoreCase = true)) VPN_SERVER_DIRECTORY else "schleim-browser/profiles/$profileSlug/VPN/Server"
     data class DeviceCode(
         val deviceCode: String,
         val userCode: String,
@@ -164,7 +176,7 @@ class BrowserCloudSync(private val secureStore: SecureProfileStore, private val 
         val session = requireSession()
         verifyPrivateRepository(session)
         val repository = session.optString("repository")
-        val path = "/repos/$repository/contents/$backupPath"
+        val path = "/repos/$repository/contents/$profileBackupPath"
         val existing = try {
             githubApi(session, "$path?ref=" + encode(session.optString("defaultBranch")))
         } catch (error: Exception) {
@@ -186,7 +198,7 @@ class BrowserCloudSync(private val secureStore: SecureProfileStore, private val 
         val session = requireSession()
         verifyPrivateRepository(session)
         val repository = session.optString("repository")
-        val path = "/repos/$repository/contents/$BACKUP_PATH?ref=" + encode(session.optString("defaultBranch"))
+        val path = "/repos/$repository/contents/$profileBackupPath?ref=" + encode(session.optString("defaultBranch"))
         val connection = (URL(API_BASE + path).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
             readTimeout = 60_000
@@ -237,7 +249,7 @@ class BrowserCloudSync(private val secureStore: SecureProfileStore, private val 
             "VPN-Profile müssen vor dem Upload mit dem Schleim-Cloud-Passwort verschlüsselt werden."
         }
         val repository = session.optString("repository")
-        val path = "/repos/$repository/contents/$VPN_SERVER_DIRECTORY/" + vpnProfileFileName(profileName)
+        val path = "/repos/$repository/contents/$vpnServerDirectory/" + vpnProfileFileName(profileName)
         val existing = runCatching {
             githubApi(session, "$path?ref=" + encode(session.optString("defaultBranch")))
         }.getOrNull()
@@ -254,7 +266,7 @@ class BrowserCloudSync(private val secureStore: SecureProfileStore, private val 
         val session = requireSession()
         verifyPrivateRepository(session)
         val repository = session.optString("repository")
-        val path = "/repos/$repository/contents/$VPN_SERVER_DIRECTORY/" +
+        val path = "/repos/$repository/contents/$vpnServerDirectory/" +
             vpnProfileFileName(profileName) + "?ref=" + encode(session.optString("defaultBranch"))
         val item = githubApi(session, path)
         val encoded = item.optString("content")
