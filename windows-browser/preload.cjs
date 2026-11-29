@@ -1,0 +1,9 @@
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('schleimDesktop',Object.freeze({
+  listProfiles:()=>ipcRenderer.invoke('profiles:list'),
+  createProfile:name=>ipcRenderer.invoke('profiles:create',name),
+  openProfile:id=>ipcRenderer.invoke('profiles:open',id),
+  startGuest:()=>ipcRenderer.invoke('profiles:guest'),
+  onProfileActive:callback=>ipcRenderer.on('profile:active',(_event,profile)=>callback(profile)),
+  onBrowserError:callback=>ipcRenderer.on('browser:error',(_event,message)=>callback(message))
+}));
