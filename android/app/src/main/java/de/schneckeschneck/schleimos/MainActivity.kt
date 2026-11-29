@@ -98,6 +98,8 @@ class MainActivity : Activity() {
     private lateinit var runtime: GeckoRuntime
     private lateinit var secureProfileStore: SecureProfileStore
     private lateinit var cloudSync: BrowserCloudSync
+    private lateinit var profileRegistry: BrowserProfileRegistry
+    private var activeProfileId: String = BrowserProfileRegistry.DEFAULT_ID
     private lateinit var guestBanner: TextView
     private lateinit var deviceCodeBanner: LinearLayout
 
@@ -161,9 +163,8 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        desktopMode = getSharedPreferences(PREFERENCES, MODE_PRIVATE).getBoolean(KEY_DESKTOP_MODE, false)
-        secureProfileStore = SecureProfileStore(this)
-        cloudSync = BrowserCloudSync(secureProfileStore)
+        profileRegistry = BrowserProfileRegistry(this)
+        profileRegistry.ensureDefault()
         window.statusBarColor = pageBackground
         window.navigationBarColor = pageBackground
         window.decorView.systemUiVisibility = 0
@@ -172,11 +173,62 @@ class MainActivity : Activity() {
         requestNotificationPermissionIfNeeded()
         checkForAppUpdates()
 
-        // Let Android draw the browser shell before GeckoView performs its
-        // comparatively expensive native runtime initialization.
+        showProfilePicker()
+    }
+
+    private fun profilePreferences() = getSharedPreferences(
+        if (activeProfileId == BrowserProfileRegistry.DEFAULT_ID) PREFERENCES else "${PREFERENCES}_$activeProfileId",
+        MODE_PRIVATE
+    )
+
+    private fun showProfilePicker() {
+        val profiles = profileRegistry.ensureDefault()
+        val labels = profiles.map { it.name }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("Schleim Browser – Profil auswählen")
+            .setMessage("Wähle dein Benutzerprofil. Du kannst auch ein neues Profil erstellen oder als Gast weitersurfen.")
+            .setItems(labels) { _, index -> startWithProfile(profiles[index].id) }
+            .setNeutralButton("Neues Profil") { _, _ ->
+                val input = EditText(this).apply {
+                    hint = "Profilname"
+                    setSingleLine(true)
+                    filters = arrayOf(android.text.InputFilter.LengthFilter(40))
+                }
+                AlertDialog.Builder(this)
+                    .setTitle("Neues Benutzerprofil")
+                    .setView(input)
+                    .setNegativeButton("Abbrechen", null)
+                    .setPositiveButton("Erstellen") { _, _ ->
+                        runCatching { profileRegistry.create(input.text.toString()) }
+                            .onSuccess { startWithProfile(it.id) }
+                            .onFailure { showToast(it.message ?: "Profil konnte nicht erstellt werden.") }
+                    }
+                    .show()
+            }
+            .setNegativeButton("Als Gast") { _, _ ->
+                isGuestMode = true
+                startBrowserRuntime()
+            }
+            .setCancelable(false)
+            .show()
+    }
+
+    private fun startWithProfile(profileId: String) {
+        activeProfileId = profileId
+        desktopMode = profilePreferences().getBoolean(KEY_DESKTOP_MODE, false)
+        secureProfileStore = SecureProfileStore(this, activeProfileId)
+        cloudSync = BrowserCloudSync(secureProfileStore)
+        startBrowserRuntime()
+    }
+
+    private fun startBrowserRuntime() {
         geckoView.post {
             if (isFinishing || isDestroyed) return@post
             try {
+                if (!isGuestMode) {
+                    secureProfileStore = SecureProfileStore(this, activeProfileId)
+                    cloudSync = BrowserCloudSync(secureProfileStore)
+                }
                 val runtimeSettings = GeckoRuntimeSettings.Builder()
                     .trustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_ONLY)
                     .trustedRecursiveResolverUri(PRIMARY_DNS_URL)
@@ -419,7 +471,7 @@ class MainActivity : Activity() {
                 restoreOpenTabs(initialUrl)
                 rootFrame.postDelayed({
                     if (!isFinishing && !isDestroyed && !isGuestMode &&
-                        !getSharedPreferences(PREFERENCES, MODE_PRIVATE).getBoolean(KEY_ONBOARDING_DONE, false)
+                        !profilePreferences().getBoolean(KEY_ONBOARDING_DONE, false)
                     ) showOnboarding()
                 }, 500)
             }, { error ->
