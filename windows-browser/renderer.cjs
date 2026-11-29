@@ -18,6 +18,22 @@ if($('#profiles')){
   renderProfiles().catch(e=>report(e.message));
 }else{
   document.querySelectorAll('[data-command]').forEach(button=>button.addEventListener('click',()=>api.sendBrowserCommand({type:button.dataset.command})));
+  const tabsNode=$('#tabs');
+  tabsNode.addEventListener('click',event=>{
+    const close=event.target.closest('[data-close-tab]');if(close){event.stopPropagation();api.sendBrowserCommand({type:'close-tab',id:close.dataset.closeTab});return;}
+    const tab=event.target.closest('[data-tab-id]');if(tab)api.sendBrowserCommand({type:'switch-tab',id:tab.dataset.tabId});
+  });
+  const addTab=document.createElement('button');addTab.className='tab-new';addTab.type='button';addTab.textContent='+';addTab.title='Neuer Tab';addTab.addEventListener('click',()=>api.sendBrowserCommand({type:'new-tab'}));tabsNode.appendChild(addTab);
+  api.onTabsChanged(tabs=>{
+    tabsNode.querySelectorAll('.tab').forEach(node=>node.remove());
+    const active=tabs.find(tab=>tab.active);if(active&&active.url)$('#address').value=active.url;
+    tabs.forEach(tab=>{
+      const button=document.createElement('button');button.type='button';button.className='tab'+(tab.active?' active':'');button.dataset.tabId=tab.id;
+      const title=document.createElement('span');title.textContent=tab.title||'Neuer Tab';
+      const close=document.createElement('button');close.type='button';close.dataset.closeTab=tab.id;close.textContent='×';close.setAttribute('aria-label','Tab schließen');
+      button.append(title,close);tabsNode.insertBefore(button,addTab);
+    });
+  });
   $('#go').addEventListener('click',()=>api.sendBrowserCommand({type:'navigate',value:$('#address').value}));
   $('#address').addEventListener('keydown',event=>{if(event.key==='Enter')$('#go').click();});
   api.onProfileActive(profile=>{$('#profile').textContent=profile.guest?'Gast':profile.name;});
