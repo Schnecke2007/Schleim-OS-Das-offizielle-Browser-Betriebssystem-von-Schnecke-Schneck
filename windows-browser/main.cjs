@@ -49,7 +49,7 @@ async function loadExtension(ses) {
 async function openProfile(profile, guest=false) {
   const ses = getProfileSession(profile.id,guest);
   const ext = await loadExtension(ses);
-  const home = 'chrome-extension://' + ext.id + '/pages/newtab.html';
+  const home = 'chrome-extension://' + ext.id + '/pages/newtab.html?desktopProfile=' + encodeURIComponent(profile.id) + '&desktopName=' + encodeURIComponent(profile.name) + (guest ? '&desktopGuest=1' : '');
   const win = new BrowserWindow({
     width:1440,height:920,minWidth:900,minHeight:620,title:'Schleim Browser',backgroundColor:'#251205',autoHideMenuBar:true,
     webPreferences:{preload:path.join(__dirname,'preload.cjs'),session:ses,contextIsolation:true,nodeIntegration:false,sandbox:true}
