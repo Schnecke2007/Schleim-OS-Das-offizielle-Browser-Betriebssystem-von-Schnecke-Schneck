@@ -919,9 +919,10 @@
         case 'state':
           result={state:account.getState(),account:account.getAccount()};
           break;
-        case 'open-settings':
-          openApp('settings');
+        case 'open-account':
+          openApp('cloud');
           account.mount();
+          document.querySelector('[data-ssos-cloud-account]')?.scrollIntoView({behavior:'smooth',block:'center'});
           result={opened:true};
           break;
         case 'open-media':
