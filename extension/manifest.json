@@ -17,8 +17,7 @@
     "https://geocoding-api.open-meteo.com/*",
     "https://raw.githubusercontent.com/*",
     "https://api.github.com/*",
-    "https://github.com/*",
-    "https://*.supabase.co/*"
+    "https://github.com/*"
   ],
   "optional_host_permissions": [
     "https://*/*",
