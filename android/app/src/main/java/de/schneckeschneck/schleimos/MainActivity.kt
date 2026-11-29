@@ -190,7 +190,11 @@ class MainActivity : Activity() {
     }
 
     private fun profilePreferences() = getSharedPreferences(
-        if (activeProfileId == BrowserProfileRegistry.DEFAULT_ID) PREFERENCES else "${PREFERENCES}_$activeProfileId",
+        when {
+            isGuestMode -> "${PREFERENCES}_guest_$guestContextId"
+            activeProfileId == BrowserProfileRegistry.DEFAULT_ID -> PREFERENCES
+            else -> "${PREFERENCES}_$activeProfileId"
+        },
         MODE_PRIVATE
     )
 
@@ -4558,7 +4562,11 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
-        if (!isGuestMode) saveOpenTabs()
+        if (isGuestMode) {
+            runCatching { profilePreferences().edit().clear().commit() }
+        } else {
+            saveOpenTabs()
+        }
         pendingFileResult?.complete(pendingFilePrompt?.dismiss())
         pendingFileResult = null
         pendingFilePrompt = null
