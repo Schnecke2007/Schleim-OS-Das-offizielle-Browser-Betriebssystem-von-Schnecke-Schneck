@@ -100,6 +100,7 @@ class MainActivity : Activity() {
     private lateinit var cloudSync: BrowserCloudSync
     private lateinit var profileRegistry: BrowserProfileRegistry
     private var activeProfileId: String = BrowserProfileRegistry.DEFAULT_ID
+    private val guestContextId: String = "guest-" + UUID.randomUUID().toString()
     private lateinit var guestBanner: TextView
     private lateinit var deviceCodeBanner: LinearLayout
 
@@ -848,6 +849,7 @@ class MainActivity : Activity() {
 
     private fun sessionSettings(): GeckoSessionSettings =
         GeckoSessionSettings.Builder()
+            .contextId(if (isGuestMode) guestContextId else activeProfileId)
             .usePrivateMode(isGuestMode)
             .userAgentMode(
                 if (desktopMode) GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
