@@ -28,8 +28,8 @@ if($('#profiles')){
     tabsNode.querySelectorAll('.tab').forEach(node=>node.remove());
     const active=tabs.find(tab=>tab.active);if(active&&active.url)$('#address').value=active.url;
     tabs.forEach(tab=>{
-      const button=document.createElement('button');button.type='button';button.className='tab'+(tab.active?' active':'');button.dataset.tabId=tab.id;
-      const title=document.createElement('span');title.textContent=tab.title||'Neuer Tab';
+      const button=document.createElement('div');button.className='tab'+(tab.active?' active':'');button.dataset.tabId=tab.id;
+      const title=document.createElement('button');title.type='button';title.className='tab-select';title.textContent=tab.title||'Neuer Tab';title.dataset.tabId=tab.id;
       const close=document.createElement('button');close.type='button';close.dataset.closeTab=tab.id;close.textContent='×';close.setAttribute('aria-label','Tab schließen');
       button.append(title,close);tabsNode.insertBefore(button,addTab);
     });
