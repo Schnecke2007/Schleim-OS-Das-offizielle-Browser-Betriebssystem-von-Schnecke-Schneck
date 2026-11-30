@@ -69,7 +69,7 @@ Schleim OS bevat een privébibliotheek voor foto’s en video’s, een camera me
 
 - [Windows-broncode en ontwikkelbranch](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/tree/feature/unified-profiles-windows-browser)
 - [Windows-documentatie (Nederlands)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/feature/unified-profiles-windows-browser/docs/Niederländisch/WINDOWS-BROWSER.md)
-- [Actuele Windows-CI-run](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46441638254)
+- [Actuele Windows-CI-run](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml)
 
 ## 📦 Releases en downloads
 
