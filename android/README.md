@@ -4,7 +4,7 @@ Schleim Browser ist die eigenständige Android-App des Schleim-OS-Projekts. Sie 
 
 ## Windows-Desktop-Ausgabe
 
-Die Windows-App verwendet dieselbe Schleim-OS-Extension und ergänzt sie um eine desktopoptimierte Browseroberfläche. Der Windows-CI-Build vom 30.11.2026 war für x64 und ARM64 erfolgreich; Installer und portable EXE wurden erzeugt. [Windows-Artefakte herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46421459220). Die Windows-Version hat eigene native Implementierungen; Android-Keystore, Android-Passwortmanager und Android WireGuard/VpnService sind nicht automatisch auf Windows verfügbar. Details: [Windows-Browser-Dokumentation](../docs/Deutsch/WINDOWS-BROWSER.md).
+Die Windows-App verwendet dieselbe Schleim-OS-Extension und ergänzt sie um eine desktopoptimierte Browseroberfläche. Windows 0.1.2 enthält einen profilgetrennten Windows-sicher verschlüsselten Passwortmanager und eine verschlüsselte WireGuard-Profilverwaltung für den installierten WireGuard-Windows-Dienst. Der Schleim-Konto-Shortcut öffnet die gemeinsame Extension-Kontoseite. Die Android-Gerätesperre, GeckoView-Autofill und der appgebundene Android-VPN-Tunnel sind keine 1:1-Windows-Entsprechungen. Die aktuellen CI-Artefakte findest du im [Windows-Workflow](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml). Details: [Windows-Browser-Dokumentation](../docs/Deutsch/WINDOWS-BROWSER.md).
 
 ## Technische Architektur
 
