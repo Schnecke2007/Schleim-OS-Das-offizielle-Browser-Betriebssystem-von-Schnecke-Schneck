@@ -63,3 +63,7 @@ De APK bevat ARMv7 (armeabi-v7a), ARM64 (arm64-v8a) en x86_64. 32-bit x86 wordt 
 Onder **Schleim VPN** in het browsermenu kun je WireGuard in- en uitschakelen, wisselen tussen geïmporteerde profielen en persoonlijke .conf-bestanden importeren. Het venster toont actuele download- en uploadsnelheden in Mbit/s en de cumulatieve ontvangen en verzonden MB van de actieve verbinding.
 
 Profielen worden niet op GitHub gepubliceerd en niet in de APK opgenomen. Bij het importeren verwijdert de app commentaarregels en de oorspronkelijke bestandsnaam, geeft het profiel een neutrale lokale naam en versleutelt de volledige configuratie met Android Keystore (AES-GCM). Sleutels en tunneladressen die nodig zijn voor een werkende verbinding blijven behouden. De tunnel is beperkt tot Schleim Browser. De VPN-provider kan de cryptografische sleutel nog steeds aan je account koppelen; het hernoemen van het bestand verwijdert die koppeling aan de kant van de provider niet.
+
+## Windows-desktopversie
+
+De gedeelde Schleim Browser voor Windows wordt beschreven in de [Windows Browser-handleiding](../docs/Niederländisch/WINDOWS-BROWSER.md). Windows Browser 0.1.2 CI is geslaagd voor x64 en ARM64: [build 46424293958](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46424293958). Windows gebruikt dezelfde Schleim OS-extension, maar Android-native Keystore-, wachtwoordmanager- en WireGuard/VpnService-functies zijn nog niet volledig naar Windows overgezet.
