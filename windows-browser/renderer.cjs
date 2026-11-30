@@ -273,13 +273,15 @@ if ($('#profiles')) {
         subtitle.textContent = 'WireGuard-Tunnel · verschlüsselt gespeichert';
         details.append(title, subtitle);
         const connect = createActionButton('Verbinden', async () => {
-          try { await api.connectVpnProfile(entry.id); toast('WireGuard-Verbindung angefordert.'); }
+          try { await api.connectVpnProfile(entry.id); renderPanelContent('vpn', await api.listVpnProfiles()); toast('WireGuard-Verbindung angefordert.'); }
           catch (error) { report(error.message); }
         }, 'small-button');
         const disconnect = createActionButton('Trennen', async () => {
-          try { await api.disconnectVpnProfile(entry.id); toast('WireGuard-Tunnel beendet.'); }
+          try { await api.disconnectVpnProfile(entry.id); renderPanelContent('vpn', await api.listVpnProfiles()); toast('WireGuard-Tunnel beendet.'); }
           catch (error) { report(error.message); }
         }, 'small-button');
+        connect.hidden = entry.connected === true;
+        disconnect.hidden = entry.connected !== true;
         const remove = createActionButton('Entfernen', async () => {
           try {
             await api.removeVpnProfile(entry.id);
