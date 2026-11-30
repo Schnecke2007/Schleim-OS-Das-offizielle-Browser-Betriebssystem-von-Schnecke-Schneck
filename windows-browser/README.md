@@ -78,3 +78,9 @@ Vor einer öffentlichen Veröffentlichung müssen Installer und portable EXE auf
 - [Nederlands – Windows Browser](../docs/Niederländisch/WINDOWS-BROWSER.md)
 - [Android-App](../docs/Deutsch/ANDROID-BROWSER.md)
 - [Hauptdokumentation](../README.md)
+
+## Release notes
+
+- [Windows Browser 0.1.2 – Deutsch](../docs/Deutsch/RELEASE-NOTES-WINDOWS-0.1.2.md)
+- [Windows Browser 0.1.2 – English](../docs/Englisch/RELEASE-NOTES-WINDOWS-0.1.2.md)
+- [Windows Browser 0.1.2 – Nederlands](../docs/Niederländisch/RELEASE-NOTES-WINDOWS-0.1.2.md)
