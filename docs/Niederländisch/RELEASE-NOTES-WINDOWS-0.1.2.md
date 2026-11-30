@@ -6,7 +6,7 @@
 
 ## Windows-pakketten
 
-De laatst afgeronde CI-build #103 heeft beide architectuurjobs succesvol afgerond. Een nieuwere run, build #114, wordt momenteel uitgevoerd: [bekijk de actuele run](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46441638254). De resultaten zijn nog niet beschikbaar.
+De laatst afgeronde CI-build #103 heeft beide architectuurjobs succesvol afgerond. Nieuwere builds staan in de [Windows-CI-workflow](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml); controleer daar de status van de actuele run.
 
 - Windows x64 – installer en portable EXE
 - Windows ARM64 – installer en portable EXE
