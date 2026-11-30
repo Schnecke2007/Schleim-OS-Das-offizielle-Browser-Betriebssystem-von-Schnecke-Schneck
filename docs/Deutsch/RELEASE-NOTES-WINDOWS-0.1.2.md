@@ -28,3 +28,12 @@ Windows verwendet Electron/Chromium, Android verwendet GeckoView. Die Android-sp
 ## Download
 
 Öffne den [Build 46424293958](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46424293958) und lade unter **Artifacts** das ZIP für deine Architektur herunter. Jedes ZIP enthält Installer und portable EXE.
+
+## Windows-Funktionen im aktuellen Branch
+
+- Profilgetrennter Passwortmanager mit Windows `safeStorage`/DPAPI: manuelles Speichern, Anzeigen, Kopieren und Löschen.
+- Verschlüsselte WireGuard-Profilverwaltung mit Import einer lokalen `.conf`-Datei.
+- Verbindung/Trennung über den installierten WireGuard-Windows-Dienst; Administratorrechte können erforderlich sein.
+- Gemeinsamer Schleim-Konto-Shortcut öffnet die originale Extension-Kontoseite.
+
+Diese neuen Module sind im aktuellen Branch ergänzt und werden durch den nachfolgenden CI-Lauf geprüft. Das Windows-VPN ist systemweit entsprechend `AllowedIPs`, nicht auf die Browser-App begrenzt. Passwort-Autofill und Android-Gerätesperre sind nicht enthalten.
