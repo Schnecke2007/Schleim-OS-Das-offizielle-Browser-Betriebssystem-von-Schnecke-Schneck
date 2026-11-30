@@ -52,7 +52,9 @@ Schleim OS settings are saved and restored explicitly in Schleim Account. This i
 
 Both apps use the same Schleim OS extension, but not the same browser engine: Android uses Mozilla GeckoView, while Windows uses Electron with Chromium. Not every browser feature is identical.
 
-- The Android app includes Android Keystore storage, the Android password manager and Android WireGuard/VpnService integration. These Android-specific modules have not yet been ported to this Windows edition.
+- **Password manager:** Windows stores credentials per profile using Electron `safeStorage` (Windows DPAPI). Entries can be manually saved, revealed, copied and deleted. Android device-lock integration and GeckoView autofill/automatic save are not included.
+- **WireGuard VPN:** Imported `.conf` profiles are encrypted with Windows secure storage. [WireGuard for Windows](https://www.wireguard.com/install/) must be installed. The tunnel service may require administrator rights. Unlike Android `VpnService`, the Windows tunnel is system-wide and routes according to `AllowedIPs`; it is not browser-app-scoped.
+- **Schleim account:** The browser toolbar opens the shared Schleim OS extension account page. Android also has native account sync in Settings; sign-in and local token storage remain platform-specific.
 - The Windows browser uses Windows file dialogs, Windows printing and a desktop-oriented tab and tools bar.
 - Electron does not implement every Chrome extension API. Some extension capabilities – especially native messaging, offscreen documents and background media features – may behave differently.
 
