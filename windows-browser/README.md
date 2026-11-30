@@ -58,7 +58,7 @@ Der Output liegt in `windows-browser/dist/`.
 
 ## CI-Builds
 
-Der GitHub-Actions-Workflow [Build Schleim Browser for Windows](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml) prüft JavaScript-Syntax und Windows-Browser-Unit-Tests und baut Installer sowie portable EXE für Windows x64 und ARM64. **Build 0.1.2 erfolgreich (30.11.2026): x64 und ARM64.** Beide Jobs bestanden Syntaxprüfung, Unit-Tests, Paketierung und EXE-Prüfung. [Windows-CI-Workflow und aktuelle Artefakte öffnen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml). Beide ZIP-Artefakte enthalten Installer und portable EXE; verfügbar bis 30.12.2026. Dies ist ein CI-Artefakt, noch kein dauerhaftes Release.
+Der GitHub-Actions-Workflow [Build Schleim Browser for Windows](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46436915151) prüft JavaScript-Syntax und Windows-Browser-Unit-Tests und baut Installer sowie portable EXE für Windows x64 und ARM64. **Build 0.1.2 erfolgreich (30.11.2026): x64 und ARM64.** Beide Jobs bestanden Syntaxprüfung, Unit-Tests, Paketierung und EXE-Prüfung. [Windows-CI-Workflow und aktuelle Artefakte öffnen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46436915151). Beide ZIP-Artefakte enthalten Installer und portable EXE; verfügbar bis 30.12.2026. Dies ist ein CI-Artefakt, noch kein dauerhaftes Release.
 
 Die CI baut beide Paketarten für:
 
