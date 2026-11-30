@@ -32,11 +32,11 @@ Schleim OS is beschikbaar in drie varianten: de browserextensie voor compatibele
 
 Schleim Browser 0.1.2 is de installeerbare Windows-desktopversie van Schleim OS. De app ondersteunt x64 en ARM64, gebruikt Electron/Chromium en laadt de gedeelde Schleim OS-extensie.
 
-- [Windows x64-installer downloaden](${repoUrl}/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe)
-- [Windows ARM64-installer downloaden](${repoUrl}/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
+- [Windows x64-installer downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe)
+- [Windows ARM64-installer downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
 - [Windows-handleiding](docs/Niederländisch/WINDOWS-BROWSER.md) · [Windows-broncode](Windows/) · [Template voor eigen Windows-browsers](Windows%20Template/)
 
-De geslaagde [Windows-build #133](${repoUrl}/actions/runs/46446585501) heeft beide installers gebouwd en gecontroleerd. De permanente downloads worden automatisch aan de actuele GitHub-release toegevoegd nadat PR #21 is samengevoegd.
+De geslaagde [Windows-build #133](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46446585501) heeft beide installers gebouwd en gecontroleerd. De permanente downloads worden automatisch aan de actuele GitHub-release toegevoegd nadat PR #21 is samengevoegd.
 
 
 ## 🪟 Schleim Browser voor Windows
@@ -91,8 +91,8 @@ Op de [GitHub-Releases-pagina](https://github.com/Schnecke2007/Schleim-OS-Das-of
 - [**Schleim Browser voor Android downloaden (APK)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha33.apk) – de zelfstandige Android-browser.
 - [**Android Studio-projecttemplate downloaden (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip) – het ZIP-bestand bevat de projectmap **Android-App Template**.
 - [**Android-updatemanifest (JSON)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-update.json) – metadata voor de updatecontrole van de Android-app.
-- [**Windows x64-installer (EXE)**](${repoUrl}/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe) – installeerbare Windows x64-versie.
-- [**Windows ARM64-installer (EXE)**](${repoUrl}/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe) – installeerbare Windows ARM64-versie.
+- [**Windows x64-installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe) – installeerbare Windows x64-versie.
+- [**Windows ARM64-installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe) – installeerbare Windows ARM64-versie.
 - [**SHA-256-controlesommen (TXT)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-SHA256SUMS.txt) – controlesommen om de integriteit van releasebestanden te controleren.
 
 Elke release beschrijft nieuwe functies, verbeteringen, bekende beperkingen en waar van toepassing foutoplossingen. Bekijk de [release-opmerkingen](docs/Niederländisch/RELEASE-NOTES-3.22.1.md) voor de versiegeschiedenis.
