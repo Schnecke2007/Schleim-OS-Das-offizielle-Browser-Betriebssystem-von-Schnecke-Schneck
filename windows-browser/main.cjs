@@ -150,15 +150,25 @@ function installSessionHandlers(profileSession, controller) {
         : null,
       state: item.isPaused() ? 'paused' : 'downloading'
     });
-    sendToChrome(current.window, 'download:changed', snapshot());
-    item.on('updated', () => sendToChrome(profileSession.__schleimController?.window, 'download:changed', snapshot()));
+    const publish = record => {
+      const ownerWindow = profileSession.__schleimController?.window;
+      if (ownerWindow && !ownerWindow.isDestroyed()) {
+        const downloads = ownerWindow.__schleimState.downloads;
+        const index = downloads.findIndex(existing => existing.id === record.id);
+        if (index >= 0) downloads[index] = record;
+        else downloads.push(record);
+        sendToChrome(ownerWindow, 'download:changed', record);
+      }
+    };
+    publish(snapshot());
+    item.on('updated', () => publish(snapshot()));
     item.once('done', (_doneEvent, state) => {
       const completed = {
         ...snapshot(),
         state,
         percent: state === 'completed' ? 100 : snapshot().percent
       };
-      sendToChrome(profileSession.__schleimController?.window, 'download:changed', completed);
+      publish(completed);
       if (state === 'completed') {
         sendToChrome(profileSession.__schleimController?.window, 'browser:toast', 'Download gespeichert: ' + completed.filename);
       }
