@@ -58,7 +58,7 @@ Der Output liegt in `windows-browser/dist/`.
 
 ## CI-Builds
 
-Der GitHub-Actions-Workflow [Build Schleim Browser for Windows](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml) prüft JavaScript-Syntax und Windows-Browser-Unit-Tests und baut Installer sowie portable EXE für Windows x64 und ARM64. **Der Build vom 30.11.2026 war für beide Architekturen erfolgreich.** [Artefakte des erfolgreichen Laufs herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml). Die ZIP-Artefakte enthalten jeweils Installer und portable EXE. Die Aufbewahrungsdauer richtet sich nach den Repository-Einstellungen.
+Der GitHub-Actions-Workflow [Build Schleim Browser for Windows](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml) prüft JavaScript-Syntax und Windows-Browser-Unit-Tests und baut Installer sowie portable EXE für Windows x64 und ARM64. **Der letzte erfolgreiche CI-Build hat x64 und ARM64 erstellt (Paketversion 0.1.1).** Der aktuelle Quellzweig enthält Windows-Browser 0.1.2; für diese Version muss der Windows-Workflow erneut ausgeführt werden. [Artefakte des erfolgreichen Laufs herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml). Die ZIP-Artefakte enthalten jeweils Installer und portable EXE. Die Aufbewahrungsdauer richtet sich nach den Repository-Einstellungen.
 
 Die CI baut beide Paketarten für:
 
