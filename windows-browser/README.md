@@ -14,7 +14,7 @@ Die Windows-Desktop-App lädt dieselbe Original-Extension aus dem gemeinsamen Sc
 - Kontextmenü für Links, Bilder und Textauswahl
 - Drucken, PDF-Export, Seitensuche, Zoom und Vollbild
 
-Die Desktop-App verwendet Electron/Chromium, während Android Mozilla GeckoView verwendet. Daher sind nicht sämtliche Plattformintegrationen identisch. Android Keystore, Android-Passwortmanager und Android WireGuard/VpnService sind noch nicht in Windows portiert. Details stehen in der [Windows-Anleitung](../docs/Deutsch/WINDOWS-BROWSER.md).
+Die Desktop-App verwendet Electron/Chromium, während Android Mozilla GeckoView verwendet. Windows enthält einen profilgetrennten Passwortmanager mit Electron `safeStorage` (Windows-DPAPI), manuellem Speichern sowie Anzeigen/Kopieren/Löschen und einen verschlüsselten WireGuard-Profilmanager. Für VPN muss WireGuard für Windows installiert sein; das Aktivieren/Beenden kann Administratorrechte benötigen und routet systemweit nach `AllowedIPs`. Android-Keystore-Biometrie, GeckoView-Autofill/automatisches Speichern und appgebundener VpnService sind nicht 1:1 portiert. Details stehen in der [Windows-Anleitung](../docs/Deutsch/WINDOWS-BROWSER.md).
 
 ## Profile und Datenschutz
 
