@@ -6,17 +6,17 @@ on:
     paths:
       - 'Windows/**'
       - 'extension/**'
-      - '.github/workflows/Windows.yml'
+      - '.github/workflows/windows-browser.yml'
       - 'README.md'
       - 'README.en.md'
       - 'README.nl.md'
       - 'docs/**'
   push:
-    branches: [feature/unified-profiles-Windows]
+    branches: [feature/unified-profiles-windows-browser]
     paths:
       - 'Windows/**'
       - 'extension/**'
-      - '.github/workflows/Windows.yml'
+      - '.github/workflows/windows-browser.yml'
       - 'README.md'
       - 'README.en.md'
       - 'README.nl.md'
@@ -27,7 +27,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: Windows-${{ github.event.pull_request.number || github.ref }}
+  group: windows-browser-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
