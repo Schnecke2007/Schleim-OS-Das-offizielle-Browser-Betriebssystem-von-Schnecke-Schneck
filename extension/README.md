@@ -27,7 +27,7 @@ Profile trennen lokale Einstellungen und Erweiterungs-Kontositzungen. Android ve
 
 Die Windows-Version befindet sich unter [windows-browser](../windows-browser/README.md). Sie lädt dieselbe Extension aus dem gemeinsamen Repository und bietet Profile, Tabs und Browsernavigation. Der Build erzeugt Installer- und portable EXE-Pakete. Electron unterstützt nur einen Teil der Chrome-Extensions-APIs; Funktionen mit nicht unterstützten APIs müssen auf Windows gesondert getestet und gegebenenfalls angepasst werden.
 
-**Build verifiziert:** Am 30.11.2026 wurden Windows-Installer und portable EXE für x64 und ARM64 erfolgreich gebaut. [CI-Artefakte herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46421459220). Die Artefakte sind bis 14.12.2026 verfügbar. Gemeinsame Schleim-OS-Oberfläche und Browser-Grundfunktionen sind enthalten; Android-spezifische Systemintegrationen benötigen native Windows-Entsprechungen.
+**Windows-Build:** Der erfolgreiche 0.1.2-Build für x64 und ARM64 sowie der aktuelle Entwicklungsbuild werden im [Windows-Workflow](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml) angezeigt. Windows enthält inzwischen einen profilgetrennten, DPAPI-verschlüsselten Passwortmanager und einen verschlüsselten WireGuard-Profilmanager. Die Windows-VPN-Verbindung ist systemweit nach AllowedIPs; Android VpnService bleibt appgebunden.
 
 ## Separate Windows-Desktop-App
 
