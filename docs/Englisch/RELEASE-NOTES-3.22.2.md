@@ -26,7 +26,7 @@ The fixed NextDNS resolver, brown UI, tabs, history, bookmarks, password manager
 **Security:** Private WireGuard keys were removed from public server files. Because they were previously published, regenerate the affected keys with Proton.
 
 
-## Release 3.22.1
+## Release 3.22.2
 
 This release republishes the current Schleim Browser Android build as Alpha 33 and refreshes the consolidated release packages. The Android APK, original Extension ZIP, browser/extension template archives and SHA-256 checksum file were rebuilt and verified by GitHub Actions. The feature notes above describe the bundled browser and extension functionality; the previous 3.22.0 release notes remain available for historical reference.
 
