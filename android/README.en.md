@@ -6,7 +6,17 @@ Schleim Browser is the standalone Android browser of the Schleim OS project. It 
 
 ## Windows desktop edition
 
-The Windows app uses the same Schleim OS Extension and adds a desktop-optimized browser shell. Windows 0.1.2 includes a profile-scoped password vault encrypted with Windows secure storage and encrypted WireGuard profile management for the installed WireGuard for Windows service. The Schleim account shortcut opens the shared extension account page. Android device-lock integration, GeckoView autofill and app-scoped Android VPN routing are not identical Windows equivalents. Current CI packages are listed in the [Windows workflow](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml). See the [Windows browser guide](../docs/Englisch/WINDOWS-BROWSER.md).
+**Schleim Browser for Windows 0.1.2** is the installable desktop edition using the shared Schleim OS extension. It provides profiles, tabs, bookmarks, history, downloads, printing and PDF export, a profile-scoped DPAPI password vault, and encrypted WireGuard profile management. WireGuard for Windows must be installed; the tunnel works system-wide according to `AllowedIPs`.
+
+- [Windows x64 installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe)
+- [Windows ARM64 installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
+- [Windows x64 portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe)
+- [Windows ARM64 portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe)
+- [Windows browser guide](../docs/Englisch/WINDOWS-BROWSER.md)
+- [Windows source code](../Windows/README.md)
+- [Windows template for custom browsers](../Windows%20Template/README.md)
+
+Android device-lock integration, GeckoView autofill and app-scoped Android `VpnService` are platform-specific and are not one-to-one Windows features.
 
 ## Technical architecture
 
