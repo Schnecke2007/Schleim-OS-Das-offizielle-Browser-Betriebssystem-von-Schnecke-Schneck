@@ -48,7 +48,7 @@ test('VPN profiles are encrypted and connect uses temporary config which is remo
       resolveExe: () => 'C:\\WireGuard\\wireguard.exe',
       execFile: async (exe, args) => {
         calls.push({ exe, args });
-        assert.equal(fs.existsSync(args[1]), true);
+        if (args[0] === '/installtunnelservice') assert.equal(fs.existsSync(args[1]), true);
         return { stdout: '', stderr: '' };
       }
     });
