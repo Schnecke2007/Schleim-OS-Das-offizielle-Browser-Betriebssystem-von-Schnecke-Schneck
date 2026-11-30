@@ -250,7 +250,7 @@ jobs:
           assert "PERMISSION_MEDIA_KEY_SYSTEM_ACCESS" in main
           assert "GeckoSession.PermissionDelegate.ContentPermission.VALUE_ALLOW" in main
           assert "private fun checkForAppUpdates(" in main
-          assert "UPDATE_METADATA_ASSET" in main
+          assert "UPDATE_MANIFEST_URL" in main
           assert "GeckoRuntimeSettings.TRR_MODE_ONLY" in main
           assert "trustedRecursiveResolverUri(PRIMARY_DNS_URL)" in main
           assert 'private const val PRIMARY_DNS_URL = "https://dns.nextdns.io/36e7f3/Schleim-Browser"' in main
@@ -499,7 +499,7 @@ jobs:
           from pathlib import Path
           Path("dist/release/Schleim-Browser-Android-update.json").write_text(json.dumps({
               "packageName": "de.schneckeschneck.schleimbrowser",
-              "versionCode": 32,
+              "versionCode": 33,
               "versionName": "0.1.0-alpha33",
               "apkUrl": "https://github.com/${GITHUB_REPOSITORY}/releases/download/v3.22.2/${APK_NAME}",
               "sha256": "${APK_SHA256}"
@@ -521,6 +521,12 @@ jobs:
               Schleim-Browser-Windows-Template.zip \
               > Schleim-OS-SHA256SUMS.txt
           )
+
+          node Updates/generate-manifest.mjs \
+            --tag "${{ steps.target.outputs.tag }}" \
+            --repository "$GITHUB_REPOSITORY" \
+            --assets-dir dist/release \
+            --output dist/release/Schleim-OS-Update-Manifest.json
 
           unzip -t dist/release/Schleim-OS-Extension.zip >/dev/null
           unzip -t dist/release/Browser-OS-Extension-Template.zip >/dev/null
@@ -563,6 +569,7 @@ jobs:
             "dist/release/Schleim-Browser-Windows-0.1.2-x64-Portable.exe" \
             "dist/release/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe" \
             "dist/release/Schleim-Browser-Windows-Template.zip" \
+            "dist/release/Schleim-OS-Update-Manifest.json" \
             "dist/release/Schleim-OS-SHA256SUMS.txt" \
             --repo "$GITHUB_REPOSITORY" --clobber
 
@@ -570,6 +577,22 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --title "Schleim OS 3.22.2" \
             --notes-file dist/release-notes.md
+
+      - name: Publish the shared catalog to the repository update endpoint
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout main
+          cp dist/release/Schleim-OS-Update-Manifest.json Updates/manifest.json
+          git add Updates/manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: publish shared update manifest"
+            git push origin main
+          fi
 
       - name: Verify the exact files published to the GitHub Release
         env:
@@ -587,6 +610,7 @@ jobs:
             --pattern "Schleim-Browser-Android-Studio-Template.zip" \
             --pattern "Schleim-Browser-Windows-0.1.2-*.exe" \
             --pattern "Schleim-Browser-Windows-Template.zip" \
+            --pattern "Schleim-OS-Update-Manifest.json" \
             --pattern "Schleim-OS-SHA256SUMS.txt" \
             --dir dist/verify
 
@@ -608,6 +632,7 @@ jobs:
             Schleim-Browser-Windows-Template.zip; do
             cmp -s "dist/release/$asset" "dist/verify/$asset"
           done
+          cmp -s dist/release/Schleim-OS-Update-Manifest.json dist/verify/Schleim-OS-Update-Manifest.json
 
           unzip -t dist/verify/Schleim-Browser-Windows-Template.zip >/dev/null
           unzip -p dist/verify/Schleim-Browser-Android-Studio-Template.zip \

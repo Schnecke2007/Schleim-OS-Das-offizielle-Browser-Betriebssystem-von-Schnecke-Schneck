@@ -23,6 +23,8 @@ The packages are currently not signed with a public code-signing certificate. Wi
 
 ## Browser features
 
+At startup and about every six hours afterward, the app checks the shared update catalog. If a newer Windows version is available, it opens the matching x64 or ARM64 installer on the GitHub Releases page. You confirm the download and installation; updates are never installed silently.
+
 - Up to twelve separate local browser profiles and a guest mode with a temporary session.
 - A separate Chromium session for each profile, with isolated cookies, website data and extension storage.
 - Tabs, address and search bar, back, forward, reload and home.

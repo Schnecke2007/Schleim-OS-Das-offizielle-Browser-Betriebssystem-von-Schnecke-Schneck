@@ -26,7 +26,7 @@ Diese Anleitung ohne Entpacken gilt für Browser, deren Erweiterungsverwaltung e
 
 ## Wichtige Hinweise
 
-- Der Versions-Check liest die Version aus `extension/manifest.json` im GitHub-Hauptzweig. Codeänderungen ohne Erhöhung der Versionsnummer werden nicht als neues Update erkannt.
+- Alle Produkte lesen ihre Versionen und Download-Adressen aus dem gemeinsamen [`Updates/manifest.json`](../../Updates/manifest.json). Der Release-Workflow aktualisiert den Katalog samt Prüfsummen.
 - Vor einer neuen Original-Extension-Veröffentlichung muss die Version in `extension/manifest.json` erhöht und eine passende Release-Notes-Datei angelegt werden.
 - Das Update-Center lädt nur das öffentliche Original-Extension-ZIP. Es erhält keine GitHub-Anmeldedaten.
 - Die Browser-Bestätigung bleibt manuell. Ein Download allein installiert das Update nicht.
@@ -36,7 +36,11 @@ Diese Anleitung ohne Entpacken gilt für Browser, deren Erweiterungsverwaltung e
 
 ## Android-App aktualisieren
 
-Schleim Browser hat eine eigene Update-Prüfung. Öffne **Browser-Menü → Einstellungen → Nach Updates suchen**. Wenn ein Update verfügbar ist, lade zuerst die APK im Update-Fenster herunter. Wähle danach **Alte App deinstallieren** und bestätige die Abfrage von Android. Installiere anschließend die heruntergeladene APK aus deinem Download-Ordner.
+Schleim Browser prüft beim Start automatisch auf Updates. Du kannst die Prüfung auch über **Browser-Menü → Einstellungen → Nach Updates suchen** starten. Wenn ein Update verfügbar ist, lade zuerst die APK im Update-Fenster herunter. Wähle danach **Alte App deinstallieren** und bestätige die Abfrage von Android. Installiere anschließend die heruntergeladene APK aus deinem Download-Ordner.
 
 Die Release-APK nutzt den normalen Android-Debug-Schlüssel. Der Schlüssel kann sich zwischen Builds ändern. Eine direkte Aktualisierung ist deshalb nicht garantiert. Erstelle vor der Deinstallation nach Möglichkeit unter **Browser-Menü → Einstellungen → Schleim-Konto** eine verschlüsselte Profil-Sicherung. Nach der Neuinstallation kannst du sie mit demselben GitHub-Konto und deinem Backup-Passwort wiederherstellen. Ohne vorherige Sicherung können Verlauf, gespeicherte Tabs und andere lokale App-Daten verloren gehen.
+
+## Windows-App aktualisieren
+
+Der Windows-Browser prüft beim Start und anschließend etwa alle sechs Stunden automatisch den gemeinsamen Update-Katalog. Wenn eine neuere Version für deine Architektur verfügbar ist, kannst du die Installationsdatei auf der GitHub-Release-Seite öffnen. Der Browser installiert sie nicht im Hintergrund. Lade den Windows-Installer herunter und führe ihn aus; deine Profile bleiben dabei erhalten. Für Windows ARM64 wird der ARM64-Installer, für übliche Intel- und AMD-PCs der x64-Installer angeboten. Die portable Ausgabe wird nicht automatisch ersetzt und muss separat heruntergeladen werden.
 

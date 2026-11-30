@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "release": { "version": "1.0.0", "tag": "v1.0.0", "url": "https://github.com/OWNER/REPOSITORY/releases/tag/v1.0.0" },
+  "extension": { "version": "1.0.0", "downloadUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/Extension.zip", "sha256": "<64-character-sha256>" },
+  "android": { "packageName": "example.browser", "versionCode": 1, "versionName": "1.0.0", "downloadUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/Browser.apk", "sha256": "<64-character-sha256>" },
+  "windows": {
+    "version": "1.0.0",
+    "x64": { "installerUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/Browser-x64-Installer.exe", "portableUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/Browser-x64-Portable.exe", "installerSha256": "<64-character-sha256>", "portableSha256": "<64-character-sha256>" },
+    "arm64": { "installerUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/Browser-arm64-Installer.exe", "portableUrl": "https://github.com/OWNER/REPOSITORY/releases/latest/download/Browser-arm64-Portable.exe", "installerSha256": "<64-character-sha256>", "portableSha256": "<64-character-sha256>" }
+  }
+}
