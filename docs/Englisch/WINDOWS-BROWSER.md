@@ -4,20 +4,18 @@ Schleim Browser for Windows is the desktop edition of the shared Schleim OS proj
 
 ## Windows builds
 
-The **Build Schleim Browser for Windows** GitHub Actions workflow creates two separate EXE files for each architecture:
+The **Build Schleim Browser for Windows** GitHub Actions workflow creates an installable Windows installer for each architecture:
 
-| Architecture | Installer | Portable build |
-|---|---|---|
-| x64 | `Schleim-Browser-Windows-0.1.2-x64-Installer.exe` | `Schleim-Browser-Windows-0.1.2-x64-Portable.exe` |
-| ARM64 | `Schleim-Browser-Windows-0.1.2-arm64-Installer.exe` | `Schleim-Browser-Windows-0.1.2-arm64-Portable.exe` |
+| Architecture | Installer |
+|---|---|
+| x64 | `Schleim-Browser-Windows-0.1.2-x64-Installer.exe` |
+| ARM64 | `Schleim-Browser-Windows-0.1.2-arm64-Installer.exe` |
 
-**Latest successful build:** 0.1.2, build #103 for x64 and ARM64. Both jobs passed syntax validation, unit tests, packaging and EXE verification. [Open successful build #103](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46436915151). [Newer build #114 – currently running](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml). The ZIP artifacts from #103 contain an installer and portable EXE and are available until 30 Dec 2026. These are CI artifacts, not a permanent release.
+**Windows installers:** The x64 and ARM64 packages are built and verified by the [Windows CI workflow](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml). Permanent public download files will be linked from the GitHub Release after publication.
 
 ## Installation
 
-**Installer:** Download the x64 or ARM64 ZIP, extract it and run the file ending in **Installer**. Choose the installation directory and launch Schleim Browser from the Start menu or desktop shortcut.
-
-**Portable executable:** Download and extract the ZIP for your architecture, then run the file ending in **Portable**. No installation is required.
+**Installation:** Download the Windows installer for your architecture (x64 or ARM64) and run the EXE. Choose the installation directory. Then launch Schleim Browser from the Start menu or desktop shortcut.
 
 The executables are not currently signed with a public code-signing certificate. Windows SmartScreen may therefore display a warning on first launch. Verify that the file came from the official GitHub repository before running it.
 
@@ -81,7 +79,6 @@ Build each target separately:
 
 ```powershell
 npm run dist:win:installer
-npm run dist:win:portable
 ```
 
 Files are written to `windows-browser/dist/`. GitHub Actions checks JavaScript syntax, runs Windows browser unit tests and builds both targets for x64 and ARM64.
