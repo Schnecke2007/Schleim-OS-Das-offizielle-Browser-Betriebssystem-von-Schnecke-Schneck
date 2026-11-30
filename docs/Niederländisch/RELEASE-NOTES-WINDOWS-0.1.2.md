@@ -1,12 +1,12 @@
 # Schleim Browser voor Windows 0.1.2
 
 **Builddatum:** 30 november 2026  
-**Actuele build:** [GitHub Actions – build #103 (run 46436915151)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46436915151)  
+**Laatst geslaagde build:** [GitHub Actions – build #103 (run 46436915151)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46436915151)  
 **Status:** Geslaagd voor Windows x64 en ARM64
 
 ## Windows-pakketten
 
-De nieuwste CI-run heeft beide architectuurjobs succesvol afgerond:
+De laatst afgeronde CI-build #103 heeft beide architectuurjobs succesvol afgerond. Een nieuwere run, build #114, wordt momenteel uitgevoerd: [bekijk de actuele run](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46441638254). De resultaten zijn nog niet beschikbaar.
 
 - Windows x64 – installer en portable EXE
 - Windows ARM64 – installer en portable EXE
@@ -35,4 +35,4 @@ Open de [geslaagde build #103](https://github.com/Schnecke2007/Schleim-OS-Das-of
 
 ## Geverifieerde status
 
-Deze pagina beschrijft commit `7c6e229` van 30 november 2026. Beide Windows-architectuurjobs van build #103 zijn afgerond en geslaagd.
+De geslaagde build #103 is gebaseerd op commit `7c6e229` van 30 november 2026. De nieuwere branch-status wordt gecontroleerd in build #114; deze run is nog niet afgerond. Beide Windows-architectuurjobs van build #103 zijn afgerond en geslaagd.
