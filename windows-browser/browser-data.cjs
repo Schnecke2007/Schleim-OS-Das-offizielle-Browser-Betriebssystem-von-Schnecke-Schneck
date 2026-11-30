@@ -11,7 +11,7 @@ class BrowserDataStore {
   constructor(baseDirectory, profileId, guest = false) {
     this.guest = guest;
     this.filePath = guest ? null : path.join(baseDirectory, profileId, 'browser-data-v1.json');
-    this.state = { schemaVersion: 1, bookmarks: [], history: [] };
+    this.state = { schemaVersion: 1, bookmarks: [], history: [], tabs: [] };
     this.load();
   }
 
@@ -22,11 +22,12 @@ class BrowserDataStore {
       if (loaded && loaded.schemaVersion === 1) {
         this.state.bookmarks = Array.isArray(loaded.bookmarks) ? loaded.bookmarks.slice(0, MAX_BOOKMARKS) : [];
         this.state.history = Array.isArray(loaded.history) ? loaded.history.slice(0, MAX_HISTORY) : [];
+        this.state.tabs = Array.isArray(loaded.tabs) ? loaded.tabs.slice(0, 20) : [];
       }
     } catch (error) {
       if (error.code !== 'ENOENT') {
         // Keep a clean in-memory store if the local JSON file is malformed.
-        this.state = { schemaVersion: 1, bookmarks: [], history: [] };
+        this.state = { schemaVersion: 1, bookmarks: [], history: [], tabs: [] };
       }
     }
   }
@@ -92,6 +93,16 @@ class BrowserDataStore {
     this.state.history = [];
     this.persist();
     return [];
+  }
+
+  getTabs() {
+    return this.state.tabs.slice();
+  }
+
+  saveTabs(tabs) {
+    this.state.tabs = Array.isArray(tabs) ? tabs.slice(0, 20).filter(item => item && safeHttpUrl(item.url)) : [];
+    this.persist();
+    return this.getTabs();
   }
 }
 
