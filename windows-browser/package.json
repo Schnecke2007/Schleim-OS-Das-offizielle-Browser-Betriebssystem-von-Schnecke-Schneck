@@ -1,12 +1,15 @@
 {
   "name": "schleim-browser-windows",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Schleim Browser für Windows – Desktop-Ausgabe der gemeinsamen Schleim-OS-Extension",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
+    "test": "node --test",
     "dist:win": "electron-builder --win nsis portable",
+    "dist:win:installer": "electron-builder --win nsis",
+    "dist:win:portable": "electron-builder --win portable",
     "dist:dir": "electron-builder --dir"
   },
   "devDependencies": {
@@ -26,6 +29,8 @@
       "profile-picker.html",
       "browser.html",
       "renderer.cjs",
+      "browser-utils.cjs",
+      "browser-data.cjs",
       "package.json"
     ],
     "extraResources": [
@@ -61,7 +66,11 @@
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
+      "createStartMenuShortcut": true,
+      "artifactName": "Schleim-Browser-Windows-${version}-${arch}-Installer.${ext}"
+    },
+    "portable": {
+      "artifactName": "Schleim-Browser-Windows-${version}-${arch}-Portable.${ext}"
     }
   }
 }
