@@ -6,10 +6,10 @@ Die Dokumentation ist nach Sprache geordnet. Sie enthält Installationsanleitung
 
 - [Android-App – Schleim Browser](Deutsch/ANDROID-BROWSER.md)
 - [Windows-App – Schleim Browser](Deutsch/WINDOWS-BROWSER.md)
-- [Windows Browser 0.1.2 – Release Notes](Deutsch/RELEASE-NOTES-WINDOWS-0.1.2.md)
+- [Windows Browser 0.1.3 – Release Notes](Deutsch/RELEASE-NOTES-WINDOWS-0.1.3.md)
 - [Windows-Quellcode und Installer/Portable-Pakete](../Windows/README.md)
 - [Template für eigene Windows-Browser](../Windows%20Template/README.md)
-- [Release Notes 3.22.1](Deutsch/RELEASE-NOTES-3.22.1.md) · [Leichte Sprache](Leichte-Sprache/Deutsch/RELEASE-NOTES-3.22.1.md)
+- [Release Notes 3.22.3](Deutsch/RELEASE-NOTES-3.22.3.md) · [Leichte Sprache](Leichte-Sprache/Deutsch/RELEASE-NOTES-3.22.3.md)
 
 - [Installationsanleitung](Deutsch/INSTALLATION.md)
 - [Fehlerbehebung](Deutsch/FEHLERBEHEBUNG.md)
@@ -23,10 +23,10 @@ Die Dokumentation ist nach Sprache geordnet. Sie enthält Installationsanleitung
 
 - [Android app – Schleim Browser](Englisch/ANDROID-BROWSER.md)
 - [Windows app – Schleim Browser](Englisch/WINDOWS-BROWSER.md)
-- [Windows Browser 0.1.2 – release notes](Englisch/RELEASE-NOTES-WINDOWS-0.1.2.md)
+- [Windows Browser 0.1.3 – release notes](Englisch/RELEASE-NOTES-WINDOWS-0.1.3.md)
 - [Windows source code and installer/portable packages](../Windows/README.md)
 - [Template for custom Windows browsers](../Windows%20Template/README.md)
-- [Release notes 3.22.1](Englisch/RELEASE-NOTES-3.22.1.md) · [Plain language](Leichte-Sprache/Englisch/RELEASE-NOTES-3.22.1.md)
+- [Release notes 3.22.3](Englisch/RELEASE-NOTES-3.22.3.md) · [Plain language](Leichte-Sprache/Englisch/RELEASE-NOTES-3.22.3.md)
 
 - [Installation guide](Englisch/INSTALLATION.md)
 - [Troubleshooting](Englisch/TROUBLESHOOTING.md)
@@ -40,10 +40,10 @@ Die Dokumentation ist nach Sprache geordnet. Sie enthält Installationsanleitung
 
 - [Android-app – Schleim Browser](Niederländisch/ANDROID-BROWSER.md)
 - [Windows-app – Schleim Browser](Niederländisch/WINDOWS-BROWSER.md)
-- [Windows Browser 0.1.2 – release-opmerkingen](Niederländisch/RELEASE-NOTES-WINDOWS-0.1.2.md)
+- [Windows Browser 0.1.3 – release-opmerkingen](Niederländisch/RELEASE-NOTES-WINDOWS-0.1.3.md)
 - [Windows-broncode en installer/portable pakketten](../Windows/README.md)
 - [Template voor eigen Windows-browsers](../Windows%20Template/README.md)
-- [Release-opmerkingen 3.22.1](Niederländisch/RELEASE-NOTES-3.22.1.md) · [Eenvoudige taal](Leichte-Sprache/Niederländisch/RELEASE-NOTES-3.22.1.md)
+- [Release-opmerkingen 3.22.3](Niederländisch/RELEASE-NOTES-3.22.3.md) · [Eenvoudige taal](Leichte-Sprache/Niederländisch/RELEASE-NOTES-3.22.3.md)
 
 - [Installatiehandleiding](Niederländisch/INSTALLATIE.md)
 - [Problemen oplossen](Niederländisch/PROBLEMEN-OPLOSSEN.md)
@@ -64,7 +64,16 @@ In jedem Sprachordner gibt es eine eigene Anleitung für den Schleim-Store:
 - [English](Leichte-Sprache/Englisch/SCHLEIM-STORE.md)
 - [Nederlands](Leichte-Sprache/Niederländisch/SCHLEIM-STORE.md)
 
-## 🖥️ Windows-Desktopbrowser`r`n`r`nDer installierbare **Schleim Browser für Windows 0.1.2** ist für x64 und ARM64 verfügbar. Du findest hier die Installations- und Bedienungshinweise, die Release Notes und die Projektdateien für den Desktopbrowser sowie das Template für eigene Browserprojekte.`r`n`r`n- [Windows Browser – Deutsch](Deutsch/WINDOWS-BROWSER.md) · [Release Notes 0.1.2](Deutsch/RELEASE-NOTES-WINDOWS-0.1.2.md)`r`n- [Windows Browser – English](Englisch/WINDOWS-BROWSER.md) · [Release Notes 0.1.2](Englisch/RELEASE-NOTES-WINDOWS-0.1.2.md)`r`n- [Windows Browser – Nederlands](Niederländisch/WINDOWS-BROWSER.md) · [Release-opmerkingen 0.1.2](Niederländisch/RELEASE-NOTES-WINDOWS-0.1.2.md)`r`n- [Windows source](../Windows/) · [Windows template voor eigen browserprojecten](../Windows%20Template/README.md)`r`n`r`n## Android-Entwicklerdokumentation
+## 🖥️ Windows-Desktopbrowser
+
+Der installierbare **Schleim Browser für Windows 0.1.3** ist für x64 und ARM64 verfügbar. Die Links führen zu den passenden Installern und portablen Ausgaben. Die Update-Prüfung liest dieselbe `Updates/manifest.json` wie Extension und Android.
+
+- [Windows Browser – Deutsch](Deutsch/WINDOWS-BROWSER.md) · [Release Notes 0.1.3](Deutsch/RELEASE-NOTES-WINDOWS-0.1.3.md)
+- [Windows Browser – English](Englisch/WINDOWS-BROWSER.md) · [Release Notes 0.1.3](Englisch/RELEASE-NOTES-WINDOWS-0.1.3.md)
+- [Windows Browser – Nederlands](Niederländisch/WINDOWS-BROWSER.md) · [Release-opmerkingen 0.1.3](Niederländisch/RELEASE-NOTES-WINDOWS-0.1.3.md)
+- [Windows-Quellcode](../Windows/) · [Windows-Template für eigene Browserprojekte](../Windows%20Template/README.md)
+
+## Android-Entwicklerdokumentation
 
 Das herunterladbare Android-Studio-ZIP enthält den Projektordner **Android-App Template**. Die Anleitungen und das Generator-Skript im Repository liegen getrennt unter `Android-App/`.
 

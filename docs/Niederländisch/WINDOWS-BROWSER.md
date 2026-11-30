@@ -1,6 +1,6 @@
 # Schleim Browser voor Windows
 
-**Schleim Browser voor Windows 0.1.2** is de installeerbare desktopversie van Schleim OS. De browser is gebouwd met Electron en Chromium en laadt de gedeelde oorspronkelijke extensie uit de map `extension/`. De interface is ontworpen voor muis, toetsenbord en grote beeldschermen.
+**Schleim Browser voor Windows 0.1.3** is de installeerbare desktopversie van Schleim OS. De browser is gebouwd met Electron en Chromium en laadt de gedeelde oorspronkelijke extensie uit de map `extension/`. De interface is ontworpen voor muis, toetsenbord en grote beeldschermen.
 
 ## Windows-downloads
 
@@ -8,8 +8,8 @@ Kies het pakket dat past bij de processorarchitectuur van je pc. x64 is bedoeld 
 
 | Architectuur | Installer | Portable versie |
 |---|---|---|
-| Windows x64 | [Installer downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe) | [Portable EXE downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe) |
-| Windows ARM64 | [Installer downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe) | [Portable EXE downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe) |
+| Windows x64 | [Installer downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.3-x64-Installer.exe) | [Portable EXE downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.3-x64-Portable.exe) |
+| Windows ARM64 | [Installer downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.3-arm64-Installer.exe) | [Portable EXE downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.3-arm64-Portable.exe) |
 
 Alle vier bestanden maken deel uit van de Windows-publicatie in [GitHub Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest). Installer-bestanden eindigen op `-Installer.exe`; de uitvoeringen zonder installatie eindigen op `-Portable.exe`.
 
@@ -22,6 +22,8 @@ Alle vier bestanden maken deel uit van de Windows-publicatie in [GitHub Releases
 De pakketten zijn momenteel niet ondertekend met een openbaar codeondertekeningscertificaat. Windows SmartScreen kan daarom bij de eerste start een waarschuwing tonen. Controleer vóór het starten of het bestand afkomstig is uit de officiële Schleim OS GitHub-release.
 
 ## Browserfuncties
+
+Bij het starten en daarna ongeveer elke zes uur controleert de app de gedeelde updatecatalogus. Als er een nieuwere Windows-versie beschikbaar is, opent de app de passende x64- of ARM64-installer op de GitHub-Releases-pagina. Je bevestigt download en installatie zelf; updates worden nooit ongemerkt geïnstalleerd.
 
 - Maximaal twaalf afzonderlijke lokale browserprofielen en een gastmodus met een tijdelijke sessie.
 - Een aparte Chromium-sessie per profiel, met gescheiden cookies, websitegegevens en extensieopslag.

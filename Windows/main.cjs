@@ -13,6 +13,7 @@ const { PasswordVault } = require('./password-vault.cjs');
 const { WindowsVpnManager } = require('./windows-vpn-manager.cjs');
 
 const APP_ID = 'de.schneckeschneck.schleimbrowser';
+const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/main/Updates/manifest.json';
 const PROFILE_FILE = path.join(app.getPath('userData'), 'profiles.json');
 const PROFILE_DATA_DIR = path.join(app.getPath('userData'), 'profile-data');
 const EXTENSION_DIR = app.isPackaged
@@ -26,6 +27,48 @@ const profileSessions = new Map();
 const profileWindows = new Map();
 const dataStores = new Map();
 const commandHandlers = new Map();
+
+function compareVersions(left, right) {
+  const a = String(left).split('.').map(Number);
+  const b = String(right).split('.').map(Number);
+  if ([...a, ...b].some(part => !Number.isInteger(part) || part < 0)) return 0;
+  for (let index = 0; index < Math.max(a.length, b.length); index += 1) {
+    const difference = (a[index] || 0) - (b[index] || 0);
+    if (difference) return Math.sign(difference);
+  }
+  return 0;
+}
+
+let updateCheckRunning = false;
+async function checkForUpdates() {
+  if (!app.isPackaged || updateCheckRunning) return;
+  updateCheckRunning = true;
+  try {
+    const response = await fetch(UPDATE_MANIFEST_URL, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(12000) });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const manifest = await response.json();
+    const update = manifest?.windows;
+    const latest = update?.version;
+    if (!/^\d+(?:\.\d+){1,3}$/.test(String(latest || '')) || compareVersions(latest, app.getVersion()) <= 0) return;
+    const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
+    const downloadUrl = update?.[arch]?.installerUrl;
+    if (!/^https:\/\/github\.com\/Schnecke2007\//.test(String(downloadUrl || ''))) return;
+    const result = await dialog.showMessageBox({
+      type: 'info',
+      title: 'Schleim Browser – Update verfügbar',
+      message: `Schleim Browser ${latest} ist verfügbar.`,
+      detail: `Installierte Version: ${app.getVersion()} · Windows ${arch}. Die Installationsdatei wird auf der GitHub-Release-Seite geöffnet.`,
+      buttons: ['Später', 'Download öffnen'],
+      defaultId: 1,
+      cancelId: 0
+    });
+    if (result.response === 1) await shell.openExternal(downloadUrl);
+  } catch (error) {
+    console.warn('[Schleim Browser updater]', error);
+  } finally {
+    updateCheckRunning = false;
+  }
+}
 
 function readProfiles() {
   try {
@@ -469,6 +512,10 @@ async function openProfile(profile, guest = false, openAccount = false) {
       sandbox: true
     }
   });
+  // Register before loadFile: ready-to-show may fire while the extension and
+  // restored tabs are still loading. Registering after those awaits leaves the
+  // browser permanently hidden, then closing the picker looks like a crash.
+  win.once('ready-to-show', () => win.show());
   const dataStore = getDataStore(profile, guest);
   const state = {
     profile,
@@ -513,7 +560,7 @@ async function openProfile(profile, guest = false, openAccount = false) {
   switchTab(win, state.tabs[0].id);
   notifyBrowserData(win, dataStore);
   sendToChrome(win, 'profile:active', { id: profile.id, name: profile.name, guest });
-  win.once('ready-to-show', () => win.show());
+  if (!win.isVisible() && !win.isDestroyed()) win.show();
 
   const activeTab = () => state.tabs.find(tab => tab.id === state.activeTabId);
   const actions = {
@@ -805,10 +852,15 @@ ipcMain.on('browser:command', (event, command) => {
   commandHandlers.get(event.sender.id)?.(command);
 });
 
-app.whenReady().then(createPicker);
+app.whenReady().then(() => {
+  createPicker();
+  checkForUpdates();
+  setInterval(checkForUpdates, 6 * 60 * 60 * 1000).unref();
+});
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });
 app.on('activate', () => {
   if (BrowserWindow.getAllWindows().length === 0) createPicker();
+  checkForUpdates();
 });

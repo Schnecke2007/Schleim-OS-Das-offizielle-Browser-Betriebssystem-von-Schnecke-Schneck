@@ -3,7 +3,7 @@
 
   const OWNER = 'Schnecke2007';
   const REPOSITORY = 'Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck';
-  const RAW_MANIFEST_URL = `https://raw.githubusercontent.com/${OWNER}/${REPOSITORY}/main/extension/manifest.json`;
+  const UPDATE_MANIFEST_URL = `https://raw.githubusercontent.com/${OWNER}/${REPOSITORY}/main/Updates/manifest.json`;
   const ZIP_DOWNLOAD_URL = `https://github.com/${OWNER}/${REPOSITORY}/releases/latest/download/Schleim-OS-Extension.zip`;
   const DOCUMENTATION_URLS = {
     de: `https://github.com/${OWNER}/${REPOSITORY}/blob/main/docs/Deutsch/UPDATES.md`,
@@ -164,8 +164,8 @@
           throw new Error('installed-version');
         }
 
-        const separator = RAW_MANIFEST_URL.includes('?') ? '&' : '?';
-        const response = await fetch(`${RAW_MANIFEST_URL}${separator}check=${Date.now()}`, {
+        const separator = UPDATE_MANIFEST_URL.includes('?') ? '&' : '?';
+        const response = await fetch(`${UPDATE_MANIFEST_URL}${separator}check=${Date.now()}`, {
           method: 'GET',
           cache: 'no-store',
           headers: { Accept: 'application/json' },
@@ -173,13 +173,14 @@
         });
         if (!response.ok) throw new Error('http-' + response.status);
 
-        const remoteManifest = await response.json();
+        const sharedManifest = await response.json();
+        const remoteManifest = sharedManifest?.extension;
         if (
+          sharedManifest?.schemaVersion !== 1 ||
           !remoteManifest ||
-          remoteManifest.name !== currentManifest.name ||
-          remoteManifest.manifest_version !== 3 ||
           typeof remoteManifest.version !== 'string' ||
-          !/^\d+(?:\.\d+){1,3}$/.test(remoteManifest.version)
+          !/^\d+(?:\.\d+){1,3}$/.test(remoteManifest.version) ||
+          !/^https:\/\/github\.com\//.test(String(remoteManifest.downloadUrl || ''))
         ) {
           throw new Error('invalid-manifest');
         }
@@ -190,6 +191,7 @@
         if (comparison > 0) {
           status.textContent = `${text.available} ${remoteManifest.version} · ${text.checked} ${checkedAt}`;
           status.classList.add('is-success');
+          downloadLink.href = remoteManifest.downloadUrl || ZIP_DOWNLOAD_URL;
           downloadLink.hidden = false;
         } else if (comparison === 0) {
           status.textContent = `${text.latest} · ${text.checked} ${checkedAt}`;
@@ -210,6 +212,10 @@
     checkButton?.addEventListener('click', () => {
       checkButton.textContent = text.checkAgain;
     }, { once: true });
+
+    // Check automatically when the update center is opened; the button remains
+    // available for an immediate manual recheck.
+    checkButton?.click();
   }
 
   function scan() {
