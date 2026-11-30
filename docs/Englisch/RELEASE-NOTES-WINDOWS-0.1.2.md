@@ -1,38 +1,34 @@
 # Schleim Browser for Windows 0.1.2
 
+**Version:** 0.1.2  
 **Build date:** 30 November 2026  
-**Latest successful build:** [GitHub Actions – build #103 (run 46436915151)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46436915151)  
-**Status:** Successful for Windows x64 and ARM64
+**Verified Windows build:** [GitHub Actions #133](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46446585501)  
+**Build status:** Successful for x64 and ARM64
 
-## Windows packages
+## Installers
 
-The last completed CI build #103 completed both architecture jobs successfully. Newer builds are listed in the [Windows CI workflow](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml); check the current run there.
+| Windows architecture | Installer |
+|---|---|
+| x64 | `Schleim-Browser-Windows-0.1.2-x64-Installer.exe` |
+| ARM64 | `Schleim-Browser-Windows-0.1.2-arm64-Installer.exe` |
 
-- Windows x64 – installer and portable EXE
-- Windows ARM64 – installer and portable EXE
+Both architecture jobs successfully completed syntax validation, unit tests, installer packaging, EXE verification and artifact upload. The CI artifacts from build #133 are available until 30 December 2026. After this PR is merged into `main`, the Windows release workflow publishes the installers as permanent assets of the current GitHub Release.
 
-JavaScript syntax validation, Windows browser unit tests, packaging and EXE verification passed. Both ZIP artifacts were created on 30 November 2026 and are available until 30 December 2026.
+## Features
 
-## Changes and fixes
+- Electron/Chromium desktop browser using the shared Schleim OS extension.
+- Separate local profiles and guest mode.
+- Tabs, address bar, bookmarks, history, downloads, context menus, printing and PDF export.
+- Profile-scoped password vault using Electron `safeStorage` and Windows DPAPI.
+- Encrypted WireGuard profile management and connection through the installed WireGuard for Windows service.
+- Windows x64 and ARM64 support.
 
-- Windows Browser 0.1.2 with the shared Schleim OS extension and a desktop-focused Electron/Chromium interface.
-- Normalize tab URLs before storing them.
-- Treat unsupported web schemes such as `javascript:` as search text instead of executing them.
-- Profile-scoped password vault using Windows `safeStorage`/DPAPI: manual save, reveal, copy and delete.
-- Encrypted WireGuard profile management with import from a local `.conf` file.
-- Connect and disconnect through the installed WireGuard for Windows service; administrator rights may be required.
-- CI verifies installer and portable EXE outputs for x64 and ARM64.
+## Platform notes and limitations
 
-## Known limitations
+The Windows edition uses Electron/Chromium; Android uses Mozilla GeckoView. Android Keystore biometrics, GeckoView autofill and app-scoped Android `VpnService` features do not have identical Windows equivalents. The Windows WireGuard tunnel is system-wide and routes according to `AllowedIPs`; administrator privileges may be required.
 
-This is a successful CI build, not yet a permanent GitHub Release. Before a public release, the packages should be tested on real Windows hardware. The files are not signed with a public code-signing certificate, so Windows SmartScreen may show a warning.
+The installers are not currently signed with a public code-signing certificate. Windows SmartScreen may therefore display a warning on first launch. Verify the file's origin and download it only from the official GitHub Release.
 
-The Windows password vault supports manual save, reveal, copy and delete, but does not provide GeckoView autofill or Android device-lock integration. The Windows WireGuard tunnel routes system-wide according to `AllowedIPs`; it is not limited to the browser app. Android Keystore and Android `VpnService` are platform-specific integrations and have not been ported one-to-one.
+## Installation
 
-## Download
-
-Open the [successful build #103](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46436915151) and download the ZIP for your architecture under **Artifacts**. Each ZIP contains an installer and a portable EXE.
-
-## Verified state
-
-Successful build #103 is based on commit `7c6e229` from 30 November 2026. The newer branch state is being checked in build #114, which has not completed yet. Both Windows architecture jobs in build #103 have completed successfully.
+Download the installer for your architecture, run the EXE and choose the installation directory. Schleim Browser will then be available from the Start menu and, if selected, the desktop.
