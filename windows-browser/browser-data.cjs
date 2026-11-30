@@ -100,7 +100,13 @@ class BrowserDataStore {
   }
 
   saveTabs(tabs) {
-    this.state.tabs = Array.isArray(tabs) ? tabs.slice(0, 20).filter(item => item && safeHttpUrl(item.url)) : [];
+    this.state.tabs = Array.isArray(tabs)
+      ? tabs.slice(0, 20).flatMap(item => {
+          if (!item || typeof item !== 'object') return [];
+          const url = safeHttpUrl(item.url);
+          return url ? [{ ...item, url }] : [];
+        })
+      : [];
     this.persist();
     return this.getTabs();
   }
