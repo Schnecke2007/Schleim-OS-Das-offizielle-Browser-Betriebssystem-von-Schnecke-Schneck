@@ -1,0 +1,93 @@
+name: Publish Schleim Browser for Windows
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Windows/**'
+      - '.github/workflows/windows-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Windows installer (${{ matrix.arch }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install dependencies
+        working-directory: Windows
+        run: npm install --no-audit --no-fund
+      - name: Validate source and tests
+        shell: pwsh
+        run: |
+          node --check Windows/main.cjs
+          node --check Windows/preload.cjs
+          node --check Windows/renderer.cjs
+          Push-Location Windows
+          npm test
+          if ($LASTEXITCODE -ne 0) { throw 'Windows browser tests failed.' }
+          Pop-Location
+      - name: Build installer
+        working-directory: Windows
+        run: npx electron-builder --win nsis --${{ matrix.arch }} --publish never
+      - name: Verify installer
+        shell: pwsh
+        run: |
+          $version = (Get-Content 'Windows/package.json' | ConvertFrom-Json).version
+          $arch = '${{ matrix.arch }}'
+          $file = "Windows/dist/Schleim-Browser-Windows-$version-$arch-Installer.exe"
+          if (!(Test-Path $file)) { throw "Installer missing: $file" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer-${{ matrix.arch }}
+          path: Windows/dist/*-${{ matrix.arch }}-Installer.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Attach installers to latest GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: windows-installer-*
+          path: dist/windows
+          merge-multiple: true
+      - name: Upload installers to the latest release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 --json tagName --jq '.[0].tagName')"
+          if [[ -z "$TAG" ]]; then
+            echo "No published GitHub Release exists; refusing to create an unversioned release." >&2
+            exit 1
+          fi
+          VERSION="$(node -p "require('./Windows/package.json').version")"
+          X64="Schleim-Browser-Windows-${VERSION}-x64-Installer.exe"
+          ARM64="Schleim-Browser-Windows-${VERSION}-arm64-Installer.exe"
+          test -s "dist/windows/$X64"
+          test -s "dist/windows/$ARM64"
+          gh release upload "$TAG" "dist/windows/$X64" "dist/windows/$ARM64" --repo "$GITHUB_REPOSITORY" --clobber
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body > dist/windows/release-notes.md
+          sed -i '/^## Schleim Browser for Windows$/,$d' dist/windows/release-notes.md
+          {
+            printf '\n\n## Schleim Browser for Windows\n\n'
+            printf 'Windows Browser version %s. Install the package matching your CPU architecture.\n\n' "$VERSION"
+            printf -- '- [Windows x64 installer](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$X64"
+            printf -- '- [Windows ARM64 installer](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$ARM64"
+          } >> dist/windows/release-notes.md
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file dist/windows/release-notes.md
