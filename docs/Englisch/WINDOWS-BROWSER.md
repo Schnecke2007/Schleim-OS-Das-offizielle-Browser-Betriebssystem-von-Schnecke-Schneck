@@ -8,8 +8,8 @@ The **Build Schleim Browser for Windows** GitHub Actions workflow creates two se
 
 | Architecture | Installer | Portable build |
 |---|---|---|
-| x64 | `Schleim-Browser-Windows-0.1.1-x64-Installer.exe` | `Schleim-Browser-Windows-0.1.1-x64-Portable.exe` |
-| ARM64 | `Schleim-Browser-Windows-0.1.1-arm64-Installer.exe` | `Schleim-Browser-Windows-0.1.1-arm64-Portable.exe` |
+| x64 | `Schleim-Browser-Windows-0.1.2-x64-Installer.exe` | `Schleim-Browser-Windows-0.1.2-x64-Portable.exe` |
+| ARM64 | `Schleim-Browser-Windows-0.1.2-arm64-Installer.exe` | `Schleim-Browser-Windows-0.1.2-arm64-Portable.exe` |
 
 Open the [Windows build workflow](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml), select the latest successful run and download the ZIP for your architecture under **Artifacts**. Each ZIP contains the installer and portable executable as separate files. CI artifacts expire and are not permanent releases.
 
