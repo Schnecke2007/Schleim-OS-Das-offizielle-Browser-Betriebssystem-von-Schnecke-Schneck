@@ -95,3 +95,12 @@ Die APK wird nicht in mehrere Architektur-Dateien aufgeteilt. Sie bündelt ARMv7
 - **Live-Datenraten:** Die VPN-Ansicht zeigt Download (empfangen) und Upload (gesendet) in Mbit/s sowie die übertragenen MB.
 - **Profilwechsel:** Du kannst ein anderes lokal importiertes WireGuard-Profil wählen und direkt im Browser-Menü verbinden.
 - **Profil-Datenschutz:** Die App entfernt Kommentarzeilen und den ursprünglichen Dateinamen, vergibt einen neutralen lokalen Namen und verschlüsselt die vollständige Konfiguration mit Android Keystore (AES-GCM). Die notwendigen privaten Schlüssel bleiben lokal erhalten; der VPN-Anbieter kann den Schlüssel weiterhin deinem Konto zuordnen.
+
+
+### Windows-Desktopversion
+
+Eine separate Windows-Desktopversion verwendet dieselbe Original-Extension in einer Electron-/Chromium-Shell. Sie befindet sich noch im Entwicklungszweig und ist nicht Teil der Android-APK oder des aktuellen Stable-Releases. Windows besitzt eigene DPAPI-geschützte Passwort- und WireGuard-Profilverwaltung; der WireGuard-Tunnel arbeitet systemweit nach `AllowedIPs` und ist nicht mit dem appgebundenen Android-VpnService gleichzusetzen.
+
+- [Windows-Quellcode](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/tree/feature/unified-profiles-windows-browser)
+- [Windows-Dokumentation](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/feature/unified-profiles-windows-browser/docs/Deutsch/WINDOWS-BROWSER.md)
+- [Windows-CI-Status](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml)
