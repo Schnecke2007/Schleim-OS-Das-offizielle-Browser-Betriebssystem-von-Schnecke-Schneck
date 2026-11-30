@@ -1,146 +1,707 @@
-const { app, BrowserWindow, WebContentsView, ipcMain, session, Menu, shell } = require('electron');
+'use strict';
+
+const {
+  app, BrowserWindow, WebContentsView, ipcMain, session, Menu, dialog,
+  clipboard, shell
+} = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { safeHttpUrl, normalizeAddressInput, cleanProfileName } = require('./browser-utils.cjs');
+const { BrowserDataStore } = require('./browser-data.cjs');
 
+const APP_ID = 'de.schneckeschneck.schleimbrowser';
 const PROFILE_FILE = path.join(app.getPath('userData'), 'profiles.json');
-const EXTENSION_DIR = app.isPackaged ? path.join(process.resourcesPath, 'extension') : path.resolve(__dirname, '../extension');
+const PROFILE_DATA_DIR = path.join(app.getPath('userData'), 'profile-data');
+const EXTENSION_DIR = app.isPackaged
+  ? path.join(process.resourcesPath, 'extension')
+  : path.resolve(__dirname, '../extension');
+
+app.setAppUserModelId(APP_ID);
+
 let pickerWindow = null;
 const profileSessions = new Map();
+const profileWindows = new Map();
+const dataStores = new Map();
 const commandHandlers = new Map();
-ipcMain.on('browser:command', (event, command) => commandHandlers.get(event.sender.id)?.(command));
 
 function readProfiles() {
   try {
     const data = JSON.parse(fs.readFileSync(PROFILE_FILE, 'utf8'));
-    if (Array.isArray(data.profiles)) return data.profiles.filter(p => p && /^[a-f0-9-]{36}$/.test(p.id) && typeof p.name === 'string');
-  } catch {}
-  return [];
+    if (!Array.isArray(data.profiles)) return [];
+    return data.profiles.filter(profile =>
+      profile &&
+      /^[a-f0-9-]{36}$/i.test(profile.id) &&
+      typeof profile.name === 'string' &&
+      profile.name.trim().length > 0
+    );
+  } catch {
+    return [];
+  }
 }
+
 function writeProfiles(profiles) {
   fs.mkdirSync(path.dirname(PROFILE_FILE), { recursive: true });
-  const temp = PROFILE_FILE + '.tmp';
-  fs.writeFileSync(temp, JSON.stringify({ schemaVersion: 1, profiles }, null, 2), { mode: 0o600 });
-  fs.renameSync(temp, PROFILE_FILE);
+  const temporary = PROFILE_FILE + '.tmp';
+  fs.writeFileSync(temporary, JSON.stringify({ schemaVersion: 1, profiles }, null, 2), { mode: 0o600 });
+  fs.renameSync(temporary, PROFILE_FILE);
 }
+
 function getProfileSession(id, guest = false) {
-  if (guest) return session.fromPartition('persist:schleim-guest-' + crypto.randomUUID());
-  if (!/^[a-f0-9-]{36}$/.test(id)) throw new Error('Ungültiges Profil.');
-  if (!profileSessions.has(id)) profileSessions.set(id, session.fromPartition('persist:schleim-profile-' + id));
+  if (guest) {
+    // No persist: prefix: guest storage exists only in memory and disappears when the session is destroyed.
+    return session.fromPartition('schleim-guest-' + crypto.randomUUID());
+  }
+  if (!/^[a-f0-9-]{36}$/i.test(id)) throw new Error('Ungültiges Profil.');
+  if (!profileSessions.has(id)) {
+    profileSessions.set(id, session.fromPartition('persist:schleim-profile-' + id));
+  }
   return profileSessions.get(id);
 }
-function safeExternal(value) {
-  try { const u = new URL(value); return ['https:', 'http:'].includes(u.protocol) ? u.href : null; } catch { return null; }
+
+function getDataStore(profile, guest) {
+  const key = guest ? 'guest:' + profile.id : profile.id;
+  if (!dataStores.has(key)) {
+    dataStores.set(key, new BrowserDataStore(PROFILE_DATA_DIR, profile.id, guest));
+  }
+  return dataStores.get(key);
 }
+
+function sendToChrome(win, channel, value) {
+  if (win && !win.isDestroyed() && !win.webContents.isDestroyed()) {
+    win.webContents.send(channel, value);
+  }
+}
+
+function safeDisplayName(value) {
+  return String(value || '').replace(/[\u0000-\u001f]/g, '').slice(0, 300);
+}
+
 function createPicker() {
+  if (pickerWindow && !pickerWindow.isDestroyed()) {
+    pickerWindow.focus();
+    return pickerWindow;
+  }
   pickerWindow = new BrowserWindow({
-    width:520,height:620,minWidth:420,minHeight:500,title:'Schleim Browser – Profilauswahl',
-    backgroundColor:'#251205',autoHideMenuBar:true,
-    webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}
+    width: 560,
+    height: 720,
+    minWidth: 460,
+    minHeight: 560,
+    title: 'Schleim Browser – Profilauswahl',
+    backgroundColor: '#251205',
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true
+    }
   });
-  pickerWindow.loadFile(path.join(__dirname,'profile-picker.html'));
-  pickerWindow.on('closed',()=>{pickerWindow=null;});
+  pickerWindow.loadFile(path.join(__dirname, 'profile-picker.html'));
+  pickerWindow.on('closed', () => { pickerWindow = null; });
+  return pickerWindow;
 }
-async function loadExtension(ses) {
-  if (!fs.existsSync(path.join(EXTENSION_DIR,'manifest.json'))) throw new Error('Gemeinsame Schleim-OS-Extension fehlt.');
-  const existing = ses.extensions.getAllExtensions().find(ext => ext.name?.includes('Schleim OS'));
-  return existing || ses.extensions.loadExtension(EXTENSION_DIR, { allowFileAccess:false });
+
+async function loadExtension(profileSession) {
+  const manifestPath = path.join(EXTENSION_DIR, 'manifest.json');
+  if (!fs.existsSync(manifestPath)) throw new Error('Gemeinsame Schleim-OS-Extension fehlt.');
+  const existing = profileSession.extensions.getAllExtensions().find(extension =>
+    extension.name?.includes('Schleim OS')
+  );
+  return existing || profileSession.extensions.loadExtension(EXTENSION_DIR, { allowFileAccess: false });
 }
-async function openProfile(profile, guest=false, openAccount=false) {
-  const ses = getProfileSession(profile.id,guest);
-  const ext = await loadExtension(ses);
-  const home = 'chrome-extension://' + ext.id + '/pages/newtab.html?desktopProfile=' + encodeURIComponent(profile.id) + '&desktopName=' + encodeURIComponent(profile.name) + (guest ? '&desktopGuest=1' : '') + (openAccount ? '&desktopOpenAccount=1' : '');
+
+function installSessionHandlers(profileSession, controller) {
+  if (profileSession.__schleimHandlersInstalled) {
+    profileSession.__schleimController = controller;
+    return;
+  }
+  profileSession.__schleimHandlersInstalled = true;
+  profileSession.__schleimController = controller;
+
+  profileSession.on('will-download', async (event, item) => {
+    const current = profileSession.__schleimController;
+    const owner = current?.window;
+    if (!owner || owner.isDestroyed()) {
+      item.cancel();
+      return;
+    }
+    const suggestedName = path.basename(item.getFilename() || 'download');
+    const result = await dialog.showSaveDialog(owner, {
+      title: 'Download speichern',
+      defaultPath: path.join(app.getPath('downloads'), suggestedName),
+      buttonLabel: 'Speichern'
+    });
+    if (result.canceled || !result.filePath) {
+      item.cancel();
+      return;
+    }
+
+    item.setSavePath(result.filePath);
+    const downloadId = crypto.randomUUID();
+    const snapshot = () => ({
+      id: downloadId,
+      filename: path.basename(result.filePath),
+      path: result.filePath,
+      receivedBytes: item.getReceivedBytes(),
+      totalBytes: item.getTotalBytes(),
+      percent: item.getTotalBytes() > 0
+        ? Math.min(100, Math.round(item.getReceivedBytes() / item.getTotalBytes() * 100))
+        : null,
+      state: item.isPaused() ? 'paused' : 'downloading'
+    });
+    sendToChrome(current.window, 'download:changed', snapshot());
+    item.on('updated', () => sendToChrome(profileSession.__schleimController?.window, 'download:changed', snapshot()));
+    item.once('done', (_doneEvent, state) => {
+      const completed = {
+        ...snapshot(),
+        state,
+        percent: state === 'completed' ? 100 : snapshot().percent
+      };
+      sendToChrome(profileSession.__schleimController?.window, 'download:changed', completed);
+      if (state === 'completed') {
+        sendToChrome(profileSession.__schleimController?.window, 'browser:toast', 'Download gespeichert: ' + completed.filename);
+      }
+    });
+  });
+}
+
+function buildPageMenu(win, tab, dataStore, params) {
+  const items = [];
+  if (params.linkURL && safeHttpUrl(params.linkURL)) {
+    items.push(
+      { label: 'Link in neuem Tab öffnen', click: () => createTab(win, tab, params.linkURL) },
+      { label: 'Linkadresse kopieren', click: () => clipboard.writeText(params.linkURL) }
+    );
+  }
+  if (params.srcURL && safeHttpUrl(params.srcURL)) {
+    items.push(
+      { label: 'Medienadresse kopieren', click: () => clipboard.writeText(params.srcURL) },
+      { label: 'Medium herunterladen …', click: () => tab.view.webContents.downloadURL(params.srcURL) }
+    );
+  }
+  if (items.length) items.push({ type: 'separator' });
+  if (params.selectionText) {
+    items.push({ label: 'Auswahl kopieren', role: 'copy' });
+    items.push({
+      label: 'Auswahl im Web suchen',
+      click: () => createTab(win, tab, 'https://www.google.com/search?q=' + encodeURIComponent(params.selectionText))
+    });
+  }
+  items.push(
+    { label: 'Diese Seite als Lesezeichen speichern', click: () => addBookmark(win, dataStore, tab.url, tab.title) },
+    { label: 'Seitenadresse kopieren', click: () => clipboard.writeText(tab.url || '') },
+    { label: 'Drucken …', click: () => tab.view.webContents.print({ printBackground: true }) }
+  );
+  if (items.length) Menu.buildFromTemplate(items).popup({ window: win });
+}
+
+function notifyBrowserData(win, store) {
+  sendToChrome(win, 'browser:data', {
+    bookmarks: store.getBookmarks(),
+    history: store.getHistory()
+  });
+}
+
+function addBookmark(win, store, url, title) {
+  try {
+    const bookmarks = store.addBookmark(url, title);
+    sendToChrome(win, 'browser:bookmarks', bookmarks);
+    sendToChrome(win, 'browser:toast', 'Lesezeichen gespeichert.');
+  } catch (error) {
+    sendToChrome(win, 'browser:error', error.message);
+  }
+}
+
+function createMenu(win, actions) {
+  return Menu.buildFromTemplate([
+    {
+      label: 'Datei',
+      submenu: [
+        { label: 'Neuer Tab', accelerator: 'Ctrl+T', click: actions.newTab },
+        { label: 'Neues Fenster', click: actions.newWindow },
+        { type: 'separator' },
+        { label: 'Neues Profil / Benutzer wechseln', click: actions.switchProfile },
+        { label: 'Schleim-Konto öffnen', click: actions.openAccount },
+        { type: 'separator' },
+        { label: 'Downloads', accelerator: 'Ctrl+J', click: actions.downloads },
+        { label: 'Beenden', role: 'quit' }
+      ]
+    },
+    {
+      label: 'Bearbeiten',
+      submenu: [
+        { role: 'undo' }, { role: 'redo' }, { type: 'separator' },
+        { role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' },
+        { type: 'separator' },
+        { label: 'Auf Seite suchen', accelerator: 'Ctrl+F', click: actions.find }
+      ]
+    },
+    {
+      label: 'Ansicht',
+      submenu: [
+        { label: 'Neu laden', accelerator: 'F5', click: actions.reload },
+        { label: 'Startseite', accelerator: 'Alt+Home', click: actions.home },
+        { type: 'separator' },
+        { label: 'Vergrößern', accelerator: 'Ctrl+=', click: () => actions.zoom(1) },
+        { label: 'Verkleinern', accelerator: 'Ctrl+-', click: () => actions.zoom(-1) },
+        { label: 'Zurücksetzen', accelerator: 'Ctrl+0', click: () => actions.zoom(0) },
+        { type: 'separator' },
+        { role: 'togglefullscreen' }
+      ]
+    },
+    {
+      label: 'Lesezeichen',
+      submenu: [
+        { label: 'Diese Seite speichern', accelerator: 'Ctrl+D', click: actions.bookmark },
+        { label: 'Lesezeichen anzeigen', click: actions.showBookmarks },
+        { label: 'Verlauf anzeigen', click: actions.showHistory }
+      ]
+    },
+    {
+      label: 'Hilfe',
+      submenu: [
+        { label: 'Über Schleim Browser', click: () => dialog.showMessageBox(win, {
+          type: 'info',
+          title: 'Über Schleim Browser',
+          message: 'Schleim Browser für Windows',
+          detail: 'Die Windows-Desktop-Ausgabe der gemeinsamen Schleim-OS-Oberfläche.'
+        }) },
+        { label: 'Projekt auf GitHub öffnen', click: () => shell.openExternal('https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck') }
+      ]
+    }
+  ]);
+}
+
+async function createTab(win, sourceTab, initialUrl) {
+  const state = win.__schleimState;
+  const id = String(state.nextTabId++);
+  const startUrl = safeHttpUrl(initialUrl) || (String(initialUrl || '').startsWith('chrome-extension://') ? initialUrl : state.home);
+  const view = new WebContentsView({
+    webPreferences: {
+      session: state.profileSession,
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true
+    }
+  });
+  const tab = {
+    id,
+    view,
+    title: 'Neuer Tab',
+    url: startUrl,
+    attached: false
+  };
+  state.tabs.push(tab);
+  switchTab(win, id);
+
+  view.webContents.on('page-title-updated', (event, title) => {
+    event.preventDefault();
+    tab.title = safeDisplayName(title) || 'Schleim Browser';
+    sendTabSnapshot(win);
+  });
+  const updateUrl = () => {
+    tab.url = view.webContents.getURL() || startUrl;
+    sendTabSnapshot(win);
+  };
+  view.webContents.on('did-navigate', updateUrl);
+  view.webContents.on('did-navigate-in-page', updateUrl);
+  view.webContents.on('did-finish-load', () => {
+    updateUrl();
+    if (!state.guest) {
+      const store = state.dataStore;
+      if (safeHttpUrl(tab.url)) store.addHistory(tab.url, tab.title);
+      notifyBrowserData(win, store);
+    }
+  });
+  view.webContents.setWindowOpenHandler(({ url: targetUrl }) => {
+    if (safeHttpUrl(targetUrl)) {
+      createTab(win, tab, targetUrl).catch(error => sendToChrome(win, 'browser:error', error.message));
+    } else if (String(targetUrl).startsWith('mailto:')) {
+      shell.openExternal(targetUrl);
+    }
+    return { action: 'deny' };
+  });
+  view.webContents.on('will-navigate', (event, targetUrl) => {
+    if (String(targetUrl).startsWith('chrome-extension://') || safeHttpUrl(targetUrl)) return;
+    event.preventDefault();
+  });
+  view.webContents.on('context-menu', (_event, params) => buildPageMenu(win, tab, state.dataStore, params));
+  await view.webContents.loadURL(startUrl);
+  updateUrl();
+  return tab;
+}
+
+function sendTabSnapshot(win) {
+  const state = win.__schleimState;
+  if (!state || win.isDestroyed()) return;
+  const tabs = state.tabs.map(tab => ({
+    id: tab.id,
+    title: tab.title,
+    url: tab.url,
+    active: tab.id === state.activeTabId
+  }));
+  sendToChrome(win, 'tabs:changed', tabs);
+}
+
+function setViewportBounds(win) {
+  const state = win.__schleimState;
+  if (!state) return;
+  const [width, height] = win.getContentSize();
+  const toolbarHeight = 130;
+  const panelHeight = state.panel ? 250 : 0;
+  for (const tab of state.tabs) {
+    if (tab.id === state.activeTabId) {
+      tab.view.setBounds({
+        x: 0,
+        y: toolbarHeight + panelHeight,
+        width,
+        height: Math.max(0, height - toolbarHeight - panelHeight)
+      });
+    }
+  }
+}
+
+function switchTab(win, id) {
+  const state = win.__schleimState;
+  const target = state.tabs.find(tab => tab.id === String(id));
+  if (!target) return;
+  const previous = state.tabs.find(tab => tab.id === state.activeTabId);
+  if (previous && previous.id !== target.id && previous.attached) {
+    win.contentView.removeChildView(previous.view);
+    previous.attached = false;
+  }
+  if (!target.attached) {
+    win.contentView.addChildView(target.view);
+    target.attached = true;
+  }
+  state.activeTabId = target.id;
+  setViewportBounds(win);
+  sendTabSnapshot(win);
+  sendToChrome(win, 'browser:active-url', target.url);
+}
+
+function persistOpenTabs(win) {
+  const state = win.__schleimState;
+  if (!state || state.guest) return;
+  const saved = state.tabs
+    .map(tab => ({ url: safeHttpUrl(tab.url) ? tab.url : null }))
+    .filter(tab => tab.url)
+    .slice(-20);
+  state.dataStore.saveTabs(saved);
+}
+
+function closeTab(win, id) {
+  const state = win.__schleimState;
+  const index = state.tabs.findIndex(tab => tab.id === String(id));
+  if (index < 0) return;
+  const [tab] = state.tabs.splice(index, 1);
+  if (tab.attached) win.contentView.removeChildView(tab.view);
+  if (!tab.view.webContents.isDestroyed()) tab.view.webContents.close();
+  if (state.activeTabId === tab.id) {
+    state.activeTabId = null;
+    const next = state.tabs[Math.min(index, state.tabs.length - 1)] || state.tabs[0];
+    if (next) switchTab(win, next.id);
+    else createTab(win, null, state.home).catch(error => sendToChrome(win, 'browser:error', error.message));
+  }
+  persistOpenTabs(win);
+  sendTabSnapshot(win);
+}
+
+function openToolPanel(win, panel) {
+  const state = win.__schleimState;
+  state.panel = state.panel === panel ? null : panel;
+  sendToChrome(win, 'browser:panel', state.panel);
+  if (state.panel === 'bookmarks') sendToChrome(win, 'browser:bookmarks', state.dataStore.getBookmarks());
+  if (state.panel === 'history') sendToChrome(win, 'browser:history', state.dataStore.getHistory());
+  if (state.panel === 'downloads') sendToChrome(win, 'browser:downloads', state.downloads);
+  setViewportBounds(win);
+}
+
+async function savePdf(win, webContents) {
+  const result = await dialog.showSaveDialog(win, {
+    title: 'Webseite als PDF speichern',
+    defaultPath: path.join(app.getPath('downloads'), 'Schleim-Browser-Seite.pdf'),
+    filters: [{ name: 'PDF-Datei', extensions: ['pdf'] }]
+  });
+  if (result.canceled || !result.filePath) return;
+  const pdf = await webContents.printToPDF({ printBackground: true, pageSize: 'A4' });
+  fs.writeFileSync(result.filePath, pdf);
+  sendToChrome(win, 'browser:toast', 'PDF gespeichert.');
+}
+
+async function openProfile(profile, guest = false, openAccount = false) {
+  const profileSession = getProfileSession(profile.id, guest);
+  const extension = await loadExtension(profileSession);
+  const home = 'chrome-extension://' + extension.id + '/pages/newtab.html?desktopProfile=' +
+    encodeURIComponent(profile.id) + '&desktopName=' + encodeURIComponent(profile.name) +
+    (guest ? '&desktopGuest=1' : '') + (openAccount ? '&desktopOpenAccount=1' : '');
   const win = new BrowserWindow({
-    width:1440,height:920,minWidth:900,minHeight:620,title:'Schleim Browser',backgroundColor:'#251205',autoHideMenuBar:true,
-    webPreferences:{preload:path.join(__dirname,'preload.cjs'),session:ses,contextIsolation:true,nodeIntegration:false,sandbox:true}
+    width: 1500,
+    height: 980,
+    minWidth: 980,
+    minHeight: 680,
+    title: 'Schleim Browser',
+    backgroundColor: '#251205',
+    autoHideMenuBar: true,
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
+      session: profileSession,
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true
+    }
   });
-  const tabs=[];
-  let activeTabId=null;
-  let nextTabId=1;
-  const commandChannel='browser:command:'+win.webContents.id;
-  const tabSnapshot=()=>tabs.map(tab=>({id:tab.id,title:tab.title,url:tab.url,active:tab.id===activeTabId}));
-  const notifyTabs=()=>{if(!win.isDestroyed())win.webContents.send('tabs:changed',tabSnapshot());};
-  const setBounds=()=>{const [w,h]=win.getContentSize();for(const tab of tabs)if(tab.id===activeTabId)tab.view.setBounds({x:0,y:94,width:w,height:Math.max(0,h-94)});};
-  function switchTab(id){
-    const target=tabs.find(tab=>tab.id===id);if(!target)return;
-    const previous=tabs.find(tab=>tab.id===activeTabId);
-    if(previous&&previous.id!==target.id){win.contentView.removeChildView(previous.view);previous.attached=false;}
-    if(!target.attached){win.contentView.addChildView(target.view);target.attached=true;}
-    activeTabId=target.id;setBounds();notifyTabs();
-  }
-  async function createTab(url=home){
-    const id=String(nextTabId++);
-    const view=new WebContentsView({webPreferences:{session:ses,contextIsolation:true,nodeIntegration:false,sandbox:true}});
-    const tab={id,view,title:'Neuer Tab',url,attached:false};
-    tabs.push(tab);switchTab(id);
-    view.webContents.on('page-title-updated',(event,title)=>{event.preventDefault();tab.title=title||'Schleim Browser';notifyTabs();});
-    const updateUrl=()=>{tab.url=view.webContents.getURL()||url;notifyTabs();};
-    view.webContents.on('did-navigate',updateUrl);
-    view.webContents.on('did-navigate-in-page',updateUrl);
-    view.webContents.setWindowOpenHandler(({url:targetUrl})=>{createTab(safeExternal(targetUrl)||home);return{action:'deny'};});
-    view.webContents.on('will-navigate',(event,targetUrl)=>{if(targetUrl.startsWith('chrome-extension://')||safeExternal(targetUrl))return;event.preventDefault();});
-    await view.webContents.loadURL(url);
-    updateUrl();return tab;
-  }
-  function closeTab(id){
-    const index=tabs.findIndex(tab=>tab.id===id);if(index<0)return;
-    const [tab]=tabs.splice(index,1);
-    if(tab.attached)win.contentView.removeChildView(tab.view);
-    tab.view.webContents.close();
-    if(activeTabId===id){activeTabId=null;const next=tabs[Math.min(index,tabs.length-1)]||tabs[0];if(next)switchTab(next.id);else createTab(home);}
-    notifyTabs();
-  }
-  win.on('resize',setBounds);
-  win.webContents.once('did-finish-load',()=>win.webContents.send('profile:active',{id:profile.id,name:profile.name,guest}));
-  await win.loadFile(path.join(__dirname,'browser.html'));
-  await createTab(home);
-  commandHandlers.set(win.webContents.id,async cmd=>{
-    try{
-      const active=tabs.find(tab=>tab.id===activeTabId);
-      if(cmd?.type==='navigate'&&active){
-        const value=String(cmd.value||'').trim();if(!value)return;
-        const target=safeExternal(value.includes('://')?value:(/^[\w.-]+\.[a-z]{2,}(\/.*)?$/i.test(value)?'https://'+value:'https://www.google.com/search?q='+encodeURIComponent(value)));
-        if(target)await active.view.webContents.loadURL(target);
-      }else if(cmd?.type==='home'&&active)await active.view.webContents.loadURL(home);
-      else if(cmd?.type==='back'&&active?.view.webContents.canGoBack())active.view.webContents.goBack();
-      else if(cmd?.type==='forward'&&active?.view.webContents.canGoForward())active.view.webContents.goForward();
-      else if(cmd?.type==='reload'&&active)active.view.webContents.reload();
-      else if(cmd?.type==='new-tab')await createTab(home);
-      else if(cmd?.type==='switch-tab')switchTab(String(cmd.id));
-      else if(cmd?.type==='close-tab')closeTab(String(cmd.id));
-    }catch(error){win.webContents.send('browser:error',error.message||'Navigation fehlgeschlagen.');}
-  });
-  win.on('closed',()=>{
+  const dataStore = getDataStore(profile, guest);
+  const state = {
+    profile,
+    guest,
+    profileSession,
+    dataStore,
+    home,
+    tabs: [],
+    activeTabId: null,
+    nextTabId: 1,
+    panel: null,
+    downloads: []
+  };
+  win.__schleimState = state;
+  profileWindows.set(guest ? 'guest:' + profile.id : profile.id, win);
+  installSessionHandlers(profileSession, { window: win });
+
+  win.on('resize', () => setViewportBounds(win));
+  win.on('closed', () => {
+    persistOpenTabs(win);
     commandHandlers.delete(win.webContents.id);
-    tabs.forEach(tab=>{if(!tab.view.webContents.isDestroyed())tab.view.webContents.close();});
-    if(guest){ses.clearData().catch(()=>{});ses.clearCache().catch(()=>{});}
+    profileWindows.delete(guest ? 'guest:' + profile.id : profile.id);
+    for (const tab of state.tabs) {
+      if (!tab.view.webContents.isDestroyed()) tab.view.webContents.close();
+    }
+    if (guest) {
+      profileSession.clearData().catch(() => {});
+      profileSession.clearCache().catch(() => {});
+      dataStores.delete('guest:' + profile.id);
+    }
   });
-  win.setMenu(Menu.buildFromTemplate([
-    {label:'Datei',submenu:[{label:'Neuer Tab',accelerator:'Ctrl+T',click:()=>createTab(home)},{label:'Neues Profil / Benutzer wechseln',click:createPicker},{type:'separator'},{role:'quit',label:'Beenden'}]},
-    {label:'Navigation',submenu:[{label:'Zurück',accelerator:'Alt+Left',click:()=>tabs.find(tab=>tab.id===activeTabId)?.view.webContents.goBack()},{label:'Vorwärts',accelerator:'Alt+Right',click:()=>tabs.find(tab=>tab.id===activeTabId)?.view.webContents.goForward()},{label:'Neu laden',accelerator:'F5',click:()=>tabs.find(tab=>tab.id===activeTabId)?.view.webContents.reload()},{label:'Startseite',accelerator:'Alt+Home',click:()=>tabs.find(tab=>tab.id===activeTabId)?.view.webContents.loadURL(home)}]}
-  ]));
+
+  await win.loadFile(path.join(__dirname, 'browser.html'));
+  const restored = guest ? [] : dataStore.getTabs();
+  if (restored.length) {
+    for (const item of restored) await createTab(win, null, item.url);
+  } else {
+    await createTab(win, null, home);
+  }
+  switchTab(win, state.tabs[0].id);
+  notifyBrowserData(win, dataStore);
+  sendToChrome(win, 'profile:active', { id: profile.id, name: profile.name, guest });
+  win.once('ready-to-show', () => win.show());
+
+  const activeTab = () => state.tabs.find(tab => tab.id === state.activeTabId);
+  const actions = {
+    newTab: () => createTab(win, null, home),
+    newWindow: () => createTab(win, null, home),
+    switchProfile: () => createPicker(),
+    openAccount: () => createTab(win, null, home + '&desktopOpenAccount=1'),
+    downloads: () => openToolPanel(win, 'downloads'),
+    find: () => openToolPanel(win, 'find'),
+    reload: () => activeTab()?.view.webContents.reload(),
+    home: () => activeTab()?.view.webContents.loadURL(home),
+    zoom: delta => {
+      const contents = activeTab()?.view.webContents;
+      if (!contents) return;
+      const current = contents.getZoomLevel();
+      contents.setZoomLevel(delta === 0 ? 0 : current + delta);
+    },
+    bookmark: () => {
+      const tab = activeTab();
+      if (tab) addBookmark(win, dataStore, tab.url, tab.title);
+    },
+    showBookmarks: () => openToolPanel(win, 'bookmarks'),
+    showHistory: () => openToolPanel(win, 'history')
+  };
+
+  win.setMenu(createMenu(win, actions));
+  commandHandlers.set(win.webContents.id, async command => {
+    const tab = activeTab();
+    try {
+      switch (command?.type) {
+        case 'navigate': {
+          const target = normalizeAddressInput(command.value);
+          if (target && tab) await tab.view.webContents.loadURL(target);
+          break;
+        }
+        case 'home':
+          if (tab) await tab.view.webContents.loadURL(home);
+          break;
+        case 'back':
+          if (tab?.view.webContents.canGoBack()) tab.view.webContents.goBack();
+          break;
+        case 'forward':
+          if (tab?.view.webContents.canGoForward()) tab.view.webContents.goForward();
+          break;
+        case 'reload':
+          tab?.view.webContents.reload();
+          break;
+        case 'new-tab':
+          await createTab(win, null, home);
+          break;
+        case 'switch-tab':
+          switchTab(win, command.id);
+          break;
+        case 'close-tab':
+          closeTab(win, command.id);
+          break;
+        case 'switch-profile':
+          createPicker();
+          break;
+        case 'find':
+          openToolPanel(win, 'find');
+          break;
+        case 'find-next':
+          if (tab && command.value) tab.view.webContents.findInPage(String(command.value), { findNext: true });
+          break;
+        case 'find-stop':
+          tab?.view.webContents.stopFindInPage('clearSelection');
+          break;
+        case 'print':
+          tab?.view.webContents.print({ printBackground: true });
+          break;
+        case 'save-pdf':
+          if (tab) await savePdf(win, tab.view.webContents);
+          break;
+        case 'zoom-in':
+          actions.zoom(1);
+          break;
+        case 'zoom-out':
+          actions.zoom(-1);
+          break;
+        case 'zoom-reset':
+          actions.zoom(0);
+          break;
+        case 'show-panel':
+          openToolPanel(win, command.panel);
+          break;
+        case 'close-panel':
+          state.panel = null;
+          sendToChrome(win, 'browser:panel', null);
+          setViewportBounds(win);
+          break;
+        case 'open-url':
+          if (safeHttpUrl(command.url)) await createTab(win, null, command.url);
+          break;
+        case 'bookmark-current':
+          if (tab) addBookmark(win, dataStore, tab.url, tab.title);
+          break;
+        case 'bookmark-remove':
+          sendToChrome(win, 'browser:bookmarks', dataStore.removeBookmark(String(command.id)));
+          break;
+        case 'history-clear':
+          sendToChrome(win, 'browser:history', dataStore.clearHistory());
+          sendToChrome(win, 'browser:toast', 'Der Verlauf wurde gelöscht.');
+          break;
+        case 'download-open':
+          if (typeof command.path === 'string' && path.isAbsolute(command.path)) {
+            const error = await shell.openPath(command.path);
+            if (error) sendToChrome(win, 'browser:error', error);
+          }
+          break;
+        case 'download-show-folder':
+          shell.openPath(app.getPath('downloads'));
+          break;
+        case 'profile-picker':
+          createPicker();
+          break;
+      }
+    } catch (error) {
+      sendToChrome(win, 'browser:error', error.message || 'Die Aktion konnte nicht ausgeführt werden.');
+    }
+  });
+
+  // Keyboard shortcuts are handled by the native menu; these update the chrome UI where needed.
 }
-ipcMain.handle('profiles:list',()=>readProfiles());
-ipcMain.handle('profiles:create',(_event,name)=>{
-  const clean=String(name||'').trim().slice(0,40);if(!clean)throw new Error('Bitte gib einen Profilnamen ein.');
-  const profiles=readProfiles();if(profiles.length>=12)throw new Error('Maximal 12 lokale Profile sind möglich.');
-  if(profiles.some(profile=>profile.name.toLowerCase()===clean.toLowerCase()))throw new Error('Dieser Profilname ist bereits vergeben.');
-  profiles.push({id:crypto.randomUUID(),name:clean,createdAt:new Date().toISOString()});writeProfiles(profiles);return profiles;
+
+ipcMain.handle('profiles:list', () => readProfiles());
+ipcMain.handle('profiles:create', (_event, name) => {
+  const clean = cleanProfileName(name);
+  const profiles = readProfiles();
+  if (profiles.length >= 12) throw new Error('Maximal 12 lokale Profile sind möglich.');
+  if (profiles.some(profile => profile.name.toLocaleLowerCase() === clean.toLocaleLowerCase())) {
+    throw new Error('Dieser Profilname ist bereits vergeben.');
+  }
+  const created = {
+    id: crypto.randomUUID(),
+    name: clean,
+    createdAt: new Date().toISOString()
+  };
+  profiles.push(created);
+  writeProfiles(profiles);
+  return profiles;
 });
-ipcMain.handle('profiles:open',async(_event,id)=>{
-  const profile=readProfiles().find(p=>p.id===id);if(!profile)throw new Error('Profil wurde nicht gefunden.');
-  if(pickerWindow&&!pickerWindow.isDestroyed())pickerWindow.close();await openProfile(profile,false);return true;
+ipcMain.handle('profiles:open', async (_event, id) => {
+  const profile = readProfiles().find(item => item.id === id);
+  if (!profile) throw new Error('Profil wurde nicht gefunden.');
+  const key = profile.id;
+  const existing = profileWindows.get(key);
+  if (existing && !existing.isDestroyed()) {
+    existing.focus();
+    if (pickerWindow && !pickerWindow.isDestroyed()) pickerWindow.close();
+    return true;
+  }
+  if (pickerWindow && !pickerWindow.isDestroyed()) pickerWindow.close();
+  await openProfile(profile, false);
+  return true;
 });
-ipcMain.handle('profiles:account',async()=>{
-  let profiles=readProfiles();
-  if(!profiles.length){profiles=[{id:crypto.randomUUID(),name:'Standard',createdAt:new Date().toISOString()}];writeProfiles(profiles);}
-  if(pickerWindow&&!pickerWindow.isDestroyed())pickerWindow.close();
-  await openProfile(profiles[0],false,true);return true;
+ipcMain.handle('profiles:account', async () => {
+  let profiles = readProfiles();
+  if (!profiles.length) {
+    profiles = [{ id: crypto.randomUUID(), name: 'Standard', createdAt: new Date().toISOString() }];
+    writeProfiles(profiles);
+  }
+  if (pickerWindow && !pickerWindow.isDestroyed()) pickerWindow.close();
+  await openProfile(profiles[0], false, true);
+  return true;
 });
-ipcMain.handle('profiles:guest',async()=>{
-  if(pickerWindow&&!pickerWindow.isDestroyed())pickerWindow.close();
-  await openProfile({id:crypto.randomUUID(),name:'Gast'},true);return true;
+ipcMain.handle('profiles:guest', async () => {
+  if (pickerWindow && !pickerWindow.isDestroyed()) pickerWindow.close();
+  await openProfile({ id: crypto.randomUUID(), name: 'Gast' }, true);
+  return true;
 });
+ipcMain.handle('profiles:delete', async (_event, id) => {
+  const profiles = readProfiles();
+  if (profiles.length <= 1) throw new Error('Das letzte Profil kann nicht gelöscht werden.');
+  const target = profiles.find(profile => profile.id === id);
+  if (!target) throw new Error('Profil wurde nicht gefunden.');
+  const result = await dialog.showMessageBox(pickerWindow || undefined, {
+    type: 'warning',
+    buttons: ['Abbrechen', 'Profil und lokale Daten löschen'],
+    defaultId: 0,
+    cancelId: 0,
+    title: 'Profil löschen',
+    message: 'Profil „' + target.name + '“ wirklich löschen?',
+    detail: 'Cookies, Website-Daten, Lesezeichen, Verlauf und lokale Browsereinstellungen dieses Profils werden entfernt.'
+  });
+  if (result.response !== 1) return profiles;
+  writeProfiles(profiles.filter(profile => profile.id !== id));
+  const existing = profileWindows.get(id);
+  if (existing && !existing.isDestroyed()) existing.close();
+  const dataPath = path.join(PROFILE_DATA_DIR, id);
+  fs.rmSync(dataPath, { recursive: true, force: true });
+  const profileSession = profileSessions.get(id);
+  if (profileSession) await profileSession.clearStorageData();
+  profileSessions.delete(id);
+  dataStores.delete(id);
+  return readProfiles();
+});
+
+ipcMain.on('browser:command', (event, command) => {
+  commandHandlers.get(event.sender.id)?.(command);
+});
+
 app.whenReady().then(createPicker);
-app.on('window-all-closed',()=>{if(process.platform!=='darwin')app.quit();});
-app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createPicker();});
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit();
+});
+app.on('activate', () => {
+  if (BrowserWindow.getAllWindows().length === 0) createPicker();
+});
