@@ -1,3 +1,88 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Schleim Browser</title><style>
-*{box-sizing:border-box}body{margin:0;background:#251205;color:#faf2e8;font:14px Segoe UI,Arial,sans-serif}.toolbar{height:62px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #694c34}.brand{font-weight:800;letter-spacing:.08em;margin-right:8px}.toolbar button{height:38px;min-width:38px;border:1px solid #694c34;border-radius:9px;background:#352217;color:#faf2e8;cursor:pointer}.toolbar input{height:38px;flex:1;min-width:120px;border:1px solid #694c34;border-radius:9px;background:#422c1e;color:#fff;padding:0 12px;outline:none}.tabs{height:32px;display:flex;align-items:center;gap:6px;padding:3px 10px;overflow-x:auto;border-bottom:1px solid #694c34}.tab{max-width:220px;min-width:110px;display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid #694c34;border-radius:8px;background:#352217;color:#faf2e8}.tab-select{flex:1;min-width:0;border:0;background:transparent;color:inherit;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.tab.active{background:#694321;border-color:#d5a66d}.tab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.tab button{border:0;background:transparent;color:inherit;padding:0 3px}.tab-new{min-width:30px;border:1px solid #694c34;border-radius:8px;background:#352217;color:#d5a66d;padding:4px 9px;cursor:pointer}.profile{font-size:12px;color:#d5a66d;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-</style></head><body><header class="toolbar"><span class="brand">🐌 SCHLEIM</span><button data-command="back" title="Zurück">‹</button><button data-command="forward" title="Vorwärts">›</button><button data-command="reload" title="Neu laden">↻</button><button data-command="home" title="Startseite">⌂</button><input id="address" aria-label="Adresse oder Suche" placeholder="Adresse oder Suchbegriff eingeben"><button id="go">Öffnen</button><span id="profile" class="profile">Profil</span></header><nav id="tabs" class="tabs" aria-label="Browser-Tabs"></nav><script src="renderer.cjs"></script></body></html>
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https:; connect-src 'self' https: http:; object-src 'none'; base-uri 'none'">
+  <title>Schleim Browser</title>
+  <style>
+    :root{color-scheme:dark;font-family:"Segoe UI",Arial,sans-serif;background:#251205;color:#faf2e8}
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{margin:0;overflow:hidden;background:#251205;color:#faf2e8;font:14px "Segoe UI",Arial,sans-serif}
+    button,input{font:inherit}
+    button{border:1px solid #694c34;border-radius:9px;background:#352217;color:#faf2e8;min-height:34px;padding:0 11px;cursor:pointer;transition:background .12s,border-color .12s}
+    button:hover{background:#54361f;border-color:#d5a66d}
+    button:focus-visible,input:focus-visible{outline:2px solid #d5a66d;outline-offset:1px}
+    .toolbar{height:52px;display:flex;align-items:center;gap:7px;padding:7px 12px;border-bottom:1px solid #694c34;background:#251205}
+    .brand{font-weight:850;letter-spacing:.08em;margin-right:8px;white-space:nowrap;color:#f5ddb3}
+    .nav-button{width:36px;min-width:36px;height:36px;padding:0;font-size:19px}
+    #address{height:36px;flex:1;min-width:120px;border:1px solid #694c34;border-radius:10px;background:#422c1e;color:#fff;padding:0 13px;outline:none}
+    #go{background:#d5a66d;color:#251205;border-color:#d5a66d;font-weight:750}
+    .profile{font-size:12px;color:#f2c88f;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-color:#694c34}
+    .quickbar{height:38px;display:flex;align-items:center;gap:7px;padding:3px 12px;border-bottom:1px solid #694c34;background:#302014}
+    .quickbar button{min-height:29px;font-size:12px;padding:0 10px}
+    .quickbar .spacer{flex:1}
+    .tabs{height:40px;display:flex;align-items:center;gap:6px;padding:4px 10px;overflow-x:auto;border-bottom:1px solid #694c34;background:#1f130c}
+    .tab{height:30px;max-width:250px;min-width:116px;display:flex;align-items:center;gap:4px;padding:0 5px 0 9px;border:1px solid #694c34;border-radius:8px;background:#352217;color:#faf2e8}
+    .tab-select{flex:1;min-width:0;height:26px;min-height:26px;border:0;background:transparent;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+    .tab.active{background:#694321;border-color:#d5a66d}
+    .tab-close{width:24px;min-width:24px;height:24px;min-height:24px;padding:0;border:0;background:transparent}
+    .tab-new{width:30px;min-width:30px;height:29px;min-height:29px;padding:0;color:#d5a66d;font-size:18px}
+    #tool-panel{height:250px;overflow:hidden;border-bottom:1px solid #694c34;background:#24160d;padding:10px 14px;position:relative}
+    .panel-heading{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+    .panel-heading h2{font-size:15px;margin:0;font-weight:750}
+    .panel-heading button{margin-left:auto;min-height:28px}
+    #panel-content{height:202px;overflow:auto;display:flex;flex-direction:column;gap:7px}
+    .panel-row{display:flex;align-items:center;gap:12px;padding:7px 10px;border:1px solid #543a27;border-radius:9px;background:#302014;min-height:48px}
+    .panel-row-details{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+    .panel-row-details b,.panel-row-details small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .panel-row-details small{color:#c6ad94;font-size:11px}
+    .small-button{min-height:28px;font-size:11px;padding:0 9px;white-space:nowrap}
+    .secondary{background:transparent;color:#e4c8a9}
+    .panel-actions{display:flex;gap:7px;margin-bottom:3px}
+    #find-query{height:34px;max-width:520px;min-width:240px;padding:0 10px;border:1px solid #694c34;border-radius:8px;background:#422c1e;color:white}
+    .muted{color:#c6ad94}
+    #error{position:fixed;left:16px;bottom:14px;color:#ffb6a8;z-index:20}
+    #toast{position:fixed;right:18px;bottom:18px;padding:12px 16px;border:1px solid #916b42;border-radius:10px;background:#352217;color:#fff;z-index:30;opacity:0;pointer-events:none;transform:translateY(8px);transition:.18s}
+    #toast.visible{opacity:1;transform:translateY(0)}
+    body.guest-mode .profile{color:#f3be8a;border-color:#b07a4d}
+  </style>
+</head>
+<body>
+  <header class="toolbar" aria-label="Browsernavigation">
+    <span class="brand">SCHLEIM BROWSER</span>
+    <button class="nav-button" data-command="back" title="Zurück" aria-label="Zurück">‹</button>
+    <button class="nav-button" data-command="forward" title="Vorwärts" aria-label="Vorwärts">›</button>
+    <button class="nav-button" data-command="reload" title="Neu laden" aria-label="Neu laden">↻</button>
+    <button class="nav-button" data-command="home" title="Startseite" aria-label="Startseite">⌂</button>
+    <input id="address" aria-label="Adresse oder Suche" placeholder="Webadresse oder Suchbegriff eingeben">
+    <button id="go">Öffnen</button>
+    <button id="switch-profile" class="profile" title="Profil wechseln">Profil</button>
+  </header>
+  <nav class="quickbar" aria-label="Browserwerkzeuge">
+    <button id="save-bookmark">Lesezeichen speichern</button>
+    <button id="show-bookmarks">Lesezeichen</button>
+    <button id="show-history">Verlauf</button>
+    <button id="show-downloads">Downloads</button>
+    <button id="show-find">Suchen</button>
+    <span class="spacer"></span>
+    <button id="show-print">Drucken</button>
+    <button id="save-pdf">Als PDF speichern</button>
+  </nav>
+  <nav id="tabs" class="tabs" aria-label="Geöffnete Browser-Tabs">
+    <button id="new-tab" class="tab-new" type="button" title="Neuer Tab" aria-label="Neuer Tab">+</button>
+  </nav>
+  <section id="tool-panel" hidden aria-live="polite">
+    <div class="panel-heading">
+      <h2 id="panel-title">Browser</h2>
+      <button id="close-panel" class="secondary" type="button">Schließen</button>
+    </div>
+    <div id="panel-content"></div>
+  </section>
+  <p id="error" role="status" aria-live="assertive"></p>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="renderer.cjs"></script>
+</body>
+</html>
