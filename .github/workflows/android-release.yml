@@ -169,7 +169,7 @@ jobs:
               app_script = Path(extension_root, "scripts/app.js").read_text(encoding="utf-8").lower()
               assert "openvpn" not in newtab and "wireguard" in newtab and "schleim vpn" in newtab
               assert "openvpn" not in app_script and "vpn.open" in app_script and "wireguard" not in app_script
-          assert '"version": "3.22.0"' in Path("extension/manifest.json").read_text()
+          assert '"version": "3.22.1"' in Path("extension/manifest.json").read_text()
           assert Path("Android-App/tools/build_template.py").is_file()
           assert 'applicationId = "de.schneckeschneck.schleimbrowser"' in gradle
           assert 'android:label="Schleim Browser"' in android_manifest
