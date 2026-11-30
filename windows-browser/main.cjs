@@ -229,7 +229,7 @@ function createMenu(win, actions) {
       label: 'Datei',
       submenu: [
         { label: 'Neuer Tab', accelerator: 'Ctrl+T', click: actions.newTab },
-        { label: 'Neues Fenster', click: actions.newWindow },
+        { label: 'Tab schließen', accelerator: 'Ctrl+W', click: actions.closeTab },
         { type: 'separator' },
         { label: 'Neues Profil / Benutzer wechseln', click: actions.switchProfile },
         { label: 'Schleim-Konto öffnen', click: actions.openAccount },
@@ -244,7 +244,9 @@ function createMenu(win, actions) {
         { role: 'undo' }, { role: 'redo' }, { type: 'separator' },
         { role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' },
         { type: 'separator' },
-        { label: 'Auf Seite suchen', accelerator: 'Ctrl+F', click: actions.find }
+        { label: 'Auf Seite suchen', accelerator: 'Ctrl+F', click: actions.find },
+        { label: 'Lesezeichen speichern', accelerator: 'Ctrl+D', click: actions.bookmark },
+        { label: 'Drucken …', accelerator: 'Ctrl+P', click: actions.print }
       ]
     },
     {
@@ -510,7 +512,11 @@ async function openProfile(profile, guest = false, openAccount = false) {
   const activeTab = () => state.tabs.find(tab => tab.id === state.activeTabId);
   const actions = {
     newTab: () => createTab(win, null, home),
-    newWindow: () => createTab(win, null, home),
+    closeTab: () => {
+      const current = activeTab();
+      if (current) closeTab(win, current.id);
+    },
+    print: () => activeTab()?.view.webContents.print({ printBackground: true }),
     switchProfile: () => createPicker(),
     openAccount: () => createTab(win, null, home + '&desktopOpenAccount=1'),
     downloads: () => openToolPanel(win, 'downloads'),
@@ -532,6 +538,12 @@ async function openProfile(profile, guest = false, openAccount = false) {
   };
 
   win.setMenu(createMenu(win, actions));
+  win.webContents.on('before-input-event', (event, input) => {
+    if (input.type === 'keyDown' && input.control && input.key.toLowerCase() === 'l') {
+      event.preventDefault();
+      sendToChrome(win, 'browser:focus-address', true);
+    }
+  });
   commandHandlers.set(win.webContents.id, async command => {
     const tab = activeTab();
     try {
@@ -694,11 +706,19 @@ ipcMain.handle('profiles:delete', async (_event, id) => {
   if (result.response !== 1) return profiles;
   writeProfiles(profiles.filter(profile => profile.id !== id));
   const existing = profileWindows.get(id);
-  if (existing && !existing.isDestroyed()) existing.close();
+  if (existing && !existing.isDestroyed()) {
+    await new Promise(resolve => {
+      existing.once('closed', resolve);
+      existing.close();
+    });
+  }
   const dataPath = path.join(PROFILE_DATA_DIR, id);
   fs.rmSync(dataPath, { recursive: true, force: true });
   const profileSession = profileSessions.get(id);
-  if (profileSession) await profileSession.clearStorageData();
+  if (profileSession) {
+    await profileSession.clearStorageData();
+    await profileSession.clearCache();
+  }
   profileSessions.delete(id);
   dataStores.delete(id);
   return readProfiles();
