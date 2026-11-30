@@ -42,6 +42,8 @@ test('bookmarks and history persist independently for each profile', () => {
     assert.equal(reloaded.getHistory()[0].url, 'https://example.com/');
     reloaded.clearHistory();
     assert.equal(new BrowserDataStore(directory, 'profile-a').getHistory().length, 0);
+    reloaded.saveTabs([{ url: 'https://example.com' }, { url: 'javascript:alert(1)' }]);
+    assert.deepEqual(new BrowserDataStore(directory, 'profile-a').getTabs(), [{ url: 'https://example.com/' }]);
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
