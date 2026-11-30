@@ -33,7 +33,7 @@ De browser heeft Android 8 of nieuwer nodig. Android 7 werkt niet. De NextDNS-se
 Privé-VPN-sleutels waren eerder openbaar. Ze zijn uit de bestanden verwijderd. Maak bij Proton nieuwe sleutels en nieuwe configuratiebestanden.
 
 
-## Release 3.22.1
+## Release 3.22.2
 
 - Er is een nieuwe Android-versie: Alpha 33.
 - De APK is opnieuw gebouwd en gecontroleerd.
