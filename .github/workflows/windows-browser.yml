@@ -48,7 +48,10 @@ jobs:
           node --check windows-browser/browser-data.cjs
           node -e "JSON.parse(require('fs').readFileSync('windows-browser/package.json','utf8'))"
           if (!(Test-Path 'extension/manifest.json')) { throw 'Shared extension manifest is missing.' }
-          npm test --prefix windows-browser
+          Push-Location windows-browser
+          npm test
+          if ($LASTEXITCODE -ne 0) { throw 'Windows browser unit tests failed.' }
+          Pop-Location
       - name: Build Windows installer and portable executable
         working-directory: windows-browser
         run: npx electron-builder --win nsis portable --${{ matrix.arch }} --publish never
