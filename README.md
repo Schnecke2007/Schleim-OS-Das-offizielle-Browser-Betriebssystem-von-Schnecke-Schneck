@@ -147,7 +147,7 @@ Wenn das Problem weiterhin besteht, melde es bitte über [GitHub Issues](https:/
 - [Schleim Browser für Android](docs/Deutsch/ANDROID-BROWSER.md)
 - [Schleim Browser für Windows](docs/Deutsch/WINDOWS-BROWSER.md)
 - [Windows Browser 0.1.2 – Release Notes](docs/Deutsch/RELEASE-NOTES-WINDOWS-0.1.2.md)
-- [Release Notes 3.22.1](docs/Deutsch/RELEASE-NOTES-3.22.2.md)
+- [Release Notes 3.22.2](docs/Deutsch/RELEASE-NOTES-3.22.2.md)
 - [Fehlerbehebung](docs/Deutsch/FEHLERBEHEBUNG.md)
 - [Technische Hinweise](docs/Deutsch/TECHNISCHE-HINWEISE.md)
 - [Schleim-Konto und Cloud-Sicherung](extension/docs/SCHLEIM-KONTO.md)
