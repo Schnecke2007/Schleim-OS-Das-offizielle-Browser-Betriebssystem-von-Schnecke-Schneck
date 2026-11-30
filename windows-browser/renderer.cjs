@@ -148,7 +148,8 @@ if ($('#profiles')) {
       history: 'Verlauf',
       downloads: 'Downloads',
       find: 'Auf Seite suchen',
-      passwords: 'Passwortmanager'
+      passwords: 'Passwortmanager',
+      vpn: 'WireGuard VPN'
     })[name] || 'Browser';
     if (name === 'find') {
       const input = document.createElement('input');
@@ -244,6 +245,52 @@ if ($('#profiles')) {
       });
       return;
     }
+    if (name === 'vpn') {
+      const importButton = createActionButton('WireGuard .conf importieren', async () => {
+        try { renderPanelContent('vpn', await api.importVpnProfile()); }
+        catch (error) { report(error.message); }
+      }, 'small-button');
+      const note = document.createElement('p');
+      note.className = 'muted';
+      note.textContent = 'Profile werden verschlüsselt gespeichert. WireGuard für Windows muss installiert sein. Aktivierung benötigt gegebenenfalls Administratorrechte und kann den Verkehr entsprechend AllowedIPs systemweit routen (kein Android-App-Split-Tunnel).';
+      host.append(importButton, note);
+      const entries = Array.isArray(data) ? data : [];
+      if (!entries.length) {
+        const empty = document.createElement('p');
+        empty.className = 'muted';
+        empty.textContent = 'Noch keine VPN-Profile importiert.';
+        host.append(empty);
+        return;
+      }
+      entries.forEach(entry => {
+        const row = document.createElement('div');
+        row.className = 'panel-row';
+        const details = document.createElement('div');
+        details.className = 'panel-row-details';
+        const title = document.createElement('b');
+        title.textContent = entry.name;
+        const subtitle = document.createElement('small');
+        subtitle.textContent = 'WireGuard-Tunnel · verschlüsselt gespeichert';
+        details.append(title, subtitle);
+        const connect = createActionButton('Verbinden', async () => {
+          try { await api.connectVpnProfile(entry.id); toast('WireGuard-Verbindung angefordert.'); }
+          catch (error) { report(error.message); }
+        }, 'small-button');
+        const disconnect = createActionButton('Trennen', async () => {
+          try { await api.disconnectVpnProfile(entry.id); toast('WireGuard-Tunnel beendet.'); }
+          catch (error) { report(error.message); }
+        }, 'small-button');
+        const remove = createActionButton('Entfernen', async () => {
+          try {
+            await api.removeVpnProfile(entry.id);
+            renderPanelContent('vpn', await api.listVpnProfiles());
+          } catch (error) { report(error.message); }
+        }, 'small-button secondary');
+        row.append(details, connect, disconnect, remove);
+        host.append(row);
+      });
+      return;
+    }
     if (name === 'bookmarks') {
       const bookmarks = Array.isArray(data) ? data : [];
       if (!bookmarks.length) {
@@ -309,6 +356,7 @@ if ($('#profiles')) {
   $('#show-history').addEventListener('click', () => showPanel('history'));
   $('#show-downloads').addEventListener('click', () => showPanel('downloads'));
   $('#show-passwords').addEventListener('click', () => showPanel('passwords'));
+  $('#show-vpn').addEventListener('click', () => showPanel('vpn'));
   $('#open-account-dashboard').addEventListener('click', () => command('open-account'));
   $('#show-find').addEventListener('click', () => showPanel('find'));
   $('#show-print').addEventListener('click', () => command('print'));
@@ -318,6 +366,7 @@ if ($('#profiles')) {
   $('#close-panel').addEventListener('click', () => showPanel(null));
 
   api.onPasswords(items => { if (activePanel === 'passwords') renderPanelContent('passwords', items); });
+  api.onVpnProfiles(items => { if (activePanel === 'vpn') renderPanelContent('vpn', items); });
   api.onTabsChanged(renderTabs);
   api.onProfileActive(profile => {
     $('#profile').textContent = profile.guest ? 'Gast' : profile.name;
