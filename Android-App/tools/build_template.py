@@ -234,13 +234,19 @@ def main() -> None:
         shutil.copy2(args.docs / name, project / name)
         readme = project / name
         readme_text = readme.read_text(encoding="utf-8")
-        # These repository guides are outside the exported project ZIP.
-        # Keep the template README self-contained by turning those links into
-        # an explicit URL placeholder the template owner can configure.
+        # Repository guides are outside the exported project ZIP. Keep their
+        # links valid by pointing back to the corresponding public repository files.
         readme_text = re.sub(
-            r'\]\(\.\./docs/(?:Deutsch|Englisch|Niederländisch)/ANDROID-BROWSER\.md\)',
-            '](https://example.com/docs/android-browser)',
+            r'\]\(\.\./docs/(Deutsch|Englisch|Niederländisch)/(ANDROID-BROWSER|WINDOWS-BROWSER)\.md\)',
+            lambda match: f'](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/main/docs/{match.group(1)}/{match.group(2)}.md)',
             readme_text
+        )
+        readme_text = readme_text.replace(
+            '](../Windows/README.md)',
+            '](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/main/Windows/README.md)'
+        ).replace(
+            '](../Windows%20Template/README.md)',
+            '](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/main/Windows%20Template/README.md)'
         )
         readme.write_text(readme_text, encoding="utf-8")
     patch_text_files(project)
