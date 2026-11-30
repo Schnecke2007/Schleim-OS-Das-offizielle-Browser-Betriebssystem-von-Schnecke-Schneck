@@ -64,24 +64,20 @@ jobs:
           Pop-Location
       - name: Build Windows installer and portable executable
         working-directory: windows-browser
-        run: npx electron-builder --win nsis portable --${{ matrix.arch }} --publish never
+        run: npx electron-builder --win nsis --${{ matrix.arch }} --publish never
       - name: Verify that both Windows EXE targets exist
         shell: pwsh
         run: |
           $version = (Get-Content 'windows-browser/package.json' | ConvertFrom-Json).version
           $arch = '${{ matrix.arch }}'
           $installer = "windows-browser/dist/Schleim-Browser-Windows-$version-$arch-Installer.exe"
-          $portable = "windows-browser/dist/Schleim-Browser-Windows-$version-$arch-Portable.exe"
           if (!(Test-Path $installer)) { throw "Installer EXE missing: $installer" }
-          if (!(Test-Path $portable)) { throw "Portable EXE missing: $portable" }
           Get-FileHash $installer -Algorithm SHA256 | Format-List
-          Get-FileHash $portable -Algorithm SHA256 | Format-List
       - name: Upload Windows packages
         uses: actions/upload-artifact@v4
         with:
-          name: Schleim-Browser-Windows-${{ matrix.arch }}
+          name: Schleim-Browser-Windows-${{ matrix.arch }}-Installer
           path: |
             windows-browser/dist/*-${{ matrix.arch }}-Installer.exe
-            windows-browser/dist/*-${{ matrix.arch }}-Portable.exe
           if-no-files-found: error
           retention-days: 30
