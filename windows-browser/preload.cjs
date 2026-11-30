@@ -20,6 +20,11 @@ contextBridge.exposeInMainWorld('schleimDesktop', Object.freeze({
   getPassword: id => ipcRenderer.invoke('passwords:get', String(id || '')),
   copyPassword: id => ipcRenderer.invoke('passwords:copy', String(id || '')),
   removePassword: id => ipcRenderer.invoke('passwords:remove', String(id || '')),
+  listVpnProfiles: () => ipcRenderer.invoke('vpn:list'),
+  importVpnProfile: () => ipcRenderer.invoke('vpn:import'),
+  connectVpnProfile: id => ipcRenderer.invoke('vpn:connect', String(id || '')),
+  disconnectVpnProfile: id => ipcRenderer.invoke('vpn:disconnect', String(id || '')),
+  removeVpnProfile: id => ipcRenderer.invoke('vpn:remove', String(id || '')),
   startGuest: () => ipcRenderer.invoke('profiles:guest'),
   sendBrowserCommand: command => ipcRenderer.send('browser:command', command),
   onProfileActive: callback => subscribe('profile:active', callback),
@@ -34,5 +39,6 @@ contextBridge.exposeInMainWorld('schleimDesktop', Object.freeze({
   onDownloads: callback => subscribe('browser:downloads', callback),
   onDownloadChanged: callback => subscribe('download:changed', callback),
   onPanel: callback => subscribe('browser:panel', callback),
-  onPasswords: callback => subscribe('browser:passwords', callback)
+  onPasswords: callback => subscribe('browser:passwords', callback),
+  onVpnProfiles: callback => subscribe('browser:vpn-profiles', callback)
 }));
