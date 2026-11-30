@@ -10,6 +10,7 @@ const crypto = require('node:crypto');
 const { safeHttpUrl, normalizeAddressInput, cleanProfileName } = require('./browser-utils.cjs');
 const { BrowserDataStore } = require('./browser-data.cjs');
 const { PasswordVault } = require('./password-vault.cjs');
+const { WindowsVpnManager } = require('./windows-vpn-manager.cjs');
 
 const APP_ID = 'de.schneckeschneck.schleimbrowser';
 const PROFILE_FILE = path.join(app.getPath('userData'), 'profiles.json');
@@ -429,6 +430,7 @@ function openToolPanel(win, panel) {
   if (state.panel === 'history') sendToChrome(win, 'browser:history', state.dataStore.getHistory());
   if (state.panel === 'downloads') sendToChrome(win, 'browser:downloads', state.downloads);
   if (state.panel === 'passwords') sendToChrome(win, 'browser:passwords', state.passwordVault ? state.passwordVault.list() : []);
+  if (state.panel === 'vpn') sendToChrome(win, 'browser:vpn-profiles', state.vpnManager ? state.vpnManager.list() : []);
   setViewportBounds(win);
 }
 
@@ -479,7 +481,8 @@ async function openProfile(profile, guest = false, openAccount = false) {
     nextTabId: 1,
     panel: null,
     downloads: [],
-    passwordVault: guest ? null : new PasswordVault(path.join(PROFILE_DATA_DIR, profile.id, 'password-vault.enc'), safeStorage)
+    passwordVault: guest ? null : new PasswordVault(path.join(PROFILE_DATA_DIR, profile.id, 'password-vault.enc'), safeStorage),
+    vpnManager: guest ? null : new WindowsVpnManager(path.join(PROFILE_DATA_DIR, profile.id, 'vpn-profiles.enc'), safeStorage)
   };
   win.__schleimState = state;
   profileWindows.set(guest ? 'guest:' + profile.id : profile.id, win);
@@ -675,6 +678,42 @@ ipcMain.handle('passwords:remove', (event, id) => {
   const { win, state } = getWindowStateForSender(event);
   const removed = state.passwordVault.remove(String(id || ''));
   sendToChrome(win, 'browser:passwords', state.passwordVault.list());
+  return removed;
+});
+
+ipcMain.handle('vpn:list', event => getWindowStateForSender(event).state.vpnManager.list());
+ipcMain.handle('vpn:import', async event => {
+  const { win, state } = getWindowStateForSender(event);
+  const picked = await dialog.showOpenDialog(win, {
+    title: 'WireGuard-Konfiguration importieren',
+    properties: ['openFile'],
+    filters: [{ name: 'WireGuard-Konfiguration', extensions: ['conf'] }]
+  });
+  if (picked.canceled || !picked.filePaths[0]) return state.vpnManager.list();
+  const configText = fs.readFileSync(picked.filePaths[0], 'utf8');
+  const name = path.basename(picked.filePaths[0], path.extname(picked.filePaths[0]));
+  state.vpnManager.importProfile(name, configText);
+  const profiles = state.vpnManager.list();
+  sendToChrome(win, 'browser:vpn-profiles', profiles);
+  sendToChrome(win, 'browser:toast', 'VPN-Profil verschlüsselt importiert.');
+  return profiles;
+});
+ipcMain.handle('vpn:connect', async (event, id) => {
+  const { win, state } = getWindowStateForSender(event);
+  const result = await state.vpnManager.connect(String(id || ''));
+  sendToChrome(win, 'browser:toast', result.note || 'WireGuard-Tunnel aktiviert.');
+  return result;
+});
+ipcMain.handle('vpn:disconnect', async (event, id) => {
+  const { win, state } = getWindowStateForSender(event);
+  await state.vpnManager.disconnect(String(id || ''));
+  sendToChrome(win, 'browser:toast', 'WireGuard-Tunnel beendet.');
+  return true;
+});
+ipcMain.handle('vpn:remove', (event, id) => {
+  const { win, state } = getWindowStateForSender(event);
+  const removed = state.vpnManager.removeProfile(String(id || ''));
+  sendToChrome(win, 'browser:vpn-profiles', state.vpnManager.list());
   return removed;
 });
 
