@@ -15,6 +15,10 @@ contextBridge.exposeInMainWorld('schleimDesktop', Object.freeze({
   deleteProfile: id => ipcRenderer.invoke('profiles:delete', String(id || '')),
   openProfile: id => ipcRenderer.invoke('profiles:open', String(id || '')),
   openAccount: () => ipcRenderer.invoke('profiles:account'),
+  listPasswords: () => ipcRenderer.invoke('passwords:list'),
+  savePassword: item => ipcRenderer.invoke('passwords:save', item),
+  getPassword: id => ipcRenderer.invoke('passwords:get', String(id || '')),
+  removePassword: id => ipcRenderer.invoke('passwords:remove', String(id || '')),
   startGuest: () => ipcRenderer.invoke('profiles:guest'),
   sendBrowserCommand: command => ipcRenderer.send('browser:command', command),
   onProfileActive: callback => subscribe('profile:active', callback),
@@ -28,5 +32,6 @@ contextBridge.exposeInMainWorld('schleimDesktop', Object.freeze({
   onHistory: callback => subscribe('browser:history', callback),
   onDownloads: callback => subscribe('browser:downloads', callback),
   onDownloadChanged: callback => subscribe('download:changed', callback),
-  onPanel: callback => subscribe('browser:panel', callback)
+  onPanel: callback => subscribe('browser:panel', callback),
+  onPasswords: callback => subscribe('browser:passwords', callback)
 }));
