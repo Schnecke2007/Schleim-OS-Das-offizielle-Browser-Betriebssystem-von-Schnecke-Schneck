@@ -6,6 +6,7 @@ Die Dokumentation ist nach Sprache geordnet. Sie enthält Installationsanleitung
 
 - [Android-App – Schleim Browser](Deutsch/ANDROID-BROWSER.md)
 - [Windows-App – Schleim Browser](Deutsch/WINDOWS-BROWSER.md)
+- [Erfolgreicher Windows-Build x64 + ARM64 (Installer und portable EXE)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46421459220)
 - [Release Notes 3.22.1](Deutsch/RELEASE-NOTES-3.22.1.md) · [Leichte Sprache](Leichte-Sprache/Deutsch/RELEASE-NOTES-3.22.1.md)
 
 - [Installationsanleitung](Deutsch/INSTALLATION.md)
