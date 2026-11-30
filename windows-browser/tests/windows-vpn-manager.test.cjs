@@ -57,11 +57,13 @@ test('VPN profiles are encrypted and connect uses temporary config which is remo
     assert.equal(fs.readFileSync(path.join(dir, 'vpn.enc'), 'utf8').includes('PRIVATE_KEY_PLACEHOLDER'), false);
     const result = await manager.connect(profile.id);
     assert.equal(result.connected, true);
+    assert.equal(manager.list()[0].connected, true);
     assert.equal(calls[0].args[0], '/installtunnelservice');
     assert.equal(fs.existsSync(path.join(tempRoot, profile.tunnelName + '.conf')), false);
     await manager.disconnect(profile.id);
     assert.equal(calls[1].args[0], '/uninstalltunnelservice');
-    assert.equal(manager.removeProfile(profile.id), true);
+    assert.equal(manager.list()[0].connected, false);
+    assert.equal(await manager.removeProfile(profile.id), true);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
