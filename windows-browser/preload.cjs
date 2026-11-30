@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld('schleimDesktop', Object.freeze({
   onBrowserToast: callback => subscribe('browser:toast', callback),
   onTabsChanged: callback => subscribe('tabs:changed', callback),
   onActiveUrl: callback => subscribe('browser:active-url', callback),
+  onFocusAddress: callback => subscribe('browser:focus-address', callback),
   onBrowserData: callback => subscribe('browser:data', callback),
   onBookmarks: callback => subscribe('browser:bookmarks', callback),
   onHistory: callback => subscribe('browser:history', callback),
