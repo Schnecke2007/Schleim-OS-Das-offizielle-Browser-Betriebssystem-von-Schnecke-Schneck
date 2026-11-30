@@ -7,7 +7,8 @@ Die Dokumentation ist nach Sprache geordnet. Sie enthält Installationsanleitung
 - [Android-App – Schleim Browser](Deutsch/ANDROID-BROWSER.md)
 - [Windows-App – Schleim Browser](Deutsch/WINDOWS-BROWSER.md)
 - [Windows Browser 0.1.2 – Release Notes](Deutsch/RELEASE-NOTES-WINDOWS-0.1.2.md)
-- [Erfolgreicher Windows-Build x64 + ARM64 (Installer und portable EXE)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46436915151)
+- [Windows-Quellcode und Installer/Portable-Pakete](../Windows/README.md)
+- [Template für eigene Windows-Browser](../Windows%20Template/README.md)
 - [Release Notes 3.22.1](Deutsch/RELEASE-NOTES-3.22.1.md) · [Leichte Sprache](Leichte-Sprache/Deutsch/RELEASE-NOTES-3.22.1.md)
 
 - [Installationsanleitung](Deutsch/INSTALLATION.md)
@@ -23,7 +24,8 @@ Die Dokumentation ist nach Sprache geordnet. Sie enthält Installationsanleitung
 - [Android app – Schleim Browser](Englisch/ANDROID-BROWSER.md)
 - [Windows app – Schleim Browser](Englisch/WINDOWS-BROWSER.md)
 - [Windows Browser 0.1.2 – release notes](Englisch/RELEASE-NOTES-WINDOWS-0.1.2.md)
-- [Successful Windows build x64 + ARM64 (installer and portable EXE)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46436915151)
+- [Windows source code and installer/portable packages](../Windows/README.md)
+- [Template for custom Windows browsers](../Windows%20Template/README.md)
 - [Release notes 3.22.1](Englisch/RELEASE-NOTES-3.22.1.md) · [Plain language](Leichte-Sprache/Englisch/RELEASE-NOTES-3.22.1.md)
 
 - [Installation guide](Englisch/INSTALLATION.md)
@@ -39,7 +41,8 @@ Die Dokumentation ist nach Sprache geordnet. Sie enthält Installationsanleitung
 - [Android-app – Schleim Browser](Niederländisch/ANDROID-BROWSER.md)
 - [Windows-app – Schleim Browser](Niederländisch/WINDOWS-BROWSER.md)
 - [Windows Browser 0.1.2 – release-opmerkingen](Niederländisch/RELEASE-NOTES-WINDOWS-0.1.2.md)
-- [Geslaagde Windows-build x64 + ARM64 (installer en portable EXE)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46436915151)
+- [Windows-broncode en installer/portable pakketten](../Windows/README.md)
+- [Template voor eigen Windows-browsers](../Windows%20Template/README.md)
 - [Release-opmerkingen 3.22.1](Niederländisch/RELEASE-NOTES-3.22.1.md) · [Eenvoudige taal](Leichte-Sprache/Niederländisch/RELEASE-NOTES-3.22.1.md)
 
 - [Installatiehandleiding](Niederländisch/INSTALLATIE.md)
