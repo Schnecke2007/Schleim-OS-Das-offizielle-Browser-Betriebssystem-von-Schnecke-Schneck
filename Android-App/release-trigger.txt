@@ -34,3 +34,5 @@ Retry publication after complete localization.
 Retry after current Android source validation fix.
 
 Retry 3.22.2 after template link sanitization.
+
+Refresh release notes with final v3.22.2 headings.
