@@ -147,7 +147,8 @@ if ($('#profiles')) {
       bookmarks: 'Lesezeichen',
       history: 'Verlauf',
       downloads: 'Downloads',
-      find: 'Auf Seite suchen'
+      find: 'Auf Seite suchen',
+      passwords: 'Passwortmanager'
     })[name] || 'Browser';
     if (name === 'find') {
       const input = document.createElement('input');
@@ -159,6 +160,88 @@ if ($('#profiles')) {
         if (event.key === 'Enter') command('find-next', { value: input.value });
       });
       host.append(input, find);
+      return;
+    }
+    if (name === 'passwords') {
+      const form = document.createElement('form');
+      form.className = 'panel-actions';
+      const origin = document.createElement('input');
+      origin.type = 'url';
+      origin.required = true;
+      origin.placeholder = 'https://website.example';
+      origin.setAttribute('aria-label', 'Webseite');
+      origin.style.minWidth = '220px';
+      origin.style.height = '32px';
+      origin.style.padding = '0 9px';
+      origin.style.borderRadius = '8px';
+      origin.style.background = '#422c1e';
+      origin.style.color = '#fff';
+      origin.style.border = '1px solid #694c34';
+      const username = document.createElement('input');
+      username.required = true;
+      username.autocomplete = 'username';
+      username.placeholder = 'Benutzername';
+      username.setAttribute('aria-label', 'Benutzername');
+      username.style.cssText = origin.style.cssText;
+      const password = document.createElement('input');
+      password.type = 'password';
+      password.required = true;
+      password.autocomplete = 'new-password';
+      password.placeholder = 'Passwort';
+      password.setAttribute('aria-label', 'Passwort');
+      password.style.cssText = origin.style.cssText;
+      const save = createActionButton('Sicher speichern', () => {}, 'small-button');
+      save.type = 'submit';
+      form.append(origin, username, password, save);
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        try {
+          await api.savePassword({ origin: origin.value, username: username.value, password: password.value });
+          password.value = '';
+          renderPanelContent('passwords', await api.listPasswords());
+        } catch (error) { report(error.message); }
+      });
+      const note = document.createElement('p');
+      note.className = 'muted';
+      note.textContent = 'Passwörter werden profilgetrennt mit Windows-sicherer Verschlüsselung gespeichert. Speichere nur nach eigener Bestätigung.';
+      host.append(form, note);
+      const entries = Array.isArray(data) ? data : [];
+      if (!entries.length) {
+        const empty = document.createElement('p');
+        empty.className = 'muted';
+        empty.textContent = 'Noch keine Logins gespeichert.';
+        host.append(empty);
+        return;
+      }
+      entries.forEach(entry => {
+        const row = document.createElement('div');
+        row.className = 'panel-row';
+        const details = document.createElement('div');
+        details.className = 'panel-row-details';
+        const title = document.createElement('b');
+        title.textContent = entry.origin;
+        const subtitle = document.createElement('small');
+        subtitle.textContent = entry.username;
+        details.append(title, subtitle);
+        const reveal = createActionButton('Anzeigen', async () => {
+          try {
+            const item = await api.getPassword(entry.id);
+            subtitle.textContent = item.username + ' · ' + item.password;
+          } catch (error) { report(error.message); }
+        }, 'small-button');
+        const copy = createActionButton('Kopieren', async () => {
+          try { await api.copyPassword(entry.id); toast('Passwort in Zwischenablage kopiert.'); }
+          catch (error) { report(error.message); }
+        }, 'small-button');
+        const remove = createActionButton('Löschen', async () => {
+          try {
+            await api.removePassword(entry.id);
+            renderPanelContent('passwords', await api.listPasswords());
+          } catch (error) { report(error.message); }
+        }, 'small-button secondary');
+        row.append(details, reveal, copy, remove);
+        host.append(row);
+      });
       return;
     }
     if (name === 'bookmarks') {
@@ -225,6 +308,8 @@ if ($('#profiles')) {
   $('#show-bookmarks').addEventListener('click', () => showPanel('bookmarks'));
   $('#show-history').addEventListener('click', () => showPanel('history'));
   $('#show-downloads').addEventListener('click', () => showPanel('downloads'));
+  $('#show-passwords').addEventListener('click', () => showPanel('passwords'));
+  $('#open-account-dashboard').addEventListener('click', () => command('open-account'));
   $('#show-find').addEventListener('click', () => showPanel('find'));
   $('#show-print').addEventListener('click', () => command('print'));
   $('#save-pdf').addEventListener('click', () => command('save-pdf'));
@@ -232,6 +317,7 @@ if ($('#profiles')) {
   $('#switch-profile').addEventListener('click', () => command('profile-picker'));
   $('#close-panel').addEventListener('click', () => showPanel(null));
 
+  api.onPasswords(items => { if (activePanel === 'passwords') renderPanelContent('passwords', items); });
   api.onTabsChanged(renderTabs);
   api.onProfileActive(profile => {
     $('#profile').textContent = profile.guest ? 'Gast' : profile.name;
