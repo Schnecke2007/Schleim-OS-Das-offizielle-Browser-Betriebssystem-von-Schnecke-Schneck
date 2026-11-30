@@ -446,13 +446,6 @@ jobs:
           (cd extension && zip -qr "$GITHUB_WORKSPACE/dist/release/Schleim-OS-Extension.zip" .)
           (cd extension-template && zip -qr "$GITHUB_WORKSPACE/dist/release/Browser-OS-Extension-Template.zip" .)
           zip -qr dist/release/Schleim-Browser-Windows-Template.zip "Windows Template"
-          mkdir -p dist/previous-windows
-          gh release download v3.22.2 --repo "$GITHUB_REPOSITORY" \
-            --pattern "Schleim-Browser-Windows-0.1.2-*.exe" \
-            --pattern "Schleim-OS-SHA256SUMS.txt" --dir dist/previous-windows
-          (cd dist/previous-windows && grep "Schleim-Browser-Windows-" Schleim-OS-SHA256SUMS.txt > windows-checksums.txt && sha256sum -c windows-checksums.txt)
-          cp dist/previous-windows/Schleim-Browser-Windows-0.1.2-*.exe dist/release/
-
           python3 Android-App/tools/build_template.py \
             --android android \
             --extension extension \
@@ -514,10 +507,6 @@ jobs:
               Schleim-Browser-Android-0.1.0-alpha34.apk \
               Schleim-Browser-Android-update.json \
               Schleim-Browser-Android-Studio-Template.zip \
-              Schleim-Browser-Windows-0.1.2-x64-Installer.exe \
-              Schleim-Browser-Windows-0.1.2-arm64-Installer.exe \
-              Schleim-Browser-Windows-0.1.2-x64-Portable.exe \
-              Schleim-Browser-Windows-0.1.2-arm64-Portable.exe \
               Schleim-Browser-Windows-Template.zip \
               > Schleim-OS-SHA256SUMS.txt
           )
@@ -558,10 +547,6 @@ jobs:
             "dist/release/Schleim-Browser-Android-0.1.0-alpha34.apk" \
             "dist/release/Schleim-Browser-Android-update.json" \
             "dist/release/Schleim-Browser-Android-Studio-Template.zip" \
-            "dist/release/Schleim-Browser-Windows-0.1.2-x64-Installer.exe" \
-            "dist/release/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe" \
-            "dist/release/Schleim-Browser-Windows-0.1.2-x64-Portable.exe" \
-            "dist/release/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe" \
             "dist/release/Schleim-Browser-Windows-Template.zip" \
             "dist/release/Schleim-OS-SHA256SUMS.txt" \
             --repo "$GITHUB_REPOSITORY" --clobber
@@ -585,7 +570,6 @@ jobs:
             --pattern "Schleim-Browser-Android-0.1.0-alpha34.apk" \
             --pattern "Schleim-Browser-Android-update.json" \
             --pattern "Schleim-Browser-Android-Studio-Template.zip" \
-            --pattern "Schleim-Browser-Windows-0.1.2-*.exe" \
             --pattern "Schleim-Browser-Windows-Template.zip" \
             --pattern "Schleim-OS-SHA256SUMS.txt" \
             --dir dist/verify
@@ -601,10 +585,6 @@ jobs:
             Schleim-Browser-Android-0.1.0-alpha34.apk \
             Schleim-Browser-Android-update.json \
             Schleim-Browser-Android-Studio-Template.zip \
-            Schleim-Browser-Windows-0.1.2-x64-Installer.exe \
-            Schleim-Browser-Windows-0.1.2-arm64-Installer.exe \
-            Schleim-Browser-Windows-0.1.2-x64-Portable.exe \
-            Schleim-Browser-Windows-0.1.2-arm64-Portable.exe \
             Schleim-Browser-Windows-Template.zip; do
             cmp -s "dist/release/$asset" "dist/verify/$asset"
           done
