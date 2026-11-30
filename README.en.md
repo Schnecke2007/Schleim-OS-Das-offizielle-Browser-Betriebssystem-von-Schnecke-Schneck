@@ -63,18 +63,28 @@ The public [Store catalogue](Store/README.md) is organized by category. Each app
 
 Schleim OS includes a private photo/video library, front/rear camera, date-based folders, storage statistics and optional AI search. On supported Chrome desktop devices, Gemini Nano can describe photos on-device and expand search queries without an API key or sending photos to an AI server. Metadata search remains available on other devices. Static photos are locally optimized through multiple WebP profiles; videos are re-encoded as WebM and, when needed, retried at lower resolution, frame rate and bitrate. A background process continues compression and uploading after the Photos tab closes, as long as Chrome remains open. A progress notification shows the current status; tapping the completion notification opens the Photos app. Animated GIF, APNG and WebP files, as well as SVG files, remain unchanged to preserve their properties. Media is stored in a separate private GitHub repository; the upload limit is 50 MiB per file.
 
+## 🖥️ Windows desktop edition (preview)
+
+**Schleim Browser for Windows 0.1.2** is currently being developed on a separate branch. It uses the shared Schleim OS extension inside an Electron/Chromium desktop app and adds Windows-specific profiles, password management and WireGuard management. The current Windows CI run is still in progress; there is no permanent Windows GitHub Release yet. Windows packages are therefore not included in the six downloads above.
+
+- [Windows source code and development branch](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/tree/feature/unified-profiles-windows-browser)
+- [Windows documentation (English)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/feature/unified-profiles-windows-browser/docs/Englisch/WINDOWS-BROWSER.md)
+- [Current Windows CI run](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46441638254)
+
 ## 📦 Releases and downloads
 
-The [GitHub Releases page](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) contains the current version, release notes and four downloads:
+The [GitHub Releases page](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) contains the current version, release notes and six downloads:
 
 - [**Download Schleim OS – Browser Extension (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-Extension.zip) – the ready-to-load original extension only.
 - [**Download Schleim OS – neutral Extension Template (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Browser-OS-Extension-Template.zip) – a starter template for your own browser OS.
 - [**Download Schleim Browser for Android (APK)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha33.apk) – the standalone Android browser.
 - [**Download the Android Studio project template (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip) – the ZIP contains the **Android-App Template** project folder.
+- [**Android update manifest (JSON)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-update.json) – metadata used by the app update checker.
+- [**SHA-256 checksums (TXT)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-SHA256SUMS.txt) – integrity checks for published files.
 
-Each release describes new features, improvements, known limitations and bug fixes where applicable. See the [release notes](docs/Englisch/RELEASE-NOTES-3.22.0.md) for the version history.
+Each release describes new features, improvements, known limitations and bug fixes where applicable. See the [release notes](docs/Englisch/RELEASE-NOTES-3.22.1.md) for the version history.
 
-**Schleim Browser 3.22.0 for Android:** The extension manager now provides a dedicated detail screen for every add-on, using metadata and permissions actually reported by GeckoView. Compatible extensions can be allowed in private windows, and that setting is included in encrypted profile backup/restore. See the [Android guide](docs/Englisch/ANDROID-BROWSER.md) for details.
+**Schleim Browser 3.22.1 for Android:** The extension manager now provides a dedicated detail screen for every add-on, using metadata and permissions actually reported by GeckoView. Compatible extensions can be allowed in private windows, and that setting is included in encrypted profile backup/restore. See the [Android guide](docs/Englisch/ANDROID-BROWSER.md) for details.
 
 ## 📥 Download and installation
 
@@ -138,7 +148,7 @@ If the problem continues, report it through [GitHub Issues](https://github.com/S
 - [Nederlands – documentatie](README.nl.md)
 - [Installation guide](docs/Englisch/INSTALLATION.md)
 - [Schleim Browser for Android](docs/Englisch/ANDROID-BROWSER.md)
-- [Release notes 3.22.0](docs/Englisch/RELEASE-NOTES-3.22.0.md)
+- [Release notes 3.22.1](docs/Englisch/RELEASE-NOTES-3.22.1.md)
 - [Troubleshooting](docs/Englisch/TROUBLESHOOTING.md)
 - [Technical notes](docs/Englisch/TECHNICAL-NOTES.md)
 - [Schleim account and cloud backup](docs/Englisch/SCHLEIM-ACCOUNT.md)
