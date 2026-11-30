@@ -32,11 +32,11 @@ Schleim OS besteht aus drei Varianten: der Browser-Extension für kompatible Chr
 
 Schleim Browser 0.1.2 ist die installierbare Windows-Desktopversion von Schleim OS. Sie unterstützt x64 und ARM64, verwendet Electron/Chromium und lädt die gemeinsame Schleim-OS-Extension.
 
-- [Windows x64 Installer herunterladen](${repoUrl}/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe)
-- [Windows ARM64 Installer herunterladen](${repoUrl}/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
+- [Windows x64 Installer herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe)
+- [Windows ARM64 Installer herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
 - [Windows-Anleitung](docs/Deutsch/WINDOWS-BROWSER.md) · [Windows-Quellcode](Windows/) · [Template für eigene Windows-Browser](Windows%20Template/)
 
-Der erfolgreiche [Windows-Build #133](${repoUrl}/actions/runs/46446585501) hat beide Installer gebaut und geprüft. Die dauerhaften Download-Dateien werden nach dem Merge von PR #21 automatisch an das aktuelle GitHub-Release angehängt.
+Der erfolgreiche [Windows-Build #133](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46446585501) hat beide Installer gebaut und geprüft. Die dauerhaften Download-Dateien werden nach dem Merge von PR #21 automatisch an das aktuelle GitHub-Release angehängt.
 
 
 Im Erweiterungsmanager öffnet sich wieder der offizielle [Mozilla Firefox Add-ons-Katalog](https://addons.mozilla.org/firefox/). Installiert werden können kompatible, von Mozilla signierte XPI-Erweiterungen.
@@ -85,8 +85,8 @@ Auf der [GitHub-Releases-Seite](https://github.com/Schnecke2007/Schleim-OS-Das-o
 - [**Schleim Browser für Android herunterladen (APK)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha33.apk) – native Android-App.
 - [**Android-Studio-Projektvorlage herunterladen (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip) – neutrales, anpassbares Android-Projekt; das ZIP enthält den Ordner **Android-App Template**.
 - [**Android-Update-Manifest (JSON)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-update.json) – Metadaten für die Updateprüfung der Android-App.
-- [**Windows x64 Installer (EXE)**](${repoUrl}/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe) – installierbare Windows-Version für x64.
-- [**Windows ARM64 Installer (EXE)**](${repoUrl}/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe) – installierbare Windows-Version für ARM64.
+- [**Windows x64 Installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe) – installierbare Windows-Version für x64.
+- [**Windows ARM64 Installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe) – installierbare Windows-Version für ARM64.
 - [**SHA-256-Prüfsummen (TXT)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-SHA256SUMS.txt) – Prüfsummen zur Integritätskontrolle der Release-Dateien.
 
 Die Release-Beschreibung enthält Neuerungen, Verbesserungen, bekannte Grenzen und – sofern vorhanden – Fehlerbehebungen. Die Versionshistorie findest du in den [Release Notes](docs/Deutsch/RELEASE-NOTES-3.22.1.md).
