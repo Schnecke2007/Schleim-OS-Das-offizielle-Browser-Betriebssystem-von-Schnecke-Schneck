@@ -80,11 +80,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 --json tagName --jq '.[0].tagName')"
-          if [[ -z "$TAG" ]]; then
-            echo "No published GitHub Release exists; refusing to publish without a versioned release." >&2
-            exit 1
-          fi
+          TAG="v3.22.3"
+          for attempt in $(seq 1 60); do
+            if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              break
+            fi
+            if [[ "$attempt" -eq 60 ]]; then
+              echo "Release $TAG was not created by the coordinated Android release workflow." >&2
+              exit 1
+            fi
+            sleep 30
+          done
           VERSION="$(node -p "require('./Windows/package.json').version")"
           X64_INSTALLER="Schleim-Browser-Windows-${VERSION}-x64-Installer.exe"
           ARM64_INSTALLER="Schleim-Browser-Windows-${VERSION}-arm64-Installer.exe"

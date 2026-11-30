@@ -1,40 +1,7 @@
-Schleim Browser Android VPN release
+Schleim Browser v3.22.3 coordinated release
 
-Build and validate Schleim Browser 0.1.0-alpha33 (versionCode 33) with native WireGuard VPN controls directly in the Android browser menu.
+Publish Extension 3.22.1, Android 0.1.0-alpha34 (versionCode 34), and Windows 0.1.3.
 
-Required VPN capabilities:
-- Native WireGuard tunnel through Android VpnService; no separate VPN app.
-- Connect/disconnect toggle and server/profile switching without leaving the browser menu.
-- Import personal WireGuard .conf profiles from Android's file picker.
-- Remove comment metadata and source filenames on import; assign neutral local profile names.
-- Encrypt all imported profile data locally with Android Keystore AES-GCM. Never commit personal .conf files, private keys or PresharedKeys, and never bundle user credentials in the APK or public template.
-- Keep the tunnel restricted to the Schleim Browser package.
-- Show live download (received) and upload (sent) rates in Mbit/s plus cumulative received/sent MB using WireGuard tunnel statistics.
-- Keep the public location catalog as reference metadata only; do not present it as live provider availability.
+The release includes the Windows profile-window startup fix and the shared update catalog for Extension, Android and Windows. Verify universal Android ABI support, x64 and ARM64 Windows installer and portable packages, templates, SHA-256 sums, Android signing and all release links.
 
-Preserve all unrelated browser features, including GeckoView browsing, tabs, history, bookmarks, encrypted password manager, add-on support, downloads, printing, private browsing and DNS-over-HTTPS.
-
-The Android APK must be universal for ARMv7 (armeabi-v7a), ARM64 (arm64-v8a) and x86_64. 32-bit x86 is not supplied by the pinned GeckoView build. Keep minSdk 26 (Android 8.0+).
-
-Publish the new Android build as Schleim OS v3.22.1. Verify the APK build, signing, universal ABIs, generated Android Studio template, checksums and release assets. Do not overwrite v3.22.0.
-
-CI validation adjustment: the documentation assertion runs against lowercase text and checks for the normalized token mbit/s.
-
-Launcher build robustness: use the original Android PNG when checked out; otherwise fall back to the repository's extension/assets/icons/icon-512.png. The build must still validate the generated launcher icon.
-
-Extension validation adjustment: the Android VPN tile is intentionally available in the new-tab page and opens the native VPN panel through the browser bridge. Legacy OpenVPN references remain prohibited.
-
-Rebuild requested 2026-11-28: rebuild the Android APK, repackage the latest extension source, regenerate the Android Studio template and SHA-256 checksums, then verify all published release assets against the current main commit.
-Documentation synchronization: publish corrected 3.22.1 release notes in German, English, Dutch and plain-language editions; refresh release assets from the updated main branch.
-
-Schleim OS Windows first release v3.22.2
-
-Retry publication after complete localization.
-
-Retry after current Android source validation fix.
-
-Retry 3.22.2 after template link sanitization.
-
-Refresh release notes with final v3.22.2 headings.
-
-Refresh v3.22.2 notes with canonical Windows guide links.
+Build the Android and extension release first. The Windows publication workflow waits for v3.22.3, attaches the Windows 0.1.3 packages, updates the shared manifest and verifies the final downloads.
