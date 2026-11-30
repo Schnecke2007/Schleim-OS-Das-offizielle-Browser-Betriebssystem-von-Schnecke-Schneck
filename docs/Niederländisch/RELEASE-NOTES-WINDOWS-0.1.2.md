@@ -1,38 +1,34 @@
 # Schleim Browser voor Windows 0.1.2
 
+**Versie:** 0.1.2  
 **Builddatum:** 30 november 2026  
-**Laatst geslaagde build:** [GitHub Actions – build #103 (run 46436915151)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46436915151)  
-**Status:** Geslaagd voor Windows x64 en ARM64
+**Geverifieerde Windows-build:** [GitHub Actions #133](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46446585501)  
+**Buildstatus:** Geslaagd voor x64 en ARM64
 
-## Windows-pakketten
+## Installers
 
-De laatst afgeronde CI-build #103 heeft beide architectuurjobs succesvol afgerond. Nieuwere builds staan in de [Windows-CI-workflow](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml); controleer daar de status van de actuele run.
+| Windows-architectuur | Installer |
+|---|---|
+| x64 | `Schleim-Browser-Windows-0.1.2-x64-Installer.exe` |
+| ARM64 | `Schleim-Browser-Windows-0.1.2-arm64-Installer.exe` |
 
-- Windows x64 – installer en portable EXE
-- Windows ARM64 – installer en portable EXE
+Beide architectuurjobs hebben de syntaxiscontrole, unit-tests, installer-pakketbouw, EXE-controle en artefact-upload succesvol afgerond. De CI-artefacten van build #133 zijn beschikbaar tot 30 december 2026. Na het samenvoegen van deze PR in `main` publiceert de Windows-releaseworkflow de installers als permanente bestanden bij de actuele GitHub-release.
 
-JavaScript-syntaxcontrole, Windows-browser-unit-tests, packaging en EXE-verificatie zijn geslaagd. Beide ZIP-artefacten zijn op 30 november 2026 gemaakt en beschikbaar tot 30 december 2026.
+## Functies
 
-## Wijzigingen en oplossingen
+- Electron-/Chromium-desktopbrowser met de gedeelde Schleim OS-extensie.
+- Afzonderlijke lokale profielen en gastmodus.
+- Tabbladen, adresbalk, bladwijzers, geschiedenis, downloads, contextmenu's, afdrukken en PDF-export.
+- Profielgebonden wachtwoordkluis met Electron `safeStorage` en Windows DPAPI.
+- Versleuteld WireGuard-profielbeheer en verbinding via de geïnstalleerde WireGuard voor Windows-service.
+- Ondersteuning voor Windows x64 en ARM64.
 
-- Windows Browser 0.1.2 met de gedeelde Schleim OS-extension en een desktopgerichte Electron-/Chromium-interface.
-- Tab-URL's worden genormaliseerd voordat ze worden opgeslagen.
-- Niet-ondersteunde webschema's zoals `javascript:` worden als zoektekst behandeld en niet uitgevoerd.
-- Profielgebonden wachtwoordkluis met Windows `safeStorage`/DPAPI: handmatig opslaan, tonen, kopiëren en verwijderen.
-- Versleuteld WireGuard-profielbeheer met import van een lokaal `.conf`-bestand.
-- Verbinden en verbreken via de geïnstalleerde WireGuard voor Windows-service; administratorrechten kunnen nodig zijn.
-- CI controleert installer- en portable-EXE-uitvoer voor x64 en ARM64.
+## Platforminformatie en beperkingen
 
-## Bekende beperkingen
+De Windows-versie gebruikt Electron/Chromium; Android gebruikt Mozilla GeckoView. Android Keystore-biometrie, GeckoView-autofill en app-specifieke Android-`VpnService`-functies hebben geen identieke Windows-tegenhanger. De Windows-WireGuard-tunnel werkt systeemwijd volgens `AllowedIPs`; beheerdersrechten kunnen nodig zijn.
 
-Dit is een geslaagde CI-build, maar nog geen permanente GitHub-release. Vóór een openbare release moeten de pakketten op echte Windows-hardware worden getest. De bestanden zijn niet ondertekend met een openbaar codeondertekeningscertificaat; Windows SmartScreen kan daarom een waarschuwing tonen.
+De installers zijn momenteel niet ondertekend met een openbaar codeondertekeningscertificaat. Windows SmartScreen kan daarom bij de eerste start een waarschuwing tonen. Controleer de herkomst van het bestand en download het alleen uit de officiële GitHub-release.
 
-De Windows-wachtwoordkluis ondersteunt handmatig opslaan, tonen, kopiëren en verwijderen, maar biedt geen GeckoView-autofill of Android-schermvergrendeling. De Windows-WireGuard-tunnel routeert systeemwijd volgens `AllowedIPs` en is niet beperkt tot de browser-app. Android Keystore en Android `VpnService` zijn platformspecifieke integraties en zijn niet één-op-één overgezet.
+## Installatie
 
-## Download
-
-Open de [geslaagde build #103](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46436915151) en download onder **Artifacts** het ZIP-bestand voor jouw architectuur. Elk ZIP-bestand bevat een installer en een portable EXE.
-
-## Geverifieerde status
-
-De geslaagde build #103 is gebaseerd op commit `7c6e229` van 30 november 2026. De nieuwere branch-status wordt gecontroleerd in build #114; deze run is nog niet afgerond. Beide Windows-architectuurjobs van build #103 zijn afgerond en geslaagd.
+Download de installer voor jouw architectuur, start het EXE-bestand en kies de installatiemap. Daarna is Schleim Browser beschikbaar via het Startmenu en, indien gekozen, via het bureaublad.
