@@ -225,7 +225,7 @@ Die Windows-Desktop-Ausgabe liegt im Ordner [windows-browser](windows-browser/RE
 
 Der GitHub-Actions-Workflow **Build Schleim Browser for Windows** baut zwei EXE-Ziele für x64 und ARM64: einen Installer und eine portable Version. **Build 0.1.2 erfolgreich (30.11.2026): Windows x64 und ARM64.** Beide Architekturjobs haben Syntaxprüfung, Unit-Tests, Paketierung und EXE-Prüfung bestanden. Jedes Architektur-Artefakt enthält Installer und portable EXE. [Build 46424293958 öffnen und Artefakte herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46424293958). Die CI-Artefakte sind bis 30.12.2026 verfügbar; sie sind noch kein dauerhaftes GitHub-Release.
 
-Die [Windows-Anleitung](docs/Deutsch/WINDOWS-BROWSER.md) beschreibt Installation, Profile, Synchronisierung und noch bestehende Unterschiede zur Android-App. Die gemeinsame Schleim-OS-Oberfläche und Browser-Grundfunktionen werden übernommen. Android-spezifische Komponenten wie Android Keystore, Passwortmanager und WireGuard/VpnService müssen noch als native Windows-Funktionen umgesetzt werden.
+Die [Windows-Anleitung](docs/Deutsch/WINDOWS-BROWSER.md) beschreibt Installation, Profile, Synchronisierung und Unterschiede zur Android-App. Windows 0.1.2 enthält einen profilgetrennten, mit Windows-sicherer Verschlüsselung gespeicherten Passwortmanager sowie einen verschlüsselten WireGuard-Profilmanager für den installierten WireGuard-Windows-Dienst. Das Schleim-Konto öffnet dieselbe Extension-Kontoseite. Die Android-Gerätesperre, GeckoView-Autofill und der appgebundene Android-VPN-Tunnel sind keine 1:1-Windows-Entsprechungen.
 
 ## 📱 Schleim Browser für Android
 
