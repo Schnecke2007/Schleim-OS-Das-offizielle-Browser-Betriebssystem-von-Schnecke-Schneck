@@ -30,3 +30,5 @@ Documentation synchronization: publish corrected 3.22.1 release notes in German,
 Schleim OS Windows first release v3.22.2
 
 Retry publication after complete localization.
+
+Retry after current Android source validation fix.
