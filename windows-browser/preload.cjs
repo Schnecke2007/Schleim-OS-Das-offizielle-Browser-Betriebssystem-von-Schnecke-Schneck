@@ -1,12 +1,31 @@
+'use strict';
+
 const { contextBridge, ipcRenderer } = require('electron');
-contextBridge.exposeInMainWorld('schleimDesktop',Object.freeze({
-  listProfiles:()=>ipcRenderer.invoke('profiles:list'),
-  createProfile:name=>ipcRenderer.invoke('profiles:create',name),
-  openProfile:id=>ipcRenderer.invoke('profiles:open',id),
-  openAccount:()=>ipcRenderer.invoke('profiles:account'),
-  startGuest:()=>ipcRenderer.invoke('profiles:guest'),
-  sendBrowserCommand:command=>ipcRenderer.send('browser:command',command),
-  onProfileActive:callback=>ipcRenderer.on('profile:active',(_event,profile)=>callback(profile)),
-  onBrowserError:callback=>ipcRenderer.on('browser:error',(_event,message)=>callback(message)),
-  onTabsChanged:callback=>ipcRenderer.on('tabs:changed',(_event,tabs)=>callback(tabs))
+
+function subscribe(channel, callback) {
+  if (typeof callback !== 'function') return () => {};
+  const listener = (_event, value) => callback(value);
+  ipcRenderer.on(channel, listener);
+  return () => ipcRenderer.removeListener(channel, listener);
+}
+
+contextBridge.exposeInMainWorld('schleimDesktop', Object.freeze({
+  listProfiles: () => ipcRenderer.invoke('profiles:list'),
+  createProfile: name => ipcRenderer.invoke('profiles:create', String(name || '')),
+  deleteProfile: id => ipcRenderer.invoke('profiles:delete', String(id || '')),
+  openProfile: id => ipcRenderer.invoke('profiles:open', String(id || '')),
+  openAccount: () => ipcRenderer.invoke('profiles:account'),
+  startGuest: () => ipcRenderer.invoke('profiles:guest'),
+  sendBrowserCommand: command => ipcRenderer.send('browser:command', command),
+  onProfileActive: callback => subscribe('profile:active', callback),
+  onBrowserError: callback => subscribe('browser:error', callback),
+  onBrowserToast: callback => subscribe('browser:toast', callback),
+  onTabsChanged: callback => subscribe('tabs:changed', callback),
+  onActiveUrl: callback => subscribe('browser:active-url', callback),
+  onBrowserData: callback => subscribe('browser:data', callback),
+  onBookmarks: callback => subscribe('browser:bookmarks', callback),
+  onHistory: callback => subscribe('browser:history', callback),
+  onDownloads: callback => subscribe('browser:downloads', callback),
+  onDownloadChanged: callback => subscribe('download:changed', callback),
+  onPanel: callback => subscribe('browser:panel', callback)
 }));
