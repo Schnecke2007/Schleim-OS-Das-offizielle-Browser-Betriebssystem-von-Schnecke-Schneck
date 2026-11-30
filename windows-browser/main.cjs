@@ -2,13 +2,14 @@
 
 const {
   app, BrowserWindow, WebContentsView, ipcMain, session, Menu, dialog,
-  clipboard, shell
+  clipboard, shell, safeStorage
 } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { safeHttpUrl, normalizeAddressInput, cleanProfileName } = require('./browser-utils.cjs');
 const { BrowserDataStore } = require('./browser-data.cjs');
+const { PasswordVault } = require('./password-vault.cjs');
 
 const APP_ID = 'de.schneckeschneck.schleimbrowser';
 const PROFILE_FILE = path.join(app.getPath('userData'), 'profiles.json');
@@ -427,6 +428,7 @@ function openToolPanel(win, panel) {
   if (state.panel === 'bookmarks') sendToChrome(win, 'browser:bookmarks', state.dataStore.getBookmarks());
   if (state.panel === 'history') sendToChrome(win, 'browser:history', state.dataStore.getHistory());
   if (state.panel === 'downloads') sendToChrome(win, 'browser:downloads', state.downloads);
+  if (state.panel === 'passwords') sendToChrome(win, 'browser:passwords', state.passwordVault ? state.passwordVault.list() : []);
   setViewportBounds(win);
 }
 
@@ -476,7 +478,8 @@ async function openProfile(profile, guest = false, openAccount = false) {
     activeTabId: null,
     nextTabId: 1,
     panel: null,
-    downloads: []
+    downloads: [],
+    passwordVault: guest ? null : new PasswordVault(path.join(PROFILE_DATA_DIR, profile.id, 'password-vault.enc'), safeStorage)
   };
   win.__schleimState = state;
   profileWindows.set(guest ? 'guest:' + profile.id : profile.id, win);
@@ -601,6 +604,9 @@ async function openProfile(profile, guest = false, openAccount = false) {
         case 'zoom-reset':
           actions.zoom(0);
           break;
+        case 'open-account':
+          await createTab(win, null, home + '&desktopOpenAccount=1');
+          break;
         case 'show-panel':
           openToolPanel(win, command.panel);
           break;
@@ -642,6 +648,30 @@ async function openProfile(profile, guest = false, openAccount = false) {
 
   // Keyboard shortcuts are handled by the native menu; these update the chrome UI where needed.
 }
+
+function getWindowStateForSender(event) {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  const state = win && win.__schleimState;
+  if (!state || state.guest || !state.passwordVault) {
+    throw new Error('Der Passwortmanager ist im Gastmodus nicht verfügbar.');
+  }
+  return { win, state };
+}
+ipcMain.handle('passwords:list', event => getWindowStateForSender(event).state.passwordVault.list());
+ipcMain.handle('passwords:save', (event, item) => {
+  const { win, state } = getWindowStateForSender(event);
+  const saved = state.passwordVault.save(item || {});
+  sendToChrome(win, 'browser:passwords', state.passwordVault.list());
+  sendToChrome(win, 'browser:toast', 'Login sicher gespeichert.');
+  return saved;
+});
+ipcMain.handle('passwords:get', (event, id) => getWindowStateForSender(event).state.passwordVault.get(String(id || '')));
+ipcMain.handle('passwords:remove', (event, id) => {
+  const { win, state } = getWindowStateForSender(event);
+  const removed = state.passwordVault.remove(String(id || ''));
+  sendToChrome(win, 'browser:passwords', state.passwordVault.list());
+  return removed;
+});
 
 ipcMain.handle('profiles:list', () => readProfiles());
 ipcMain.handle('profiles:create', (_event, name) => {
