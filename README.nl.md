@@ -26,7 +26,15 @@ Wat mij hierin zo aanspreekt? Het is geweldig om een idee stap voor stap om te z
 
 Schleim OS is een browserextensie die de gewone nieuw-tabbladpagina van de browser vervangt door een eigen interface. In plaats van een lege of standaard tabbladpagina opent een persoonlijk startscherm met apps en snelkoppelingen.
 
-Schleim OS bestaat nu uit twee varianten: een browser-Extension voor compatibele Chromium-browsers en de zelfstandige Android-app **Schleim Browser** op basis van Mozilla GeckoView. De Android-app vervangt Android niet, maar is een browser met de Schleim OS-interface ingebouwd.
+Schleim OS is beschikbaar in drie varianten: de browserextensie voor compatibele Chromium-browsers, de zelfstandige Android-app **Schleim Browser** op basis van Mozilla GeckoView en de desktopapp **Schleim Browser voor Windows** op basis van Electron en Chromium. Alle drie gebruiken dezelfde Schleim OS-extensie als gedeelde interface. De apps voegen browserfuncties toe die zijn aangepast aan hun platform.
+
+## 🪟 Schleim Browser voor Windows
+
+De Windows-desktopversie laadt dezelfde oorspronkelijke extensie uit deze repository. De app voegt aparte gebruikersprofielen, gastmodus, tabbladen, bladwijzers, geschiedenis, downloads, contextmenu's, afdrukken, PDF-export, zoeken op pagina en zoom toe. De desktopinterface is aangepast voor muis, toetsenbord en grote schermen.
+
+GitHub Actions bouwt twee EXE-doelen voor x64 en ARM64: een installer en een portable versie. Lees de [Windows-handleiding](docs/Niederländisch/WINDOWS-BROWSER.md) voor installatie, profielen, synchronisatie en de huidige verschillen met Android. Android-specifieke onderdelen zoals Android Keystore, de Android-wachtwoordmanager en WireGuard/VpnService zijn nog niet naar Windows overgezet.
+
+[Open de Windows-buildworkflow en download de nieuwste CI-artefacten](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml).
 
 ## ⭐ Functies
 
