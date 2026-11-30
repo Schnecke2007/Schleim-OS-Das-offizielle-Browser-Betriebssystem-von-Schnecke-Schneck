@@ -1,7 +1,7 @@
 # Schleim Browser for Windows 0.1.2
 
 **Build date:** 30 November 2026  
-**Build:** [GitHub Actions 46424293958](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46424293958)
+**Build:** [GitHub Actions 46424293958](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml)
 
 ## Windows packages
 
@@ -18,7 +18,7 @@ The CI build completed successfully for Windows x64 and ARM64. Each architecture
 
 This is a CI artifact, not a permanent GitHub Release. Test on real Windows hardware and review signing/SmartScreen before public release. Android Keystore, Android password manager and WireGuard/VpnService have not yet been fully ported as native Windows modules.
 
-[Download the x64 and ARM64 artifacts from the successful build](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46424293958).
+[Download the x64 and ARM64 artifacts from the successful build](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml).
 
 ## Windows modules in the current branch
 
