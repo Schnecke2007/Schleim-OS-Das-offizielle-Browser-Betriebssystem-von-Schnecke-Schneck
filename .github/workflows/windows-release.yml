@@ -102,19 +102,19 @@ jobs:
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body > dist/windows/release-notes.md
           sed -i '/^## 🇩🇪 Schleim Browser für Windows$/,$d' dist/windows/release-notes.md
           {
-            printf '\n\n## 🇩🇪 Schleim Browser für Windows 0.1.2\n\n'
+            printf '\n\n## 🇩🇪 Schleim Browser für Windows %s\n\n' "$VERSION"
             printf 'Installiere die EXE für deine Prozessorarchitektur oder starte die portable Version ohne Installation.\n\n'
             printf -- '- [Windows x64 Installer](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$X64_INSTALLER"
             printf -- '- [Windows ARM64 Installer](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$ARM64_INSTALLER"
             printf -- '- [Windows x64 portable EXE](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$X64_PORTABLE"
             printf -- '- [Windows ARM64 portable EXE](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$ARM64_PORTABLE"
-            printf '\n## 🇬🇧 Schleim Browser for Windows 0.1.2\n\n'
+            printf '\n## 🇬🇧 Schleim Browser for Windows %s\n\n' "$VERSION"
             printf 'Install the EXE for your CPU architecture or run the portable build without installation.\n\n'
             printf -- '- [Windows x64 installer](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$X64_INSTALLER"
             printf -- '- [Windows ARM64 installer](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$ARM64_INSTALLER"
             printf -- '- [Windows x64 portable EXE](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$X64_PORTABLE"
             printf -- '- [Windows ARM64 portable EXE](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$ARM64_PORTABLE"
-            printf '\n## 🇳🇱 Schleim Browser voor Windows 0.1.2\n\n'
+            printf '\n## 🇳🇱 Schleim Browser voor Windows %s\n\n' "$VERSION"
             printf 'Installeer het EXE-bestand voor jouw processorarchitectuur of start de portable versie zonder installatie.\n\n'
             printf -- '- [Windows x64-installer](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$X64_INSTALLER"
             printf -- '- [Windows ARM64-installer](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$ARM64_INSTALLER"
