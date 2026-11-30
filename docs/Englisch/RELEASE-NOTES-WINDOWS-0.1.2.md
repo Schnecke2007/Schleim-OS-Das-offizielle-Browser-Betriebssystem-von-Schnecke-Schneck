@@ -1,34 +1,37 @@
 # Schleim Browser for Windows 0.1.2
 
 **Version:** 0.1.2  
-**Build date:** 30 November 2026  
-**Verified Windows build:** [GitHub Actions #133](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46446585501)  
-**Build status:** Successful for x64 and ARM64
+**Platform:** Windows x64 and Windows ARM64
 
-## Installers
+Schleim Browser 0.1.2 is the installable desktop edition of Schleim OS for Windows. A portable EXE is also available for both architectures.
 
-| Windows architecture | Installer |
-|---|---|
-| x64 | `Schleim-Browser-Windows-0.1.2-x64-Installer.exe` |
-| ARM64 | `Schleim-Browser-Windows-0.1.2-arm64-Installer.exe` |
+## Downloads
 
-Both architecture jobs successfully completed syntax validation, unit tests, installer packaging, EXE verification and artifact upload. The CI artifacts from build #133 are available until 30 December 2026. After this PR is merged into `main`, the Windows release workflow publishes the installers as permanent assets of the current GitHub Release.
+| Architecture | Installer | Portable edition |
+|---|---|---|
+| Windows x64 | [Installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe) | [Portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe) |
+| Windows ARM64 | [Installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe) | [Portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe) |
 
-## Features
+## Included features
 
 - Electron/Chromium desktop browser using the shared Schleim OS extension.
-- Separate local profiles and guest mode.
-- Tabs, address bar, bookmarks, history, downloads, context menus, printing and PDF export.
-- Profile-scoped password vault using Electron `safeStorage` and Windows DPAPI.
-- Encrypted WireGuard profile management and connection through the installed WireGuard for Windows service.
+- Up to twelve separate local profiles and a temporary guest mode.
+- Tabs, address bar, bookmarks, history, saved tabs and downloads.
+- Context menus, printing, PDF export, find-in-page, zoom and full-screen mode.
+- Profile-scoped password vault using Electron `safeStorage` and Windows DPAPI. Entries are saved, revealed, copied and deleted manually.
+- Encrypted WireGuard profile management for the installed WireGuard for Windows service.
 - Windows x64 and ARM64 support.
 
-## Platform notes and limitations
+## Installation and portable use
 
-The Windows edition uses Electron/Chromium; Android uses Mozilla GeckoView. Android Keystore biometrics, GeckoView autofill and app-scoped Android `VpnService` features do not have identical Windows equivalents. The Windows WireGuard tunnel is system-wide and routes according to `AllowedIPs`; administrator privileges may be required.
+For a standard installation, run the installer EXE for your architecture and follow the setup wizard. The portable EXE can be run without installation. Make sure not to choose the package for a different processor architecture.
 
-The installers are not currently signed with a public code-signing certificate. Windows SmartScreen may therefore display a warning on first launch. Verify the file's origin and download it only from the official GitHub Release.
+## Platform notes and known limitations
 
-## Installation
+Windows uses Electron/Chromium; Android uses Mozilla GeckoView. Android Keystore biometrics, GeckoView autofill and app-scoped Android `VpnService` features do not have identical Windows equivalents. The Windows WireGuard tunnel is system-wide and routes according to `AllowedIPs`; administrator privileges may be required.
 
-Download the installer for your architecture, run the EXE and choose the installation directory. Schleim Browser will then be available from the Start menu and, if selected, the desktop.
+The Windows packages are not currently signed with a public code-signing certificate. Windows SmartScreen may therefore display a warning on first launch. Before running a file, verify that it came from the official GitHub Release.
+
+## Documentation
+
+[Windows guide](WINDOWS-BROWSER.md) · [Windows source code](../../Windows/README.md) · [Windows template](../../Windows%20Template/README.md)
