@@ -69,7 +69,7 @@ Schleim OS includes a private photo/video library, front/rear camera, date-based
 
 - [Windows source code and development branch](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/tree/feature/unified-profiles-windows-browser)
 - [Windows documentation (English)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/feature/unified-profiles-windows-browser/docs/Englisch/WINDOWS-BROWSER.md)
-- [Current Windows CI run](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46441638254)
+- [Current Windows CI run](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml)
 
 ## 📦 Releases and downloads
 
