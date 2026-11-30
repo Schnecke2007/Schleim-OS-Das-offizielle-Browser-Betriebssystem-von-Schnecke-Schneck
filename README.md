@@ -26,7 +26,7 @@ Was mich daran begeistert? Aus einer Idee Schritt für Schritt etwas Funktionier
 
 Schleim OS ist eine Browser-Erweiterung, die den normalen neuen Tab durch eine eigene Oberfläche ersetzt. Statt einer leeren oder standardmäßigen Tab-Seite öffnet sich ein persönlicher Startbildschirm mit Apps und Verknüpfungen.
 
-Schleim OS besteht aus zwei Varianten: einer Browser-Extension für kompatible Chromium-Browser und der eigenständigen Android-App **Schleim Browser** auf Basis von Mozilla GeckoView. Die Android-App ersetzt Android nicht, sondern ist ein Browser mit integrierter Schleim-OS-Oberfläche.
+Schleim OS besteht aus drei Varianten: der Browser-Extension für kompatible Chromium-Browser, der eigenständigen Android-App **Schleim Browser** auf Basis von Mozilla GeckoView und der Desktop-App **Schleim Browser für Windows** auf Basis von Electron und Chromium. Alle drei Varianten verwenden dieselbe Schleim-OS-Extension als gemeinsame Oberfläche. Die Apps ergänzen diese um plattformspezifische Browserfunktionen.
 
 Im Erweiterungsmanager öffnet sich wieder der offizielle [Mozilla Firefox Add-ons-Katalog](https://addons.mozilla.org/firefox/). Installiert werden können kompatible, von Mozilla signierte XPI-Erweiterungen.
 
@@ -211,9 +211,9 @@ Du möchtest kurze Sätze und einfache Erklärungen? Hier findest du die [deutsc
 
 ## 🪟 Schleim Browser für Windows
 
-Die Windows-Desktop-Ausgabe liegt im Ordner [windows-browser](windows-browser/README.md). Sie verwendet die Original-Extension aus diesem Repository und bietet eine Profilauswahl mit getrennten Chromium-Sitzungen, Tabs und Browsernavigation. Der Build erzeugt einen Windows-Installer und eine portable EXE für x64 und ARM64.
+Die Windows-Desktop-Ausgabe liegt im Ordner [windows-browser](windows-browser/README.md). Sie lädt dieselbe Original-Extension aus diesem Repository und bietet getrennte Benutzerprofile, Gastmodus, Tabs, Lesezeichen, Verlauf, Downloads, Kontextmenüs, Drucken, PDF-Export, Seitensuche und Zoom. Die Desktop-Oberfläche ist für Maus, Tastatur und große Bildschirme optimiert.
 
-Die Windows-Pakete werden über den GitHub-Actions-Workflow **Build Schleim Browser for Windows** gebaut. Die Desktop-Ausgabe ist noch in der Integrations- und Testphase; insbesondere Erweiterungsfunktionen, Downloads und Medien-Cloud müssen auf Windows praktisch geprüft werden.
+Der GitHub-Actions-Workflow **Build Schleim Browser for Windows** baut zwei EXE-Ziele für x64 und ARM64: einen Installer und eine portable Version. Die [Windows-Anleitung](docs/Deutsch/WINDOWS-BROWSER.md) beschreibt Installation, Profile, Synchronisierung und noch bestehende Unterschiede zur Android-App. Android-spezifische Komponenten wie Android Keystore, Passwortmanager und WireGuard/VpnService sind noch nicht in Windows portiert.
 
 ## 📱 Schleim Browser für Android
 
