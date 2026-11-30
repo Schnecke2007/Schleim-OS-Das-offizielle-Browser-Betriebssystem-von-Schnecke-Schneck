@@ -744,8 +744,11 @@ ipcMain.handle('profiles:open', async (_event, id) => {
     if (pickerWindow && !pickerWindow.isDestroyed()) pickerWindow.close();
     return true;
   }
-  if (pickerWindow && !pickerWindow.isDestroyed()) pickerWindow.close();
+  // Keep the picker alive while the extension loads. Closing the last window
+  // before openProfile creates the browser window triggers window-all-closed
+  // and quits Electron (portable and installed builds alike).
   await openProfile(profile, false);
+  if (pickerWindow && !pickerWindow.isDestroyed()) pickerWindow.close();
   return true;
 });
 ipcMain.handle('profiles:account', async () => {
@@ -754,13 +757,13 @@ ipcMain.handle('profiles:account', async () => {
     profiles = [{ id: crypto.randomUUID(), name: 'Standard', createdAt: new Date().toISOString() }];
     writeProfiles(profiles);
   }
-  if (pickerWindow && !pickerWindow.isDestroyed()) pickerWindow.close();
   await openProfile(profiles[0], false, true);
+  if (pickerWindow && !pickerWindow.isDestroyed()) pickerWindow.close();
   return true;
 });
 ipcMain.handle('profiles:guest', async () => {
-  if (pickerWindow && !pickerWindow.isDestroyed()) pickerWindow.close();
   await openProfile({ id: crypto.randomUUID(), name: 'Gast' }, true);
+  if (pickerWindow && !pickerWindow.isDestroyed()) pickerWindow.close();
   return true;
 });
 ipcMain.handle('profiles:delete', async (_event, id) => {
