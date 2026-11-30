@@ -31,6 +31,7 @@
       "renderer.cjs",
       "browser-utils.cjs",
       "browser-data.cjs",
+      "password-vault.cjs",
       "package.json"
     ],
     "extraResources": [
