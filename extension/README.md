@@ -27,6 +27,17 @@ Profile trennen lokale Einstellungen und Erweiterungs-Kontositzungen. Android ve
 
 Die Windows-Version befindet sich unter [windows-browser](../windows-browser/README.md). Sie lädt dieselbe Extension aus dem gemeinsamen Repository und bietet Profile, Tabs und Browsernavigation. Der Build erzeugt Installer- und portable EXE-Pakete. Electron unterstützt nur einen Teil der Chrome-Extensions-APIs; Funktionen mit nicht unterstützten APIs müssen auf Windows gesondert getestet und gegebenenfalls angepasst werden.
 
+## Separate Windows-Desktop-App
+
+Zusätzlich zur Chromium-Extension und Android-App gibt es **Schleim Browser für Windows**. Die Desktop-App lädt dieselbe Original-Extension in Electron/Chromium und ergänzt sie um Profile, Tabs, Lesezeichen, Verlauf, Downloads, Druck- und PDF-Funktionen. Installer und portable EXE werden für x64 und ARM64 gebaut.
+
+- [Windows-Anleitung auf Deutsch](../docs/Deutsch/WINDOWS-BROWSER.md)
+- [Windows guide in English](../docs/Englisch/WINDOWS-BROWSER.md)
+- [Windows-handleiding in het Nederlands](../docs/Niederländisch/WINDOWS-BROWSER.md)
+- [Windows-Builds und CI-Artefakte](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml)
+
+Die Android-spezifischen Module Android Keystore, Passwortmanager und WireGuard/VpnService sind noch nicht in die Windows-Ausgabe portiert. Details stehen in den plattformspezifischen Anleitungen.
+
 ## Separate Android-App
 
 Neben der Chromium-Extension gibt es **Schleim Browser** als eigenständige Android-App auf Basis von Mozilla GeckoView. Sie enthält die Schleim-OS-Oberfläche und wird unabhängig von der Extension installiert und aktualisiert. Die Android-App ist nicht Bestandteil dieses Extension-ZIP-Pakets.
