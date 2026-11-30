@@ -66,6 +66,14 @@ Profile werden nicht in GitHub veröffentlicht oder in die APK eingebaut. Beim I
 
 ## Windows-Desktopversion
 
-Der gemeinsame Schleim Browser für Windows verwendet dieselbe Schleim-OS-Extension und ergänzt sie um eine Electron-/Chromium-Desktopoberfläche. Windows 0.1.2 enthält getrennte Profile, einen DPAPI-geschützten Passwortmanager mit manuellem Speichern/Anzeigen/Kopieren/Löschen und einen verschlüsselten WireGuard-Profilmanager. WireGuard für Windows muss installiert sein; Tunnel werden systemweit nach `AllowedIPs` geroutet und können Administratorrechte erfordern. Android Keystore-Biometrie, GeckoView-Autofill und der appgebundene Android-VpnService sind plattformspezifisch und nicht 1:1 portiert.
+Neben der Android-App gibt es **Schleim Browser für Windows 0.1.2**. Die Desktop-App verwendet dieselbe Schleim-OS-Extension in Electron und Chromium. Sie bietet getrennte Profile, Tabs, Lesezeichen, Verlauf, Downloads, Druck- und PDF-Funktionen, einen DPAPI-geschützten Passwortmanager und verschlüsselte WireGuard-Profile. WireGuard für Windows muss installiert sein; die Verbindung arbeitet systemweit nach `AllowedIPs`.
 
-Der Windows-CI-Build [#128](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46442644188) wurde am 30.11.2026 für x64 und ARM64 erfolgreich abgeschlossen. Syntaxprüfungen, Unit-Tests, Paketierung, EXE-Prüfung und Artefakt-Upload waren in beiden Jobs erfolgreich. Die Installer- und Portable-EXE-Artefakte sind bis zum 30.12.2026 verfügbar. Die Windows-App ist noch nicht als dauerhaftes GitHub-Release veröffentlicht. [Aktuellen Workflow-Status und Artefakte öffnen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml)
+- [Windows x64 Installer herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe)
+- [Windows ARM64 Installer herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
+- [Windows x64 Portable EXE herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe)
+- [Windows ARM64 Portable EXE herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe)
+- [Windows-Dokumentation](../docs/Deutsch/WINDOWS-BROWSER.md)
+- [Windows-Quellcode](../Windows/README.md)
+- [Windows-Template für eigene Browser](../Windows%20Template/README.md)
+
+Die Windows-Version verwendet Electron/Chromium. Android-Keystore-Biometrie, GeckoView-Autofill und der appgebundene Android-`VpnService` sind plattformspezifisch. Der Windows-WireGuard-Tunnel ist dagegen systemweit.
