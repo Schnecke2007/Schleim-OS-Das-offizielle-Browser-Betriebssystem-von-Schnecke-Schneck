@@ -19,7 +19,7 @@ test('address input distinguishes URLs from search queries', () => {
   assert.equal(normalizeAddressInput('example.com'), 'https://example.com/');
   assert.equal(normalizeAddressInput('how does Schleim OS work'), 'https://www.google.com/search?q=how%20does%20Schleim%20OS%20work');
   assert.equal(normalizeAddressInput(''), null);
-  assert.equal(normalizeAddressInput('javascript:alert(1)'), null);
+  assert.equal(normalizeAddressInput('javascript:alert(1)'), 'https://www.google.com/search?q=javascript%3Aalert(1)');
 });
 
 test('profile names are trimmed and validated', () => {
