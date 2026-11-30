@@ -35,7 +35,7 @@ Der Browser braucht Android 8 oder neuer. Android 7 funktioniert nicht. Der Next
 Private VPN-Schlüssel waren vorher öffentlich. Sie wurden aus den Dateien entfernt. Bitte erstelle bei Proton neue Schlüssel und neue Dateien.
 
 
-## Release 3.22.1
+## Release 3.22.2
 
 - Es gibt eine neue Android-Version: Alpha 33.
 - Die APK wurde neu gebaut und geprüft.
