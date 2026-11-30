@@ -38,7 +38,7 @@ Zusätzlich zur Chromium-Extension und Android-App gibt es **Schleim Browser fü
 - [Windows-handleiding in het Nederlands](../docs/Niederländisch/WINDOWS-BROWSER.md)
 - [Windows-Builds und CI-Artefakte](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml)
 
-Die Android-spezifischen Module Android Keystore, Passwortmanager und WireGuard/VpnService sind noch nicht in die Windows-Ausgabe portiert. Details stehen in den plattformspezifischen Anleitungen.
+Windows enthält inzwischen einen profilgetrennten, mit Windows DPAPI verschlüsselten Passwortmanager und einen verschlüsselten WireGuard-Profilmanager. Der Windows-Tunnel ist systemweit nach AllowedIPs; Android VpnService bleibt auf die Browser-App begrenzt. Android-Keystore-Biometrie und GeckoView-Autofill sind keine 1:1-Windows-Funktionen. Details stehen in den plattformspezifischen Anleitungen.
 
 ## Separate Android-App
 
