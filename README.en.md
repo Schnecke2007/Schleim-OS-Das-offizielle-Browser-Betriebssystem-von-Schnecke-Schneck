@@ -32,9 +32,9 @@ Schleim OS is available in three variants: the browser extension for compatible 
 
 The Windows desktop edition loads the same original extension from this repository. It adds separate user profiles, guest mode, tabs, bookmarks, history, downloads, context menus, printing, PDF export, find-in-page and zoom. The desktop shell is optimized for mouse, keyboard and large screens.
 
-GitHub Actions builds two EXE targets for x64 and ARM64: an installer and a portable version. Read the [Windows guide](docs/Englisch/WINDOWS-BROWSER.md) for installation, profiles, synchronization and current differences from Android. Android-specific components such as Android Keystore, the Android password manager and WireGuard/VpnService have not yet been ported to Windows.
+GitHub Actions builds two EXE targets for x64 and ARM64: an installer and a portable version. **The build completed successfully for both architectures on 30 November 2026.** Each architecture artifact contains an installer and a portable EXE. [Open the successful build and download the packages](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46421459220). The CI artifacts are available until 14 December 2026.
 
-[Open the Windows build workflow and download the latest CI artifacts](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml).
+Read the [Windows guide](docs/Englisch/WINDOWS-BROWSER.md) for installation, profiles, synchronization and current differences from Android. The shared Schleim OS interface and core browser features are included. Android-specific components such as Android Keystore, the Android password manager and WireGuard/VpnService still need native Windows implementations.
 
 ## ⭐ Features
 
