@@ -13,6 +13,7 @@ const uploadWorkerSource = fs.readFileSync(path.join(root, 'scripts/media-upload
 const uploadOffscreenSource = fs.readFileSync(path.join(root, 'scripts/media-upload-offscreen.js'), 'utf8');
 const photosAISource = fs.readFileSync(path.join(root, 'scripts/schleim-photo-ai.js'), 'utf8');
 const newtabSource = fs.readFileSync(path.join(root, 'pages/newtab.html'), 'utf8');
+const profileBootstrapSource = fs.readFileSync(path.join(root, 'scripts/profile-bootstrap.js'), 'utf8');
 const personalizationCss = fs.readFileSync(path.join(root, 'styles/personalization.css'), 'utf8');
 const storeCatalog = JSON.parse(fs.readFileSync(path.join(root, 'data/store-apps.json'), 'utf8'));
 const sonosStoreRecord = JSON.parse(fs.readFileSync(path.join(root, '../Store/media/sonos-control.json'), 'utf8'));
@@ -58,7 +59,8 @@ test('Photos and Camera are first-class Schleim OS apps', () => {
   assert.match(appSource, /id:'camera',name:'Kamera'/);
   assert.match(appSource, /camera:renderCamera/);
   assert.match(appSource, /ssos-app-opened/);
-  assert.match(newtabSource, /schleim-photos-cloud\.js/);
+  assert.match(newtabSource, /profile-bootstrap\.js/);
+  assert.match(profileBootstrapSource, /schleim-photos-cloud\.js/);
 });
 
 test('Photo cloud uses the unified private Schleim account repository and migrates legacy media safely', () => {
@@ -135,7 +137,7 @@ test('Photos search combines metadata fallback with optional on-device AI', () =
   assert.match(photosAISource, /api\.create/);
   assert.match(photosAISource, /type:\s*'image'/);
   assert.match(photosAISource, /No API key/i);
-  assert.match(newtabSource, /schleim-photo-ai\.js/);
+  assert.match(profileBootstrapSource, /schleim-photo-ai\.js/);
   assert.match(appSource, /data-photos-ai-search/);
 });
 

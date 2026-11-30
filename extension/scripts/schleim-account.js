@@ -10,8 +10,14 @@
   const DEVICE_CODE_URL = 'https://github.com/login/device/code';
   const TOKEN_URL = 'https://github.com/login/oauth/access_token';
   const REPO_NAME = 'schleim-os-cloud';
-  const BACKUP_PATH = 'schleim-os-backup.json';
-  const STORAGE_KEY = 'ssos-schleim-account-session-v1';
+  const PROFILE_ID = localStorage.getItem('ssos-profile-active-id') || 'default';
+  const IS_GUEST = window.SSOS_ACTIVE_PROFILE?.guest === true;
+  const PROFILE_NAME = window.SSOS_ACTIVE_PROFILE?.name || (PROFILE_ID === 'default' ? 'Standard' : 'Profil');
+  const PROFILE_SLUG = PROFILE_NAME.normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40) || 'profile';
+  const BACKUP_PATH = PROFILE_NAME.toLowerCase() === 'standard' ? 'schleim-os-backup.json' : 'schleim-browser/profiles/' + PROFILE_SLUG + '/schleim-os-backup.json';
+  const LEGACY_BACKUP_PATH = PROFILE_ID === 'default' ? null : 'profiles/' + encodeURIComponent(PROFILE_ID) + '/schleim-os-backup.json';
+  const STORAGE_KEY = 'ssos-schleim-account-session-v1:' + PROFILE_ID;
+  const LEGACY_STORAGE_KEY = 'ssos-schleim-account-session-v1';
   const API_VERSION = '2022-11-28';
 
   const TEXT = {
@@ -126,18 +132,30 @@
     window.dispatchEvent(new Event('ssos-account-state-changed'));
   }
 
-  function storageGet() {
+  async function storageGet() {
+    const keys = PROFILE_ID === 'default' ? [STORAGE_KEY, LEGACY_STORAGE_KEY] : [STORAGE_KEY];
     const browserArea = globalThis.browser?.storage?.local;
-    if (browserArea) return browserArea.get(STORAGE_KEY).then(result => result?.[STORAGE_KEY] || null);
-    return new Promise((resolve, reject) => {
-      const area = globalThis.chrome?.storage?.local;
-      if (!area) return reject(new Error('Erweiterungsspeicher ist in diesem Browser nicht verfügbar.'));
-      area.get(STORAGE_KEY, result => {
-        const error = globalThis.chrome?.runtime?.lastError;
-        if (error) reject(new Error(error.message));
-        else resolve(result?.[STORAGE_KEY] || null);
+    let result;
+    if (browserArea) {
+      result = await browserArea.get(keys);
+    } else {
+      result = await new Promise((resolve, reject) => {
+        const area = globalThis.chrome?.storage?.local;
+        if (!area) return reject(new Error('Erweiterungsspeicher ist in diesem Browser nicht verfügbar.'));
+        area.get(keys, value => {
+          const error = globalThis.chrome?.runtime?.lastError;
+          if (error) reject(new Error(error.message));
+          else resolve(value || {});
+        });
       });
-    });
+    }
+    const value = result?.[STORAGE_KEY] || result?.[LEGACY_STORAGE_KEY] || null;
+    if (!result?.[STORAGE_KEY] && value && PROFILE_ID === 'default') {
+      await storageSet(value);
+      if (browserArea) await browserArea.remove(LEGACY_STORAGE_KEY);
+      else await new Promise(resolve => globalThis.chrome.storage.local.remove(LEGACY_STORAGE_KEY, resolve));
+    }
+    return value;
   }
   function storageSet(value) {
     const browserArea = globalThis.browser?.storage?.local;
@@ -198,6 +216,10 @@
   }
   function renderPanel(panel) {
     if (!panel) return;
+    if (IS_GUEST) {
+      panel.innerHTML = '<div class="ssos-cloud-card"><div class="ssos-cloud-title"><span>☁️</span><div><h3>'+esc(t('title'))+'</h3><p>Im Gastmodus ist die Cloud-Anmeldung deaktiviert. Wähle zuerst ein gespeichertes Profil.</p></div></div></div>';
+      return;
+    }
     const loginOnly = panel.dataset.ssosCloudMode === 'login';
     if (!GITHUB_APP_CLIENT_ID || GITHUB_APP_CLIENT_ID === 'GITHUB_APP_CLIENT_ID_HERE') {
       panel.innerHTML =
@@ -296,6 +318,7 @@
     };
   }
   async function startLogin() {
+    if (IS_GUEST) throw new Error('Im Gastmodus ist die Cloud-Anmeldung deaktiviert.');
     if (!GITHUB_APP_CLIENT_ID || GITHUB_APP_CLIENT_ID === 'GITHUB_APP_CLIENT_ID_HERE') {
       setStatus(t('notConfigured'),true); return;
     }
@@ -566,7 +589,7 @@
     for(let index=0;index<localStorage.length;index++){
       const key=localStorage.key(index);
       if(!key||!/^ssos-[a-zA-Z0-9_-]{1,64}$/.test(key))continue;
-      if(key===STORAGE_KEY||key.startsWith('ssosGithubCloud'))continue;
+      if(key===STORAGE_KEY||key.startsWith('ssosGithubCloud')||key.startsWith('ssos-profile-'))continue;
       try{preferences[key]=JSON.parse(localStorage.getItem(key));}
       catch{preferences[key]=localStorage.getItem(key);}
     }
@@ -579,6 +602,7 @@
     return preferences;
   }
   async function saveCloudBackup() {
+    if (IS_GUEST) throw new Error('Im Gastmodus können keine Cloud-Sicherungen gespeichert werden.');
     if(!session?.user||!session?.repo)throw new Error(t('authError'));
     setStatus(t('creating'));
     const design=window.SSOSPersonalization?.getCloudBackupDesign?.();
@@ -609,12 +633,19 @@
     mountPanels();setStatus(t('saved'));
   }
   async function restoreCloudBackup() {
+    if (IS_GUEST) throw new Error('Im Gastmodus können keine Cloud-Sicherungen wiederhergestellt werden.');
     if(!session?.user||!session?.repo)throw new Error(t('authError'));
     if(!await confirmAction(t('confirmRestore'),'Cloud-Sicherung wiederherstellen?'))return;
     const path='/repos/'+session.repo.full_name+'/contents/'+BACKUP_PATH+'?ref='+encodeURIComponent(session.repo.default_branch);
     let file;
     try{file=await githubApi(path);}
-    catch(error){if(error.status===404){setStatus(t('noBackup'),true);return;}throw error;}
+    catch(error){
+      if(error.status===404&&LEGACY_BACKUP_PATH){
+        try{file=await githubApi('/repos/'+session.repo.full_name+'/contents/'+LEGACY_BACKUP_PATH+'?ref='+encodeURIComponent(session.repo.default_branch));}
+        catch(legacyError){if(legacyError.status===404){setStatus(t('noBackup'),true);return;}throw legacyError;}
+      }else if(error.status===404){setStatus(t('noBackup'),true);return;}
+      else throw error;
+    }
     const backup=JSON.parse(decodeBase64Utf8(file.content));
     if(backup?.format!=='schleim-os-cloud-backup'||![1,2].includes(backup.schemaVersion)||
        Number(backup.owner?.id)!==Number(session.user.id)||
@@ -635,12 +666,12 @@
       restoredPreferences['ssos-wallpaper']=backup.design.wallpaper.system??'midnight';
     }
     const entries=Object.entries(restoredPreferences).filter(([key])=>
-      /^ssos-[a-zA-Z0-9_-]{1,64}$/.test(key)&&key!==STORAGE_KEY&&!key.startsWith('ssosGithubCloud')
+      /^ssos-[a-zA-Z0-9_-]{1,64}$/.test(key)&&key!==STORAGE_KEY&&!key.startsWith('ssosGithubCloud')&&!key.startsWith('ssos-profile-')
     );
     if(!entries.length)throw new Error('The cloud backup does not contain Schleim OS settings.');
     for(let index=localStorage.length-1;index>=0;index--){
       const key=localStorage.key(index);
-      if(key?.startsWith('ssos-')&&key!==STORAGE_KEY&&!key.startsWith('ssosGithubCloud'))localStorage.removeItem(key);
+      if(key?.startsWith('ssos-')&&key!==STORAGE_KEY&&!key.startsWith('ssosGithubCloud')&&!key.startsWith('ssos-profile-'))localStorage.removeItem(key);
     }
     for(const [key,value] of entries)localStorage.setItem(key,JSON.stringify(value));
     setStatus(t('restored'));

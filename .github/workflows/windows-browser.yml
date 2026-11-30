@@ -1,0 +1,84 @@
+name: Build Schleim Browser for Windows
+
+on:
+  pull_request:
+    branches: [main, feature/schleim-cloud-subscriptions]
+    paths:
+      - 'Windows/**'
+      - 'extension/**'
+      - '.github/workflows/windows-browser.yml'
+      - '.github/workflows/windows-release.yml'
+  push:
+    branches: [feature/unified-profiles-windows-browser]
+    paths:
+      - 'Windows/**'
+      - 'extension/**'
+      - '.github/workflows/windows-browser.yml'
+      - 'README.md'
+      - 'README.en.md'
+      - 'README.nl.md'
+      - 'docs/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-browser-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    name: Build Windows packages (installer and portable)
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install Windows browser dependencies
+        working-directory: Windows
+        run: npm install --no-audit --no-fund
+      - name: Validate Windows browser sources and unit tests
+        shell: pwsh
+        run: |
+          node --check Windows/main.cjs
+          node --check Windows/preload.cjs
+          node --check Windows/renderer.cjs
+          node --check Windows/browser-utils.cjs
+          node --check Windows/browser-data.cjs
+          node -e "JSON.parse(require('fs').readFileSync('Windows/package.json','utf8'))"
+          if (!(Test-Path 'extension/manifest.json')) { throw 'Shared extension manifest is missing.' }
+          Push-Location Windows
+          npm test
+          if ($LASTEXITCODE -ne 0) { throw 'Windows browser unit tests failed.' }
+          Pop-Location
+      - name: Build Windows installer
+        working-directory: Windows
+        run: npx electron-builder --win nsis portable --${{ matrix.arch }} --publish never
+      - name: Verify installer and portable EXE exist
+        shell: pwsh
+        run: |
+          $version = (Get-Content 'Windows/package.json' | ConvertFrom-Json).version
+          $arch = '${{ matrix.arch }}'
+          $installer = "Windows/dist/Schleim-Browser-Windows-$version-$arch-Installer.exe"
+          $portable = "Windows/dist/Schleim-Browser-Windows-$version-$arch-Portable.exe"
+          if (!(Test-Path $installer)) { throw "Installer EXE missing: $installer" }
+          if (!(Test-Path $portable)) { throw "Portable EXE missing: $portable" }
+          Get-FileHash $installer -Algorithm SHA256 | Format-List
+          Get-FileHash $portable -Algorithm SHA256 | Format-List
+      - name: Upload Windows packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: Schleim-Browser-Windows-${{ matrix.arch }}
+          path: |
+            Windows/dist/*-${{ matrix.arch }}-Installer.exe
+            Windows/dist/*-${{ matrix.arch }}-Portable.exe
+          if-no-files-found: error
+          retention-days: 30

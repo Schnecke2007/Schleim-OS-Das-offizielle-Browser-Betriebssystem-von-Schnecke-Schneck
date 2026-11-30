@@ -4,6 +4,20 @@
 
 Schleim Browser is the standalone Android browser of the Schleim OS project. It uses Mozilla GeckoView and bundles the original Schleim OS WebExtension inside the APK.
 
+## Windows desktop edition
+
+**Schleim Browser for Windows 0.1.2** is the installable desktop edition using the shared Schleim OS extension. It provides profiles, tabs, bookmarks, history, downloads, printing and PDF export, a profile-scoped DPAPI password vault, and encrypted WireGuard profile management. WireGuard for Windows must be installed; the tunnel works system-wide according to `AllowedIPs`.
+
+- [Windows x64 installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe)
+- [Windows ARM64 installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
+- [Windows x64 portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe)
+- [Windows ARM64 portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe)
+- [Windows browser guide](../docs/Englisch/WINDOWS-BROWSER.md)
+- [Windows source code](../Windows/README.md)
+- [Windows template for custom browsers](../Windows%20Template/README.md)
+
+Android device-lock integration, GeckoView autofill and app-scoped Android `VpnService` are platform-specific and are not one-to-one Windows features.
+
 ## Technical architecture
 
 - Native Android interface with address bar, search, tab management and browser menu.
@@ -101,12 +115,3 @@ The build does not split the app into separate APKs. One APK bundles ARMv7 (arme
 - **Live rates:** The VPN panel shows download (received) and upload (sent) in Mbit/s plus cumulative transferred MB.
 - **Profile switching:** Choose another locally imported WireGuard profile and connect directly from the browser menu.
 - **Profile privacy:** The app removes comment lines and the source filename, assigns a neutral local name and encrypts the complete configuration with Android Keystore (AES-GCM). Required private keys remain on the device; the VPN provider may still associate the key with its account.
-
-
-### Windows desktop edition
-
-A separate Windows desktop edition uses the same original Extension inside an Electron/Chromium shell. It is still on the development branch and is not part of the Android APK or the current stable release. Windows has its own DPAPI-protected password and WireGuard profile managers; its WireGuard tunnel routes system-wide according to `AllowedIPs` and is not equivalent to the app-scoped Android VpnService.
-
-- [Windows source code](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/tree/feature/unified-profiles-windows-browser)
-- [Windows documentation](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/feature/unified-profiles-windows-browser/docs/Englisch/WINDOWS-BROWSER.md)
-- [Windows CI status](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml)

@@ -107,6 +107,8 @@ jobs:
           test ! -e "android/app/src/main/assets/camera/camera-host.html"
           test ! -e "android/app/src/main/java/de/schneckeschneck/schleimos/CameraCaptureActivity.kt"
           test ! -e "android/app/src/main/assets/camera/camera.html"
+          node --check "$ASSET_DIR/scripts/profile-bootstrap.js"
+          node --check "$ASSET_DIR/scripts/profile-manager.js"
           node --check "$ASSET_DIR/scripts/app.js"
           node --check "$ASSET_DIR/scripts/schleim-account.js"
           node --check "$ASSET_DIR/scripts/personalization.js"

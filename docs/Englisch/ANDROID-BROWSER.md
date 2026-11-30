@@ -1,11 +1,12 @@
 # Schleim Browser – Android app
 
-Schleim OS is now available in two separate variants:
+Schleim OS is available on multiple platforms:
 
 - **Browser Extension:** The original Schleim OS new-tab interface for compatible Chromium browsers.
 - **Schleim Browser:** A standalone Android app based on Mozilla GeckoView. It bundles the Schleim OS Extension and combines it with a native browser toolbar, tabs and Android file features.
 
 The Android app does not replace Android. It is a browser that runs on Android.
+- **Windows app:** [Schleim Browser for Windows](WINDOWS-BROWSER.md) uses the same Schleim OS extension in Electron/Chromium and adds a desktop browser shell. Android-specific VPN and Keystore features have not yet been ported there.
 
 ## Download
 

@@ -1,0 +1,11 @@
+{
+  "productName": "My Browser",
+  "appId": "com.example.mybrowser",
+  "version": "0.1.0",
+  "homepage": "https://example.com",
+  "window": {
+    "width": 1280,
+    "height": 800,
+    "backgroundColor": "#202020"
+  }
+}

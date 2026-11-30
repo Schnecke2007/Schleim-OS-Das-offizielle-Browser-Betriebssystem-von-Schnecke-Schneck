@@ -1,0 +1,84 @@
+# Schleim Browser for Windows
+
+**Schleim Browser for Windows 0.1.2** is the installable desktop edition of Schleim OS. It is built with Electron and Chromium and loads the shared original extension from the `extension/` directory. The interface is designed for mouse, keyboard and desktop displays.
+
+## Windows downloads
+
+Choose the package that matches your PC's processor architecture. x64 is intended for most Intel and AMD PCs; ARM64 is for Windows devices with an ARM processor.
+
+| Architecture | Installer | Portable edition |
+|---|---|---|
+| Windows x64 | [Download installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe) | [Download portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe) |
+| Windows ARM64 | [Download installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe) | [Download portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe) |
+
+All four files are part of the Windows publication in [GitHub Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest). Installer files end in `-Installer.exe`; the versions that run without installation end in `-Portable.exe`.
+
+## Install and launch
+
+**Installer:** Download the installer for x64 or ARM64 and run the EXE. Follow the setup wizard and choose a different installation directory if needed. You can then launch Schleim Browser from the Start menu or desktop shortcut.
+
+**Portable edition:** Download the portable EXE for your architecture and run it directly. No installation is required. Make sure to use the file matching your Windows device's architecture.
+
+The packages are currently not signed with a public code-signing certificate. Windows SmartScreen may therefore display a warning on first launch. Before running the file, verify that it came from the official Schleim OS GitHub Release.
+
+## Browser features
+
+- Up to twelve separate local browser profiles and a guest mode with a temporary session.
+- A separate Chromium session for each profile, with isolated cookies, website data and extension storage.
+- Tabs, address and search bar, back, forward, reload and home.
+- Per-profile bookmarks, history and saved tabs.
+- Downloads with the Windows save dialog and an option to open the download location.
+- Context menus for links, images and selected text.
+- Printing through the Windows print dialog, PDF export, find-in-page, zoom and full-screen mode.
+- Shared Schleim OS extension with home screen, Store, personalization, Schleim Account and photo/video cloud, where Electron supports the required extension APIs.
+
+## Profiles, account and cloud
+
+Each saved profile has its own Chromium storage area. Guest data is discarded when the guest window closes. For the shared Schleim OS settings backup, use the same GitHub account and profile name on Windows and Android in Schleim Account. Backups are explicitly initiated by the user; this is not live synchronization of every open webpage. Bookmarks, history and local tabs in this Windows edition remain on the device. Cookies and active website sign-in sessions are not uploaded as unencrypted cloud data.
+
+## Password manager and WireGuard
+
+The password manager stores entries separately per profile using Electron `safeStorage` and Windows DPAPI. Saving, revealing, copying and deleting entries are manual actions. GeckoView autofill and automatic saving from the Android app are not Windows features.
+
+The WireGuard profile manager stores imported configuration profiles encrypted. To connect, [WireGuard for Windows](https://www.wireguard.com/install/) must be installed. The Windows tunnel works system-wide according to `AllowedIPs`; it is not restricted to the browser. Administrator privileges may be required. This differs from Android's app-scoped `VpnService`.
+
+## System requirements and platform differences
+
+- Windows 10 or later.
+- x64 or ARM64 processor; use the matching package.
+- Android uses Mozilla GeckoView; Windows uses Electron and Chromium.
+- Android Keystore biometrics, GeckoView autofill and app-scoped Android VPN routing are not one-to-one Windows features.
+- Electron does not expose every Chrome extension API. Some extension capabilities may therefore behave differently across platforms.
+
+## Development and local builds
+
+Requirements: Windows 10 or later, Node.js 24 and npm.
+
+```powershell
+cd Windows
+npm install
+npm test
+npm start
+```
+
+Build installers and portable EXEs for both architectures:
+
+```powershell
+npm run dist:win
+```
+
+Build each package type separately:
+
+```powershell
+npm run dist:win:installer
+npm run dist:win:portable
+```
+
+The generated files are written to `Windows/dist/`. GitHub Actions checks syntax and unit tests, builds x64 and ARM64, and publishes the verified packages to GitHub Releases.
+
+## Source code and template
+
+- [Windows application and source code](../../Windows/README.md)
+- [Neutral Windows browser template for your own projects](../../Windows%20Template/README.md)
+- [Main project](../../README.en.md)
+- [Android app](ANDROID-BROWSER.md)

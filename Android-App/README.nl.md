@@ -63,3 +63,17 @@ De APK bevat ARMv7 (armeabi-v7a), ARM64 (arm64-v8a) en x86_64. 32-bit x86 wordt 
 Onder **Schleim VPN** in het browsermenu kun je WireGuard in- en uitschakelen, wisselen tussen geïmporteerde profielen en persoonlijke .conf-bestanden importeren. Het venster toont actuele download- en uploadsnelheden in Mbit/s en de cumulatieve ontvangen en verzonden MB van de actieve verbinding.
 
 Profielen worden niet op GitHub gepubliceerd en niet in de APK opgenomen. Bij het importeren verwijdert de app commentaarregels en de oorspronkelijke bestandsnaam, geeft het profiel een neutrale lokale naam en versleutelt de volledige configuratie met Android Keystore (AES-GCM). Sleutels en tunneladressen die nodig zijn voor een werkende verbinding blijven behouden. De tunnel is beperkt tot Schleim Browser. De VPN-provider kan de cryptografische sleutel nog steeds aan je account koppelen; het hernoemen van het bestand verwijdert die koppeling aan de kant van de provider niet.
+
+## Windows-desktopversie
+
+Naast de Android-app is **Schleim Browser voor Windows 0.1.2** beschikbaar als desktopapp. Deze gebruikt dezelfde Schleim OS-extensie in Electron en Chromium. Functies zijn onder meer afzonderlijke profielen, tabbladen, bladwijzers, geschiedenis, downloads, afdrukken en PDF-export, een met DPAPI beveiligde wachtwoordkluis en versleutelde WireGuard-profielen. WireGuard voor Windows moet geïnstalleerd zijn; de tunnel werkt systeemwijd volgens `AllowedIPs`.
+
+- [Windows x64-installer downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe)
+- [Windows ARM64-installer downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
+- [Windows x64 portable EXE downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe)
+- [Windows ARM64 portable EXE downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe)
+- [Windows-browserhandleiding](../docs/Niederländisch/WINDOWS-BROWSER.md)
+- [Windows-broncode](../Windows/README.md)
+- [Windows-template voor eigen browsers](../Windows%20Template/README.md)
+
+De Windows-versie gebruikt Electron/Chromium. Android Keystore-biometrie, GeckoView-autofill en de appgebonden Android-`VpnService` zijn platformspecifiek. De Windows-WireGuard-tunnel werkt systeemwijd.
