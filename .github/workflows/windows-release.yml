@@ -99,6 +99,14 @@ jobs:
             "dist/windows/$X64_PORTABLE" \
             "dist/windows/$ARM64_PORTABLE" \
             --repo "$GITHUB_REPOSITORY" --clobber
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "Schleim-OS-SHA256SUMS.txt" --dir dist/windows
+          CHECKSUM_FILE="dist/windows/Schleim-OS-SHA256SUMS.txt"
+          sed "/Schleim-Browser-Windows-/d" "$CHECKSUM_FILE" > dist/windows/SHA256SUMS.txt
+          for file in "$X64_INSTALLER" "$ARM64_INSTALLER" "$X64_PORTABLE" "$ARM64_PORTABLE"; do
+            sha256sum "dist/windows/$file" | sed "s#  dist/windows/#  #" >> dist/windows/SHA256SUMS.txt
+          done
+          mv dist/windows/SHA256SUMS.txt "$CHECKSUM_FILE"
+          gh release upload "$TAG" "$CHECKSUM_FILE" --repo "$GITHUB_REPOSITORY" --clobber
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body > dist/windows/release-notes.md
           sed -i '/^## 🇩🇪 Schleim Browser für Windows$/,$d' dist/windows/release-notes.md
           {
