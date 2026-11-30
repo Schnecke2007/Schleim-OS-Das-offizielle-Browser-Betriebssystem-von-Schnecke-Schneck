@@ -26,7 +26,18 @@ What excites me most is turning an idea into something that actually works! I lo
 
 Schleim OS is a browser extension that replaces the browser's regular new-tab page with its own interface. Instead of an empty or default tab page, a personal home screen with apps and shortcuts opens.
 
-Schleim OS is available in three variants: the browser extension for compatible Chromium browsers, the standalone Android app **Schleim Browser** based on Mozilla GeckoView, and the **Schleim Browser for Windows** desktop app based on Electron and Chromium. All three variants use the same Schleim OS extension as their shared interface. The apps add browser features optimized for their respective platforms.
+Schleim OS is available in three variants: the browser extension for compatible Chromium browsers, the standalone Android app **Schleim Browser** based on Mozilla GeckoView, and the installable **Schleim Browser for Windows 0.1.2** desktop app based on Electron and Chromium. All three variants use the same Schleim OS extension as their shared interface. The apps add browser features optimized for their respective platforms.
+
+## 🪟 Schleim Browser for Windows
+
+Schleim Browser 0.1.2 is the installable Windows desktop edition of Schleim OS. It supports x64 and ARM64, uses Electron/Chromium and loads the shared Schleim OS extension.
+
+- [Download Windows x64 installer](${repoUrl}/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe)
+- [Download Windows ARM64 installer](${repoUrl}/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
+- [Windows guide](docs/Englisch/WINDOWS-BROWSER.md) · [Windows source](Windows/) · [Template for custom Windows browsers](Windows%20Template/)
+
+The successful [Windows build #133](${repoUrl}/actions/runs/46446585501) built and verified both installers. Permanent downloads are attached to the current GitHub Release automatically after PR #21 is merged.
+
 
 ## 🪟 Schleim Browser for Windows
 
@@ -73,13 +84,15 @@ Schleim OS includes a private photo/video library, front/rear camera, date-based
 
 ## 📦 Releases and downloads
 
-The [GitHub Releases page](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) contains the current version, release notes and six downloads:
+The [GitHub Releases page](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) contains the current version, release notes and downloads for the extension, Android and Windows:
 
 - [**Download Schleim OS – Browser Extension (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-Extension.zip) – the ready-to-load original extension only.
 - [**Download Schleim OS – neutral Extension Template (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Browser-OS-Extension-Template.zip) – a starter template for your own browser OS.
 - [**Download Schleim Browser for Android (APK)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha33.apk) – the standalone Android browser.
 - [**Download the Android Studio project template (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip) – the ZIP contains the **Android-App Template** project folder.
 - [**Android update manifest (JSON)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-update.json) – metadata used by the Android app update checker.
+- [**Windows x64 installer (EXE)**](${repoUrl}/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe) – installable Windows x64 edition.
+- [**Windows ARM64 installer (EXE)**](${repoUrl}/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe) – installable Windows ARM64 edition.
 - [**SHA-256 checksums (TXT)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-SHA256SUMS.txt) – checksums to verify the integrity of release files.
 
 Each release describes new features, improvements, known limitations and bug fixes where applicable. See the [release notes](docs/Englisch/RELEASE-NOTES-3.22.1.md) for the version history.
@@ -208,7 +221,9 @@ Would you prefer short sentences and simple explanations? Read the [English plai
 │   ├── Englisch/
 │   ├── Niederländisch/
 │   └── README.md
-├── windows-browser/
+├── Windows/
+├── Windows Template/
+├── extension-template/
 │   ├── browser-data.cjs
 │   ├── browser-utils.cjs
 │   ├── browser.html
@@ -240,9 +255,9 @@ Would you prefer short sentences and simple explanations? Read the [English plai
 
 ## 🧩 Build your own Browser OS
 
-Want to create your own version? The complete neutral template, including demo pages, sample artwork and placeholders, is kept separately in [extension-template/](extension-template/).
+Want to create your own version? The browser extension template is kept in [extension-template/](extension-template/). For a standalone Windows desktop browser starter project, use [Windows Template/](Windows%20Template/).
 
-[📦 **Download only the extension template (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Browser-OS-Extension-Template.zip) · [Browse template files](extension-template/) · [Configuration](extension-template/CONFIGURATION.md)
+[📦 **Download only the extension template (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Browser-OS-Extension-Template.zip) · [Browse extension template files](extension-template/) · [Windows browser template](Windows%20Template/README.md) · [Configuration](extension-template/CONFIGURATION.md)
 
 **Import the template directly:** Do not extract the Template ZIP. Open the extension manager in a browser with ZIP import, enable Developer mode if required, select **+ (from .zip/.crx/.user.js)** and import `Browser-OS-Extension-Template.zip`. The browser asks you to confirm the import manually.
 
