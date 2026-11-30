@@ -1,11 +1,13 @@
 # Schleim Browser – Android-App
 
-Schleim OS gibt es jetzt in zwei getrennten Varianten:
+Schleim OS wird auf mehreren Plattformen angeboten:
 
 - **Browser-Extension:** Die ursprüngliche Schleim-OS-Neuer-Tab-Oberfläche für kompatible Chromium-Browser.
 - **Schleim Browser:** Eine eigenständige Android-App auf Basis von Mozilla GeckoView. Sie enthält die Schleim-OS-Extension und kombiniert sie mit einer nativen Browserleiste, Tabs und Android-Dateifunktionen.
 
 Die Android-App ersetzt nicht Android. Sie ist ein Browser, der unter Android ausgeführt wird.
+- **Windows-App:** [Schleim Browser für Windows](WINDOWS-BROWSER.md) verwendet dieselbe Schleim-OS-Extension in Electron/Chromium und ergänzt sie um eine Desktop-Browseroberfläche. Android-spezifische VPN- und Keystore-Funktionen sind dort noch nicht portiert.
+
 
 ## Download
 
