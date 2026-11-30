@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('schleimDesktop', Object.freeze({
   listPasswords: () => ipcRenderer.invoke('passwords:list'),
   savePassword: item => ipcRenderer.invoke('passwords:save', item),
   getPassword: id => ipcRenderer.invoke('passwords:get', String(id || '')),
+  copyPassword: id => ipcRenderer.invoke('passwords:copy', String(id || '')),
   removePassword: id => ipcRenderer.invoke('passwords:remove', String(id || '')),
   startGuest: () => ipcRenderer.invoke('profiles:guest'),
   sendBrowserCommand: command => ipcRenderer.send('browser:command', command),
