@@ -26,3 +26,5 @@ Extension validation adjustment: the Android VPN tile is intentionally available
 
 Rebuild requested 2026-11-28: rebuild the Android APK, repackage the latest extension source, regenerate the Android Studio template and SHA-256 checksums, then verify all published release assets against the current main commit.
 Documentation synchronization: publish corrected 3.22.1 release notes in German, English, Dutch and plain-language editions; refresh release assets from the updated main branch.
+
+Schleim OS Windows first release v3.22.2
