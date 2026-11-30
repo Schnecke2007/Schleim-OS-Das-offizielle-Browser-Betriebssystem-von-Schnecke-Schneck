@@ -1,6 +1,6 @@
 # Schleim Browser für Windows
 
-Die Windows-Desktop-App lädt dieselbe Original-Extension aus dem gemeinsamen Schleim-OS-Repository, die auch in der Android-App verwendet wird. Die Windows-Shell basiert auf Electron und Chromium und ist für Maus, Tastatur, große Bildschirme, Windows-Dateidialoge und den Desktopbetrieb optimiert.
+Die Windows-Desktop-App ist die installierbare Desktop-Ausgabe von Schleim OS. Sie basiert auf Electron und Chromium und lädt dieselbe Original-Extension wie die Android-App. Die Oberfläche ist für Maus, Tastatur, große Bildschirme und Windows-Dateidialoge optimiert.
 
 ## Funktionen
 
@@ -13,26 +13,33 @@ Die Windows-Desktop-App lädt dieselbe Original-Extension aus dem gemeinsamen Sc
 - Downloads über den Windows-Dateispeicherdialog
 - Kontextmenü für Links, Bilder und Textauswahl
 - Drucken, PDF-Export, Seitensuche, Zoom und Vollbild
+- profilgetrennter Passwortmanager mit Electron `safeStorage`/Windows-DPAPI
+- verschlüsselte WireGuard-Profilverwaltung für den installierten WireGuard-Windows-Dienst
 
-Die Desktop-App verwendet Electron/Chromium, während Android Mozilla GeckoView verwendet. Windows enthält einen profilgetrennten Passwortmanager mit Electron `safeStorage` (Windows-DPAPI), manuellem Speichern sowie Anzeigen/Kopieren/Löschen und einen verschlüsselten WireGuard-Profilmanager. Für VPN muss WireGuard für Windows installiert sein; das Aktivieren/Beenden kann Administratorrechte benötigen und routet systemweit nach `AllowedIPs`. Android-Keystore-Biometrie, GeckoView-Autofill/automatisches Speichern und appgebundener VpnService sind nicht 1:1 portiert. Details stehen in der [Windows-Anleitung](../docs/Deutsch/WINDOWS-BROWSER.md).
+## Version und Installer
 
-## Profile und Datenschutz
+**Aktuelle Windows-Version: 0.1.2**
 
-Profile werden lokal unter dem Electron-Benutzerverzeichnis verwaltet. Lesezeichen, Verlauf und gespeicherte Tabs werden pro Profil getrennt abgelegt. Das Gastprofil verwendet eine nicht persistente Session und wird nicht in die Profilliste aufgenommen. Beim Schließen werden die temporären Gastdaten verworfen.
+| Architektur | Installationsdatei |
+|---|---|
+| Windows x64 | `Schleim-Browser-Windows-0.1.2-x64-Installer.exe` |
+| Windows ARM64 | `Schleim-Browser-Windows-0.1.2-arm64-Installer.exe` |
 
-Die Windows-App synchronisiert derzeit das gemeinsame Schleim-OS-Einstellungsbackup über Schleim Account, wenn auf den Geräten dasselbe GitHub-Konto und derselbe Profilname verwendet werden. Lesezeichen, Verlauf und lokale Tabs dieser Windows-Ausgabe bleiben zunächst lokal. Website-Cookies und aktive Website-Sitzungen werden nicht unverschlüsselt hochgeladen.
+Der erfolgreiche [Windows-CI-Build #133](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46446585501) hat beide Installer gebaut und geprüft. Die CI-Artefakte sind bis zum 30. Dezember 2026 verfügbar. Nach dem Merge von PR #21 in `main` hängt der Windows-Release-Workflow die beiden Installer automatisch an das aktuelle GitHub-Release an.
 
-GitHub-Tokens werden nicht an Webseiten weitergereicht. Die Desktop-Shell und die eingebetteten Webseiten laufen mit getrenntem Renderer-Kontext, deaktivierter Node-Integration und aktivierter Context Isolation.
+## Installation
 
-## Entwicklung
+Lade den Installer herunter, der zu deinem Prozessor passt (x64 oder ARM64). Starte die EXE, wähle den Installationsort und schließe die Installation ab. Danach findest du Schleim Browser im Startmenü und – sofern ausgewählt – auf dem Desktop.
 
-Voraussetzungen:
+Die Installer sind derzeit nicht mit einem öffentlichen Code-Signaturzertifikat signiert. Windows SmartScreen kann deshalb beim ersten Start eine Warnung anzeigen. Prüfe, dass die Datei aus dem offiziellen GitHub-Release stammt.
 
-- Windows 10 oder neuer
-- Node.js 24
-- npm
+## Plattformunterschiede
 
-Quellcode starten und testen:
+Windows verwendet Electron/Chromium; Android verwendet Mozilla GeckoView. Android-Keystore-Biometrie, GeckoView-Autofill/automatisches Speichern und appgebundene Android-`VpnService`-Funktionen sind keine identischen Windows-Funktionen. Der Windows-WireGuard-Tunnel arbeitet systemweit nach `AllowedIPs`; Administratorrechte können erforderlich sein.
+
+## Entwicklung und eigener Build
+
+Voraussetzungen: Windows 10 oder neuer, Node.js 24 und npm.
 
 ```powershell
 cd Windows
@@ -41,44 +48,27 @@ npm test
 npm start
 ```
 
-## Windows-Pakete bauen
+Installationspakete für x64 und ARM64 bauen:
 
 ```powershell
 npm run dist:win
 ```
 
-Nur den Installer oder nur die  bauen:
+Die Installer werden in `Windows/dist/` abgelegt. Die CI prüft die JavaScript-Syntax, führt die Windows-Browser-Unit-Tests aus und baut beide Architekturen.
 
-```powershell
-npm run dist:win:
-```
+## Datenschutz
 
-Der Output liegt in `Windows/dist/`.
-
-## CI-Builds
-
-Der letzte abgeschlossene Windows-CI-Build [#103](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46436915151) für Version 0.1.2 war am 30.11.2026 für x64 und ARM64 erfolgreich. Beide Jobs bestanden Syntaxprüfung, Unit-Tests, Paketierung und EXE-Prüfung. Der neuere Branch-Build wird über den [Windows-CI-Workflow](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/Windows.yml) verfolgt; die Ergebnisse des jeweils aktuellen Laufs stehen dort. Die ZIP-Artefakte aus Build #103 enthalten Installer und  und sind bis 30.12.2026 verfügbar. Dies sind CI-Artefakte, noch kein dauerhaftes GitHub-Release.
-
-Die CI baut beide Paketarten für:
-
-- Windows x64
-- Windows ARM64
-
-Jedes Architektur-Artefakt enthält zwei getrennte EXE-Dateien. Die CI-Artefakte haben eine begrenzte Aufbewahrungsdauer. Für dauerhafte Downloads müssen geprüfte Pakete später in einer GitHub-Release veröffentlicht werden.
-
-## Veröffentlichung
-
-Die Installer sind derzeit nicht mit einem öffentlichen Code-Signaturzertifikat signiert; Windows SmartScreen kann deshalb eine Warnung anzeigen. Die Dateien sind derzeit nicht mit einem öffentlichen Code-Signaturzertifikat signiert; Windows SmartScreen kann deshalb eine Warnung anzeigen. Prüfe immer, dass ein Build aus dem offiziellen Repository stammt.
+Profile werden lokal getrennt gespeichert. Website-Cookies und aktive Website-Anmeldesitzungen werden nicht in das Schleim-OS-Cloud-Backup hochgeladen. Die Windows-Version synchronisiert ausdrücklich gespeicherte Schleim-OS-Einstellungen über das private Repository `schleim-os-cloud`; Lesezeichen, Verlauf und lokale Tabs bleiben auf dem Gerät.
 
 ## Dokumentation
 
 - [Deutsch – Windows Browser](../docs/Deutsch/WINDOWS-BROWSER.md)
 - [English – Windows Browser](../docs/Englisch/WINDOWS-BROWSER.md)
 - [Nederlands – Windows Browser](../docs/Niederländisch/WINDOWS-BROWSER.md)
-- [Android-App](../docs/Deutsch/ANDROID-BROWSER.md)
+- [Windows Template für eigene Browser](../Windows%20Template/README.md)
 - [Hauptdokumentation](../README.md)
 
-## Release notes
+## Release Notes
 
 - [Windows Browser 0.1.2 – Deutsch](../docs/Deutsch/RELEASE-NOTES-WINDOWS-0.1.2.md)
 - [Windows Browser 0.1.2 – English](../docs/Englisch/RELEASE-NOTES-WINDOWS-0.1.2.md)
