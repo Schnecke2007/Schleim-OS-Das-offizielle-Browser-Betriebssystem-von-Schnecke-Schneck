@@ -1,0 +1,45 @@
+{
+  "name": "my-windows-browser",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Custom Windows browser starter template",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.example.mybrowser",
+    "productName": "My Browser",
+    "asar": true,
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "browser.html",
+      "renderer.cjs",
+      "app-config.json",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64", "arm64"]
+        }
+      ],
+      "artifactName": "${productName}-Windows-${version}-${arch}-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

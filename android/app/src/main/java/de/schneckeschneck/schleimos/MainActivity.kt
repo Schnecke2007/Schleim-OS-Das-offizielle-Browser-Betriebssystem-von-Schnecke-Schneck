@@ -98,6 +98,10 @@ class MainActivity : Activity() {
     private lateinit var runtime: GeckoRuntime
     private lateinit var secureProfileStore: SecureProfileStore
     private lateinit var cloudSync: BrowserCloudSync
+    private lateinit var profileRegistry: BrowserProfileRegistry
+    private var activeProfileId: String = BrowserProfileRegistry.DEFAULT_ID
+    private var activeProfileName: String = "Standard"
+    private val guestContextId: String = "guest-" + UUID.randomUUID().toString()
     private lateinit var guestBanner: TextView
     private lateinit var deviceCodeBanner: LinearLayout
 
@@ -111,6 +115,7 @@ class MainActivity : Activity() {
     private val sessionTitles = mutableMapOf<GeckoSession, String>()
     private var desktopMode = false
     private var isGuestMode = false
+    private var openAccountAfterStartup = false
     private var passwordVaultUnlocked = false
     private var pendingVaultUnlock: (() -> Unit)? = null
     private var pendingVaultCancelled: (() -> Unit)? = null
@@ -161,9 +166,10 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        desktopMode = getSharedPreferences(PREFERENCES, MODE_PRIVATE).getBoolean(KEY_DESKTOP_MODE, false)
-        secureProfileStore = SecureProfileStore(this)
-        cloudSync = BrowserCloudSync(secureProfileStore)
+        profileRegistry = BrowserProfileRegistry(this)
+        profileRegistry.ensureDefault()
+        secureProfileStore = SecureProfileStore(this, BrowserProfileRegistry.DEFAULT_ID)
+        cloudSync = BrowserCloudSync(secureProfileStore, activeProfileId, activeProfileName)
         window.statusBarColor = pageBackground
         window.navigationBarColor = pageBackground
         window.decorView.systemUiVisibility = 0
@@ -172,17 +178,108 @@ class MainActivity : Activity() {
         requestNotificationPermissionIfNeeded()
         checkForAppUpdates()
 
-        // Let Android draw the browser shell before GeckoView performs its
-        // comparatively expensive native runtime initialization.
+        if (intent?.getBooleanExtra(EXTRA_GUEST_MODE, false) == true) {
+            isGuestMode = true
+            startBrowserRuntime()
+        } else {
+            val requestedProfileId = intent?.getStringExtra(EXTRA_PROFILE_ID)
+            if (requestedProfileId != null && profileRegistry.profiles().any { it.id == requestedProfileId }) {
+                startWithProfile(requestedProfileId, intent?.getBooleanExtra(EXTRA_OPEN_ACCOUNT, false) == true)
+            } else {
+                showProfilePicker()
+            }
+        }
+    }
+
+    private fun profilePreferences() = getSharedPreferences(
+        when {
+            isGuestMode -> "${PREFERENCES}_guest_$guestContextId"
+            activeProfileId == BrowserProfileRegistry.DEFAULT_ID -> PREFERENCES
+            else -> "${PREFERENCES}_$activeProfileId"
+        },
+        MODE_PRIVATE
+    )
+
+    private fun showProfilePicker() {
+        val profiles = profileRegistry.ensureDefault()
+        val labels = profiles.map { it.name }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("Schleim Browser – Profil auswählen")
+            .setMessage("Wähle dein Benutzerprofil. Du kannst auch ein neues Profil erstellen oder als Gast weitersurfen.")
+            .setItems(labels) { _, index -> selectProfile(profiles[index].id) }
+            .setNeutralButton("Neues Profil") { _, _ ->
+                val input = EditText(this).apply {
+                    hint = "Profilname"
+                    setSingleLine(true)
+                    filters = arrayOf(android.text.InputFilter.LengthFilter(40))
+                }
+                AlertDialog.Builder(this)
+                    .setTitle("Neues Benutzerprofil")
+                    .setView(input)
+                    .setNegativeButton("Abbrechen", null)
+                    .setPositiveButton("Erstellen") { _, _ ->
+                        runCatching { profileRegistry.create(input.text.toString()) }
+                            .onSuccess { selectProfile(it.id) }
+                            .onFailure { showToast(it.message ?: "Profil konnte nicht erstellt werden.") }
+                    }
+                    .show()
+            }
+            .setPositiveButton("Mit Schleim-Konto anmelden") { _, _ ->
+                val profile = profiles.firstOrNull() ?: profileRegistry.create("Standard")
+                selectProfile(profile.id, openAccount = true)
+            }
+            .setNegativeButton("Als Gast") { _, _ ->
+                if (::runtime.isInitialized) {
+                    if (!isGuestMode) saveOpenTabs()
+                    startActivity(Intent(this, MainActivity::class.java).putExtra(EXTRA_GUEST_MODE, true))
+                    finish()
+                } else {
+                    isGuestMode = true
+                    startBrowserRuntime()
+                }
+            }
+            .setCancelable(false)
+            .show()
+    }
+
+    private fun selectProfile(profileId: String, openAccount: Boolean = false) {
+        if (::runtime.isInitialized) {
+            if (profileId == activeProfileId && !isGuestMode) {
+                if (openAccount) showAccountDialog()
+                return
+            }
+            if (!isGuestMode) saveOpenTabs()
+            startActivity(Intent(this, MainActivity::class.java).putExtra(EXTRA_PROFILE_ID, profileId).putExtra(EXTRA_OPEN_ACCOUNT, openAccount))
+            finish()
+            return
+        }
+        startWithProfile(profileId, openAccount)
+    }
+
+    private fun startWithProfile(profileId: String, openAccount: Boolean = false) {
+        openAccountAfterStartup = openAccount
+        activeProfileId = profileId
+        activeProfileName = profileRegistry.profiles().firstOrNull { it.id == profileId }?.name ?: "Standard"
+        desktopMode = profilePreferences().getBoolean(KEY_DESKTOP_MODE, false)
+        secureProfileStore = SecureProfileStore(this, activeProfileId)
+        cloudSync = BrowserCloudSync(secureProfileStore, activeProfileId, activeProfileName)
+        startBrowserRuntime()
+    }
+
+    private fun startBrowserRuntime() {
         geckoView.post {
             if (isFinishing || isDestroyed) return@post
             try {
+                if (!isGuestMode) {
+                    secureProfileStore = SecureProfileStore(this, activeProfileId)
+                    cloudSync = BrowserCloudSync(secureProfileStore, activeProfileId, activeProfileName)
+                }
                 val runtimeSettings = GeckoRuntimeSettings.Builder()
                     .trustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_ONLY)
                     .trustedRecursiveResolverUri(PRIMARY_DNS_URL)
                     .loginAutofillEnabled(true)
                     .build()
-                runtime = GeckoRuntime.create(applicationContext, runtimeSettings)
+                runtime = sharedRuntime ?: GeckoRuntime.create(applicationContext, runtimeSettings).also { sharedRuntime = it }
                 configureAutocompleteStorage()
                 configureExtensionPrompts()
                 openBrowser(intent?.data?.toString())
@@ -222,6 +319,10 @@ class MainActivity : Activity() {
             background = roundedBackground(surfaceRaised, border, 10)
             contentDescription = "Schleim Browser"
         }
+        snailMark.setOnClickListener { showProfilePicker() }
+        snailMark.isClickable = true
+        snailMark.isFocusable = true
+        snailMark.contentDescription = "Benutzerprofil wechseln"
         brandRow.addView(snailMark, LinearLayout.LayoutParams(dp(38), dp(38)))
         val brandCopy = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -418,8 +519,11 @@ class MainActivity : Activity() {
                 installed.setMessageDelegate(nativeMessageDelegate(), NATIVE_APP_ID)
                 restoreOpenTabs(initialUrl)
                 rootFrame.postDelayed({
-                    if (!isFinishing && !isDestroyed && !isGuestMode &&
-                        !getSharedPreferences(PREFERENCES, MODE_PRIVATE).getBoolean(KEY_ONBOARDING_DONE, false)
+                    if (!isFinishing && !isDestroyed && openAccountAfterStartup) {
+                        openAccountAfterStartup = false
+                        showAccountDialog()
+                    } else if (!isFinishing && !isDestroyed && !isGuestMode &&
+                        !profilePreferences().getBoolean(KEY_ONBOARDING_DONE, false)
                     ) showOnboarding()
                 }, 500)
             }, { error ->
@@ -434,7 +538,7 @@ class MainActivity : Activity() {
         runtime.setAutocompleteStorageDelegate(object : Autocomplete.StorageDelegate {
             override fun onLoginFetch(domain: String): GeckoResult<Array<Autocomplete.LoginEntry>> {
                 if (isGuestMode || !passwordVaultUnlocked ||
-                    !getSharedPreferences(PREFERENCES, MODE_PRIVATE).getBoolean(KEY_PASSWORD_AUTOFILL, false)
+                    !profilePreferences().getBoolean(KEY_PASSWORD_AUTOFILL, false)
                 ) return GeckoResult.fromValue(emptyArray())
                 val entries = runCatching { readPasswordEntries() }.getOrElse { JSONArray() }
                 val matches = mutableListOf<Autocomplete.LoginEntry>()
@@ -583,6 +687,16 @@ class MainActivity : Activity() {
                 is JSONObject -> message
                 is Map<*, *> -> JSONObject(message.entries.associate { it.key.toString() to it.value })
                 else -> JSONObject()
+            }
+            if (payload.optString("action") == "profile.current") {
+                val profile = profileRegistry.profiles().firstOrNull { it.id == activeProfileId }
+                return GeckoResult.fromValue(
+                    JSONObject()
+                        .put("ok", true)
+                        .put("profileId", if (isGuestMode) guestContextId else activeProfileId)
+                        .put("profileName", if (isGuestMode) "Gast" else (profile?.name ?: "Standard"))
+                        .put("guest", isGuestMode)
+                )
             }
             if (isGuestMode) {
                 return GeckoResult.fromValue(JSONObject().put("ok", false).put("error", "Native Speicherung und Cloud-Funktionen sind im Gastmodus deaktiviert."))
@@ -763,6 +877,7 @@ class MainActivity : Activity() {
 
     private fun sessionSettings(): GeckoSessionSettings =
         GeckoSessionSettings.Builder()
+            .contextId(if (isGuestMode) guestContextId else activeProfileId.takeIf { it != BrowserProfileRegistry.DEFAULT_ID })
             .usePrivateMode(isGuestMode)
             .userAgentMode(
                 if (desktopMode) GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
@@ -1168,7 +1283,7 @@ class MainActivity : Activity() {
             ): GeckoResult<GeckoSession.PromptDelegate.PromptResponse> {
                 val result = GeckoResult<GeckoSession.PromptDelegate.PromptResponse>()
                 if (isGuestMode || !passwordVaultUnlocked ||
-                    !getSharedPreferences(PREFERENCES, MODE_PRIVATE).getBoolean(KEY_PASSWORD_AUTOFILL, false)
+                    !profilePreferences().getBoolean(KEY_PASSWORD_AUTOFILL, false)
                 ) {
                     result.complete(request.dismiss())
                     return result
@@ -1268,7 +1383,7 @@ class MainActivity : Activity() {
 
     private fun toggleDesktopMode() {
         desktopMode = !desktopMode
-        if (!isGuestMode) getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit().putBoolean(KEY_DESKTOP_MODE, desktopMode).apply()
+        if (!isGuestMode) profilePreferences().edit().putBoolean(KEY_DESKTOP_MODE, desktopMode).apply()
         tabs.forEach { session ->
             session.settings.setUserAgentMode(
                 if (desktopMode) GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
@@ -1912,7 +2027,7 @@ class MainActivity : Activity() {
      * memory limit. An incoming external URL takes priority as a new active tab.
      */
     private fun restoreOpenTabs(initialUrl: String?) {
-        val prefs = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+        val prefs = profilePreferences()
         val saved = runCatching { JSONArray(prefs.getString(KEY_SAVED_TABS, "[]")) }.getOrElse { JSONArray() }
         val entries = mutableListOf<JSONObject>()
         for (index in 0 until saved.length()) {
@@ -1942,7 +2057,7 @@ class MainActivity : Activity() {
     /** Save the current page of each tab and the selected tab index. */
     private fun saveOpenTabs() {
         if (isGuestMode) return
-        val prefs = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+        val prefs = profilePreferences()
         if (tabs.isEmpty()) {
             prefs.edit().remove(KEY_SAVED_TABS).remove(KEY_ACTIVE_TAB).apply()
             return
@@ -1967,7 +2082,7 @@ class MainActivity : Activity() {
         val url = sessionUrls[session]?.takeIf {
             it.startsWith("https://", true) || it.startsWith("http://", true)
         } ?: return
-        val prefs = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+        val prefs = profilePreferences()
         val history = runCatching { JSONArray(prefs.getString(KEY_HISTORY, "[]")) }.getOrElse { JSONArray() }
         val now = System.currentTimeMillis()
         val last = history.optJSONObject(history.length() - 1)
@@ -1991,7 +2106,7 @@ class MainActivity : Activity() {
                 .setMessage("Alle lokal gespeicherten Einträge im Verlauf werden entfernt.")
                 .setNegativeButton("Abbrechen", null)
                 .setPositiveButton("Löschen") { _, _ ->
-                    getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit().remove(KEY_HISTORY).apply()
+                    profilePreferences().edit().remove(KEY_HISTORY).apply()
                     scheduleAutomaticBackup()
                     parts.dialog.dismiss()
                     showHistoryDialog()
@@ -2002,7 +2117,7 @@ class MainActivity : Activity() {
             bottomMargin = dp(9)
         })
         val history = runCatching {
-            JSONArray(getSharedPreferences(PREFERENCES, MODE_PRIVATE).getString(KEY_HISTORY, "[]"))
+            JSONArray(profilePreferences().getString(KEY_HISTORY, "[]"))
         }.getOrElse { JSONArray() }
         if (history.length() == 0) {
             parts.body.addView(dialogMessage("Der Verlauf ist noch leer. Erfolgreich geöffnete HTTP- und HTTPS-Seiten erscheinen hier."))
@@ -2163,7 +2278,7 @@ class MainActivity : Activity() {
         navigation.addView(next, LinearLayout.LayoutParams(0, dp(42), 1f))
         val skip = makeWideActionButton("Überspringen") { finishOnboarding(parts.dialog) }
         val guest = makeWideActionButton("Als Gast starten") {
-            getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit().putBoolean(KEY_ONBOARDING_DONE, true).apply()
+            profilePreferences().edit().putBoolean(KEY_ONBOARDING_DONE, true).apply()
             parts.dialog.dismiss()
             enterGuestMode()
         }
@@ -2192,7 +2307,7 @@ class MainActivity : Activity() {
     }
 
     private fun finishOnboarding(dialog: Dialog) {
-        getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit().putBoolean(KEY_ONBOARDING_DONE, true).apply()
+        profilePreferences().edit().putBoolean(KEY_ONBOARDING_DONE, true).apply()
         dialog.dismiss()
     }
 
@@ -2222,12 +2337,12 @@ class MainActivity : Activity() {
     }
 
     private fun readBookmarks(): JSONArray = runCatching {
-        JSONArray(getSharedPreferences(PREFERENCES, MODE_PRIVATE).getString(KEY_BOOKMARKS, "[]"))
+        JSONArray(profilePreferences().getString(KEY_BOOKMARKS, "[]"))
     }.getOrElse { JSONArray() }
 
     private fun saveBookmarks(bookmarks: JSONArray) {
         if (isGuestMode) return
-        getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit().putString(KEY_BOOKMARKS, bookmarks.toString()).apply()
+        profilePreferences().edit().putString(KEY_BOOKMARKS, bookmarks.toString()).apply()
         scheduleAutomaticBackup()
     }
 
@@ -2389,7 +2504,7 @@ class MainActivity : Activity() {
     private fun showPasswordManagerUnlocked() {
         if (isGuestMode || !passwordVaultUnlocked) return
         val parts = createDialogShell("Passwort-Manager", "Anmeldedaten werden verschlüsselt mit dem Android-Keystore geschützt.")
-        val prefs = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+        val prefs = profilePreferences()
         val autofill = CheckBox(this).apply {
             text = "Gespeicherte Anmeldungen auf passenden Webseiten vorschlagen"
             textSize = 10f
@@ -2553,7 +2668,7 @@ class MainActivity : Activity() {
         })
         if (account == null) {
             parts.body.addView(dialogMessage("Du bist nicht angemeldet. Ohne erfolgreiche GitHub-Anmeldung sind Sicherung und Wiederherstellung gesperrt."))
-            val installStarted = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+            val installStarted = profilePreferences()
                 .getBoolean(KEY_ACCOUNT_INSTALL_STARTED, false)
             parts.body.addView(makeWideActionButton(
                 if (installStarted) "Weiter – Gerätecode anzeigen" else "Schleim OS Account öffnen"
@@ -2562,7 +2677,7 @@ class MainActivity : Activity() {
                 if (installStarted) {
                     startGitHubDeviceLogin()
                 } else {
-                    getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()
+                    profilePreferences().edit()
                         .putBoolean(KEY_ACCOUNT_INSTALL_STARTED, true).apply()
                     createTab(GITHUB_APP_INSTALL_URL)
                     showToast("Schleim OS Account wurde in einem neuen Tab geöffnet. Installiere die GitHub-App und kehre danach zu Einstellungen → Schleim-Konto zurück.")
@@ -2605,16 +2720,16 @@ class MainActivity : Activity() {
                 textSize = 10f
                 setTextColor(textPrimary)
                 buttonTintList = android.content.res.ColorStateList.valueOf(accent)
-                isChecked = getSharedPreferences(PREFERENCES, MODE_PRIVATE).getBoolean(KEY_AUTO_BACKUP, false)
+                isChecked = profilePreferences().getBoolean(KEY_AUTO_BACKUP, false)
                 setOnCheckedChangeListener { _, checked ->
                     if (checked) {
                         ensureBackupPassphrase { _ ->
-                            getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit().putBoolean(KEY_AUTO_BACKUP, true).apply()
+                            profilePreferences().edit().putBoolean(KEY_AUTO_BACKUP, true).apply()
                             scheduleAutomaticBackup()
                             showToast("Automatische Profil-Sicherung wurde aktiviert.")
                         }
                     } else {
-                        getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit().putBoolean(KEY_AUTO_BACKUP, false).apply()
+                        profilePreferences().edit().putBoolean(KEY_AUTO_BACKUP, false).apply()
                         cloudBackupHandler.removeCallbacksAndMessages(null)
                         showToast("Automatische Profil-Sicherung wurde deaktiviert.")
                     }
@@ -2630,7 +2745,7 @@ class MainActivity : Activity() {
             ))
             parts.body.addView(makeTextButton("Vom Konto abmelden") {
                 cloudSync.signOut()
-                getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit().putBoolean(KEY_AUTO_BACKUP, false).apply()
+                profilePreferences().edit().putBoolean(KEY_AUTO_BACKUP, false).apply()
                 cloudBackupHandler.removeCallbacksAndMessages(null)
                 parts.dialog.dismiss()
                 showToast("Vom Schleim-Konto abgemeldet. Das private GitHub-Backup bleibt bestehen.")
@@ -2778,7 +2893,7 @@ class MainActivity : Activity() {
                     if (isFinishing || isDestroyed) return@runOnUiThread
                     if (loggedIn != null) {
                         deviceCodeBanner.visibility = View.GONE
-                        getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()
+                        profilePreferences().edit()
                             .putBoolean(KEY_ACCOUNT_INSTALL_STARTED, false).apply()
                         showToast("Schleim-Konto verbunden: " + loggedIn!!.login)
                         showAccountDialog()
@@ -2879,7 +2994,7 @@ class MainActivity : Activity() {
             cloudBackupQueued = true
             return
         }
-        val prefs = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+        val prefs = profilePreferences()
         if (!prefs.getBoolean(KEY_AUTO_BACKUP, false) || !cloudSync.hasSession()) return
         val passphrase = runCatching { secureProfileStore.getString(KEY_CLOUD_PASSPHRASE) }.getOrNull()
         if (passphrase.isNullOrBlank()) return
@@ -2927,7 +3042,7 @@ class MainActivity : Activity() {
             ioExecutor.execute {
                 try {
                     if (isGuestMode) throw IllegalStateException("Im Gastmodus ist keine Sicherung erlaubt.")
-                    val prefs = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+                    val prefs = profilePreferences()
                     val passwords = runCatching { readPasswordEntries() }.getOrElse { JSONArray() }
                     val preferences = JSONObject()
                     prefs.all.forEach { (key, value) ->
@@ -3074,7 +3189,7 @@ class MainActivity : Activity() {
                 }
                 runOnUiThread {
                     if (isFinishing || isDestroyed || isGuestMode) return@runOnUiThread
-                    val prefs = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+                    val prefs = profilePreferences()
                     val editor = prefs.edit()
                     val storedPreferences = snapshot.optJSONObject("preferences") ?: JSONObject()
                     val keys = storedPreferences.keys()
@@ -4461,7 +4576,11 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
-        if (!isGuestMode) saveOpenTabs()
+        if (isGuestMode) {
+            runCatching { profilePreferences().edit().clear().commit() }
+        } else {
+            saveOpenTabs()
+        }
         pendingFileResult?.complete(pendingFilePrompt?.dismiss())
         pendingFileResult = null
         pendingFilePrompt = null
@@ -4482,6 +4601,8 @@ class MainActivity : Activity() {
     }
 
     companion object {
+        // GeckoView permits one runtime per Android process. Reuse it when the user switches local profiles.
+        private var sharedRuntime: GeckoRuntime? = null
         private const val TAG = "SchleimOS"
         private const val BUNDLED_EXTENSION_URI = "resource://android/assets/extension/"
         private const val EXTENSION_ID = "schleim-os-android@schneckeschneck.de"
@@ -4497,6 +4618,9 @@ class MainActivity : Activity() {
         private const val REQUEST_VPN_PERMISSION = 1508
         private const val REQUEST_VPN_IMPORT = 1509
         private const val EXTRA_OPEN_APP = "schleim_os_open_app"
+        private const val EXTRA_OPEN_ACCOUNT = "open_account_after_profile_selection"
+        private const val EXTRA_PROFILE_ID = "schleim_os_profile_id"
+        private const val EXTRA_GUEST_MODE = "schleim_os_guest_mode"
         private const val PREFERENCES = "schleim_os_browser_settings"
         private const val KEY_DESKTOP_MODE = "desktop_mode"
         private const val KEY_SAVED_TABS = "saved_open_tabs"

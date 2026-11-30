@@ -17,6 +17,28 @@ Die ZIP-Datei ist das fertige Original-Extension-Paket und wird direkt aus GitHu
 
 [Release-Downloads](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) · [Installationsanleitung](../docs/Deutsch/INSTALLATION.md)
 
+## Gemeinsames Profil- und Kontosystem
+
+Die erste Einrichtung bietet eine Profilauswahl. In der Chromium-Extension können mehrere lokale Profile angelegt und gewechselt werden. Die Android-App zeigt die Profilauswahl beim Start und ermöglicht den Wechsel über das Schnecken-Symbol in der Browserleiste. Die Windows-Ausgabe verwaltet Profile über ihren Desktop-Startdialog und das Menü **Datei → Neues Profil / Benutzer wechseln**.
+
+Profile trennen lokale Einstellungen und Erweiterungs-Kontositzungen. Android verwendet zusätzlich getrennte verschlüsselte Profileinstellungen, Android-Keystore-Schlüssel und GeckoView-Kontexte für Cookies und Website-Speicher. Gast-Sitzungen werden separat geführt.
+
+## Windows-Desktop-App
+
+**Schleim Browser für Windows 0.1.2** ist die Desktop-App zur gemeinsamen Schleim-OS-Extension. Sie lädt die Original-Extension aus diesem Repository in Electron/Chromium und ergänzt sie um Profile, Tabs, Lesezeichen, Verlauf, Downloads, Druck- und PDF-Funktionen. Installer und portable EXE stehen jeweils für x64 und ARM64 bereit.
+
+- [Windows x64 Installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe)
+- [Windows ARM64 Installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
+- [Windows x64 Portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe)
+- [Windows ARM64 Portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe)
+- [Windows-Anleitung auf Deutsch](../docs/Deutsch/WINDOWS-BROWSER.md)
+- [Windows guide in English](../docs/Englisch/WINDOWS-BROWSER.md)
+- [Windows-handleiding in het Nederlands](../docs/Niederländisch/WINDOWS-BROWSER.md)
+- [Windows-Quellcode](../Windows/README.md)
+- [Windows-Template für eigene Browser](../Windows%20Template/README.md)
+
+Die Windows-Version verwendet Electron/Chromium. Electron unterstützt nicht sämtliche Chrome-Extension-APIs; einzelne Funktionen müssen deshalb plattformspezifisch getestet werden. Der Windows-WireGuard-Tunnel arbeitet systemweit nach `AllowedIPs`; Android `VpnService` bleibt auf die Browser-App begrenzt.
+
 ## Separate Android-App
 
 Neben der Chromium-Extension gibt es **Schleim Browser** als eigenständige Android-App auf Basis von Mozilla GeckoView. Sie enthält die Schleim-OS-Oberfläche und wird unabhängig von der Extension installiert und aktualisiert. Die Android-App ist nicht Bestandteil dieses Extension-ZIP-Pakets.
@@ -138,10 +160,4 @@ Die neue Tab-Seite enthält einen Eintrag für Schleim VPN. In der Android-Versi
 VPN-Profile werden in der Android-App importiert und mit Android Keystore (AES-GCM) verschlüsselt gespeichert. Der Tunnel ist auf das Paket von Schleim Browser beschränkt. Private WireGuard-Schlüssel dürfen nicht in Extension-Dateien, den öffentlichen Serverkatalog oder die APK gelangen. Der öffentliche Katalog enthält nur Standortnamen und wird beim Öffnen des VPN-Menüs aus dem Repository geladen.
 
 
-## Windows-Desktopintegration
-
-Die Original-Extension wird auch vom separaten Schleim Browser für Windows verwendet. Die Electron-/Chromium-Desktop-App stellt Windows-spezifische native Funktionen bereit. Der Android-VPN-Nachrichtenpfad wird dort nicht verwendet; WireGuard wird über den installierten WireGuard-Windows-Dienst verwaltet. Das Windows-Projekt ist noch in Entwicklung und nicht Teil des veröffentlichten Stable-Releases.
-
-- [Windows-Quellcode](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/tree/feature/unified-profiles-windows-browser)
-- [Windows-Dokumentation](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/feature/unified-profiles-windows-browser/docs/Deutsch/WINDOWS-BROWSER.md)
-- [Windows-CI-Status](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml)
+## Windows-Desktopintegration`r`n`r`nDie Schleim-OS-Extension ist auch Bestandteil des installierbaren **Schleim Browser für Windows 0.1.2**. Die Electron-/Chromium-Desktop-App ergänzt sie um Windows-Funktionen wie getrennte Browserprofile, DPAPI-geschützte Passwörter und die Verwaltung von WireGuard-Profilen über den installierten WireGuard-Windows-Dienst. Installer und portable Ausgaben stehen für x64 und ARM64 bereit.`r`n`r`n- [Windows-Desktopversion und Downloads](../README.md#-schleim-browser-für-windows)`r`n- [Windows-Anleitung](../docs/Deutsch/WINDOWS-BROWSER.md)`r`n- [Windows-Quellcode](../Windows/)

@@ -1,11 +1,13 @@
 # Schleim Browser – Android-App
 
-Schleim OS gibt es jetzt in zwei getrennten Varianten:
+Schleim OS wird auf mehreren Plattformen angeboten:
 
 - **Browser-Extension:** Die ursprüngliche Schleim-OS-Neuer-Tab-Oberfläche für kompatible Chromium-Browser.
 - **Schleim Browser:** Eine eigenständige Android-App auf Basis von Mozilla GeckoView. Sie enthält die Schleim-OS-Extension und kombiniert sie mit einer nativen Browserleiste, Tabs und Android-Dateifunktionen.
 
 Die Android-App ersetzt nicht Android. Sie ist ein Browser, der unter Android ausgeführt wird.
+- **Windows-App:** [Schleim Browser für Windows](WINDOWS-BROWSER.md) verwendet dieselbe Schleim-OS-Extension in Electron/Chromium und ergänzt sie um eine Desktop-Browseroberfläche. Android-spezifische VPN- und Keystore-Funktionen sind dort noch nicht portiert.
+
 
 ## Download
 
@@ -41,6 +43,12 @@ Android kann eine Warnung anzeigen, weil die APK außerhalb des Play Stores vert
 - **Browser-Menü:** Enthält unter anderem Downloads, Erweiterungen, Desktop-Ansicht und Einstellungen.
 - **Standardbrowser:** Unter Einstellungen kannst du Android bitten, Schleim Browser als Standardbrowser festzulegen.
 - **Downloads und Dateien:** Heruntergeladene Dateien werden im App-eigenen Downloadbereich gespeichert. Dateiauswahl und Speicherdialoge werden von Android angezeigt.
+
+## Benutzerprofile
+
+Beim Start erscheint eine Profilauswahl. Du kannst ein vorhandenes Profil öffnen, ein neues Benutzerprofil erstellen oder als Gast weitersurfen. Über das Schnecken-Symbol links oben in der Browserleiste kannst du später das Profil wechseln.
+
+Die Browser-Einstellungen, geöffneten Tabs, Lesezeichen, Verlauf, Passwortspeicher und Schleim-Konto-Sitzung werden profilbezogen abgelegt. Website-Cookies und Website-Speicher werden zusätzlich über GeckoView-Kontexte getrennt. Das bisherige Standardprofil und dessen verschlüsselte Daten bleiben erhalten.
 
 ## Funktionen und Grenzen
 
@@ -128,3 +136,8 @@ Im Release gibt es zusätzlich **Schleim-Browser-Android-Studio-Template.zip**. 
 Du kannst den VPN-Tunnel ein- und ausschalten, zwischen importierten Profilen wechseln und Live-Datenraten sehen: Download (empfangen) und Upload (gesendet) in Mbit/s sowie die Gesamtmenge in MB. Mit deinem angemeldeten Schleim-Konto kannst du Profile außerdem verschlüsselt in dasselbe private Cloud-Repository synchronisieren. Die Dateien liegen unter `schleim-browser/VPN/Server/` als `.conf.enc`; unverschlüsselte `.conf`-Dateien werden nicht hochgeladen. Dafür wird das Schleim-Cloud-Passwort verwendet, das auf jedem Gerät identisch sein muss. Bei einem falschen Passwort wird die Synchronisierung abgebrochen; das Passwort kann beim nächsten Versuch erneut eingegeben werden. Die Werte beziehen sich ausschließlich auf den Schleim-Browser-Tunnel. Der Tunnel ist auf Schleim Browser beschränkt; andere Android-Apps werden nicht über ihn geleitet. Eine Zuordnung des Schlüssels durch den VPN-Anbieter zum jeweiligen Konto kann die App nicht verhindern.
 
 Die Standortliste ist ein Referenzkatalog, keine Live-Auskunft über verfügbare Server. Bereits veröffentlichte Schlüssel solltest du beim Anbieter erneuern.
+
+
+### Profile sync across devices
+
+For the shared Schleim-OS-Einstellungsbackup, sign in with the same GitHub account on Android and Windows and use the same profile name on both devices. `Standard` retains the existing backup location; custom profiles use a normalized profile-name folder in the private `schleim-os-cloud` repository. Save and restore are explicit actions in the Schleim Account. Website cookies, saved passwords and browsing history are not synchronized as unencrypted data. The encrypted Android browser profile and VPN backups remain protected by the cloud passphrase.
