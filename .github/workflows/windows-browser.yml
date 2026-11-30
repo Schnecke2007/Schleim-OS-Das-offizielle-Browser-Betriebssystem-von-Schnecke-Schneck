@@ -7,10 +7,6 @@ on:
       - 'Windows/**'
       - 'extension/**'
       - '.github/workflows/windows-browser.yml'
-      - 'README.md'
-      - 'README.en.md'
-      - 'README.nl.md'
-      - 'docs/**'
   push:
     branches: [feature/unified-profiles-windows-browser]
     paths:
@@ -32,7 +28,7 @@ concurrency:
 
 jobs:
   build-windows:
-    name: Build Windows installer
+    name: Build Windows packages (installer and portable)
     runs-on: windows-latest
     strategy:
       fail-fast: false
@@ -64,20 +60,24 @@ jobs:
           Pop-Location
       - name: Build Windows installer
         working-directory: Windows
-        run: npx electron-builder --win nsis --${{ matrix.arch }} --publish never
-      - name: Verify Windows installer exists
+        run: npx electron-builder --win nsis portable --${{ matrix.arch }} --publish never
+      - name: Verify installer and portable EXE exist
         shell: pwsh
         run: |
           $version = (Get-Content 'Windows/package.json' | ConvertFrom-Json).version
           $arch = '${{ matrix.arch }}'
           $installer = "Windows/dist/Schleim-Browser-Windows-$version-$arch-Installer.exe"
+          $portable = "Windows/dist/Schleim-Browser-Windows-$version-$arch-Portable.exe"
           if (!(Test-Path $installer)) { throw "Installer EXE missing: $installer" }
+          if (!(Test-Path $portable)) { throw "Portable EXE missing: $portable" }
           Get-FileHash $installer -Algorithm SHA256 | Format-List
+          Get-FileHash $portable -Algorithm SHA256 | Format-List
       - name: Upload Windows packages
         uses: actions/upload-artifact@v4
         with:
-          name: Schleim-Browser-Windows-${{ matrix.arch }}-Installer
+          name: Schleim-Browser-Windows-${{ matrix.arch }}
           path: |
             Windows/dist/*-${{ matrix.arch }}-Installer.exe
+            Windows/dist/*-${{ matrix.arch }}-Portable.exe
           if-no-files-found: error
           retention-days: 30
