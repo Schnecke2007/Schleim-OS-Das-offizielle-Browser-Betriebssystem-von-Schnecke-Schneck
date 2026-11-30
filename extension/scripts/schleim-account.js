@@ -699,6 +699,74 @@
       observer.observe(document.body,{childList:true,subtree:true});
     }
   }
+
+  const PORTAL_FILES_ROOT='Schleim Cloud/Dateien';
+  const PORTAL_MAX_FILE_BYTES=50*1024*1024;
+  function portalEncodePath(path){return String(path).split('/').map(encodeURIComponent).join('/');}
+  function requirePortalSession(){if(!session?.user||!session?.repo?.private)throw new Error('Bitte melde dich zuerst über Einstellungen → Schleim-Konto an.');}
+  async function verifyPortalRepository(){
+    requirePortalSession();
+    const repository=await githubApi('/repos/'+session.repo.full_name);
+    if(Number(repository.owner?.id)!==Number(session.user.id))throw new Error('Das Cloud-Repository gehört nicht zum angemeldeten GitHub-Konto.');
+    if(repository.private!==true){session.repo.private=false;await storageSet(session);throw new Error('Sicherheitsstopp: schleim-os-cloud ist nicht mehr privat. Dateiaktionen wurden blockiert.');}
+    session.repo={...session.repo,html_url:repository.html_url,default_branch:repository.default_branch||session.repo.default_branch||'main',private:true,size:Number(repository.size)||0};
+    await storageSet(session);
+  }
+  function portalFileName(value){
+    const name=String(value||'').normalize('NFKC').replace(/[\\/\\\\]/g,'_').replace(/[\u0000-\u001f]/g,'').trim().slice(0,120);
+    if(!name||name==='.'||name==='..')throw new Error('Ungültiger Dateiname.');
+    return name;
+  }
+  async function portalGetFile(path){
+    requirePortalSession();
+    try{return await githubApi('/repos/'+session.repo.full_name+'/contents/'+portalEncodePath(path)+'?ref='+encodeURIComponent(session.repo.default_branch));}
+    catch(error){if(error.status===404)return null;throw error;}
+  }
+  async function portalOverview(){
+    await verifyPortalRepository();
+    const [backup,profile,mediaFile]=await Promise.all([
+      portalGetFile('schleim-os-backup.json'),
+      portalGetFile('schleim-browser/profile-v1.enc'),
+      portalGetFile('Foto- und Video-Cloud/_metadata/media-index.json')
+    ]);
+    let media={photos:0,videos:0};
+    if(mediaFile?.content){
+      try{const index=JSON.parse(decodeBase64Utf8(mediaFile.content));media={photos:(index.items||[]).filter(item=>item.type==='photo').length,videos:(index.items||[]).filter(item=>item.type==='video').length};}
+      catch{media={photos:0,videos:0,indexAvailable:true};}
+    }
+    return {repository:{full_name:session.repo.full_name,html_url:session.repo.html_url,private:true},backup:backup?{exists:true,size:Number(backup.size)||0}:{exists:false,size:0},profile:profile?{exists:true,size:Number(profile.size)||0}:{exists:false,size:0},media};
+  }
+  async function portalListFiles(){
+    await verifyPortalRepository();
+    const data=await portalGetFile(PORTAL_FILES_ROOT);
+    return (Array.isArray(data)?data:[]).filter(item=>item.type==='file').map(item=>({name:item.name,size:Number(item.size)||0,sha:item.sha,path:item.path}));
+  }
+  async function portalDownloadBlob(sha){
+    await verifyPortalRepository();
+    if(!/^[a-f0-9]{40}$/i.test(String(sha||'')))throw new Error('Ungültige GitHub-Dateireferenz.');
+    const blob=await githubApi('/repos/'+session.repo.full_name+'/git/blobs/'+sha);
+    if(Number(blob?.size)>PORTAL_MAX_FILE_BYTES)throw new Error('Diese Datei ist größer als das Cloud-Portal-Limit von 50 MiB.');
+    if(blob?.encoding!=='base64'||typeof blob.content!=='string')throw new Error('GitHub hat keinen herunterladbaren Dateiinhalt geliefert.');
+    return blob.content;
+  }
+  async function portalUploadFile(fileName,contentBase64){
+    await verifyPortalRepository();
+    const name=portalFileName(fileName);
+    if(typeof contentBase64!=='string'||!/^[A-Za-z0-9+/]*={0,2}$/.test(contentBase64))throw new Error('Ungültiger Dateiinhalt.');
+    const estimatedBytes=Math.floor(contentBase64.length*3/4);
+    if(!estimatedBytes||estimatedBytes>PORTAL_MAX_FILE_BYTES)throw new Error('Datei ist leer oder größer als 50 MiB.');
+    const path=PORTAL_FILES_ROOT+'/'+Date.now()+'-'+name;
+    const result=await githubApi('/repos/'+session.repo.full_name+'/contents/'+portalEncodePath(path),{method:'PUT',body:JSON.stringify({message:'Upload Schleim Cloud file '+name,content:contentBase64,branch:session.repo.default_branch})});
+    return {name:path.split('/').pop(),size:estimatedBytes,sha:result.content?.sha||null,path};
+  }
+  async function portalDeleteFile(fileName,sha){
+    await verifyPortalRepository();
+    const name=portalFileName(fileName);
+    if(!/^[a-f0-9]{40}$/i.test(String(sha||'')))throw new Error('Ungültige GitHub-Dateireferenz.');
+    const path=PORTAL_FILES_ROOT+'/'+name;
+    await githubApi('/repos/'+session.repo.full_name+'/contents/'+portalEncodePath(path),{method:'DELETE',body:JSON.stringify({message:'Remove Schleim Cloud file '+name,sha,branch:session.repo.default_branch})});
+    return {deleted:true,name};
+  }
   window.SSOSCloudAccount=Object.freeze({
     mount:mountPanels,
     getAccount:()=>session?.user?{...session.user,repository:session.repo?.full_name||null,photoRepository:session.repo?.full_name||null,legacyPhotoRepository:session.legacyPhotosRepo?.full_name||null}:null,
@@ -707,7 +775,12 @@
     ensurePhotosRepository,
     requestPhotosRepository,
     getLegacyPhotosRepository,
-    requestLegacyPhotosRepository
+    requestLegacyPhotosRepository,
+    getPortalOverview:portalOverview,
+    listPortalFiles:portalListFiles,
+    downloadPortalBlob:portalDownloadBlob,
+    uploadPortalFile:portalUploadFile,
+    deletePortalFile:portalDeleteFile
   });
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
   else init();

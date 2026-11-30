@@ -37,6 +37,7 @@
     {id:'website',name:'Fan-Webseite',icon:'🌐',hint:'Die komplette Seitenübersicht',keys:'wix fan homepage unterseiten website'},
     {id:'shop',name:'Schneckenshop',icon:'🛍️',hint:'Merch und Print-on-Demand',keys:'spreadshirt shop merchandise bestellung'},
     {id:'slimestore',name:'Schleim-Store',icon:'🛍️',hint:'Apps entdecken, installieren und vorschlagen',keys:'schleim-store schleim store slime store app store apps installieren websites webapps'},
+    {id:'cloud',name:'Schleim Cloud',icon:'☁️',hint:'Dein persönlicher Cloud-Speicher für Dateien und Backups',keys:'schleim cloud konto dateien upload download synchronisierung backup'},
     {id:'fanapp',name:'Fan-App',icon:'📱',hint:'Die Community-App',keys:'fan app android download apk'},
     {id:'websiteinfo',name:'Über diese Website',icon:'ℹ️',hint:'Funktionen und Community',keys:'dark mode chat profile mitglieder gruppen ki'},
     {id:'voiceassistant',name:'AI Sprachassistent',icon:'🎙️',hint:'NovaVoice – Sprachassistent-Projekt',keys:'ai sprachassistent voice assistant novavoice'},
@@ -58,7 +59,7 @@
   ];
 
   // Nur diese Hauptbereiche erscheinen auf dem Home-Bildschirm und in der globalen App-Suche.
-  const HOME_APP_IDS = ['about','slimestore','social','projects','studio','website','shop','images','camera','contact','legal','settings'];
+  const HOME_APP_IDS = ['about','cloud','slimestore','social','projects','studio','website','shop','images','camera','contact','legal','settings'];
   // The old static Wix gallery URLs are no longer bundled. Keep the app usable
   // and offer the live public gallery below instead of referencing an undefined constant.
   const WIX_GALLERY_IMAGES = [];
@@ -97,8 +98,8 @@
     nl: {name:'Nederlands', html:'nl-NL'}
   };
   const APP_LABELS = {
-    en:{websitehome:'Home',about:'About',social:'Social Media',projects:'Projects',studio:'Creator Studio',website:'Fan website',shop:'Snail shop',slimestore:'Schleim-Store',fanapp:'Fan app',websiteinfo:'About this website',chatgpt:'Custom ChatGPT',parentsettings:'Parental settings',schildi:'Schildi Smartphone',voiceassistant:'AI voice assistant',scratch:'Scratch project',schleimcloud:'SchleimCloud PC',iptv:'IPTV & Media',tech:'Tech Lab',contact:'Contact',whatsapp:'WhatsApp Business',email:'Email',google:'Google profile',images:'Photos',camera:'Camera',legal:'Legal information',settings:'Settings'},
-    nl:{websitehome:'Startpagina',about:'Over Schnecke',social:'Sociale media',projects:'Projecten',studio:'Creator Studio',website:'Fanwebsite',shop:'Slakkenwinkel',slimestore:'Schleim-Store',fanapp:'Fan-app',websiteinfo:'Over deze website',chatgpt:'Eigen ChatGPT',parentsettings:'Ouderinstellingen',schildi:'Schildi Smartphone',voiceassistant:'AI-spraakassistent',scratch:'Scratch-project',schleimcloud:'SchleimCloud PC',iptv:'IPTV & media',tech:'Tech Lab',contact:'Contact',whatsapp:'WhatsApp Business',email:'E-mail',google:'Google-profiel',images:'Foto’s',camera:'Camera',legal:'Juridische informatie',settings:'Instellingen'}
+    en:{websitehome:'Home',about:'About',cloud:'Schleim Cloud',social:'Social Media',projects:'Projects',studio:'Creator Studio',website:'Fan website',shop:'Snail shop',slimestore:'Schleim-Store',fanapp:'Fan app',websiteinfo:'About this website',chatgpt:'Custom ChatGPT',parentsettings:'Parental settings',schildi:'Schildi Smartphone',voiceassistant:'AI voice assistant',scratch:'Scratch project',schleimcloud:'SchleimCloud PC',iptv:'IPTV & Media',tech:'Tech Lab',contact:'Contact',whatsapp:'WhatsApp Business',email:'Email',google:'Google profile',images:'Photos',camera:'Camera',legal:'Legal information',settings:'Settings'},
+    nl:{websitehome:'Startpagina',about:'Over Schnecke',cloud:'Schleim Cloud',social:'Sociale media',projects:'Projecten',studio:'Creator Studio',website:'Fanwebsite',shop:'Slakkenwinkel',slimestore:'Schleim-Store',fanapp:'Fan-app',websiteinfo:'Over deze website',chatgpt:'Eigen ChatGPT',parentsettings:'Ouderinstellingen',schildi:'Schildi Smartphone',voiceassistant:'AI-spraakassistent',scratch:'Scratch-project',schleimcloud:'SchleimCloud PC',iptv:'IPTV & media',tech:'Tech Lab',contact:'Contact',whatsapp:'WhatsApp Business',email:'E-mail',google:'Google-profiel',images:'Foto’s',camera:'Camera',legal:'Juridische informatie',settings:'Instellingen'}
   };
   const HINT_LABELS = {
     en:{websitehome:'Welcome and page overview',about:'Profile and background',social:'Instagram and TikTok',projects:'Published projects and demos',studio:'Brand and services',website:'All fan website sections',shop:'Merchandise and print on demand',slimestore:'Discover apps in the Schleim-Store, install and suggest websites',fanapp:'Community app information',websiteinfo:'Features and community',chatgpt:'AI and development',parentsettings:'Project from the project overview',schildi:'Smartphone project',voiceassistant:'AI voice assistant project',scratch:'Creative coding project',schleimcloud:'Personal cloud project',iptv:'Streaming and media setups',tech:'Technology and experiments',contact:'Messages and collaborations',whatsapp:'Send a written message',email:'Contact by email',google:'Review the Creator Studio',images:'Private photo and video library',camera:'Original browser extension webcam; Android app shows a separate support notice',legal:'Imprint, privacy policy and terms',settings:'Appearance and language'},
@@ -633,11 +634,20 @@
     <div class="notice">WLAN, Bluetooth, mobile Daten, Taschenlampe und Rotation werden in dieser Webapp nur optisch simuliert. Ein Browser darf diese Systemfunktionen des Galaxy S24 nicht selbstständig umschalten.</div>
     <div class="language-settings"><h3 class="content-heading">Sprache ändern</h3><div class="language-options setting-language-options"><button class="language-option" type="button" data-set-language="de"><span>🇩🇪</span><b>Deutsch</b></button><button class="language-option" type="button" data-set-language="en"><span>🇬🇧</span><b>English</b></button><button class="language-option" type="button" data-set-language="nl"><span>🇳🇱</span><b>Nederlands</b></button></div></div><button class="app-button" id="resetSettings" type="button">Einstellungen zurücksetzen</button>`;}
 
+  function renderCloud(){
+    const runtime=globalThis.browser?.runtime||globalThis.chrome?.runtime;
+    let bridgeOrigin='';
+    try{if(runtime?.getURL)bridgeOrigin=new URL(runtime.getURL('/')).origin;}catch{}
+    const cloudUrl='https://schnecke2007.github.io/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/cloud/'+(bridgeOrigin?'?bridge_origin='+encodeURIComponent(bridgeOrigin):'');
+    return '<div class="app-hero"><p class="eyebrow">ZENTRALES BENUTZERKONTO</p><h2>Schleim Account</h2><p>Dein zentrales Dashboard für Anmeldung, Profil und Schleim Cloud. Melde dich hier einmal mit GitHub an.</p><section class="ssos-account-dashboard" data-ssos-cloud-account></section><h3 class="content-heading">Schleim Cloud</h3><div class="embed-shell" style="min-height:760px"><iframe src="'+cloudUrl+'" title="Schleim Cloud" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;min-height:760px;border:0;border-radius:16px;background:#251205"></iframe></div><p class="body-copy">Die Cloud nutzt das private Repository <code>schleim-os-cloud</code>. Es wird kein zusätzlicher Cloud-Speicher verwendet.</p></div>';
+  }
+
   const RENDERERS={
     home:renderHome,about:renderAbout,social:renderSocial,projects:renderProjects,studio:renderStudio,website:renderWebsite,
     websitehome:renderWebsiteHome,shop:renderShop,websiteinfo:renderWebsiteInfo,fanapp:renderFanApp,tech:renderTech,images:renderImages,camera:renderCamera,legal:renderLegalHub,
     contact:renderContact,whatsapp:renderWhatsApp,email:renderEmail,google:renderGoogle,settings:renderSettings,
     slimestore:()=>window.SSOSPersonalization?.renderStore?.() || '<p class="body-copy">Schleim-Store konnte nicht geladen werden.</p>',
+    cloud:renderCloud,
     chatgpt:()=>renderProjectDetail('chatgpt'),parentsettings:()=>renderProjectDetail('parentsettings'),schildi:()=>renderProjectDetail('schildi'),
     voiceassistant:()=>renderProjectDetail('voiceassistant'),scratch:()=>renderProjectDetail('scratch'),
     schleimcloud:()=>renderProjectDetail('schleimcloud'),iptv:()=>renderProjectDetail('iptv')
@@ -839,7 +849,7 @@
     if(actionLink){e.preventDefault();if(actionLink.hash==='#control')openControl();if(actionLink.hash==='#theme')toggleTheme();if(actionLink.hash==='#lock')els.lock.classList.remove('hidden');return;}
   });
   $('#heroStudio').addEventListener('click',()=>openApp('studio'));
-  $('#openProfile').addEventListener('click',()=>openApp('about'));
+  $('#openProfile').addEventListener('click',()=>openApp('cloud'));
   $('#showAllApps').addEventListener('click',openSearch);
   $('#openCloud').addEventListener('click',()=>openApp('projects'));
   $('#schleimVpn')?.addEventListener('click',async()=>{
@@ -887,6 +897,59 @@
     gestureStart=null;
   },{passive:true});
   window.addEventListener('pointercancel',()=>{gestureStart=null;},{passive:true});
+
+
+  // The hosted Schleim Cloud portal never receives the GitHub token. The extension
+  // proxies a small, path-restricted set of repository operations to its iframe.
+  const CLOUD_PORTAL_ORIGIN='https://schnecke2007.github.io';
+  window.addEventListener('message',async event=>{
+    if(event.origin!==CLOUD_PORTAL_ORIGIN||!event.source)return;
+    const frame=[...document.querySelectorAll('iframe')].find(item=>{
+      try{return item.contentWindow===event.source&&new URL(item.src).origin===CLOUD_PORTAL_ORIGIN&&new URL(item.src).pathname.includes('/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/cloud/');}
+      catch{return false;}
+    });
+    const message=event.data;
+    if(!frame||message?.channel!=='SSOS_CLOUD_PORTAL'||typeof message.requestId!=='string')return;
+    const respond=(ok,result)=>event.source.postMessage({channel:'SSOS_CLOUD_PORTAL_RESPONSE',requestId:message.requestId,ok,...(ok?{result}:{error:String(result?.message||result||'Cloud-Anfrage fehlgeschlagen.')})},CLOUD_PORTAL_ORIGIN);
+    try{
+      const account=window.SSOSCloudAccount;
+      if(!account)throw new Error('Schleim-Konto wird noch geladen. Bitte erneut versuchen.');
+      let result;
+      switch(message.action){
+        case 'state':
+          result={state:account.getState(),account:account.getAccount()};
+          break;
+        case 'open-account':
+          openApp('cloud');
+          account.mount();
+          document.querySelector('[data-ssos-cloud-account]')?.scrollIntoView({behavior:'smooth',block:'center'});
+          result={opened:true};
+          break;
+        case 'open-media':
+          openApp('images');
+          result={opened:true};
+          break;
+        case 'overview':
+          result=await account.getPortalOverview();
+          break;
+        case 'list-files':
+          result=await account.listPortalFiles();
+          break;
+        case 'download-file':
+          result=await account.downloadPortalBlob(message.sha);
+          break;
+        case 'upload-file':
+          result=await account.uploadPortalFile(message.name,message.contentBase64);
+          break;
+        case 'delete-file':
+          result=await account.deletePortalFile(message.name,message.sha);
+          break;
+        default:
+          throw new Error('Nicht unterstützte Cloud-Anfrage.');
+      }
+      respond(true,result);
+    }catch(error){respond(false,error);}
+  });
 
   applySettings();updateClock();setInterval(updateClock,15000);
   const requestedApp = new URLSearchParams(window.location.search).get('openApp');
