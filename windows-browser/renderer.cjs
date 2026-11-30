@@ -240,6 +240,7 @@ if ($('#profiles')) {
   api.onActiveUrl(url => {
     if (document.activeElement !== $('#address')) $('#address').value = url || '';
   });
+  api.onFocusAddress(() => { $('#address').focus(); $('#address').select(); });
   api.onBrowserData(data => {
     if (activePanel === 'bookmarks') renderPanelContent('bookmarks', data.bookmarks);
     if (activePanel === 'history') renderPanelContent('history', data.history);
