@@ -1,7 +1,7 @@
 # Schleim Browser für Windows 0.1.2
 
 **Build-Datum:** 30. November 2026  
-**Build:** [GitHub Actions 46424293958](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46424293958)
+**Build:** [GitHub Actions 46424293958](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml)
 
 ## Windows-Pakete
 
@@ -27,7 +27,7 @@ Windows verwendet Electron/Chromium, Android verwendet GeckoView. Die Android-sp
 
 ## Download
 
-Öffne den [Build 46424293958](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46424293958) und lade unter **Artifacts** das ZIP für deine Architektur herunter. Jedes ZIP enthält Installer und portable EXE.
+Öffne den [Build 46424293958](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml) und lade unter **Artifacts** das ZIP für deine Architektur herunter. Jedes ZIP enthält Installer und portable EXE.
 
 ## Windows-Funktionen im aktuellen Branch
 
