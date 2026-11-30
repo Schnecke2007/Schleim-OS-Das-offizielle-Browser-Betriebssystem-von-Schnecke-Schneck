@@ -93,7 +93,7 @@ class WindowsVpnManager {
   }
 
   list() {
-    return this._read().map(({ id, name, tunnelName }) => ({ id, name, tunnelName }));
+    return this._read().map(({ id, name, tunnelName, connected }) => ({ id, name, tunnelName, connected: connected === true }));
   }
 
   importProfile(name, configText) {
@@ -111,11 +111,15 @@ class WindowsVpnManager {
     return { id: item.id, name: item.name, tunnelName: item.tunnelName };
   }
 
-  removeProfile(id) {
-    const items = this._read();
+  async removeProfile(id) {
+    let items = this._read();
     const item = items.find(entry => entry.id === String(id));
     if (!item) return false;
-    items.splice(items.indexOf(item), 1);
+    if (item.connected) await this.disconnect(id);
+    items = this._read();
+    const index = items.findIndex(entry => entry.id === String(id));
+    if (index < 0) return false;
+    items.splice(index, 1);
     this._write(items);
     return true;
   }
@@ -128,7 +132,12 @@ class WindowsVpnManager {
     const temp = path.join(this.tempRoot, item.tunnelName + '.conf');
     try {
       fs.writeFileSync(temp, item.config, { mode: 0o600, flag: 'wx' });
+      if (item.connected) return { connected: true, name: item.name, note: 'WireGuard-Tunnel ist bereits als aktiv markiert.' };
       await this.execFile(exe, ['/installtunnelservice', temp], { windowsHide: true, timeout: 30000 });
+      const items = this._read();
+      const stored = items.find(entry => entry.id === item.id);
+      if (stored) stored.connected = true;
+      this._write(items);
       return { connected: true, name: item.name, note: 'WireGuard-Dienst installiert. Windows kann eine Administratorbestätigung verlangen; der Tunnel gilt systemweit entsprechend AllowedIPs.' };
     } catch (error) {
       throw new Error('WireGuard konnte den Tunnel nicht aktivieren. Prüfe, ob Schleim Browser mit Administratorrechten gestartet wurde. ' + (error.message || ''));
@@ -144,6 +153,10 @@ class WindowsVpnManager {
     if (!exe) throw new Error('WireGuard für Windows ist nicht installiert.');
     try {
       await this.execFile(exe, ['/uninstalltunnelservice', item.tunnelName], { windowsHide: true, timeout: 30000 });
+      const items = this._read();
+      const stored = items.find(entry => entry.id === item.id);
+      if (stored) stored.connected = false;
+      this._write(items);
       return true;
     } catch (error) {
       throw new Error('WireGuard konnte den Tunnel nicht beenden. Prüfe die Administratorrechte. ' + (error.message || ''));
