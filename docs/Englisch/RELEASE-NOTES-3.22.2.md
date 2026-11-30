@@ -47,4 +47,4 @@ Schleim Browser for Windows is now available as an installable desktop edition. 
 - [Windows ARM64 portable build](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/download/v3.22.2/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe)
 - [Neutral Windows browser template (ZIP)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/download/v3.22.2/Schleim-Browser-Windows-Template.zip)
 
-WireGuard for Windows must be installed to use WireGuard; administrator rights may be required depending on the configuration. See the [Windows guide](WINDOWS-BROWSER.md).
+WireGuard for Windows must be installed to use WireGuard; administrator rights may be required depending on the configuration. See the [Windows guide](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/main/docs/Englisch/WINDOWS-BROWSER.md).
