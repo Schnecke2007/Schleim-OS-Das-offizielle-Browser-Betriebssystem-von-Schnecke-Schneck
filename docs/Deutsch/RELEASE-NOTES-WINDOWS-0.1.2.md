@@ -1,12 +1,12 @@
 # Schleim Browser für Windows 0.1.2
 
 **Build-Datum:** 30. November 2026  
-**Aktueller Build:** [GitHub Actions – Build #103 (Run 46436915151)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46436915151)  
+**Letzter erfolgreicher Build:** [GitHub Actions – Build #103 (Run 46436915151)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46436915151)  
 **Status:** Erfolgreich für Windows x64 und ARM64
 
 ## Windows-Pakete
 
-Der aktuelle CI-Lauf hat beide Architekturjobs erfolgreich abgeschlossen:
+Der letzte abgeschlossene CI-Build #103 hat beide Architekturjobs erfolgreich abgeschlossen. Ein neuerer Lauf, Build #114, wird derzeit ausgeführt: [aktuellen Lauf ansehen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46441638254). Seine Ergebnisse stehen noch aus.
 
 - Windows x64 – Installer und portable EXE
 - Windows ARM64 – Installer und portable EXE
@@ -35,4 +35,4 @@ Der Windows-Passwortmanager bietet manuelles Speichern, Anzeigen, Kopieren und L
 
 ## Verifizierter Stand
 
-Die Angaben auf dieser Seite beziehen sich auf den aktuellen Commit `7c6e229` vom 30. November 2026. Beide Windows-Architekturjobs des Builds #103 sind abgeschlossen und erfolgreich.
+Der erfolgreiche Build #103 basiert auf Commit `7c6e229` vom 30. November 2026. Der neuere Branch-Stand wird in Build #114 geprüft; dieser Lauf ist noch nicht abgeschlossen. Beide Windows-Architekturjobs des Builds #103 sind abgeschlossen und erfolgreich.
