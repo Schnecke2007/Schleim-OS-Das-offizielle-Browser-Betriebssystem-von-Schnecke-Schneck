@@ -26,7 +26,15 @@ What excites me most is turning an idea into something that actually works! I lo
 
 Schleim OS is a browser extension that replaces the browser's regular new-tab page with its own interface. Instead of an empty or default tab page, a personal home screen with apps and shortcuts opens.
 
-Schleim OS now has two variants: a browser Extension for compatible Chromium browsers and the standalone Android app **Schleim Browser**, based on Mozilla GeckoView. The Android app does not replace Android; it is a browser with the Schleim OS interface built in.
+Schleim OS is available in three variants: the browser extension for compatible Chromium browsers, the standalone Android app **Schleim Browser** based on Mozilla GeckoView, and the **Schleim Browser for Windows** desktop app based on Electron and Chromium. All three variants use the same Schleim OS extension as their shared interface. The apps add browser features optimized for their respective platforms.
+
+## 🪟 Schleim Browser for Windows
+
+The Windows desktop edition loads the same original extension from this repository. It adds separate user profiles, guest mode, tabs, bookmarks, history, downloads, context menus, printing, PDF export, find-in-page and zoom. The desktop shell is optimized for mouse, keyboard and large screens.
+
+GitHub Actions builds two EXE targets for x64 and ARM64: an installer and a portable version. Read the [Windows guide](docs/Englisch/WINDOWS-BROWSER.md) for installation, profiles, synchronization and current differences from Android. Android-specific components such as Android Keystore, the Android password manager and WireGuard/VpnService have not yet been ported to Windows.
+
+[Open the Windows build workflow and download the latest CI artifacts](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml).
 
 ## ⭐ Features
 
