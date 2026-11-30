@@ -34,7 +34,7 @@ The Windows desktop edition loads the same original extension from this reposito
 
 GitHub Actions builds two EXE targets for x64 and ARM64: an installer and a portable version. **Windows Browser 0.1.2 build succeeded (30 Nov 2026): x64 and ARM64.** Both architecture jobs passed syntax validation, unit tests, packaging and EXE verification. Each artifact contains an installer and a portable EXE. [Open build 46424293958 and download the artifacts](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46424293958). CI artifacts are available until 30 Dec 2026; they are not yet a permanent GitHub Release.
 
-Read the [Windows guide](docs/Englisch/WINDOWS-BROWSER.md) for installation, profiles, synchronization and current differences from Android. The shared Schleim OS interface and core browser features are included. Android-specific components such as Android Keystore, the Android password manager and WireGuard/VpnService still need native Windows implementations.
+Read the [Windows guide](docs/Englisch/WINDOWS-BROWSER.md) for installation, profiles, synchronization and platform differences. Windows 0.1.2 includes a profile-scoped password vault encrypted with Windows secure storage and an encrypted WireGuard profile manager for the installed WireGuard for Windows service. The Schleim account shortcut opens the same extension account page. Android device-lock integration, GeckoView autofill and app-scoped Android VPN routing are not identical Windows equivalents.
 
 ## ⭐ Features
 
