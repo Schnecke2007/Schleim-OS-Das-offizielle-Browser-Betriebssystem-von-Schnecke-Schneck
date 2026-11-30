@@ -23,22 +23,21 @@ Die erste Einrichtung bietet eine Profilauswahl. In der Chromium-Extension könn
 
 Profile trennen lokale Einstellungen und Erweiterungs-Kontositzungen. Android verwendet zusätzlich getrennte verschlüsselte Profileinstellungen, Android-Keystore-Schlüssel und GeckoView-Kontexte für Cookies und Website-Speicher. Gast-Sitzungen werden separat geführt.
 
-## Windows-Desktop-Ausgabe
+## Windows-Desktop-App
 
-Die Windows-Version befindet sich unter [windows-browser](../windows-browser/README.md). Sie lädt dieselbe Extension aus dem gemeinsamen Repository und bietet Profile, Tabs und Browsernavigation. Der Build erzeugt Installer- und portable EXE-Pakete. Electron unterstützt nur einen Teil der Chrome-Extensions-APIs; Funktionen mit nicht unterstützten APIs müssen auf Windows gesondert getestet und gegebenenfalls angepasst werden.
+**Schleim Browser für Windows 0.1.2** ist die Desktop-App zur gemeinsamen Schleim-OS-Extension. Sie lädt die Original-Extension aus diesem Repository in Electron/Chromium und ergänzt sie um Profile, Tabs, Lesezeichen, Verlauf, Downloads, Druck- und PDF-Funktionen. Installer und portable EXE stehen jeweils für x64 und ARM64 bereit.
 
-**Windows-Build:** Der erfolgreiche 0.1.2-Build für x64 und ARM64 sowie der aktuelle Entwicklungsbuild werden im [Windows-Workflow](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml) angezeigt. Windows enthält inzwischen einen profilgetrennten, DPAPI-verschlüsselten Passwortmanager und einen verschlüsselten WireGuard-Profilmanager. Die Windows-VPN-Verbindung ist systemweit nach AllowedIPs; Android VpnService bleibt appgebunden.
-
-## Separate Windows-Desktop-App
-
-Zusätzlich zur Chromium-Extension und Android-App gibt es **Schleim Browser für Windows**. Die Desktop-App lädt dieselbe Original-Extension in Electron/Chromium und ergänzt sie um Profile, Tabs, Lesezeichen, Verlauf, Downloads, Druck- und PDF-Funktionen. Installer und portable EXE werden für x64 und ARM64 gebaut.
-
+- [Windows x64 Installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe)
+- [Windows ARM64 Installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
+- [Windows x64 Portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe)
+- [Windows ARM64 Portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe)
 - [Windows-Anleitung auf Deutsch](../docs/Deutsch/WINDOWS-BROWSER.md)
 - [Windows guide in English](../docs/Englisch/WINDOWS-BROWSER.md)
 - [Windows-handleiding in het Nederlands](../docs/Niederländisch/WINDOWS-BROWSER.md)
-- [Windows-Builds und CI-Artefakte](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml)
+- [Windows-Quellcode](../Windows/README.md)
+- [Windows-Template für eigene Browser](../Windows%20Template/README.md)
 
-Windows enthält inzwischen einen profilgetrennten, mit Windows DPAPI verschlüsselten Passwortmanager und einen verschlüsselten WireGuard-Profilmanager. Der Windows-Tunnel ist systemweit nach AllowedIPs; Android VpnService bleibt auf die Browser-App begrenzt. Android-Keystore-Biometrie und GeckoView-Autofill sind keine 1:1-Windows-Funktionen. Details stehen in den plattformspezifischen Anleitungen.
+Die Windows-Version verwendet Electron/Chromium. Electron unterstützt nicht sämtliche Chrome-Extension-APIs; einzelne Funktionen müssen deshalb plattformspezifisch getestet werden. Der Windows-WireGuard-Tunnel arbeitet systemweit nach `AllowedIPs`; Android `VpnService` bleibt auf die Browser-App begrenzt.
 
 ## Separate Android-App
 
