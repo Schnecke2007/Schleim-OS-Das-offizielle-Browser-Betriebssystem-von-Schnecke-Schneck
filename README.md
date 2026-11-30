@@ -67,14 +67,16 @@ Schleim OS enthält eine private Foto-/Video-Mediathek mit Front-/Rückkamera, D
 
 ## 📦 Releases und Downloads
 
-Auf der [GitHub-Releases-Seite](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) findest du die aktuelle Version, Versionshinweise und vier Download-Dateien:
+Auf der [GitHub-Releases-Seite](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) findest du die aktuelle Version, Versionshinweise und sechs Download-Dateien:
 
 - [**Schleim OS – Browser-Extension herunterladen (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-Extension.zip) – nur die fertige Original-Erweiterung.
 - [**Schleim OS – neutrales Extension-Template herunterladen (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Browser-OS-Extension-Template.zip) – Vorlage für eigene Browser-Betriebssysteme.
 - [**Schleim Browser für Android herunterladen (APK)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha33.apk) – native Android-App.
 - [**Android-Studio-Projektvorlage herunterladen (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip) – neutrales, anpassbares Android-Projekt; das ZIP enthält den Ordner **Android-App Template**.
+- [**Android-Update-Manifest (JSON)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-update.json) – Metadaten für die Updateprüfung der Android-App.
+- [**SHA-256-Prüfsummen (TXT)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-SHA256SUMS.txt) – Prüfsummen zur Integritätskontrolle der Release-Dateien.
 
-Die Release-Beschreibung enthält Neuerungen, Verbesserungen, bekannte Grenzen und – sofern vorhanden – Fehlerbehebungen. Die Versionshistorie findest du in den [Release Notes](docs/Deutsch/RELEASE-NOTES-3.22.0.md).
+Die Release-Beschreibung enthält Neuerungen, Verbesserungen, bekannte Grenzen und – sofern vorhanden – Fehlerbehebungen. Die Versionshistorie findest du in den [Release Notes](docs/Deutsch/RELEASE-NOTES-3.22.1.md).
 
 **Schleim Browser 3.22.0 für Android:** Der Erweiterungsmanager bietet jetzt für jedes Add-on einen eigenen Detailbereich mit tatsächlich gemeldeten Berechtigungen und Einstellungen. Kompatible Erweiterungen können für private Fenster freigegeben werden; die Einstellung wird mit dem verschlüsselten Browser-Profil gesichert. Einzelheiten und VPN-Grenzen stehen in der [Android-Anleitung](docs/Deutsch/ANDROID-BROWSER.md).
 
@@ -140,7 +142,7 @@ Wenn das Problem weiterhin besteht, melde es bitte über [GitHub Issues](https:/
 - [Nederlands – documentatie](README.nl.md)
 - [Installationsanleitung](docs/Deutsch/INSTALLATION.md)
 - [Schleim Browser für Android](docs/Deutsch/ANDROID-BROWSER.md)
-- [Release Notes 3.22.0](docs/Deutsch/RELEASE-NOTES-3.22.0.md)
+- [Release Notes 3.22.0](docs/Deutsch/RELEASE-NOTES-3.22.1.md)
 - [Fehlerbehebung](docs/Deutsch/FEHLERBEHEBUNG.md)
 - [Technische Hinweise](docs/Deutsch/TECHNISCHE-HINWEISE.md)
 - [Schleim-Konto und Cloud-Sicherung](extension/docs/SCHLEIM-KONTO.md)
@@ -223,7 +225,7 @@ Du möchtest kurze Sätze und einfache Erklärungen? Hier findest du die [deutsc
 
 Die Windows-Desktop-Ausgabe liegt im Ordner [windows-browser](windows-browser/README.md). Sie lädt dieselbe Original-Extension aus diesem Repository und bietet getrennte Benutzerprofile, Gastmodus, Tabs, Lesezeichen, Verlauf, Downloads, Kontextmenüs, Drucken, PDF-Export, Seitensuche und Zoom. Die Desktop-Oberfläche ist für Maus, Tastatur und große Bildschirme optimiert.
 
-Der GitHub-Actions-Workflow **Build Schleim Browser for Windows** baut zwei EXE-Ziele für x64 und ARM64: einen Installer und eine portable Version. **Build 0.1.2 erfolgreich (30.11.2026): Windows x64 und ARM64.** Beide Architekturjobs haben Syntaxprüfung, Unit-Tests, Paketierung und EXE-Prüfung bestanden. Jedes Architektur-Artefakt enthält Installer und portable EXE. [Windows-CI-Workflow und aktuelle Artefakte öffnen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml). Die CI-Artefakte sind bis 30.12.2026 verfügbar; sie sind noch kein dauerhaftes GitHub-Release.
+Der GitHub-Actions-Workflow **Build Schleim Browser for Windows** baut zwei EXE-Ziele für x64 und ARM64: einen Installer und eine portable Version. **Build 0.1.2 erfolgreich (30.11.2026): Windows x64 und ARM64.** Beide Architekturjobs haben Syntaxprüfung, Unit-Tests, Paketierung und EXE-Prüfung bestanden. Jedes Architektur-Artefakt enthält Installer und portable EXE. [Windows-CI-Workflow und aktuelle Artefakte öffnen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46436915151). Die CI-Artefakte sind bis 30.12.2026 verfügbar; sie sind noch kein dauerhaftes GitHub-Release.
 
 Die [Windows-Anleitung](docs/Deutsch/WINDOWS-BROWSER.md) beschreibt Installation, Profile, Synchronisierung und Unterschiede zur Android-App. Windows 0.1.2 enthält einen profilgetrennten, mit Windows-sicherer Verschlüsselung gespeicherten Passwortmanager sowie einen verschlüsselten WireGuard-Profilmanager für den installierten WireGuard-Windows-Dienst. Das Schleim-Konto öffnet dieselbe Extension-Kontoseite. Die Android-Gerätesperre, GeckoView-Autofill und der appgebundene Android-VPN-Tunnel sind keine 1:1-Windows-Entsprechungen.
 
