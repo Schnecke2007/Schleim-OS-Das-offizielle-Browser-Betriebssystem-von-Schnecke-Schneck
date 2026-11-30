@@ -32,6 +32,7 @@
       "browser-utils.cjs",
       "browser-data.cjs",
       "password-vault.cjs",
+      "windows-vpn-manager.cjs",
       "package.json"
     ],
     "extraResources": [
