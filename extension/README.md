@@ -136,3 +136,12 @@ Die Browser-Extension bleibt ein eigenständiges ZIP-Paket. Android-Kamera- und 
 Die neue Tab-Seite enthält einen Eintrag für Schleim VPN. In der Android-Version mit GeckoView sendet er eine native Nachricht an die Browser-App und öffnet das integrierte WireGuard-Menü. Die Extension selbst baut keinen VPN-Tunnel. Auf Desktop-Browsern wird ein Hinweis angezeigt.
 
 VPN-Profile werden in der Android-App importiert und mit Android Keystore (AES-GCM) verschlüsselt gespeichert. Der Tunnel ist auf das Paket von Schleim Browser beschränkt. Private WireGuard-Schlüssel dürfen nicht in Extension-Dateien, den öffentlichen Serverkatalog oder die APK gelangen. Der öffentliche Katalog enthält nur Standortnamen und wird beim Öffnen des VPN-Menüs aus dem Repository geladen.
+
+
+## Windows-Desktopintegration
+
+Die Original-Extension wird auch vom separaten Schleim Browser für Windows verwendet. Die Electron-/Chromium-Desktop-App stellt Windows-spezifische native Funktionen bereit. Der Android-VPN-Nachrichtenpfad wird dort nicht verwendet; WireGuard wird über den installierten WireGuard-Windows-Dienst verwaltet. Das Windows-Projekt ist noch in Entwicklung und nicht Teil des veröffentlichten Stable-Releases.
+
+- [Windows-Quellcode](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/tree/feature/unified-profiles-windows-browser)
+- [Windows-Dokumentation](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/feature/unified-profiles-windows-browser/docs/Deutsch/WINDOWS-BROWSER.md)
+- [Windows-CI-Status](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml)
