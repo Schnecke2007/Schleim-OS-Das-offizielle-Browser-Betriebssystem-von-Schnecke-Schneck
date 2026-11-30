@@ -28,18 +28,27 @@ Schleim OS ist eine Browser-Erweiterung, die den normalen neuen Tab durch eine e
 
 Schleim OS besteht aus drei Varianten: der Browser-Extension für kompatible Chromium-Browser, der eigenständigen Android-App **Schleim Browser** auf Basis von Mozilla GeckoView und dem installierbaren **Schleim Browser für Windows 0.1.2** auf Basis von Electron und Chromium. Alle drei Varianten verwenden dieselbe Schleim-OS-Extension als gemeinsame Oberfläche. Die Apps ergänzen diese um plattformspezifische Browserfunktionen.
 
-## 🪟 Schleim Browser für Windows
+## 🖥️ Schleim Browser für Windows
 
-Schleim Browser 0.1.2 ist die installierbare Windows-Desktopversion von Schleim OS. Sie unterstützt x64 und ARM64, verwendet Electron/Chromium und lädt die gemeinsame Schleim-OS-Extension.
+Der **Schleim Browser für Windows 0.1.2** ist die installierbare Desktopversion von Schleim OS. Er basiert auf Electron und Chromium und verwendet dieselbe Schleim-OS-Extension wie die anderen Projektvarianten. Die Windows-Oberfläche ist für Maus, Tastatur und große Bildschirme ausgelegt.
 
+**Funktionen**
+- Bis zu zwölf getrennte Browserprofile sowie ein Gastmodus mit temporärer Sitzung.
+- Tabs, Adress- und Suchleiste, Lesezeichen, Verlauf und Downloads.
+- Kontextmenüs, Drucken, PDF-Export, Seitensuche, Zoom und Vollbild.
+- Profilgetrennter Passwortmanager mit Windows-geschützter Speicherung über DPAPI.
+- Verschlüsselte WireGuard-Profilverwaltung für den installierten WireGuard-Windows-Dienst.
+- Gemeinsame Schleim-OS-Startseite mit Store, Personalisierung, Schleim-Konto und Foto-/Video-Cloud, soweit die jeweilige Extension-Funktion von Electron unterstützt wird.
+
+**Windows-Downloads**
 - [Windows x64 Installer herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe)
 - [Windows ARM64 Installer herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
-- [Windows-Anleitung](docs/Deutsch/WINDOWS-BROWSER.md) · [Windows-Quellcode](Windows/) · [Template für eigene Windows-Browser](Windows%20Template/)
+- [Windows x64 Portable-Version herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe)
+- [Windows ARM64 Portable-Version herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe)
 
-Der erfolgreiche [Windows-Build #133](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46446585501) hat beide Installer gebaut und geprüft. Die dauerhaften Download-Dateien werden nach dem Merge von PR #21 automatisch an das aktuelle GitHub-Release angehängt.
+Wähle den Installer, wenn du Schleim Browser normal unter Windows installieren möchtest. Die portable EXE kann ohne Installation gestartet werden. Beide Varianten sind für x64 und ARM64 vorgesehen.
 
-
-Im Erweiterungsmanager öffnet sich wieder der offizielle [Mozilla Firefox Add-ons-Katalog](https://addons.mozilla.org/firefox/). Installiert werden können kompatible, von Mozilla signierte XPI-Erweiterungen.
+[Windows-Anleitung](docs/Deutsch/WINDOWS-BROWSER.md) · [Windows-Quellcode](Windows/) · [Template für eigene Windows-Browser](Windows%20Template/README.md)
 
 ## ⭐ Funktionen
 
@@ -87,6 +96,8 @@ Auf der [GitHub-Releases-Seite](https://github.com/Schnecke2007/Schleim-OS-Das-o
 - [**Android-Update-Manifest (JSON)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-update.json) – Metadaten für die Updateprüfung der Android-App.
 - [**Windows x64 Installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe) – installierbare Windows-Version für x64.
 - [**Windows ARM64 Installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe) – installierbare Windows-Version für ARM64.
+- [**Windows x64 Portable-Version (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe) – portable Windows-Version ohne Installation.
+- [**Windows ARM64 Portable-Version (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe) – portable Windows-Version ohne Installation.
 - [**SHA-256-Prüfsummen (TXT)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-SHA256SUMS.txt) – Prüfsummen zur Integritätskontrolle der Release-Dateien.
 
 Die Release-Beschreibung enthält Neuerungen, Verbesserungen, bekannte Grenzen und – sofern vorhanden – Fehlerbehebungen. Die Versionshistorie findest du in den [Release Notes](docs/Deutsch/RELEASE-NOTES-3.22.1.md).
@@ -235,14 +246,6 @@ Du möchtest kurze Sätze und einfache Erklärungen? Hier findest du die [deutsc
 ├── README.en.md
 └── README.nl.md
 ```
-
-## 🪟 Schleim Browser für Windows
-
-Die Windows-Desktop-Ausgabe liegt im Ordner [windows-browser](windows-browser/README.md). Sie lädt dieselbe Original-Extension aus diesem Repository und bietet getrennte Benutzerprofile, Gastmodus, Tabs, Lesezeichen, Verlauf, Downloads, Kontextmenüs, Drucken, PDF-Export, Seitensuche und Zoom. Die Desktop-Oberfläche ist für Maus, Tastatur und große Bildschirme optimiert.
-
-Der GitHub-Actions-Workflow **Build Schleim Browser for Windows** baut zwei EXE-Ziele für x64 und ARM64: einen Installer und eine portable Version. **Build 0.1.2 erfolgreich (30.11.2026): Windows x64 und ARM64.** Beide Architekturjobs haben Syntaxprüfung, Unit-Tests, Paketierung und EXE-Prüfung bestanden. Jedes Architektur-Artefakt enthält Installer und portable EXE. [Windows-CI-Workflow und aktuelle Artefakte öffnen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46436915151). Die CI-Artefakte sind bis 30.12.2026 verfügbar; sie sind noch kein dauerhaftes GitHub-Release.
-
-Die [Windows-Anleitung](docs/Deutsch/WINDOWS-BROWSER.md) beschreibt Installation, Profile, Synchronisierung und Unterschiede zur Android-App. Windows 0.1.2 enthält einen profilgetrennten, mit Windows-sicherer Verschlüsselung gespeicherten Passwortmanager sowie einen verschlüsselten WireGuard-Profilmanager für den installierten WireGuard-Windows-Dienst. Das Schleim-Konto öffnet dieselbe Extension-Kontoseite. Die Android-Gerätesperre, GeckoView-Autofill und der appgebundene Android-VPN-Tunnel sind keine 1:1-Windows-Entsprechungen.
 
 ## 📱 Schleim Browser für Android
 
