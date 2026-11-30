@@ -71,7 +71,7 @@ Der **Schleim Browser für Windows 0.1.2** wird derzeit auf einem separaten Entw
 
 - [Windows-Quellcode und Entwicklungsstand](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/tree/feature/unified-profiles-windows-browser)
 - [Windows-Dokumentation (Deutsch)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/feature/unified-profiles-windows-browser/docs/Deutsch/WINDOWS-BROWSER.md)
-- [Aktueller Windows-CI-Lauf](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46441638254)
+- [Aktueller Windows-CI-Lauf](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml)
 
 ## 📦 Releases und Downloads
 
