@@ -26,7 +26,7 @@ Deze handleiding zonder uitpakken geldt voor browsers waarvan het extensiebeheer
 
 ## Belangrijke opmerkingen
 
-- De updatecontrole leest de versie uit `extension/manifest.json` in de standaardbranch van GitHub. Codewijzigingen zonder verhoging van het versienummer worden niet als nieuwe update herkend.
+- Alle producten lezen hun versies en downloadadressen uit het gedeelde [`Updates/manifest.json`](../../Updates/manifest.json). De releaseworkflow werkt de catalogus en controlesommen bij.
 - Verhoog vóór een nieuwe release van de oorspronkelijke Extension het versienummer in `extension/manifest.json` en voeg bijpassende release-opmerkingen toe.
 - Het updatecentrum downloadt alleen het openbare ZIP-bestand van de oorspronkelijke Extension. Het ontvangt geen GitHub-aanmeldgegevens.
 - De browserbevestiging blijft handmatig. Alleen het downloaden van de ZIP installeert de update niet.
@@ -36,7 +36,11 @@ Deze handleiding zonder uitpakken geldt voor browsers waarvan het extensiebeheer
 
 ## De Android-app bijwerken
 
-Schleim Browser heeft een eigen updatecontrole. Open **Browsermenu → Instellingen → Controleren op updates**. Als er een update beschikbaar is, download je eerst de APK via het updatevenster. Kies daarna **Oude app verwijderen** en bevestig de melding van Android. Installeer vervolgens de gedownloade APK vanuit de map Downloads.
+Schleim Browser controleert bij het starten automatisch op updates. Je kunt de controle ook openen via **Browsermenu → Instellingen → Controleren op updates**. Als er een update beschikbaar is, download je eerst de APK via het updatevenster. Kies daarna **Oude app verwijderen** en bevestig de melding van Android. Installeer vervolgens de gedownloade APK vanuit de map Downloads.
 
 De release-APK gebruikt de standaard Android-debugondertekening. De sleutel kan per build veranderen. Een directe update is daarom niet gegarandeerd. Maak vóór het verwijderen indien mogelijk een versleutelde profielback-up via **Browsermenu → Instellingen → Schleim-account**. Na de herinstallatie kun je deze herstellen met hetzelfde GitHub-account en je back-upwachtwoord. Zonder back-up kunnen de geschiedenis, opgeslagen tabbladen en andere lokale appgegevens verloren gaan.
+
+## De Windows-app bijwerken
+
+De Windows-browser controleert bij het starten en daarna ongeveer elke zes uur automatisch de gedeelde updatecatalogus. Als er een nieuwere versie voor jouw architectuur beschikbaar is, kun je het installatiebestand op de GitHub-Releases-pagina openen. De browser installeert de update niet op de achtergrond. Download de Windows-installer en voer deze uit; je profielen blijven beschikbaar. Kies de ARM64-installer voor Windows op ARM of de x64-installer voor de meeste Intel- en AMD-pc's. De portable versie wordt niet automatisch vervangen en moet afzonderlijk worden gedownload.
 

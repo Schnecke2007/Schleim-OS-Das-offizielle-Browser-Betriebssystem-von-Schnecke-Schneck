@@ -39,7 +39,8 @@ Schleim OS besteht aus drei Varianten: der Browser-Extension für kompatible Chr
 - Schleim-Store: Zugriff nur nach Anmeldung mit dem Schleim-Konto
 - Schleim-Konto mit GitHub-Anmeldung und privater Cloud-Sicherung des Homescreens
 - Sonos als normale Web-App im Schleim-Store: öffnet die offizielle Sonos-Web-App in einem neuen Browser-Tab
-- Update-Center in den Einstellungen: neue Original-Extension-Version prüfen und das Release-ZIP direkt herunterladen; den ZIP-Import und die Bestätigung startest du anschließend im Browser
+- Gemeinsamer Update-Katalog für Extension, Android und Windows unter `Updates/manifest.json`; die Release-Workflows halten Versionen, Download-Links und Prüfsummen synchron
+- Update-Center in den Einstellungen prüft beim Öffnen automatisch die Extension-Version und lädt das Release-ZIP direkt herunter; den ZIP-Import und die Bestätigung startest du anschließend im Browser
 - Mehrsprachige Oberfläche: Deutsch, Englisch und Niederländisch
 - Separate Standalone-HTML-Datei im Projektpaket
 - Werbefreie Erweiterungsoberfläche
@@ -71,7 +72,7 @@ Auf der [GitHub-Releases-Seite](https://github.com/Schnecke2007/Schleim-OS-Das-o
 - [**Schleim OS – neutrales Extension-Template herunterladen (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Browser-OS-Extension-Template.zip) – Vorlage für eigene Browser-Betriebssysteme.
 - [**Schleim Browser für Android herunterladen (APK)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha33.apk) – native Android-App.
 - [**Android-Studio-Projektvorlage herunterladen (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip) – neutrales, anpassbares Android-Projekt; das ZIP enthält den Ordner **Android-App Template**.
-- [**Android-Update-Manifest (JSON)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-update.json) – Metadaten für die Updateprüfung der Android-App.
+- [**Gemeinsamer Update-Katalog (JSON)**](Updates/manifest.json) – Versions- und Downloadinformationen für Extension, Android und Windows.
 - [**Windows x64 Installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe) – installierbare Windows-Version für x64.
 - [**Windows ARM64 Installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe) – installierbare Windows-Version für ARM64.
 - [**Windows x64 Portable-Version (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe) – portable Windows-Version ohne Installation.

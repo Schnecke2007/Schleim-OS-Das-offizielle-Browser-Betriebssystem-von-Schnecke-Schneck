@@ -4232,48 +4232,28 @@ class MainActivity : Activity() {
     private fun checkForAppUpdates(showNoUpdate: Boolean = false) {
         ioExecutor.execute {
             try {
-                val api = URL("https://api.github.com/repos/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest")
+                val api = URL(UPDATE_MANIFEST_URL)
                 val connection = (api.openConnection() as HttpURLConnection).apply {
                     connectTimeout = 12000
                     readTimeout = 12000
                     requestMethod = "GET"
-                    setRequestProperty("Accept", "application/vnd.github+json")
+                    setRequestProperty("Accept", "application/json")
                     setRequestProperty("User-Agent", "Schleim-Browser-Android")
                 }
-                val release = try {
+                val manifest = try {
                     if (connection.responseCode !in 200..299) throw IllegalStateException("GitHub HTTP ${connection.responseCode}")
                     connection.inputStream.bufferedReader(Charsets.UTF_8).use { JSONObject(it.readText()) }
                 } finally {
                     connection.disconnect()
                 }
-                val assets = release.optJSONArray("assets") ?: throw IllegalStateException("Release enthält keine Dateien.")
-                var metadataUrl: String? = null
-                for (index in 0 until assets.length()) {
-                    val asset = assets.optJSONObject(index) ?: continue
-                    if (asset.optString("name") == UPDATE_METADATA_ASSET) {
-                        metadataUrl = asset.optString("browser_download_url").takeIf { it.startsWith("https://") }
-                        break
-                    }
-                }
-                if (metadataUrl == null) throw IllegalStateException("Update-Informationen fehlen im GitHub-Release.")
-                val metadataConnection = (URL(metadataUrl).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 12000
-                    readTimeout = 12000
-                    setRequestProperty("User-Agent", "Schleim-Browser-Android")
-                }
-                val metadata = try {
-                    if (metadataConnection.responseCode !in 200..299) throw IllegalStateException("Update-Metadaten konnten nicht geladen werden.")
-                    metadataConnection.inputStream.bufferedReader(Charsets.UTF_8).use { JSONObject(it.readText()) }
-                } finally {
-                    metadataConnection.disconnect()
-                }
+                val metadata = manifest.optJSONObject("android") ?: throw IllegalStateException("Android-Update-Informationen fehlen.")
                 if (metadata.optString("packageName") != packageName) {
                     throw IllegalStateException("Das GitHub-Update gehört zu einer anderen App.")
                 }
                 val update = AppUpdate(
                     metadata.optInt("versionCode", 0),
                     metadata.optString("versionName"),
-                    metadata.optString("apkUrl"),
+                    metadata.optString("downloadUrl"),
                     metadata.optString("sha256")
                 )
                 if (update.versionCode <= packageManager.getPackageInfo(packageName, 0).versionCode) {
@@ -4639,6 +4619,6 @@ class MainActivity : Activity() {
         private const val PRIMARY_DNS_URL = "https://dns.nextdns.io/36e7f3/Schleim-Browser"
         private const val GITHUB_APP_INSTALL_URL = "https://github.com/apps/schleim-os-account"
         private const val MAX_DOWNLOAD_ROWS = 100
-        private const val UPDATE_METADATA_ASSET = "Schleim-Browser-Android-update.json"
+        private const val UPDATE_MANIFEST_URL = "https://raw.githubusercontent.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/main/Updates/manifest.json"
     }
 }

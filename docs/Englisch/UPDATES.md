@@ -26,7 +26,7 @@ This no-extraction guide applies to browsers whose extension manager offers loca
 
 ## Important notes
 
-- The version check reads `extension/manifest.json` from the GitHub default branch. Code changes without a version increase are not detected as a new update.
+- All products read their versions and download addresses from the shared [`Updates/manifest.json`](../../Updates/manifest.json). The release workflow updates the catalog and its checksums.
 - Before publishing a new original Extension release, increase the version in `extension/manifest.json` and add matching release notes.
 - The update center downloads only the public original Extension ZIP. It does not receive GitHub sign-in credentials.
 - Browser confirmation remains manual. Downloading a ZIP alone does not install the update.
@@ -36,7 +36,11 @@ This no-extraction guide applies to browsers whose extension manager offers loca
 
 ## Update the Android app
 
-Schleim Browser has its own update check. Open **Browser menu → Settings → Check for updates**. When an update is available, download the APK in the update dialog first. Then choose **Uninstall old app** and confirm Android's prompt. Finally, install the downloaded APK from your Downloads folder.
+Schleim Browser checks for updates automatically when it starts. You can also open **Browser menu → Settings → Check for updates**. When an update is available, download the APK in the update dialog first. Then choose **Uninstall old app** and confirm Android's prompt. Finally, install the downloaded APK from your Downloads folder.
 
 The release APK uses Android's standard debug key. The key can change between builds, so an in-place update is not guaranteed. Before uninstalling, create an encrypted profile backup under **Browser menu → Settings → Schleim account** when possible. After reinstalling, restore it with the same GitHub account and backup password. Without a backup, history, saved tabs and other local app data can be lost.
+
+## Update the Windows app
+
+The Windows browser checks the shared update catalog at startup and about every six hours afterward. When a newer version is available for your architecture, you can open its installer on the GitHub Releases page. The browser does not install it in the background. Download and run the Windows installer; your profiles remain available. Choose the ARM64 installer for Windows on ARM or the x64 installer for most Intel and AMD PCs. The portable build is not replaced automatically and must be downloaded separately.
 

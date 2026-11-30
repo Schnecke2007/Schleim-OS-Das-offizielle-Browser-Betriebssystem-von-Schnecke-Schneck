@@ -23,6 +23,8 @@ Die Pakete sind derzeit nicht mit einem öffentlichen Code-Signaturzertifikat si
 
 ## Browserfunktionen
 
+Beim Start und danach ungefähr alle sechs Stunden prüft die App den gemeinsamen Update-Katalog. Bei einer neueren Windows-Version wird der passende Installer für x64 oder ARM64 auf der GitHub-Releases-Seite geöffnet. Download und Installation bestätigst du selbst; es gibt keine stille Installation.
+
 - Bis zu zwölf getrennte lokale Browserprofile und ein Gastmodus mit temporärer Sitzung.
 - Eigene Chromium-Sitzung pro Profil mit getrennten Cookies, Website-Daten und Extension-Speicher.
 - Tabs, Adress- und Suchleiste, Zurück, Vorwärts, Neu laden und Startseite.

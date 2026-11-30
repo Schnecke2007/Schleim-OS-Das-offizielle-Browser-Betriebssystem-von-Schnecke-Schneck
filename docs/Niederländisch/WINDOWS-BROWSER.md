@@ -23,6 +23,8 @@ De pakketten zijn momenteel niet ondertekend met een openbaar codeondertekenings
 
 ## Browserfuncties
 
+Bij het starten en daarna ongeveer elke zes uur controleert de app de gedeelde updatecatalogus. Als er een nieuwere Windows-versie beschikbaar is, opent de app de passende x64- of ARM64-installer op de GitHub-Releases-pagina. Je bevestigt download en installatie zelf; updates worden nooit ongemerkt geïnstalleerd.
+
 - Maximaal twaalf afzonderlijke lokale browserprofielen en een gastmodus met een tijdelijke sessie.
 - Een aparte Chromium-sessie per profiel, met gescheiden cookies, websitegegevens en extensieopslag.
 - Tabbladen, adres- en zoekbalk, terug, vooruit, vernieuwen en startpagina.
