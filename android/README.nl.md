@@ -6,7 +6,17 @@ Schleim Browser is de zelfstandige Android-browser van het Schleim OS-project. D
 
 ## Windows-desktopversie
 
-De Windows-app gebruikt dezelfde Schleim OS-Extension en voegt een desktopgeoptimaliseerde browserinterface toe. Windows 0.1.2 bevat een profielgebonden wachtwoordkluis met Windows-veilige versleuteling en versleuteld WireGuard-profielbeheer voor de geïnstalleerde WireGuard voor Windows-service. De Schleim-accountknop opent de gedeelde accountpagina van de extension. Android-schermvergrendeling, GeckoView-autofill en app-specifieke Android-VPN-routing zijn geen identieke Windows-functies. De actuele CI-pakketten staan in de [Windows-workflow](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml). Zie de [Windows-browserhandleiding](../docs/Niederländisch/WINDOWS-BROWSER.md).
+**Schleim Browser voor Windows 0.1.2** is de installeerbare desktopversie met de gedeelde Schleim OS-extensie. De browser biedt profielen, tabbladen, bladwijzers, geschiedenis, downloads, afdrukken en PDF-export, een profielgebonden DPAPI-wachtwoordkluis en versleuteld WireGuard-profielbeheer. WireGuard voor Windows moet geïnstalleerd zijn; de tunnel werkt systeemwijd volgens `AllowedIPs`.
+
+- [Windows x64-installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe)
+- [Windows ARM64-installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
+- [Windows x64 portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe)
+- [Windows ARM64 portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe)
+- [Windows-browserhandleiding](../docs/Niederländisch/WINDOWS-BROWSER.md)
+- [Windows-broncode](../Windows/README.md)
+- [Windows-template voor eigen browsers](../Windows%20Template/README.md)
+
+Android-schermvergrendeling, GeckoView-autofill en app-specifieke Android-`VpnService` zijn platformspecifiek en geen identieke Windows-functies.
 
 ## Technische architectuur
 
