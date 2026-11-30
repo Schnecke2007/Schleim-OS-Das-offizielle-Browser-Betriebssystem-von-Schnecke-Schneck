@@ -206,6 +206,16 @@ Would you prefer short sentences and simple explanations? Read the [English plai
 │   ├── Englisch/
 │   ├── Niederländisch/
 │   └── README.md
+├── windows-browser/
+│   ├── browser-data.cjs
+│   ├── browser-utils.cjs
+│   ├── browser.html
+│   ├── main.cjs
+│   ├── package.json
+│   ├── preload.cjs
+│   ├── profile-picker.html
+│   ├── renderer.cjs
+│   └── tests/
 ├── .gitignore
 ├── README.md
 ├── README.en.md
