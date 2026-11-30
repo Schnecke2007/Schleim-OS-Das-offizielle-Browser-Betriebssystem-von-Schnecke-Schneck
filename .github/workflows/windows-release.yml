@@ -1,4 +1,4 @@
-name: Publish Schleim Browser for Windows
+name: Publish Schleim Browser for Windows installers and portable builds
 
 on:
   push:
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build:
-    name: Build Windows installer (${{ matrix.arch }})
+    name: Build Windows packages (${{ matrix.arch }})
     runs-on: windows-latest
     strategy:
       fail-fast: false
@@ -33,39 +33,48 @@ jobs:
           node --check Windows/main.cjs
           node --check Windows/preload.cjs
           node --check Windows/renderer.cjs
+          node --check Windows/browser-utils.cjs
+          node --check Windows/browser-data.cjs
+          node -e "JSON.parse(require('fs').readFileSync('Windows/package.json','utf8'))"
           Push-Location Windows
           npm test
           if ($LASTEXITCODE -ne 0) { throw 'Windows browser tests failed.' }
           Pop-Location
-      - name: Build installer
+      - name: Build installer and portable executable
         working-directory: Windows
-        run: npx electron-builder --win nsis --${{ matrix.arch }} --publish never
-      - name: Verify installer
+        run: npx electron-builder --win nsis portable --${{ matrix.arch }} --publish never
+      - name: Verify installer and portable executables
         shell: pwsh
         run: |
           $version = (Get-Content 'Windows/package.json' | ConvertFrom-Json).version
           $arch = '${{ matrix.arch }}'
-          $file = "Windows/dist/Schleim-Browser-Windows-$version-$arch-Installer.exe"
-          if (!(Test-Path $file)) { throw "Installer missing: $file" }
+          $installer = "Windows/dist/Schleim-Browser-Windows-$version-$arch-Installer.exe"
+          $portable = "Windows/dist/Schleim-Browser-Windows-$version-$arch-Portable.exe"
+          if (!(Test-Path $installer)) { throw "Installer missing: $installer" }
+          if (!(Test-Path $portable)) { throw "Portable executable missing: $portable" }
+          Get-FileHash $installer -Algorithm SHA256 | Format-List
+          Get-FileHash $portable -Algorithm SHA256 | Format-List
       - uses: actions/upload-artifact@v4
         with:
-          name: windows-installer-${{ matrix.arch }}
-          path: Windows/dist/*-${{ matrix.arch }}-Installer.exe
+          name: windows-packages-${{ matrix.arch }}
+          path: |
+            Windows/dist/*-${{ matrix.arch }}-Installer.exe
+            Windows/dist/*-${{ matrix.arch }}-Portable.exe
           if-no-files-found: error
           retention-days: 7
 
   publish:
-    name: Attach installers to latest GitHub Release
+    name: Attach Windows packages to the consolidated GitHub Release
     needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          pattern: windows-installer-*
+          pattern: windows-packages-*
           path: dist/windows
           merge-multiple: true
-      - name: Upload installers to the latest release
+      - name: Upload Windows packages to the latest published release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
@@ -73,21 +82,43 @@ jobs:
           set -euo pipefail
           TAG="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 --json tagName --jq '.[0].tagName')"
           if [[ -z "$TAG" ]]; then
-            echo "No published GitHub Release exists; refusing to create an unversioned release." >&2
+            echo "No published GitHub Release exists; refusing to publish without a versioned release." >&2
             exit 1
           fi
           VERSION="$(node -p "require('./Windows/package.json').version")"
-          X64="Schleim-Browser-Windows-${VERSION}-x64-Installer.exe"
-          ARM64="Schleim-Browser-Windows-${VERSION}-arm64-Installer.exe"
-          test -s "dist/windows/$X64"
-          test -s "dist/windows/$ARM64"
-          gh release upload "$TAG" "dist/windows/$X64" "dist/windows/$ARM64" --repo "$GITHUB_REPOSITORY" --clobber
+          X64_INSTALLER="Schleim-Browser-Windows-${VERSION}-x64-Installer.exe"
+          ARM64_INSTALLER="Schleim-Browser-Windows-${VERSION}-arm64-Installer.exe"
+          X64_PORTABLE="Schleim-Browser-Windows-${VERSION}-x64-Portable.exe"
+          ARM64_PORTABLE="Schleim-Browser-Windows-${VERSION}-arm64-Portable.exe"
+          for file in "$X64_INSTALLER" "$ARM64_INSTALLER" "$X64_PORTABLE" "$ARM64_PORTABLE"; do
+            test -s "dist/windows/$file"
+          done
+          gh release upload "$TAG" \
+            "dist/windows/$X64_INSTALLER" \
+            "dist/windows/$ARM64_INSTALLER" \
+            "dist/windows/$X64_PORTABLE" \
+            "dist/windows/$ARM64_PORTABLE" \
+            --repo "$GITHUB_REPOSITORY" --clobber
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body > dist/windows/release-notes.md
-          sed -i '/^## Schleim Browser for Windows$/,$d' dist/windows/release-notes.md
+          sed -i '/^## 🇩🇪 Schleim Browser für Windows$/,$d' dist/windows/release-notes.md
           {
-            printf '\n\n## Schleim Browser for Windows\n\n'
-            printf 'Windows Browser version %s. Install the package matching your CPU architecture.\n\n' "$VERSION"
-            printf -- '- [Windows x64 installer](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$X64"
-            printf -- '- [Windows ARM64 installer](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$ARM64"
+            printf '\n\n## 🇩🇪 Schleim Browser für Windows 0.1.2\n\n'
+            printf 'Installiere die EXE für deine Prozessorarchitektur oder starte die portable Version ohne Installation.\n\n'
+            printf -- '- [Windows x64 Installer](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$X64_INSTALLER"
+            printf -- '- [Windows ARM64 Installer](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$ARM64_INSTALLER"
+            printf -- '- [Windows x64 portable EXE](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$X64_PORTABLE"
+            printf -- '- [Windows ARM64 portable EXE](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$ARM64_PORTABLE"
+            printf '\n## 🇬🇧 Schleim Browser for Windows 0.1.2\n\n'
+            printf 'Install the EXE for your CPU architecture or run the portable build without installation.\n\n'
+            printf -- '- [Windows x64 installer](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$X64_INSTALLER"
+            printf -- '- [Windows ARM64 installer](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$ARM64_INSTALLER"
+            printf -- '- [Windows x64 portable EXE](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$X64_PORTABLE"
+            printf -- '- [Windows ARM64 portable EXE](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$ARM64_PORTABLE"
+            printf '\n## 🇳🇱 Schleim Browser voor Windows 0.1.2\n\n'
+            printf 'Installeer het EXE-bestand voor jouw processorarchitectuur of start de portable versie zonder installatie.\n\n'
+            printf -- '- [Windows x64-installer](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$X64_INSTALLER"
+            printf -- '- [Windows ARM64-installer](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$ARM64_INSTALLER"
+            printf -- '- [Windows x64 portable EXE](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$X64_PORTABLE"
+            printf -- '- [Windows ARM64 portable EXE](https://github.com/%s/releases/download/%s/%s)\n' "$GITHUB_REPOSITORY" "$TAG" "$ARM64_PORTABLE"
           } >> dist/windows/release-notes.md
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file dist/windows/release-notes.md
