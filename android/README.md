@@ -2,9 +2,19 @@
 
 Schleim Browser ist die eigenständige Android-App des Schleim-OS-Projekts. Sie basiert auf Mozilla GeckoView und bündelt die originale WebExtension aus extension/.
 
-## Windows-Desktop-Ausgabe
+## Windows-Desktopversion
 
-Die Windows-App verwendet dieselbe Schleim-OS-Extension und ergänzt sie um eine desktopoptimierte Browseroberfläche. Windows 0.1.2 enthält einen profilgetrennten Windows-sicher verschlüsselten Passwortmanager und eine verschlüsselte WireGuard-Profilverwaltung für den installierten WireGuard-Windows-Dienst. Der Schleim-Konto-Shortcut öffnet die gemeinsame Extension-Kontoseite. Die Android-Gerätesperre, GeckoView-Autofill und der appgebundene Android-VPN-Tunnel sind keine 1:1-Windows-Entsprechungen. Die aktuellen CI-Artefakte findest du im [Windows-Workflow](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml). Details: [Windows-Browser-Dokumentation](../docs/Deutsch/WINDOWS-BROWSER.md).
+**Schleim Browser für Windows 0.1.2** ist die installierbare Desktopversion mit derselben Schleim-OS-Extension. Die Windows-Ausgabe bietet Profile, Tabs, Lesezeichen, Verlauf, Downloads, Druck- und PDF-Funktionen, einen profilgetrennten DPAPI-Passwortmanager und verschlüsseltes WireGuard-Profilmanagement. WireGuard für Windows muss installiert sein; der Tunnel arbeitet systemweit nach `AllowedIPs`.
+
+- [Windows x64 Installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe)
+- [Windows ARM64 Installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
+- [Windows x64 Portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe)
+- [Windows ARM64 Portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe)
+- [Windows-Dokumentation](../docs/Deutsch/WINDOWS-BROWSER.md)
+- [Windows-Quellcode](../Windows/README.md)
+- [Windows-Template für eigene Browser](../Windows%20Template/README.md)
+
+Die Android-Gerätesperre, GeckoView-Autofill und der appgebundene Android-`VpnService` sind plattformspezifisch und nicht 1:1 in Windows enthalten.
 
 ## Technische Architektur
 
