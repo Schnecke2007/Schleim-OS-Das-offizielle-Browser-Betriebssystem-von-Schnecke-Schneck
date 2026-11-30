@@ -5,6 +5,7 @@ Die Dokumentation ist nach Sprache geordnet. Sie enthält Installationsanleitung
 ## 🇩🇪 Deutsch
 
 - [Android-App – Schleim Browser](Deutsch/ANDROID-BROWSER.md)
+- [Windows-App – Schleim Browser](Deutsch/WINDOWS-BROWSER.md)
 - [Release Notes 3.22.1](Deutsch/RELEASE-NOTES-3.22.1.md) · [Leichte Sprache](Leichte-Sprache/Deutsch/RELEASE-NOTES-3.22.1.md)
 
 - [Installationsanleitung](Deutsch/INSTALLATION.md)
@@ -18,6 +19,7 @@ Die Dokumentation ist nach Sprache geordnet. Sie enthält Installationsanleitung
 ## 🇬🇧 English
 
 - [Android app – Schleim Browser](Englisch/ANDROID-BROWSER.md)
+- [Windows app – Schleim Browser](Englisch/WINDOWS-BROWSER.md)
 - [Release notes 3.22.1](Englisch/RELEASE-NOTES-3.22.1.md) · [Plain language](Leichte-Sprache/Englisch/RELEASE-NOTES-3.22.1.md)
 
 - [Installation guide](Englisch/INSTALLATION.md)
@@ -31,6 +33,7 @@ Die Dokumentation ist nach Sprache geordnet. Sie enthält Installationsanleitung
 ## 🇳🇱 Nederlands
 
 - [Android-app – Schleim Browser](Niederländisch/ANDROID-BROWSER.md)
+- [Windows-app – Schleim Browser](Niederländisch/WINDOWS-BROWSER.md)
 - [Release-opmerkingen 3.22.1](Niederländisch/RELEASE-NOTES-3.22.1.md) · [Eenvoudige taal](Leichte-Sprache/Niederländisch/RELEASE-NOTES-3.22.1.md)
 
 - [Installatiehandleiding](Niederländisch/INSTALLATIE.md)
