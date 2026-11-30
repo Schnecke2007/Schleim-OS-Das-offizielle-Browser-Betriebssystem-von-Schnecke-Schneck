@@ -63,16 +63,26 @@ De openbare [Store-catalogus](Store/README.md) is ingedeeld per categorie. Elke 
 
 Schleim OS bevat een privébibliotheek voor foto’s en video’s, een camera met voor- en achtercamera, datumgebonden mappen, opslagstatistieken en optioneel AI-zoeken. Op ondersteunde Chrome-desktopapparaten kan Gemini Nano foto’s lokaal beschrijven en zoekopdrachten uitbreiden, zonder API-sleutel of verzending naar een AI-server. Op andere apparaten blijft zoeken op metadata beschikbaar. Statische foto’s worden lokaal met meerdere WebP-profielen geoptimaliseerd; video’s worden als WebM opnieuw gecodeerd en indien nodig opnieuw verwerkt met een lagere resolutie, beeldsnelheid en bitrate. Een achtergrondproces gaat door met comprimeren en uploaden nadat het tabblad Foto’s is gesloten, zolang Chrome geopend blijft. Een voortgangsmelding toont de status; tik op de voltooiingsmelding om de Foto’s-app te openen. Geanimeerde GIF-, APNG- en WebP-bestanden en SVG-bestanden blijven ongewijzigd om hun eigenschappen te behouden. Media wordt opgeslagen in een aparte privérepository op GitHub; de uploadlimiet is 50 MiB per bestand.
 
+## 🖥️ Windows-desktopversie (preview)
+
+**Schleim Browser voor Windows 0.1.2** wordt momenteel op een aparte ontwikkelbranch gebouwd. De app gebruikt de gedeelde Schleim OS-extension in een Electron-/Chromium-desktopapp en voegt Windows-profielen, wachtwoordbeheer en WireGuard-beheer toe. De huidige Windows-CI-run is nog bezig; er is nog geen permanente Windows-GitHub-release. Windows-pakketten maken daarom geen deel uit van de zes downloads hierboven.
+
+- [Windows-broncode en ontwikkelbranch](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/tree/feature/unified-profiles-windows-browser)
+- [Windows-documentatie (Nederlands)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/feature/unified-profiles-windows-browser/docs/Niederländisch/WINDOWS-BROWSER.md)
+- [Actuele Windows-CI-run](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46441638254)
+
 ## 📦 Releases en downloads
 
-Op de [GitHub-Releases-pagina](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) vind je de actuele versie, release-opmerkingen en vier downloads:
+Op de [GitHub-Releases-pagina](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) vind je de actuele versie, release-opmerkingen en zes downloads:
 
 - [**Download Schleim OS – browserextensie (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-Extension.zip) – alleen de kant-en-klare oorspronkelijke extensie.
 - [**Download Schleim OS – neutrale extensietemplate (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Browser-OS-Extension-Template.zip) – een starttemplate voor je eigen browserbesturingssysteem.
 - [**Schleim Browser voor Android downloaden (APK)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha33.apk) – de zelfstandige Android-browser.
 - [**Android Studio-projecttemplate downloaden (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip) – het ZIP-bestand bevat de projectmap **Android-App Template**.
+- [**Android-updatemanifest (JSON)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-update.json) – metadata voor de updatecontrole.
+- [**SHA-256-controlesommen (TXT)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-SHA256SUMS.txt) – integriteitscontrole van gepubliceerde bestanden.
 
-Elke release beschrijft nieuwe functies, verbeteringen, bekende beperkingen en waar van toepassing foutoplossingen. Bekijk de [release-opmerkingen](docs/Niederländisch/RELEASE-NOTES-3.22.0.md) voor de versiegeschiedenis.
+Elke release beschrijft nieuwe functies, verbeteringen, bekende beperkingen en waar van toepassing foutoplossingen. Bekijk de [release-opmerkingen](docs/Niederländisch/RELEASE-NOTES-3.22.1.md) voor de versiegeschiedenis.
 
 **Schleim Browser 3.22.0 voor Android:** De extensiebeheerder heeft nu een eigen detailweergave voor elke add-on, gebaseerd op metadata en machtigingen die GeckoView echt doorgeeft. Compatibele extensies kunnen in privévensters worden toegestaan; deze instelling wordt meegenomen in de versleutelde profielback-up en het herstel. Lees de [Android-handleiding](docs/Niederländisch/ANDROID-BROWSER.md) voor details en VPN-beperkingen.
 
@@ -138,7 +148,7 @@ Blijft het probleem bestaan, meld het dan via [GitHub Issues](https://github.com
 - [Nederlands – hoofddocumentatie](README.nl.md)
 - [Installatiehandleiding](docs/Niederländisch/INSTALLATIE.md)
 - [Schleim Browser voor Android](docs/Niederländisch/ANDROID-BROWSER.md)
-- [Release-opmerkingen 3.22.0](docs/Niederländisch/RELEASE-NOTES-3.22.0.md)
+- [Release-opmerkingen 3.22.1](docs/Niederländisch/RELEASE-NOTES-3.22.1.md)
 - [Problemen oplossen](docs/Niederländisch/PROBLEMEN-OPLOSSEN.md)
 - [Technische opmerkingen](docs/Niederländisch/TECHNISCHE-OPMERKINGEN.md)
 - [Schleim-account en cloudback-up](docs/Niederländisch/SCHLEIM-ACCOUNT.md)
