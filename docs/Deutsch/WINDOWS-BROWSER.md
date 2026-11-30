@@ -52,7 +52,9 @@ Die Schleim-OS-Einstellungen werden im Schleim Account bewusst gespeichert und w
 
 Beide Apps verwenden dieselbe Schleim-OS-Extension, aber nicht dieselbe Browser-Engine: Android verwendet Mozilla GeckoView, Windows Electron mit Chromium. Deshalb sind nicht alle Browserfunktionen identisch.
 
-- Die Android-App hat den Android-Keystore, den Android-eigenen Passwortmanager und die Android-WireGuard-/VPNService-Integration. Diese Android-spezifischen Module sind in dieser Windows-Ausgabe noch nicht portiert.
+- **Passwortmanager:** Windows speichert Login-Daten profilgetrennt mit Electron `safeStorage` (Windows-DPAPI). Einträge können manuell gespeichert, angezeigt, kopiert und gelöscht werden. Die Android-Gerätesperre und GeckoView-Autofill/automatisches Speichern sind nicht enthalten.
+- **WireGuard VPN:** Importierte `.conf`-Profile werden mit Windows-sicherer Verschlüsselung gespeichert. Zum Verbinden muss [WireGuard für Windows](https://www.wireguard.com/install/) installiert sein. Der WireGuard-Dienst kann Administratorrechte verlangen. Anders als Android `VpnService` ist der Windows-Tunnel systemweit und routet nach `AllowedIPs`; er ist kein appgebundener Browser-VPN-Tunnel.
+- **Schleim-Konto:** Die Browserleiste öffnet die gemeinsame Schleim-OS-Extension-Kontoseite. Android hat zusätzlich native Kontosynchronisierung in den Einstellungen; Anmeldung und lokaler Token-Speicher erfolgen je Plattform.
 - Der Windows-Browser nutzt Windows-Dateidialoge, Windows-Druckfunktionen und eine desktopoptimierte Tab- und Werkzeugleiste.
 - Electron unterstützt nicht sämtliche Chrome-Extension-APIs. Deshalb können native Messaging-, Offscreen- und Hintergrund-Medienfunktionen abweichen.
 
