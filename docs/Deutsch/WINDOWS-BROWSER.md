@@ -1,66 +1,58 @@
-# Schleim Browser – Windows-App
+# Schleim Browser für Windows
 
-Schleim Browser für Windows ist die Desktop-Ausgabe des gemeinsamen Schleim-OS-Projekts. Sie lädt dieselbe Original-Extension aus `extension/` wie die Android-App. Die Windows-Oberfläche ist an Maus, Tastatur, große Bildschirme und mehrere Browserfenster angepasst.
+**Schleim Browser für Windows 0.1.2** ist die installierbare Desktopversion von Schleim OS. Die Anwendung basiert auf Electron und Chromium und lädt die gemeinsame Original-Extension aus dem Ordner `extension/`. Die Oberfläche ist für Maus, Tastatur und große Bildschirme ausgelegt.
 
-## Windows-Builds
+## Downloads für Windows
 
-Der GitHub-Actions-Workflow **Build Schleim Browser for Windows** erstellt für jede Architektur einen installierbaren Windows-Installer:
+Wähle die Datei passend zur Prozessorarchitektur deines PCs. x64 ist für die meisten Intel- und AMD-PCs vorgesehen; ARM64 ist für Windows-Geräte mit ARM-Prozessor vorgesehen.
 
-| Architektur | Installer |
-|---|---|
-| x64 | `Schleim-Browser-Windows-0.1.2-x64-Installer.exe` |
-| ARM64 | `Schleim-Browser-Windows-0.1.2-arm64-Installer.exe` |
+| Architektur | Installer | Portable Version |
+|---|---|---|
+| Windows x64 | [Installer herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe) | [Portable EXE herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe) |
+| Windows ARM64 | [Installer herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe) | [Portable EXE herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe) |
 
-**Windows-Installer:** Die x64- und ARM64-Pakete werden im [Windows-CI-Workflow](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/Windows.yml) gebaut und geprüft. Die Installer werden nach dem Merge automatisch an das aktuelle [GitHub-Release](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) angehängt.
+Alle vier Dateien sind Bestandteil der Windows-Veröffentlichung in den [GitHub Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest). Die Installationsdateien enden auf `-Installer.exe`; die ohne Installation startbaren Dateien enden auf `-Portable.exe`.
 
-## Installation
+## Installation und Start
 
-**Installation:** Lade den Windows-Installer für deine Architektur (x64 oder ARM64) herunter und starte die EXE-Datei. Wähle den Installationsort. Anschließend kannst du Schleim Browser über das Startmenü oder die Desktop-Verknüpfung öffnen.
+**Installer:** Lade den Installer für x64 oder ARM64 herunter und starte die EXE. Folge dem Installationsassistenten und wähle bei Bedarf einen anderen Installationsordner. Danach kannst du Schleim Browser über das Startmenü oder die Desktop-Verknüpfung öffnen.
 
-Die Dateien sind derzeit nicht mit einem öffentlichen Code-Signaturzertifikat signiert. Windows SmartScreen kann deshalb beim ersten Start eine Warnung anzeigen. Prüfe, dass die Datei aus dem offiziellen GitHub-Repository stammt, bevor du sie ausführst.
+**Portable Version:** Lade die Portable EXE für deine Architektur herunter und starte sie direkt. Eine Installation ist nicht erforderlich. Verwende die Portable-Datei passend zur Architektur deines Windows-Geräts.
 
-## Erste Einrichtung und Profile
-
-Beim ersten Start wird die Profilauswahl angezeigt. Du kannst ein Profil erstellen, ein vorhandenes Profil öffnen, dich über **Mit Schleim-Konto anmelden** verbinden oder als Gast starten.
-
-Jedes gespeicherte Profil hat eine eigene Chromium-Sitzung mit separaten Cookies, Website-Daten und Extension-Speicher. Lesezeichen, Verlauf und gespeicherte Tabs werden lokal pro Profil abgelegt. Bis zu zwölf Profile können verwaltet werden. Profile lassen sich über den Startdialog löschen; das Löschen entfernt nach Bestätigung auch die lokalen Profil-Browserdaten.
-
-Der Gastmodus verwendet eine nicht persistente Sitzung. Gast-Cookies, Website-Speicher, Tabs, Lesezeichen und Verlauf werden nicht als dauerhaftes Profil gespeichert und beim Schließen verworfen.
+Die Pakete sind derzeit nicht mit einem öffentlichen Code-Signaturzertifikat signiert. Windows SmartScreen kann deshalb beim ersten Start eine Warnung anzeigen. Prüfe vor dem Start, dass die Datei aus dem offiziellen Schleim-OS-GitHub-Release stammt.
 
 ## Browserfunktionen
 
-- Tabs mit Wechseln, Schließen und Wiederherstellung gespeicherter Tabs
-- Adressleiste mit Websuche, Zurück, Vorwärts, Neu laden und Startseite
-- profilgetrennte Lesezeichen und Verlauf
-- Downloads mit Windows-Dateispeicherdialog und Öffnen des Speicherorts
-- Kontextmenü für Links, Bilder und Textauswahl
-- Drucken über den Windows-Druckdialog und Export einer Seite als PDF
-- Seitensuche, Zoom und Vollbild
-- gemeinsame Schleim-OS-Extension mit Startseite, Store, Personalisierung, Schleim Account und Foto-/Video-Cloud, soweit die verwendeten Extension-APIs von Electron unterstützt werden
+- Bis zu zwölf getrennte lokale Browserprofile und ein Gastmodus mit temporärer Sitzung.
+- Eigene Chromium-Sitzung pro Profil mit getrennten Cookies, Website-Daten und Extension-Speicher.
+- Tabs, Adress- und Suchleiste, Zurück, Vorwärts, Neu laden und Startseite.
+- Profilgetrennte Lesezeichen, Verlauf und gespeicherte Tabs.
+- Downloads mit Windows-Dateidialog und Funktion zum Öffnen des Speicherorts.
+- Kontextmenüs für Links, Bilder und markierten Text.
+- Drucken über den Windows-Druckdialog, PDF-Export, Seitensuche, Zoom und Vollbild.
+- Gemeinsame Schleim-OS-Extension mit Startseite, Store, Personalisierung, Schleim-Konto und Foto-/Video-Cloud, soweit die benötigten Extension-APIs von Electron unterstützt werden.
 
-Tastenkürzel: **Strg+T** (neuer Tab), **Strg+W** (Tab schließen), **Strg+F** (Seitensuche), **Strg+D** (Lesezeichen), **Strg+J** (Downloads), **Strg+0** (Zoom zurücksetzen), **F5** (neu laden).
+## Profile, Konto und Cloud
 
-## Schleim Account und Synchronisierung
+Jedes gespeicherte Profil besitzt einen eigenen Chromium-Speicherbereich. Gastdaten werden beim Schließen des Gastfensters verworfen. Für die gemeinsame Sicherung der Schleim-OS-Einstellungen kannst du in Schleim-Konto dasselbe GitHub-Konto und denselben Profilnamen wie auf Android verwenden. Die Sicherung wird bewusst durch den Nutzer ausgelöst; sie ist keine Live-Synchronisierung jeder geöffneten Webseite. Lesezeichen, Verlauf und lokale Tabs dieser Windows-Ausgabe bleiben auf dem Gerät. Cookies und aktive Website-Anmeldesitzungen werden nicht als unverschlüsselte Cloud-Daten hochgeladen.
 
-Für das gemeinsame Schleim-OS-Einstellungsbackup verwendest du auf Windows und Android dasselbe GitHub-Konto und denselben Profilnamen. Das Standardprofil `Standard` behält den vorhandenen Backup-Pfad. Andere Profile verwenden einen Ordner mit normalisiertem Profilnamen im privaten Repository `schleim-os-cloud`.
+## Passwortmanager und WireGuard
 
-Die Schleim-OS-Einstellungen werden im Schleim Account bewusst gespeichert und wiederhergestellt. Das ist keine Live-Synchronisierung jeder geöffneten Seite. Lesezeichen, Verlauf und lokale Tabs dieser Windows-Ausgabe bleiben zunächst lokal auf dem jeweiligen Gerät. Website-Cookies und Browser-Anmeldesitzungen werden nicht unverschlüsselt in das Cloud-Backup hochgeladen.
+Der Passwortmanager speichert Einträge profilgetrennt über Electron `safeStorage` und die Windows-DPAPI. Speichern, Anzeigen, Kopieren und Löschen erfolgen manuell. GeckoView-Autofill und automatisches Speichern der Android-App sind keine Windows-Funktionen.
 
-## Unterschiede zur Android-App
+Der WireGuard-Profilmanager speichert importierte Konfigurationsprofile verschlüsselt. Für eine Verbindung muss [WireGuard für Windows](https://www.wireguard.com/install/) installiert sein. Der Windows-Tunnel arbeitet systemweit nach den Einstellungen in `AllowedIPs`; er ist nicht auf den Browser beschränkt. Administratorrechte können erforderlich sein. Das unterscheidet sich vom appgebundenen Android-`VpnService`.
 
-Beide Apps verwenden dieselbe Schleim-OS-Extension, aber nicht dieselbe Browser-Engine: Android verwendet Mozilla GeckoView, Windows Electron mit Chromium. Deshalb sind nicht alle Browserfunktionen identisch.
+## Systemanforderungen und Plattformunterschiede
 
-- **Passwortmanager:** Windows speichert Login-Daten profilgetrennt mit Electron `safeStorage` (Windows-DPAPI). Einträge können manuell gespeichert, angezeigt, kopiert und gelöscht werden. Die Android-Gerätesperre und GeckoView-Autofill/automatisches Speichern sind nicht enthalten.
-- **WireGuard VPN:** Importierte `.conf`-Profile werden mit Windows-sicherer Verschlüsselung gespeichert. Zum Verbinden muss [WireGuard für Windows](https://www.wireguard.com/install/) installiert sein. Der WireGuard-Dienst kann Administratorrechte verlangen. Anders als Android `VpnService` ist der Windows-Tunnel systemweit und routet nach `AllowedIPs`; er ist kein appgebundener Browser-VPN-Tunnel.
-- **Schleim-Konto:** Die Browserleiste öffnet die gemeinsame Schleim-OS-Extension-Kontoseite. Android hat zusätzlich native Kontosynchronisierung in den Einstellungen; Anmeldung und lokaler Token-Speicher erfolgen je Plattform.
-- Der Windows-Browser nutzt Windows-Dateidialoge, Windows-Druckfunktionen und eine desktopoptimierte Tab- und Werkzeugleiste.
-- Electron unterstützt nicht sämtliche Chrome-Extension-APIs. Deshalb können native Messaging-, Offscreen- und Hintergrund-Medienfunktionen abweichen.
-
-Die Windows-App ist eine gemeinsame Desktop-Ausgabe der Schleim-OS-Oberfläche, aber noch keine vollständige 1:1-Portierung aller Android-Systemintegrationen.
+- Windows 10 oder neuer.
+- x64- oder ARM64-Prozessor; verwende jeweils das passende Paket.
+- Android verwendet Mozilla GeckoView, Windows verwendet Electron und Chromium.
+- Android-Keystore-Biometrie, GeckoView-Autofill und appgebundene Android-VPN-Routen sind nicht 1:1 in Windows enthalten.
+- Electron stellt nicht jede Chrome-Extension-API bereit. Einzelne Erweiterungsfunktionen können sich daher plattformabhängig verhalten.
 
 ## Entwicklung und eigener Build
 
-Voraussetzungen: Node.js 24 und npm.
+Voraussetzungen: Windows 10 oder neuer, Node.js 24 und npm.
 
 ```powershell
 cd Windows
@@ -69,21 +61,24 @@ npm test
 npm start
 ```
 
-Beide Windows-Pakete lokal bauen:
+Installer und Portable EXE für beide Architekturen lokal bauen:
 
 ```powershell
 npm run dist:win
 ```
 
-Der Installer-Build erfolgt mit `npm run dist:win`.
+Einzelne Paketarten können separat erstellt werden:
 
-Die Installer werden in `Windows/dist/` abgelegt. GitHub Actions prüft die JavaScript-Syntax, führt die Unit-Tests aus und baut installierbare Pakete für x64 und ARM64.
+```powershell
+npm run dist:win:installer
+npm run dist:win:portable
+```
 
-## Datenschutz und Fehlerbehebung
+Die fertigen Dateien liegen in `Windows/dist/`. Die GitHub-Actions-Workflows prüfen Syntax und Unit-Tests, bauen x64 und ARM64 und veröffentlichen die geprüften Pakete in den GitHub Releases.
 
-- Profile werden getrennt gespeichert. Schütze dein Windows-Benutzerkonto vor unbefugtem Zugriff.
-- Die Windows-Version synchronisiert keine Cookies oder aktiven Website-Anmeldungen.
-- Wenn eine Extension-Funktion fehlschlägt, prüfe, ob die Seite direkt in einem neuen Tab geöffnet werden kann. Manche Chrome-APIs werden von Electron nicht vollständig bereitgestellt.
-- Bei SmartScreen-Warnungen prüfe die Herkunft der Datei. Installiere keine Builds aus unbekannten Quellen.
+## Quellcode und Vorlage
 
-[Zum Hauptprojekt](../../README.md) · [Android-App](ANDROID-BROWSER.md) · [GitHub-Projekt](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck)
+- [Windows-Anwendung und Quellcode](../../Windows/README.md)
+- [Neutrales Windows-Browser-Template für eigene Projekte](../../Windows%20Template/README.md)
+- [Hauptprojekt](../../README.md)
+- [Android-App](ANDROID-BROWSER.md)
