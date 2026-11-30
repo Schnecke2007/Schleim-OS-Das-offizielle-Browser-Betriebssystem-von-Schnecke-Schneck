@@ -2,7 +2,7 @@
 
 **The official browser operating system by Schnecke Schneck** – your personal, customizable browser start page with app tiles, personalization and a responsive design for desktop, tablet and smartphone. 🌐✨
 
-![Version](https://img.shields.io/badge/version-3.22.1-806040) ![Manifest](https://img.shields.io/badge/Manifest-V3-blue) ![Browser](https://img.shields.io/badge/Browser-Chromium%20%2B%20Android%20%2B%20Windows-green)
+![Version](https://img.shields.io/badge/version-3.22.2-806040) ![Manifest](https://img.shields.io/badge/Manifest-V3-blue) ![Browser](https://img.shields.io/badge/Browser-Chromium%20%2B%20Android%20%2B%20Windows-green)
 
 [🌍 Official website](https://schnecke1.wixsite.com/schnecke-schneck) · [📦 Releases & downloads](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) · [⬇️ Download Extension only](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-Extension.zip)
 
@@ -27,28 +27,6 @@ What excites me most is turning an idea into something that actually works! I lo
 Schleim OS is a browser extension that replaces the browser's regular new-tab page with its own interface. Instead of an empty or default tab page, a personal home screen with apps and shortcuts opens.
 
 Schleim OS is available in three variants: the browser extension for compatible Chromium browsers, the standalone Android app **Schleim Browser** based on Mozilla GeckoView, and the installable **Schleim Browser for Windows 0.1.2** desktop app based on Electron and Chromium. All three variants use the same Schleim OS extension as their shared interface. The apps add browser features optimized for their respective platforms.
-
-## 🖥️ Schleim Browser for Windows
-
-**Schleim Browser for Windows 0.1.2** is the installable desktop edition of Schleim OS. It is built with Electron and Chromium and uses the same Schleim OS extension as the other project editions. Its interface is designed for mouse, keyboard and desktop displays.
-
-**Features**
-- Up to twelve separate browser profiles plus a guest mode with a temporary session.
-- Tabs, address and search bar, bookmarks, history and downloads.
-- Context menus, printing, PDF export, find-in-page, zoom and full-screen mode.
-- Profile-scoped password vault protected with Windows DPAPI.
-- Encrypted WireGuard profile management for the installed WireGuard for Windows service.
-- Shared Schleim OS home screen with the Store, personalization, Schleim Account and photo/video cloud, where supported by Electron's extension APIs.
-
-**Windows downloads**
-- [Download Windows x64 installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe)
-- [Download Windows ARM64 installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
-- [Download Windows x64 portable edition](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe)
-- [Download Windows ARM64 portable edition](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe)
-
-Choose an installer for a standard Windows installation. The portable executable can run without installation. Both package types are provided for x64 and ARM64.
-
-[Windows guide](docs/Englisch/WINDOWS-BROWSER.md) · [Windows source code](Windows/) · [Template for custom Windows browsers](Windows%20Template/README.md)
 
 ## ⭐ Features
 
@@ -98,11 +76,12 @@ The [GitHub Releases page](https://github.com/Schnecke2007/Schleim-OS-Das-offizi
 - [**Windows ARM64 installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe) – installable Windows ARM64 edition.
 - [**Windows x64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe) – run without installation.
 - [**Windows ARM64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe) – run without installation.
+- [**Windows browser template (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip) – neutral Electron template for building a custom Windows browser.
 - [**SHA-256 checksums (TXT)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-SHA256SUMS.txt) – checksums to verify the integrity of release files.
 
-Each release describes new features, improvements, known limitations and bug fixes where applicable. See the [release notes](docs/Englisch/RELEASE-NOTES-3.22.1.md) for the version history.
+Each release describes new features, improvements, known limitations and bug fixes where applicable. See the [release notes](docs/Englisch/RELEASE-NOTES-3.22.2.md) for the version history.
 
-**Schleim Browser 3.22.1 for Android:** The extension manager now provides a dedicated detail screen for every add-on, using metadata and permissions actually reported by GeckoView. Compatible extensions can be allowed in private windows, and that setting is included in encrypted profile backup/restore. See the [Android guide](docs/Englisch/ANDROID-BROWSER.md) for details.
+**Android app (Alpha 33):** The extension manager now provides a dedicated detail screen for every add-on, using metadata and permissions actually reported by GeckoView. Compatible extensions can be allowed in private windows, and that setting is included in encrypted profile backup/restore. See the [Android guide](docs/Englisch/ANDROID-BROWSER.md) for details.
 
 ## 📥 Download and installation
 
@@ -168,7 +147,7 @@ If the problem continues, report it through [GitHub Issues](https://github.com/S
 - [Schleim Browser for Android](docs/Englisch/ANDROID-BROWSER.md)
 - [Schleim Browser for Windows](docs/Englisch/WINDOWS-BROWSER.md)
 - [Windows Browser 0.1.2 – release notes](docs/Englisch/RELEASE-NOTES-WINDOWS-0.1.2.md)
-- [Release Notes 3.22.1](docs/Englisch/RELEASE-NOTES-3.22.1.md)
+- [Release Notes 3.22.1](docs/Englisch/RELEASE-NOTES-3.22.2.md)
 - [Troubleshooting](docs/Englisch/TROUBLESHOOTING.md)
 - [Technical notes](docs/Englisch/TECHNICAL-NOTES.md)
 - [Schleim account and cloud backup](docs/Englisch/SCHLEIM-ACCOUNT.md)
@@ -260,6 +239,27 @@ Would you prefer short sentences and simple explanations? Read the [English plai
 
 [**Download Android APK**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha33.apk) · [Android guide](docs/Englisch/ANDROID-BROWSER.md) · [Android Studio template](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip)
 
+## 🖥️ Schleim Browser for Windows
+
+**Schleim Browser for Windows 0.1.2** is the installable desktop edition of Schleim OS. It is built with Electron and Chromium and uses the same Schleim OS extension as the other project editions. Its interface is designed for mouse, keyboard and desktop displays.
+
+**Features**
+- Up to twelve separate browser profiles plus a guest mode with a temporary session.
+- Tabs, address and search bar, bookmarks, history and downloads.
+- Context menus, printing, PDF export, find-in-page, zoom and full-screen mode.
+- Profile-scoped password vault protected with Windows DPAPI.
+- Encrypted WireGuard profile management for the installed WireGuard for Windows service.
+- Shared Schleim OS home screen with the Store, personalization, Schleim Account and photo/video cloud, where supported by Electron's extension APIs.
+
+**Windows downloads**
+- [Download Windows x64 installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe)
+- [Download Windows ARM64 installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
+- [Download Windows x64 portable edition](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe)
+- [Download Windows ARM64 portable edition](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe)
+
+Choose an installer for a standard Windows installation. The portable executable can run without installation. Both package types are provided for x64 and ARM64.
+
+[Windows guide](docs/Englisch/WINDOWS-BROWSER.md) · [Windows source code](Windows/) · [Template for custom Windows browsers](Windows%20Template/README.md) · [Download Windows browser template](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip)
 ## 🧩 Build your own Browser OS
 
 Want to create your own version? The browser extension template is kept in [extension-template/](extension-template/). For a standalone Windows desktop browser starter project, use [Windows Template/](Windows%20Template/).
