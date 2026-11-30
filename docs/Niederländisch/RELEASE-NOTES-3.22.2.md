@@ -26,7 +26,7 @@ De vaste NextDNS-resolver, bruine interface, tabs, geschiedenis, bladwijzers, wa
 **Beveiliging:** Privé-WireGuard-sleutels zijn uit openbare serverbestanden verwijderd. Omdat ze eerder openbaar waren, moet je de betrokken sleutels bij Proton vernieuwen.
 
 
-## Release 3.22.1
+## Release 3.22.2
 
 Deze release bevat de opnieuw gebouwde Schleim Browser Android Alpha 33 en bijgewerkte releasepakketten. De Android-APK, de originele Extension-ZIP, de browser-/Extension-sjablonen en het SHA-256-controlebestand zijn opnieuw gemaakt en gecontroleerd door GitHub Actions. De bovenstaande functiebeschrijvingen beschrijven de meegeleverde browser- en Extension-versie. De release-opmerkingen 3.22.0 blijven beschikbaar als historische documentatie.
 
