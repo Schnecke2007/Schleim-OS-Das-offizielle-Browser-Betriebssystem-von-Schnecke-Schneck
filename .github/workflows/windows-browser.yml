@@ -11,6 +11,16 @@ on:
       - 'README.en.md'
       - 'README.nl.md'
       - 'docs/**'
+  push:
+    branches: [feature/unified-profiles-windows-browser]
+    paths:
+      - 'windows-browser/**'
+      - 'extension/**'
+      - '.github/workflows/windows-browser.yml'
+      - 'README.md'
+      - 'README.en.md'
+      - 'README.nl.md'
+      - 'docs/**'
   workflow_dispatch:
 
 permissions:
