@@ -4,6 +4,10 @@
 
 Schleim Browser is the standalone Android browser of the Schleim OS project. It uses Mozilla GeckoView and bundles the original Schleim OS WebExtension inside the APK.
 
+## Windows desktop edition
+
+The Windows app uses the same Schleim OS Extension and adds a desktop-optimized browser shell. The Windows CI build on 30 Nov 2026 succeeded for x64 and ARM64 and produced installer and portable EXE packages. [Download the Windows artifacts](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46421459220). Windows requires native implementations; Android Keystore, the Android password manager and Android WireGuard/VpnService are not automatically available on Windows. See the [Windows browser guide](../docs/Englisch/WINDOWS-BROWSER.md).
+
 ## Technical architecture
 
 - Native Android interface with address bar, search, tab management and browser menu.
