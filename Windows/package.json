@@ -7,9 +7,10 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test",
-    "dist:win": "electron-builder --win nsis",
+    "dist:win": "electron-builder --win nsis portable",
     "dist:win:installer": "electron-builder --win nsis",
-    "dist:dir": "electron-builder --dir"
+    "dist:dir": "electron-builder --dir",
+    "dist:win:portable": "electron-builder --win portable"
   },
   "devDependencies": {
     "electron": "^45.5.0",
@@ -51,6 +52,13 @@
             "x64",
             "arm64"
           ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
         }
       ],
       "artifactName": "Schleim-Browser-Windows-${version}-${arch}.${ext}"
@@ -72,6 +80,9 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "artifactName": "Schleim-Browser-Windows-${version}-${arch}-Installer.exe"
+    },
+    "portable": {
+      "artifactName": "Schleim-Browser-Windows-${version}-${arch}-Portable.${ext}"
     }
   }
 }
