@@ -33,7 +33,7 @@ The browser needs Android 8 or newer. Android 7 does not work. The NextDNS serve
 Private VPN keys were public before. They were removed from the files. Please create new keys and new configuration files in Proton.
 
 
-## Release 3.22.1
+## Release 3.22.2
 
 - There is a new Android version: Alpha 33.
 - The APK was built and checked again.
