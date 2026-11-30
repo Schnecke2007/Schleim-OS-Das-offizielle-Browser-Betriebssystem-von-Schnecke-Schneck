@@ -81,16 +81,33 @@ jobs:
         run: |
           set -euo pipefail
           TAG="v3.22.3"
+          RELEASE_ASSETS="dist/windows/release-base"
+          mkdir -p "$RELEASE_ASSETS"
+          READY=0
           for attempt in $(seq 1 60); do
-            if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-              break
-            fi
-            if [[ "$attempt" -eq 60 ]]; then
-              echo "Release $TAG was not created by the coordinated Android release workflow." >&2
-              exit 1
+            rm -f "$RELEASE_ASSETS/Schleim-OS-SHA256SUMS.txt" "$RELEASE_ASSETS/Schleim-Browser-Android-update.json"
+            if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+              && gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+                --pattern "Schleim-OS-SHA256SUMS.txt" \
+                --pattern "Schleim-Browser-Android-update.json" \
+                --dir "$RELEASE_ASSETS" >/dev/null 2>&1; then
+              CHECKSUM_FILE="$RELEASE_ASSETS/Schleim-OS-SHA256SUMS.txt"
+              if test -s "$CHECKSUM_FILE" \
+                && test -s "$RELEASE_ASSETS/Schleim-Browser-Android-update.json" \
+                && grep -q "Schleim-OS-Extension.zip" "$CHECKSUM_FILE" \
+                && grep -q "Schleim-Browser-Android-0.1.0-alpha34.apk" "$CHECKSUM_FILE"; then
+                READY=1
+                break
+              fi
             fi
             sleep 30
           done
+          if [[ "$READY" -ne 1 ]]; then
+            echo "Release $TAG did not receive its Android assets and checksums in time." >&2
+            exit 1
+          fi
+          cp "$RELEASE_ASSETS/Schleim-OS-SHA256SUMS.txt" dist/windows/Schleim-OS-SHA256SUMS.txt
+          cp "$RELEASE_ASSETS/Schleim-Browser-Android-update.json" dist/windows/Schleim-Browser-Android-update.json
           VERSION="$(node -p "require('./Windows/package.json').version")"
           X64_INSTALLER="Schleim-Browser-Windows-${VERSION}-x64-Installer.exe"
           ARM64_INSTALLER="Schleim-Browser-Windows-${VERSION}-arm64-Installer.exe"
@@ -105,7 +122,6 @@ jobs:
             "dist/windows/$X64_PORTABLE" \
             "dist/windows/$ARM64_PORTABLE" \
             --repo "$GITHUB_REPOSITORY" --clobber
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "Schleim-OS-SHA256SUMS.txt" --pattern "Schleim-Browser-Android-update.json" --dir dist/windows
           CHECKSUM_FILE="dist/windows/Schleim-OS-SHA256SUMS.txt"
           sed "/Schleim-Browser-Windows-/d" "$CHECKSUM_FILE" > dist/windows/SHA256SUMS.txt
           for file in "$X64_INSTALLER" "$ARM64_INSTALLER" "$X64_PORTABLE" "$ARM64_PORTABLE"; do
