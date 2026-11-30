@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Browser</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 14px system-ui, sans-serif; background: #202020; color: #fff; }
+    header { height: 58px; display: flex; gap: 8px; align-items: center; padding: 8px 12px; background: #292929; }
+    input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid #555; border-radius: 8px; background: #151515; color: #fff; }
+    button { padding: 10px 14px; border: 0; border-radius: 8px; cursor: pointer; background: #6b4a2d; color: white; }
+    #status { position: absolute; right: 12px; top: 62px; z-index: 2; padding: 4px 8px; border-radius: 6px; background: #7a2727; display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <button id="home" type="button" aria-label="Home">Home</button>
+    <form id="address-form" style="display:flex;flex:1;gap:8px">
+      <input id="address" type="text" value="https://example.com" autocomplete="off" spellcheck="false" aria-label="Web address">
+      <button type="submit">Go</button>
+    </form>
+  </header>
+  <div id="status" role="status"></div>
+  <script src="renderer.cjs"></script>
+</body>
+</html>
