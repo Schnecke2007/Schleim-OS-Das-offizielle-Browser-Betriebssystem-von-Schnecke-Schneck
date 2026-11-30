@@ -710,9 +710,9 @@ ipcMain.handle('vpn:disconnect', async (event, id) => {
   sendToChrome(win, 'browser:toast', 'WireGuard-Tunnel beendet.');
   return true;
 });
-ipcMain.handle('vpn:remove', (event, id) => {
+ipcMain.handle('vpn:remove', async (event, id) => {
   const { win, state } = getWindowStateForSender(event);
-  const removed = state.vpnManager.removeProfile(String(id || ''));
+  const removed = await state.vpnManager.removeProfile(String(id || ''));
   sendToChrome(win, 'browser:vpn-profiles', state.vpnManager.list());
   return removed;
 });
