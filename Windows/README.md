@@ -35,7 +35,7 @@ Voraussetzungen:
 Quellcode starten und testen:
 
 ```powershell
-cd windows-browser
+cd Windows
 npm install
 npm test
 npm start
@@ -47,18 +47,17 @@ npm start
 npm run dist:win
 ```
 
-Nur den Installer oder nur die portable EXE bauen:
+Nur den Installer oder nur die  bauen:
 
 ```powershell
-npm run dist:win:installer
-npm run dist:win:portable
+npm run dist:win:
 ```
 
-Der Output liegt in `windows-browser/dist/`.
+Der Output liegt in `Windows/dist/`.
 
 ## CI-Builds
 
-Der letzte abgeschlossene Windows-CI-Build [#103](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46436915151) für Version 0.1.2 war am 30.11.2026 für x64 und ARM64 erfolgreich. Beide Jobs bestanden Syntaxprüfung, Unit-Tests, Paketierung und EXE-Prüfung. Der neuere Branch-Build wird über den [Windows-CI-Workflow](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml) verfolgt; die Ergebnisse des jeweils aktuellen Laufs stehen dort. Die ZIP-Artefakte aus Build #103 enthalten Installer und portable EXE und sind bis 30.12.2026 verfügbar. Dies sind CI-Artefakte, noch kein dauerhaftes GitHub-Release.
+Der letzte abgeschlossene Windows-CI-Build [#103](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46436915151) für Version 0.1.2 war am 30.11.2026 für x64 und ARM64 erfolgreich. Beide Jobs bestanden Syntaxprüfung, Unit-Tests, Paketierung und EXE-Prüfung. Der neuere Branch-Build wird über den [Windows-CI-Workflow](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/Windows.yml) verfolgt; die Ergebnisse des jeweils aktuellen Laufs stehen dort. Die ZIP-Artefakte aus Build #103 enthalten Installer und  und sind bis 30.12.2026 verfügbar. Dies sind CI-Artefakte, noch kein dauerhaftes GitHub-Release.
 
 Die CI baut beide Paketarten für:
 
@@ -69,7 +68,7 @@ Jedes Architektur-Artefakt enthält zwei getrennte EXE-Dateien. Die CI-Artefakte
 
 ## Veröffentlichung
 
-Vor einer öffentlichen Veröffentlichung müssen Installer und portable EXE auf realer Windows-Hardware beider Architekturen getestet werden. Die Dateien sind derzeit nicht mit einem öffentlichen Code-Signaturzertifikat signiert; Windows SmartScreen kann deshalb eine Warnung anzeigen. Prüfe immer, dass ein Build aus dem offiziellen Repository stammt.
+Die Installer sind derzeit nicht mit einem öffentlichen Code-Signaturzertifikat signiert; Windows SmartScreen kann deshalb eine Warnung anzeigen. Die Dateien sind derzeit nicht mit einem öffentlichen Code-Signaturzertifikat signiert; Windows SmartScreen kann deshalb eine Warnung anzeigen. Prüfe immer, dass ein Build aus dem offiziellen Repository stammt.
 
 ## Dokumentation
 
