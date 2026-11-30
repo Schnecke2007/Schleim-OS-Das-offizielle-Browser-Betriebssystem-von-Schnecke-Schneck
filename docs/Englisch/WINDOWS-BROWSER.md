@@ -11,7 +11,7 @@ The **Build Schleim Browser for Windows** GitHub Actions workflow creates an ins
 | x64 | `Schleim-Browser-Windows-0.1.2-x64-Installer.exe` |
 | ARM64 | `Schleim-Browser-Windows-0.1.2-arm64-Installer.exe` |
 
-**Windows installers:** The x64 and ARM64 packages are built and verified by the [Windows CI workflow](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml). Permanent public download files will be linked from the GitHub Release after publication.
+**Windows installers:** The x64 and ARM64 packages are built and verified by the [Windows CI workflow](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/Windows.yml). The installers are automatically attached to the current [GitHub Release](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) after this PR is merged.
 
 ## Installation
 
@@ -63,25 +63,21 @@ The Windows app is therefore a shared desktop edition of the Schleim OS interfac
 Requirements: Node.js 24 and npm.
 
 ```powershell
-cd windows-browser
+cd Windows
 npm install
 npm test
 npm start
 ```
 
-Build both installer and portable EXE locally:
+Build the Windows installer locally:
 
 ```powershell
 npm run dist:win
 ```
 
-Build each target separately:
 
-```powershell
-npm run dist:win:installer
-```
 
-Files are written to `windows-browser/dist/`. GitHub Actions checks JavaScript syntax, runs Windows browser unit tests and builds both targets for x64 and ARM64.
+Installers are written to `Windows/dist/`. GitHub Actions checks JavaScript syntax, runs Windows browser unit tests and builds installable packages for x64 and ARM64.
 
 ## Privacy and troubleshooting
 
