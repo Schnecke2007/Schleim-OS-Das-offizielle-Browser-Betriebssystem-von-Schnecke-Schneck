@@ -28,24 +28,27 @@ Schleim OS is a browser extension that replaces the browser's regular new-tab pa
 
 Schleim OS is available in three variants: the browser extension for compatible Chromium browsers, the standalone Android app **Schleim Browser** based on Mozilla GeckoView, and the installable **Schleim Browser for Windows 0.1.2** desktop app based on Electron and Chromium. All three variants use the same Schleim OS extension as their shared interface. The apps add browser features optimized for their respective platforms.
 
-## 🪟 Schleim Browser for Windows
+## 🖥️ Schleim Browser for Windows
 
-Schleim Browser 0.1.2 is the installable Windows desktop edition of Schleim OS. It supports x64 and ARM64, uses Electron/Chromium and loads the shared Schleim OS extension.
+**Schleim Browser for Windows 0.1.2** is the installable desktop edition of Schleim OS. It is built with Electron and Chromium and uses the same Schleim OS extension as the other project editions. Its interface is designed for mouse, keyboard and desktop displays.
 
+**Features**
+- Up to twelve separate browser profiles plus a guest mode with a temporary session.
+- Tabs, address and search bar, bookmarks, history and downloads.
+- Context menus, printing, PDF export, find-in-page, zoom and full-screen mode.
+- Profile-scoped password vault protected with Windows DPAPI.
+- Encrypted WireGuard profile management for the installed WireGuard for Windows service.
+- Shared Schleim OS home screen with the Store, personalization, Schleim Account and photo/video cloud, where supported by Electron's extension APIs.
+
+**Windows downloads**
 - [Download Windows x64 installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe)
 - [Download Windows ARM64 installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
-- [Windows guide](docs/Englisch/WINDOWS-BROWSER.md) · [Windows source](Windows/) · [Template for custom Windows browsers](Windows%20Template/)
+- [Download Windows x64 portable edition](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe)
+- [Download Windows ARM64 portable edition](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe)
 
-The successful [Windows build #133](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46446585501) built and verified both installers. Permanent downloads are attached to the current GitHub Release automatically after PR #21 is merged.
+Choose an installer for a standard Windows installation. The portable executable can run without installation. Both package types are provided for x64 and ARM64.
 
-
-## 🪟 Schleim Browser for Windows
-
-The Windows desktop edition loads the same original extension from this repository. It adds separate user profiles, guest mode, tabs, bookmarks, history, downloads, context menus, printing, PDF export, find-in-page and zoom. The desktop shell is optimized for mouse, keyboard and large screens.
-
-GitHub Actions builds two EXE targets for x64 and ARM64: an installer and a portable version. **Windows Browser 0.1.2 build succeeded (30 Nov 2026): x64 and ARM64.** Both architecture jobs passed syntax validation, unit tests, packaging and EXE verification. Each artifact contains an installer and a portable EXE. [Open the Windows CI workflow and current artifacts](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46436915151). CI artifacts are available until 30 Dec 2026; they are not yet a permanent GitHub Release.
-
-Read the [Windows guide](docs/Englisch/WINDOWS-BROWSER.md) for installation, profiles, synchronization and platform differences. Windows 0.1.2 includes a profile-scoped password vault encrypted with Windows secure storage and an encrypted WireGuard profile manager for the installed WireGuard for Windows service. The Schleim account shortcut opens the same extension account page. Android device-lock integration, GeckoView autofill and app-scoped Android VPN routing are not identical Windows equivalents.
+[Windows guide](docs/Englisch/WINDOWS-BROWSER.md) · [Windows source code](Windows/) · [Template for custom Windows browsers](Windows%20Template/README.md)
 
 ## ⭐ Features
 
@@ -93,6 +96,8 @@ The [GitHub Releases page](https://github.com/Schnecke2007/Schleim-OS-Das-offizi
 - [**Android update manifest (JSON)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-update.json) – metadata used by the Android app update checker.
 - [**Windows x64 installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe) – installable Windows x64 edition.
 - [**Windows ARM64 installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe) – installable Windows ARM64 edition.
+- [**Windows x64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe) – run without installation.
+- [**Windows ARM64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe) – run without installation.
 - [**SHA-256 checksums (TXT)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-SHA256SUMS.txt) – checksums to verify the integrity of release files.
 
 Each release describes new features, improvements, known limitations and bug fixes where applicable. See the [release notes](docs/Englisch/RELEASE-NOTES-3.22.1.md) for the version history.
