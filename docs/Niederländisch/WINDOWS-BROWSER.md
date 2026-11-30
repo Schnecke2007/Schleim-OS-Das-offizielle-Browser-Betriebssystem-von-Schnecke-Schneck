@@ -11,7 +11,7 @@ De GitHub Actions-workflow **Build Schleim Browser for Windows** maakt voor elke
 | x64 | `Schleim-Browser-Windows-0.1.2-x64-Installer.exe` | `Schleim-Browser-Windows-0.1.2-x64-Portable.exe` |
 | ARM64 | `Schleim-Browser-Windows-0.1.2-arm64-Installer.exe` | `Schleim-Browser-Windows-0.1.2-arm64-Portable.exe` |
 
-**Build 0.1.2 geslaagd (30 november 2026): x64 en ARM64.** Beide jobs slaagden voor syntaxcontrole, unit-tests, packaging en EXE-verificatie. [Open de Windows-CI-workflow en actuele artefacten](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml). Elk ZIP-bestand bevat een installer en portable EXE en is beschikbaar tot 30 december 2026. Dit zijn CI-artefacten, geen permanente release.
+**Build 0.1.2 geslaagd (30 november 2026): x64 en ARM64.** Beide jobs slaagden voor syntaxcontrole, unit-tests, packaging en EXE-verificatie. [Open de Windows-CI-workflow en actuele artefacten](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46436915151). Elk ZIP-bestand bevat een installer en portable EXE en is beschikbaar tot 30 december 2026. Dit zijn CI-artefacten, geen permanente release.
 
 ## Installatie
 
