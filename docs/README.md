@@ -60,7 +60,7 @@ Die Windows-App befindet sich derzeit in Entwicklung und ist noch nicht Teil des
 - [English – Windows Browser](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/feature/unified-profiles-windows-browser/docs/Englisch/WINDOWS-BROWSER.md)
 - [Nederlands – Windows Browser](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/feature/unified-profiles-windows-browser/docs/Niederländisch/WINDOWS-BROWSER.md)
 - [Windows 0.1.2 Release Notes – Deutsch](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/feature/unified-profiles-windows-browser/docs/Deutsch/RELEASE-NOTES-WINDOWS-0.1.2.md)
-- [Aktueller Windows-CI-Lauf](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/runs/46441638254)
+- [Aktueller Windows-CI-Lauf](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/actions/workflows/windows-browser.yml)
 
 ## Android-Entwicklerdokumentation
 
