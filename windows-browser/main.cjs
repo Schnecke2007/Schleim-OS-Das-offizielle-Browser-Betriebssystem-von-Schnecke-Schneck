@@ -666,6 +666,11 @@ ipcMain.handle('passwords:save', (event, item) => {
   return saved;
 });
 ipcMain.handle('passwords:get', (event, id) => getWindowStateForSender(event).state.passwordVault.get(String(id || '')));
+ipcMain.handle('passwords:copy', (event, id) => {
+  const entry = getWindowStateForSender(event).state.passwordVault.get(String(id || ''));
+  clipboard.writeText(entry.password);
+  return true;
+});
 ipcMain.handle('passwords:remove', (event, id) => {
   const { win, state } = getWindowStateForSender(event);
   const removed = state.passwordVault.remove(String(id || ''));
