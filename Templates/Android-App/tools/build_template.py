@@ -242,11 +242,11 @@ def main() -> None:
             readme_text
         )
         readme_text = readme_text.replace(
-            '](../Windows/README.md)',
-            '](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/main/Windows/README.md)'
+            '](../../Platforms/Windows/README.md)',
+            '](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/main/Platforms/Windows/README.md)'
         ).replace(
-            '](../Windows%20Template/README.md)',
-            '](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/main/Windows%20Template/README.md)'
+            '](../../Templates/Windows/README.md)',
+            '](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/main/Templates/Windows/README.md)'
         )
         readme.write_text(readme_text, encoding="utf-8")
     patch_text_files(project)
