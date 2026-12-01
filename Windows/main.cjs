@@ -866,6 +866,17 @@ ipcMain.handle('cloud:backup', async event => {
 ipcMain.handle('cloud:restore', async event => {
   const { win, state } = getCloudWindowState(event);
   const restored = await state.cloudSync.restoreBackup();
+
+  // Close the live views before replacing their backing profile data.
+  for (const tab of [...state.tabs]) {
+    if (tab.attached && !win.isDestroyed()) {
+      try { win.contentView.removeChildView(tab.view); } catch {}
+    }
+    if (!tab.view.webContents.isDestroyed()) tab.view.webContents.close();
+  }
+  state.tabs = [];
+  state.activeTabId = null;
+
   state.dataStore.replaceData(restored.browserData);
   state.passwordVault.replaceAll(restored.passwords);
   if (restored.hasWindowsExtensions) {
@@ -878,8 +889,16 @@ ipcMain.handle('cloud:restore', async event => {
       state.profileSession.extensions
     );
   }
+
+  const restoredUrls = restored.browserData.tabs
+    .map(item => safeHttpUrl(item?.url))
+    .filter(Boolean)
+    .slice(0, 20);
+  for (const url of restoredUrls) await createTab(win, null, url);
+  if (!state.tabs.length) await createTab(win, null, state.home);
+  switchTab(win, state.tabs[0].id);
   notifyBrowserData(win, state.dataStore);
-  sendToChrome(win, 'browser:tabs-changed', state.dataStore.getTabs());
+  sendTabSnapshot(win);
   sendToChrome(win, 'browser:extensions', state.extensionManager.list(state.profileSession.extensions));
   sendToChrome(win, 'browser:toast', 'Cloud-Backup wurde wiederhergestellt.');
   return {
