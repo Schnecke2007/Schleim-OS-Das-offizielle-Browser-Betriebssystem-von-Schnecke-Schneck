@@ -12,6 +12,7 @@ Schleim Browser is the Windows desktop edition of Schleim OS. It uses Electron a
 - Downloads, Windows file dialogs, context menus, print, PDF export, find-in-page, zoom and full-screen
 - Install, enable, disable and remove compatible unpacked Chromium extensions per profile
 - Encrypted Schleim Cloud backup and restore using the Android-compatible `schleim-browser-profile` format
+- Active tab selection is saved on tab switch and immediately before cloud backups
 - Separate encrypted WireGuard profile synchronization
 - Settings for desktop/mobile site mode, Windows default-app settings, test notification and update check
 - Uninstaller maintenance prompt: open repair installer, check for updates or uninstall
