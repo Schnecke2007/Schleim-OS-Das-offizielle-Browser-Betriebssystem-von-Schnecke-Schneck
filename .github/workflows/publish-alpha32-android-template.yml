@@ -14,10 +14,10 @@ jobs:
   build-and-publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout VPN integration source branch
+      - name: Checkout Android source from the current release commit
         uses: actions/checkout@v4
         with:
-          ref: vpn-integration-alpha32
+          ref: ${{ github.sha }}
           path: source
 
       - name: Set up Python
