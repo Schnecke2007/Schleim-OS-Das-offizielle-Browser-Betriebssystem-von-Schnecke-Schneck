@@ -9,7 +9,8 @@
 !macro customUnInstall
   MessageBox MB_YESNOCANCEL|MB_ICONQUESTION \
     "Wie möchtest du fortfahren? Ja: Installation reparieren. Nein: Nach Updates suchen. Abbrechen: Browser deinstallieren." \
-    IDYES repair IDNO updates uninstall
+    IDYES repair IDNO updates
+  Goto uninstall
 
 repair:
   ExecShell "open" "$INSTDIR\\Schleim Browser.exe" "--repair"
