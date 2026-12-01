@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'Android-App/template-release-trigger.txt'
+      - 'Templates/Android-App/template-release-trigger.txt'
   workflow_dispatch:
 
 permissions:
@@ -46,10 +46,10 @@ jobs:
           rm -rf dist/android-template dist/release dist/verify
           mkdir -p dist/release
 
-          python3 Android-App/tools/build_template.py \
+          python3 Templates/Android-App/tools/build_template.py \
             --android android \
             --extension extension \
-            --docs Android-App \
+            --docs Templates/Android-App \
             --output dist/android-template
 
           TEMPLATE_PROJECT="dist/android-template/Android-App Template"
