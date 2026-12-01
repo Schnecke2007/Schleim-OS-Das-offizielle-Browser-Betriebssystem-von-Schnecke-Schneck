@@ -13,6 +13,7 @@ Schleim Browser ist die Windows-Desktop-Ausgabe von Schleim OS. Die Anwendung ba
 - Downloads, Windows-Dateidialoge, Kontextmenüs, Drucken, PDF-Export, Seitensuche, Zoom und Vollbild
 - Installation, Aktivierung, Deaktivierung und Entfernung kompatibler entpackter Chromium-Erweiterungen pro Profil
 - Verschlüsselte Schleim-Cloud-Sicherung und Wiederherstellung im Android-kompatiblen `schleim-browser-profile`-Format
+- Aktiver Tab wird bei Tabwechsel und unmittelbar vor Cloud-Backups gespeichert
 - Separate verschlüsselte WireGuard-Profil-Synchronisierung
 - Einstellungen für Desktop-/Mobile-Websiteansicht, Windows-Standardbrowser-Einstellungen, Testbenachrichtigung und Updateprüfung
 - Wartungsdialog beim Deinstallieren: Reparatur-Installer öffnen, nach Updates suchen oder deinstallieren
