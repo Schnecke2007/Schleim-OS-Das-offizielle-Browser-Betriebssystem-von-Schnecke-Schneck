@@ -208,9 +208,9 @@ Wil je korte zinnen en eenvoudige uitleg? Bekijk de [Nederlandse documentatie in
 │   ├── Englisch/
 │   ├── Niederländisch/
 │   └── README.md
-├── Windows/
-├── Windows Template/
-├── extension-template/
+├── Platforms/Platforms/Windows/
+├── Templates/Platforms/Windows/
+├── Templates/Extension/
 │   ├── browser-data.cjs
 │   ├── browser-utils.cjs
 │   ├── browser.html
@@ -260,12 +260,12 @@ Wil je korte zinnen en eenvoudige uitleg? Bekijk de [Nederlandse documentatie in
 
 Kies een installer voor een normale Windows-installatie. De portable EXE kan zonder installatie worden gestart. Beide pakkettypen zijn beschikbaar voor x64 en ARM64.
 
-[Windows-handleiding](docs/Niederländisch/WINDOWS-BROWSER.md) · [Windows-broncode](Windows/) · [Template voor eigen Windows-browsers](Windows%20Template/README.md) · [Windows-browsertemplate downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip)
+[Windows-handleiding](docs/Niederländisch/WINDOWS-BROWSER.md) · [Windows-broncode](Platforms/Windows/) · [Template voor eigen Windows-browsers](Templates/Windows/README.md) · [Windows-browsertemplate downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip)
 ## 🧩 Bouw je eigen Browser OS
 
-Wil je je eigen browser maken? De extensietemplate staat in [extension-template/](extension-template/). Voor een zelfstandige Windows-desktopbrowser is er ook [Windows Template/](Windows%20Template/).
+Wil je je eigen browser maken? De extensietemplate staat in [Templates/Extension/](Templates/Extension/). Voor een zelfstandige Windows-desktopbrowser is er ook [Windows Template/](Templates/Windows/).
 
-[📦 **Download alleen de extensietemplate (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Browser-OS-Extension-Template.zip) · [Bekijk de extensietemplate](extension-template/) · [Windows-browser-template](Windows%20Template/README.md) · [Configuratie](extension-template/CONFIGURATION.md)
+[📦 **Download alleen de extensietemplate (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Browser-OS-Extension-Template.zip) · [Bekijk de extensietemplate](Templates/Extension/) · [Windows-browser-template](Templates/Windows/README.md) · [Configuratie](Templates/Extension/CONFIGURATION.md)
 
 **Template rechtstreeks importeren:** Pak het Template-ZIP-bestand niet uit. Open het extensiebeheer van een browser met ZIP-import, schakel zo nodig Ontwikkelaarsmodus in, kies **+ (from .zip/.crx/.user.js)** en importeer `Browser-OS-Extension-Template.zip`. De browser vraagt je de import handmatig te bevestigen.
 
