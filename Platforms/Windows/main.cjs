@@ -20,7 +20,7 @@ const PROFILE_FILE = path.join(app.getPath('userData'), 'profiles.json');
 const PROFILE_DATA_DIR = path.join(app.getPath('userData'), 'profile-data');
 const EXTENSION_DIR = app.isPackaged
   ? path.join(process.resourcesPath, 'extension')
-  : path.resolve(__dirname, '../extension');
+  : path.resolve(__dirname, '../../extension');
 
 app.setAppUserModelId(APP_ID);
 
