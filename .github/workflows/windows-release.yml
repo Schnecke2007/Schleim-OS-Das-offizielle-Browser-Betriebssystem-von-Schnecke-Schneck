@@ -4,11 +4,31 @@ on:
   push:
     branches: [main]
     paths:
-      - 'Platforms/Windows/**'
+      - 'Platforms/Windows/assets/**'
+      - 'Platforms/Windows/browser-data.cjs'
+      - 'Platforms/Windows/browser-utils.cjs'
+      - 'Platforms/Windows/browser.html'
+      - 'Platforms/Windows/cloud-sync.cjs'
+      - 'Platforms/Windows/extension-manager.cjs'
+      - 'Platforms/Windows/installer.nsh'
+      - 'Platforms/Windows/license*.txt'
+      - 'Platforms/Windows/main.cjs'
+      - 'Platforms/Windows/package.json'
+      - 'Platforms/Windows/password-vault.cjs'
+      - 'Platforms/Windows/preload.cjs'
+      - 'Platforms/Windows/profile-picker.html'
+      - 'Platforms/Windows/renderer.cjs'
+      - 'Platforms/Windows/tests/**'
+      - 'Platforms/Windows/windows-vpn-manager.cjs'
+      - 'Tools/Updates/generate-manifest.mjs'
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: schleim-windows-release-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
