@@ -6,7 +6,7 @@ on:
     paths:
       - '.github/workflows/release.yml'
       - 'extension/**'
-      - 'extension-template/**'
+      - 'Templates/Extension/**'
   schedule:
     # GitHub's shortest supported scheduled interval is five minutes.
     - cron: '*/5 * * * *'
@@ -32,10 +32,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m json.tool extension-template/manifest.json > /dev/null
-          python3 -m json.tool extension-template/data/store-apps.json > /dev/null
-          python3 -m json.tool extension-template/data/store-ratings.json > /dev/null
-          for file in extension-template/scripts/*.js; do
+          python3 -m json.tool Templates/Extension/manifest.json > /dev/null
+          python3 -m json.tool Templates/Extension/data/store-apps.json > /dev/null
+          python3 -m json.tool Templates/Extension/data/store-ratings.json > /dev/null
+          for file in Templates/Extension/scripts/*.js; do
             node --check "$file"
           done
           for file in extension/scripts/*.js; do
@@ -43,7 +43,7 @@ jobs:
           done
           python3 - <<'PY'
           import pathlib, re
-          for name in ["extension/standalone/schleim-os-standalone.html", "extension-template/standalone/browser-os-standalone.html"]:
+          for name in ["extension/standalone/schleim-os-standalone.html", "Templates/Extension/standalone/browser-os-standalone.html"]:
               html = pathlib.Path(name).read_text(encoding="utf-8")
               blocks = [block for block in re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>", html, re.I | re.S) if block.strip()]
               if not blocks:
@@ -52,10 +52,10 @@ jobs:
           PY
           node --check /tmp/schleim-os-standalone.js
           node --check /tmp/browser-os-standalone.js
-          node --test extension-template/tests/app-navigation.test.js
+          node --test Templates/Extension/tests/app-navigation.test.js
           python3 - <<'PY'
           import json, pathlib, re
-          root = pathlib.Path("extension-template")
+          root = pathlib.Path("Templates/Extension")
           manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
           assert manifest.get("background", {}).get("service_worker") == "scripts/media-upload-worker.js"
           assert (root / manifest["background"]["service_worker"]).is_file()
@@ -90,7 +90,7 @@ jobs:
           set -euo pipefail
           CHANGED=false
           if [[ "$GITHUB_EVENT_NAME" == "push" && "$BEFORE" =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
-            if ! git diff --quiet "$BEFORE" "$GITHUB_SHA" -- extension-template/; then
+            if ! git diff --quiet "$BEFORE" "$GITHUB_SHA" -- Templates/Extension/; then
               CHANGED=true
             fi
           fi
@@ -103,10 +103,10 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m json.tool extension/manifest.json > /dev/null
-          python3 -m json.tool extension-template/manifest.json > /dev/null
+          python3 -m json.tool Templates/Extension/manifest.json > /dev/null
 
           VERSION="$(python3 -c 'import json; print(json.load(open("extension/manifest.json", encoding="utf-8"))["version"])')"
-          TEMPLATE_VERSION="$(python3 -c 'import json; print(json.load(open("extension-template/manifest.json", encoding="utf-8"))["version"])')"
+          TEMPLATE_VERSION="$(python3 -c 'import json; print(json.load(open("Templates/Extension/manifest.json", encoding="utf-8"))["version"])')"
           NOTES_DE="docs/Deutsch/RELEASE-NOTES-${VERSION}.md"
           NOTES_EN="docs/Englisch/RELEASE-NOTES-${VERSION}.md"
           NOTES_NL="docs/Niederländisch/RELEASE-NOTES-${VERSION}.md"
@@ -219,10 +219,10 @@ jobs:
               --pattern "Schleim-OS-Extension.zip" \
               --dir dist/release
 
-            (cd extension-template && zip -qr "$GITHUB_WORKSPACE/dist/release/Browser-OS-Extension-Template.zip" .)
+            (cd Templates/Extension && zip -qr "$GITHUB_WORKSPACE/dist/release/Browser-OS-Extension-Template.zip" .)
           else
             (cd extension && zip -qr "$GITHUB_WORKSPACE/dist/release/Schleim-OS-Extension.zip" .)
-            (cd extension-template && zip -qr "$GITHUB_WORKSPACE/dist/release/Browser-OS-Extension-Template.zip" .)
+            (cd Templates/Extension && zip -qr "$GITHUB_WORKSPACE/dist/release/Browser-OS-Extension-Template.zip" .)
           fi
 
           # Both packages must have an active manifest.json at their archive root.
