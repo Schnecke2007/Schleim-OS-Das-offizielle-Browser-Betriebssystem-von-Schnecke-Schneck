@@ -3220,8 +3220,16 @@ class MainActivity : Activity() {
                     desktopMode = prefs.getBoolean(KEY_DESKTOP_MODE, false)
                     closeAllBrowserTabs()
                     restoreOpenTabs(null)
-                    restoreBrowserAddons(snapshot.optJSONArray("addons") ?: JSONArray(), restoredPackageFiles)
-                    showToast("Browser-Profil wiederhergestellt. Einstellungen, Verlauf, Tabs, Lesezeichen und Passwörter wurden übernommen; gespeicherte Add-ons werden jetzt wiederhergestellt.")
+                    val windowsExtensionBackup = snapshot.optJSONArray("windowsExtensions") != null
+                    if (windowsExtensionBackup) {
+                        // Chromium extensions from Windows cannot be installed as GeckoView XPI add-ons.
+                        // Preserve the Android add-ons instead of treating the Windows empty "addons" array
+                        // as an instruction to uninstall every Android extension.
+                        showToast("Browser-Profil wiederhergestellt. Windows-Chromium-Erweiterungen werden nicht auf Android installiert; vorhandene Android-XPI-Add-ons bleiben erhalten.")
+                    } else {
+                        restoreBrowserAddons(snapshot.optJSONArray("addons") ?: JSONArray(), restoredPackageFiles)
+                        showToast("Browser-Profil wiederhergestellt. Einstellungen, Verlauf, Tabs, Lesezeichen und Passwörter wurden übernommen; gespeicherte Add-ons werden jetzt wiederhergestellt.")
+                    }
                 }
             } catch (error: Exception) {
                 runOnUiThread {
