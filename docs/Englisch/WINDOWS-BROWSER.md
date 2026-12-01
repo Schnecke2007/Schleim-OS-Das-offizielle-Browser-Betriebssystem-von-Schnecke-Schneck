@@ -48,11 +48,18 @@ Under **Extensions**, choose a folder containing an unpacked Chromium extension 
 
 Each saved profile has its own Chromium storage area. Guest data is discarded when the guest window closes. Open **Browser menu → Schleim Cloud**, connect your GitHub account and use the same profile name and Schleim Cloud passphrase as on Android. The `schleim-os-cloud` repository must be private and owned by your account.
 
-**Browser backup:** The user-triggered backup includes bookmarks, history, saved tabs and password-manager entries. It is encrypted with AES-256-GCM and PBKDF2-HMAC-SHA256 and stored at `schleim-browser/profile-v1.enc`. This is the same profile format used by the Android app. Windows-specific extensions are included as additional files in the encrypted backup; Android ignores those Windows extension files.
+**Browser backup:** The user-triggered backup includes bookmarks, history, saved tabs and password-manager entries. It is encrypted with AES-256-GCM and PBKDF2-HMAC-SHA256 and stored at `schleim-browser/profile-v1.enc`. This is the same profile format used by the Android app. Windows-specific extensions are included as additional files in the encrypted backup; Android does not install these Chromium extensions and preserves existing Android XPI add-ons when restoring a Windows backup.
 
 **VPN synchronization:** WireGuard profiles are encrypted and synchronized separately under `schleim-browser/VPN/Server/*.conf.enc`. Local profiles with the same name but different contents are not overwritten automatically; the sync reports a conflict.
 
 Synchronization is started manually and is not live synchronization of every website change. Cookies and active website sign-in sessions are not included in this backup.
+
+
+## Settings and maintenance
+
+Under **Browser menu → Settings**, you can switch desktop/mobile site mode, test a Windows notification, open Windows default-app settings and manually check for updates. Windows uses Windows network and app settings; Android-specific DNS-over-HTTPS and default-browser-role behavior are not identical.
+
+When uninstalling, the uninstaller offers a maintenance prompt: **Yes** opens the repair installer, **No** checks for updates, and **Cancel** continues full removal. Repair and update check preserve local browser profiles and open the official installer.
 
 ## Password manager and WireGuard
 
