@@ -8,9 +8,9 @@ const repo = args.repository || 'Schnecke2007/Schleim-OS-Das-offizielle-Browser-
 const tag = args.tag;
 const assetsDir = path.resolve(args['assets-dir'] || '.');
 const output = path.resolve(args.output || path.join(assetsDir, 'Schleim-OS-Update-Manifest.json'));
-if (!tag) throw new Error('Usage: node Updates/generate-manifest.mjs --tag vX.Y.Z --assets-dir DIR [--output FILE]');
+if (!tag) throw new Error('Usage: node Tools/Updates/generate-manifest.mjs --tag vX.Y.Z --assets-dir DIR [--output FILE]');
 
-const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const checksumsPath = path.join(assetsDir, 'Schleim-OS-SHA256SUMS.txt');
 const sums = new Map(fs.readFileSync(checksumsPath, 'utf8').split(/\r?\n/).filter(Boolean).map(line => {
   const match = line.match(/^([a-f0-9]{64})\s+\*?(.+)$/i);
@@ -24,7 +24,7 @@ const android = fs.existsSync(androidMetadataFile)
   ? JSON.parse(fs.readFileSync(androidMetadataFile, 'utf8'))
   : null;
 if (!android || !androidName) throw new Error('Android APK and update metadata must be present in the release asset directory.');
-const version = JSON.parse(fs.readFileSync(path.join(packageRoot, 'Windows', 'package.json'), 'utf8')).version;
+const version = JSON.parse(fs.readFileSync(path.join(packageRoot, 'Platforms', 'Windows', 'package.json'), 'utf8')).version;
 const releaseUrl = `https://github.com/${repo}/releases/tag/${tag}`;
 const latestAsset = name => `https://github.com/${repo}/releases/latest/download/${encodeURIComponent(name)}`;
 const requiredSum = name => {
