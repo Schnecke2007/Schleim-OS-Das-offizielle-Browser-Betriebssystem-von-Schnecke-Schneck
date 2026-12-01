@@ -39,7 +39,7 @@
     ],
     "extraResources": [
       {
-        "from": "../extension",
+        "from": "../../extension",
         "to": "extension",
         "filter": [
           "**/*"
