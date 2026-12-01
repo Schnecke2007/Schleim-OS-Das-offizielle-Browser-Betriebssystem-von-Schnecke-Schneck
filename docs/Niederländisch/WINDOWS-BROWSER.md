@@ -34,15 +34,29 @@ Bij het starten en daarna ongeveer elke zes uur controleert de app de gedeelde u
 - Afdrukken via het Windows-afdrukvenster, PDF-export, zoeken op pagina, zoom en volledig scherm.
 - Gedeelde Schleim OS-extensie met startscherm, Store, personalisatie, Schleim-account en foto-/videocloud, voor zover Electron de vereiste extensie-API's ondersteunt.
 
+![Voorbeeld van de Windows-browserinterface](../screenshots/windows-browser-overview.svg)
+
+## Browsermenu, bladwijzers en extensies
+
+De bovenste browserbalk bevat het adresveld, navigatie, profiel en een gezamenlijk browsermenu. De tweede balk is uitsluitend voor bladwijzers. Downloads, geschiedenis, wachtwoordbeheer, WireGuard VPN, extensies, cloud, zoeken op pagina, afdrukken, PDF-export en updatecontrole staan in het menu naast de profielknop.
+
+Onder **Extensies** kun je een map met een uitgepakte Chromium-extensie en `manifest.json` selecteren, installeren, activeren, deactiveren of verwijderen. Extensies worden per browserprofiel apart opgeslagen. Electron ondersteunt geen directe installatie vanuit de Chrome Web Store of `.crx`-bestanden. Niet elke Chrome-extensie en niet elke Chrome-API werkt in Electron.
+
 ## Profielen, account en cloud
 
-Elk opgeslagen profiel heeft een eigen Chromium-opslaggebied. Gastgegevens worden verwijderd wanneer het gastvenster wordt gesloten. Gebruik voor de gedeelde Schleim OS-instellingenback-up hetzelfde GitHub-account en dezelfde profielnaam op Windows en Android in Schleim-account. Back-ups worden bewust door de gebruiker gestart; dit is geen live-synchronisatie van elke geopende webpagina. Bladwijzers, geschiedenis en lokale tabbladen van deze Windows-versie blijven op het apparaat. Cookies en actieve website-aanmeldsessies worden niet als onversleutelde cloudgegevens geüpload.
+Elk opgeslagen profiel heeft een eigen Chromium-opslaggebied. Gastgegevens worden verwijderd wanneer het gastvenster wordt gesloten. Open **Browsermenu → Schleim Cloud**, verbind je GitHub-account en gebruik dezelfde profielnaam en hetzelfde Schleim Cloud-wachtwoord als op Android. De repository `schleim-os-cloud` moet privé zijn en eigendom zijn van je account.
+
+**Browserback-up:** De handmatig gestarte back-up bevat bladwijzers, geschiedenis, opgeslagen tabbladen en wachtwoordbeheeritems. De back-up wordt versleuteld met AES-256-GCM en PBKDF2-HMAC-SHA256 en opgeslagen als `schleim-browser/profile-v1.enc`. Dit is hetzelfde profielbestandformaat als in de Android-app. Windows-extensies worden als extra bestanden in de versleutelde back-up opgenomen; Android negeert deze Windows-extensiebestanden.
+
+**VPN-synchronisatie:** WireGuard-profielen worden afzonderlijk versleuteld gesynchroniseerd onder `schleim-browser/VPN/Server/*.conf.enc`. Lokale profielen met dezelfde naam maar een andere inhoud worden niet automatisch overschreven; de synchronisatie meldt een conflict.
+
+Synchronisatie wordt handmatig gestart en is geen live-synchronisatie van elke websitewijziging. Cookies en actieve website-aanmeldsessies maken geen deel uit van deze back-up.
 
 ## Wachtwoordbeheer en WireGuard
 
 De wachtwoordkluis bewaart items afzonderlijk per profiel met Electron `safeStorage` en Windows DPAPI. Opslaan, tonen, kopiëren en verwijderen gebeurt handmatig. GeckoView-autofill en automatisch opslaan uit de Android-app zijn geen Windows-functies.
 
-De WireGuard-profielbeheerder bewaart geïmporteerde configuratieprofielen versleuteld. Om verbinding te maken, moet [WireGuard voor Windows](https://www.wireguard.com/install/) zijn geïnstalleerd. De Windows-tunnel werkt systeemwijd volgens `AllowedIPs`; hij is niet beperkt tot de browser. Administratorrechten kunnen nodig zijn. Dit verschilt van Android `VpnService`, dat aan de app is gekoppeld.
+De WireGuard-profielbeheerder bewaart geïmporteerde configuratieprofielen versleuteld en kan deze via het cloudpaneel met Android synchroniseren. Om verbinding te maken, moet [WireGuard voor Windows](https://www.wireguard.com/install/) zijn geïnstalleerd. De Windows-tunnel werkt systeemwijd volgens `AllowedIPs`; hij is niet beperkt tot de browser. Administratorrechten kunnen nodig zijn. Dit verschilt van Android `VpnService`, dat aan de app is gekoppeld.
 
 ## Systeemvereisten en platformverschillen
 
@@ -57,7 +71,7 @@ De WireGuard-profielbeheerder bewaart geïmporteerde configuratieprofielen versl
 Vereisten: Windows 10 of nieuwer, Node.js 24 en npm.
 
 ```powershell
-cd Windows
+cd Platforms/Windows
 npm install
 npm test
 npm start
@@ -76,11 +90,11 @@ npm run dist:win:installer
 npm run dist:win:portable
 ```
 
-De gemaakte bestanden worden opgeslagen in `Windows/dist/`. GitHub Actions controleert de syntaxis en unit-tests, bouwt x64 en ARM64 en publiceert de gecontroleerde pakketten in GitHub Releases.
+De gemaakte bestanden worden opgeslagen in `Platforms/Windows/dist/`. GitHub Actions controleert de syntaxis en unit-tests, bouwt x64 en ARM64 en publiceert de gecontroleerde pakketten in GitHub Releases.
 
 ## Broncode en template
 
-- [Windows-app en broncode](../../Windows/README.md)
-- [Neutraal Windows-browsertamplet voor eigen projecten](../../Windows%20Template/README.md)
+- [Windows-app en broncode](../../Platforms/Windows/README.md)
+- [Neutraal Windows-browsertamplet voor eigen projecten](../../Templates/Windows/README.md)
 - [Hoofdproject](../../README.nl.md)
 - [Android-app](ANDROID-BROWSER.md)
