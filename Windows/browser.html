@@ -15,22 +15,32 @@
     button{border:1px solid #694c34;border-radius:9px;background:#352217;color:#faf2e8;min-height:34px;padding:0 11px;cursor:pointer;transition:background .12s,border-color .12s}
     button:hover{background:#54361f;border-color:#d5a66d}
     button:focus-visible,input:focus-visible{outline:2px solid #d5a66d;outline-offset:1px}
-    .toolbar{height:52px;display:flex;align-items:center;gap:7px;padding:7px 12px;border-bottom:1px solid #694c34;background:#251205}
+    .toolbar{height:52px;display:flex;align-items:center;gap:7px;padding:7px 12px;border-bottom:1px solid #694c34;background:#251205;position:relative;z-index:15}
     .brand{font-weight:850;letter-spacing:.08em;margin-right:8px;white-space:nowrap;color:#f5ddb3}
     .nav-button{width:36px;min-width:36px;height:36px;padding:0;font-size:19px}
     #address{height:36px;flex:1;min-width:120px;border:1px solid #694c34;border-radius:10px;background:#422c1e;color:#fff;padding:0 13px;outline:none}
     #go{background:#d5a66d;color:#251205;border-color:#d5a66d;font-weight:750}
     .profile{font-size:12px;color:#f2c88f;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-color:#694c34}
-    .quickbar{height:38px;display:flex;align-items:center;gap:7px;padding:3px 12px;border-bottom:1px solid #694c34;background:#302014}
-    .quickbar button{min-height:29px;font-size:12px;padding:0 10px}
-    .quickbar .spacer{flex:1}
+    .menu-button{width:38px;min-width:38px;height:36px;padding:0;font-size:21px}
+    .browser-menu{position:absolute;right:12px;top:48px;width:306px;padding:9px;border:1px solid #8a6746;border-radius:13px;background:#26170f;box-shadow:0 16px 38px #0009;z-index:40}
+    .menu-caption{padding:7px 8px 5px;color:#d7b78e;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+    .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .menu-grid button{min-height:42px;text-align:left;font-size:12px;padding:7px 9px;background:#38251a}
+    .menu-grid button:hover{background:#523821}
+    .menu-divider{height:1px;background:#60442e;margin:8px 2px}
+    .bookmarkbar{height:42px;display:flex;align-items:center;gap:8px;padding:4px 12px;border-bottom:1px solid #694c34;background:#302014;overflow:hidden}
+    .bookmark-label{font-size:11px;color:#d7b78e;font-weight:750;white-space:nowrap}
+    #bookmark-items{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;flex:1}
+    .bookmark-chip{min-height:29px;max-width:190px;height:29px;padding:0 10px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#3a281c}
+    .bookmark-manage{min-height:28px;height:28px;font-size:11px;padding:0 9px;white-space:nowrap}
+    #save-bookmark{width:31px;min-width:31px;min-height:29px;height:29px;padding:0;font-size:18px;color:#edc58e}
     .tabs{height:40px;display:flex;align-items:center;gap:6px;padding:4px 10px;overflow-x:auto;border-bottom:1px solid #694c34;background:#1f130c}
     .tab{height:30px;max-width:250px;min-width:116px;display:flex;align-items:center;gap:4px;padding:0 5px 0 9px;border:1px solid #694c34;border-radius:8px;background:#352217;color:#faf2e8}
     .tab-select{flex:1;min-width:0;height:26px;min-height:26px;border:0;background:transparent;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
     .tab.active{background:#694321;border-color:#d5a66d}
     .tab-close{width:24px;min-width:24px;height:24px;min-height:24px;padding:0;border:0;background:transparent}
     .tab-new{width:30px;min-width:30px;height:29px;min-height:29px;padding:0;color:#d5a66d;font-size:18px}
-    #tool-panel{height:250px;overflow:hidden;border-bottom:1px solid #694c34;background:#24160d;padding:10px 14px;position:relative}
+    #tool-panel{height:250px;overflow:hidden;border-bottom:1px solid #694c34;background:#24160d;padding:10px 14px;position:relative;z-index:5}
     .panel-heading{display:flex;align-items:center;gap:10px;margin-bottom:8px}
     .panel-heading h2{font-size:15px;margin:0;font-weight:750}
     .panel-heading button{margin-left:auto;min-height:28px}
@@ -41,13 +51,16 @@
     .panel-row-details small{color:#c6ad94;font-size:11px}
     .small-button{min-height:28px;font-size:11px;padding:0 9px;white-space:nowrap}
     .secondary{background:transparent;color:#e4c8a9}
-    .panel-actions{display:flex;gap:7px;margin-bottom:3px}
-    #find-query{height:34px;max-width:520px;min-width:240px;padding:0 10px;border:1px solid #694c34;border-radius:8px;background:#422c1e;color:white}
+    .panel-actions{display:flex;gap:7px;margin-bottom:3px;flex-wrap:wrap}
+    #find-query,.cloud-passphrase{height:34px;max-width:520px;min-width:240px;padding:0 10px;border:1px solid #694c34;border-radius:8px;background:#422c1e;color:white}
     .muted{color:#c6ad94}
+    .menu-status{font-size:11px;color:#c6ad94;padding:6px 8px}
+    .menu-account{display:flex;align-items:center;gap:6px}
     #error{position:fixed;left:16px;bottom:14px;color:#ffb6a8;z-index:20}
-    #toast{position:fixed;right:18px;bottom:18px;padding:12px 16px;border:1px solid #916b42;border-radius:10px;background:#352217;color:#fff;z-index:30;opacity:0;pointer-events:none;transform:translateY(8px);transition:.18s}
+    #toast{position:fixed;right:18px;bottom:18px;padding:12px 16px;border:1px solid #916b42;border-radius:10px;background:#352217;color:#fff;z-index:60;opacity:0;pointer-events:none;transform:translateY(8px);transition:.18s}
     #toast.visible{opacity:1;transform:translateY(0)}
     body.guest-mode .profile{color:#f3be8a;border-color:#b07a4d}
+    @media(max-width:850px){.brand{display:none}.profile{max-width:110px}.toolbar{gap:5px;padding-inline:8px}.bookmarkbar{padding-inline:8px}}
   </style>
 </head>
 <body>
@@ -59,20 +72,40 @@
     <button class="nav-button" data-command="home" title="Startseite" aria-label="Startseite">⌂</button>
     <input id="address" aria-label="Adresse oder Suche" placeholder="Webadresse oder Suchbegriff eingeben">
     <button id="go">Öffnen</button>
-    <button id="switch-profile" class="profile" title="Profil wechseln">Profil</button>
+    <button id="switch-profile" class="profile" title="Profil wechseln"><span id="profile">Profil</span></button>
+    <button id="browser-menu-button" class="menu-button" aria-label="Browsermenü öffnen" aria-haspopup="true" aria-expanded="false" title="Browsermenü">☰</button>
+    <div id="browser-menu-popup" class="browser-menu" hidden role="menu">
+      <div class="menu-caption">Browser und Verlauf</div>
+      <div class="menu-grid">
+        <button type="button" data-panel="downloads">↓ Downloads</button>
+        <button type="button" data-panel="history">◷ Verlauf</button>
+        <button type="button" data-panel="bookmarks">★ Lesezeichen</button>
+        <button type="button" data-panel="passwords">▣ Passwortmanager</button>
+        <button type="button" data-panel="vpn">⌁ WireGuard VPN</button>
+        <button type="button" data-panel="extensions">⬡ Erweiterungen</button>
+      </div>
+      <div class="menu-divider"></div>
+      <div class="menu-caption">Schleim-Dienste</div>
+      <div class="menu-grid">
+        <button type="button" data-panel="cloud">☁ Schleim Cloud</button>
+        <button type="button" data-command="open-account">◉ Schleim-Konto</button>
+      </div>
+      <div class="menu-divider"></div>
+      <div class="menu-caption">Seite und Werkzeuge</div>
+      <div class="menu-grid">
+        <button type="button" data-panel="find">⌕ Auf Seite suchen</button>
+        <button type="button" data-command="print">▤ Drucken</button>
+        <button type="button" data-command="save-pdf">▧ Als PDF speichern</button>
+        <button type="button" data-command="check-for-updates">↻ Nach Updates suchen</button>
+      </div>
+      <div class="menu-status">Erweiterungen werden profilbezogen installiert. Unterstützt werden kompatible, entpackte Chromium-Erweiterungen.</div>
+    </div>
   </header>
-  <nav class="quickbar" aria-label="Browserwerkzeuge">
-    <button id="save-bookmark">Lesezeichen speichern</button>
-    <button id="show-bookmarks">Lesezeichen</button>
-    <button id="show-history">Verlauf</button>
-    <button id="show-downloads">Downloads</button>
-    <button id="show-passwords">Passwortmanager</button>
-    <button id="show-vpn">WireGuard VPN</button>
-    <button id="open-account-dashboard">Schleim-Konto</button>
-    <button id="show-find">Suchen</button>
-    <span class="spacer"></span>
-    <button id="show-print">Drucken</button>
-    <button id="save-pdf">Als PDF speichern</button>
+  <nav class="bookmarkbar" aria-label="Lesezeichenleiste">
+    <span class="bookmark-label">LESEZEICHEN</span>
+    <div id="bookmark-items"></div>
+    <button id="manage-bookmarks" class="bookmark-manage" type="button">Alle anzeigen</button>
+    <button id="save-bookmark" type="button" title="Aktuelle Seite als Lesezeichen speichern" aria-label="Lesezeichen speichern">☆</button>
   </nav>
   <nav id="tabs" class="tabs" aria-label="Geöffnete Browser-Tabs">
     <button id="new-tab" class="tab-new" type="button" title="Neuer Tab" aria-label="Neuer Tab">+</button>
