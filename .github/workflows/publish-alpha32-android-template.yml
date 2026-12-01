@@ -30,7 +30,7 @@ jobs:
           set -euo pipefail
           mkdir -p dist/template
           python3 source/Templates/Android-App/tools/build_template.py \
-            --android source/android \
+            --android source/Platforms/Android \
             --extension source/extension \
             --docs source/Templates/Android-App \
             --output dist/template
