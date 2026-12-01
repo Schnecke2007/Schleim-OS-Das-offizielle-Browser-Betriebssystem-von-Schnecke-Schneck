@@ -95,6 +95,41 @@ class BrowserDataStore {
     return [];
   }
 
+  replaceData(data = {}) {
+    const bookmarks = Array.isArray(data.bookmarks) ? data.bookmarks : [];
+    const history = Array.isArray(data.history) ? data.history : [];
+    const tabs = Array.isArray(data.tabs) ? data.tabs : [];
+    this.state.bookmarks = bookmarks.slice(0, MAX_BOOKMARKS).flatMap(item => {
+      if (!item || typeof item !== 'object') return [];
+      const url = safeHttpUrl(item.url);
+      if (!url) return [];
+      return [{
+        id: String(item.id || require('node:crypto').randomUUID()),
+        url,
+        title: String(item.title || url).slice(0, 300),
+        createdAt: String(item.createdAt || item.created_at || new Date().toISOString())
+      }];
+    });
+    this.state.history = history.slice(0, MAX_HISTORY).flatMap(item => {
+      if (!item || typeof item !== 'object') return [];
+      const url = safeHttpUrl(item.url);
+      if (!url) return [];
+      return [{
+        id: String(item.id || require('node:crypto').randomUUID()),
+        url,
+        title: String(item.title || url).slice(0, 300),
+        visitedAt: String(item.visitedAt || item.visited_at || new Date().toISOString())
+      }];
+    });
+    this.state.tabs = tabs.slice(0, 20).flatMap(item => {
+      if (!item || typeof item !== 'object') return [];
+      const url = safeHttpUrl(item.url);
+      return url ? [{ ...item, url }] : [];
+    });
+    this.persist();
+    return { bookmarks: this.getBookmarks(), history: this.getHistory(), tabs: this.getTabs() };
+  }
+
   getTabs() {
     return this.state.tabs.slice();
   }
