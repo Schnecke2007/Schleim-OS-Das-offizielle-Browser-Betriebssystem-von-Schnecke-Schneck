@@ -1,3 +1,5 @@
 Build the privacy-scrubbed Android Studio template from the VPN integration branch and upload it to the existing v3.22.0 release.
 
 Retry template package using the Android-App multilingual README directory.
+
+Template release trigger: publish from the current main tree after Platforms/Templates reorganization.
