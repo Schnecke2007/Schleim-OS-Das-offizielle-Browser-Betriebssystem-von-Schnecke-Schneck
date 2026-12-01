@@ -211,9 +211,9 @@ Du möchtest kurze Sätze und einfache Erklärungen? Hier findest du die [deutsc
 │   ├── Englisch/
 │   ├── Niederländisch/
 │   └── README.md
-├── Windows/
-├── Windows Template/
-├── extension-template/
+├── Platforms/Platforms/Windows/
+├── Templates/Platforms/Windows/
+├── Templates/Extension/
 │   ├── browser-data.cjs
 │   ├── browser-utils.cjs
 │   ├── browser.html
@@ -262,12 +262,12 @@ Der **Schleim Browser für Windows 0.1.3** ist die installierbare Desktopversion
 
 Wähle den Installer, wenn du Schleim Browser normal unter Windows installieren möchtest. Die portable EXE kann ohne Installation gestartet werden. Beide Varianten sind für x64 und ARM64 vorgesehen.
 
-[Windows-Anleitung](docs/Deutsch/WINDOWS-BROWSER.md) · [Windows-Quellcode](Windows/) · [Template für eigene Windows-Browser](Windows%20Template/README.md) · [Windows-Template herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip)
+[Windows-Anleitung](docs/Deutsch/WINDOWS-BROWSER.md) · [Windows-Quellcode](Platforms/Windows/) · [Template für eigene Windows-Browser](Templates/Windows/README.md) · [Windows-Template herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip)
 ## 🧩 Eigenes Browser OS erstellen
 
-Du möchtest eine eigene Variante entwickeln? Das vollständige, neutrale Template mit Demo-Seiten, Beispielgrafiken und Platzhaltern liegt separat im Ordner [extension-template/](extension-template/).
+Du möchtest eine eigene Variante entwickeln? Das vollständige, neutrale Template mit Demo-Seiten, Beispielgrafiken und Platzhaltern liegt separat im Ordner [Templates/Extension/](Templates/Extension/).
 
-[📦 **Nur das Extension-Template herunterladen (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Browser-OS-Extension-Template.zip) · [Template-Dateien ansehen](extension-template/) · [Konfiguration](extension-template/CONFIGURATION.md)
+[📦 **Nur das Extension-Template herunterladen (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Browser-OS-Extension-Template.zip) · [Template-Dateien ansehen](Templates/Extension/) · [Konfiguration](Templates/Extension/CONFIGURATION.md)
 
 **Template direkt importieren:** Entpacke das Template-ZIP nicht. Öffne die Erweiterungsverwaltung eines Browsers mit ZIP-Import, aktiviere bei Bedarf den Entwicklermodus, wähle **+ (from .zip/.crx/.user.js)** und importiere `Browser-OS-Extension-Template.zip`. Der Browser fordert dich zur manuellen Bestätigung auf.
 
