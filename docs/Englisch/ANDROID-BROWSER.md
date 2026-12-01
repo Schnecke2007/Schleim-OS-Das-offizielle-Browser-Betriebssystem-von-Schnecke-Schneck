@@ -98,7 +98,7 @@ The release also provides **Schleim-Browser-Android-Studio-Template.zip**. The a
 4. Sync Gradle and build your own test APK.
 5. Configure your own persistent signing key before publishing.
 
-[Download Android Studio template](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip) · [Template instructions](../../Android-App/README.en.md)
+[Download Android Studio template](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip) · [Template instructions](../../Templates/Android-App/README.en.md)
 
 ## Troubleshooting
 
