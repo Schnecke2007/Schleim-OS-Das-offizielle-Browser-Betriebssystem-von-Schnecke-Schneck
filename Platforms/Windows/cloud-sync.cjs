@@ -665,7 +665,7 @@ class SchleimCloudSync {
       browser_bookmarks: JSON.stringify(Array.isArray(data.bookmarks) ? data.bookmarks : []),
       browser_history: JSON.stringify(Array.isArray(data.history) ? data.history : []),
       saved_open_tabs: JSON.stringify(Array.isArray(data.tabs) ? data.tabs : []),
-      saved_active_tab: '0',
+      saved_active_tab: Number.isInteger(data.activeTabIndex) ? Math.max(0, data.activeTabIndex) : Math.max(0, (Array.isArray(data.tabs) ? data.tabs.findIndex(item => item?.active) : -1)),
       desktop_mode: data.desktopMode !== false
     };
     const profile = {
@@ -726,6 +726,7 @@ class SchleimCloudSync {
         history: parseArray('browser_history'),
         tabs: parseArray('saved_open_tabs')
       },
+      activeTabIndex: Number.isInteger(preferences.saved_active_tab) ? preferences.saved_active_tab : Math.max(0, Number(preferences.saved_active_tab) || 0),
       desktopMode: preferences.desktop_mode !== false,
       passwords: Array.isArray(profile.passwords) ? profile.passwords : [],
       hasWindowsExtensions: Array.isArray(profile.windowsExtensions),
