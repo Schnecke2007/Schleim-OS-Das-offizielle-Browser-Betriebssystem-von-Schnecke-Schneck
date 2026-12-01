@@ -81,6 +81,43 @@ class PasswordVault {
     return { id: entry.id, origin: entry.origin, username: entry.username, createdAt: entry.createdAt, updatedAt: entry.updatedAt };
   }
 
+  exportAll() {
+    return this._read().map(item => ({ ...item }));
+  }
+
+  replaceAll(entries) {
+    if (!Array.isArray(entries) || entries.length > 500) {
+      throw new Error('Das Cloud-Backup enthält zu viele Passwort-Einträge.');
+    }
+    const normalized = [];
+    const seen = new Set();
+    for (const item of entries) {
+      if (!item || typeof item !== 'object') continue;
+      const originValue = item.origin || item.url || '';
+      let url;
+      try { url = new URL(String(originValue)); } catch { continue; }
+      if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) continue;
+      const username = String(item.username || item.user || '').trim().slice(0, 512);
+      const password = String(item.password || '');
+      if (!username || !password || password.length > 4096) continue;
+      const origin = url.origin;
+      const id = String(item.id || item.guid || crypto.randomUUID()).slice(0, 128);
+      const key = origin + '\\n' + username;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      normalized.push({
+        id,
+        origin,
+        username,
+        password,
+        createdAt: String(item.createdAt || item.created_at || new Date().toISOString()),
+        updatedAt: String(item.updatedAt || item.updated_at || new Date().toISOString())
+      });
+    }
+    this._write(normalized);
+    return this.list();
+  }
+
   remove(id) {
     const entries = this._read();
     const next = entries.filter(item => item.id !== String(id));
