@@ -34,6 +34,7 @@ contextBridge.exposeInMainWorld('schleimDesktop', Object.freeze({
   pollCloudLogin: () => ipcRenderer.invoke('cloud:poll-login'),
   setCloudPassphrase: value => ipcRenderer.invoke('cloud:set-passphrase', String(value || '')),
   backupCloud: () => ipcRenderer.invoke('cloud:backup'),
+  syncCloudVpn: () => ipcRenderer.invoke('cloud:sync-vpn'),
   restoreCloud: () => ipcRenderer.invoke('cloud:restore'),
   signOutCloud: () => ipcRenderer.invoke('cloud:sign-out'),
   startGuest: () => ipcRenderer.invoke('profiles:guest'),
