@@ -6,12 +6,12 @@ on:
     paths:
       - 'extension/scripts/**'
       - 'extension/pages/**'
-      - 'windows-browser/**'
+      - 'Platforms/Windows/**'
       - 'extension/tests/**'
       - 'extension/docs/**'
       - 'site/cloud/**'
       - 'extension/manifest.json'
-      - 'android/app/src/main/java/**'
+      - 'Platforms/Android/**'
       - '.github/workflows/windows-browser.yml'
       - '.github/workflows/unified-cloud-validation.yml'
 
@@ -80,10 +80,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ASSET_DIR="android/app/src/main/assets/extension"
+          ASSET_DIR="Platforms/Android/app/src/main/assets/extension"
           rm -rf "$ASSET_DIR"
           mkdir -p "$ASSET_DIR"
           cp -a extension/. "$ASSET_DIR/"
       - name: Compile Android debug APK (validation only)
-        working-directory: android
+        working-directory: Platforms/Android
         run: gradle --no-daemon --stacktrace -PgeckoviewVersion=153.0.20260810162159 :app:assembleDebug
