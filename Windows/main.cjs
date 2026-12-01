@@ -11,6 +11,8 @@ const { safeHttpUrl, normalizeAddressInput, cleanProfileName } = require('./brow
 const { BrowserDataStore } = require('./browser-data.cjs');
 const { PasswordVault } = require('./password-vault.cjs');
 const { WindowsVpnManager } = require('./windows-vpn-manager.cjs');
+const { SchleimCloudSync, collectExtensionFiles } = require('./cloud-sync.cjs');
+const { ExtensionManager } = require('./extension-manager.cjs');
 
 const APP_ID = 'de.schneckeschneck.schleimbrowser';
 const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/main/Updates/manifest.json';
@@ -130,6 +132,7 @@ function createPicker() {
   pickerWindow = new BrowserWindow({
     width: 560,
     height: 720,
+    icon: path.join(__dirname, 'assets', 'icon.png'),
     minWidth: 460,
     minHeight: 560,
     title: 'Schleim Browser – Profilauswahl',
@@ -405,7 +408,7 @@ function setViewportBounds(win) {
   const state = win.__schleimState;
   if (!state) return;
   const [width, height] = win.getContentSize();
-  const toolbarHeight = 130;
+  const toolbarHeight = 134;
   const panelHeight = state.panel ? 250 : 0;
   for (const tab of state.tabs) {
     if (tab.id === state.activeTabId) {
@@ -498,6 +501,7 @@ async function openProfile(profile, guest = false, openAccount = false) {
   const win = new BrowserWindow({
     width: 1500,
     height: 980,
+    icon: path.join(__dirname, 'assets', 'icon.png'),
     minWidth: 980,
     minHeight: 680,
     title: 'Schleim Browser',
@@ -517,11 +521,23 @@ async function openProfile(profile, guest = false, openAccount = false) {
   // browser permanently hidden, then closing the picker looks like a crash.
   win.once('ready-to-show', () => win.show());
   const dataStore = getDataStore(profile, guest);
+  const profileDirectory = path.join(PROFILE_DATA_DIR, profile.id);
+  const extensionManager = guest ? null : new ExtensionManager(profileDirectory);
+  const cloudSync = guest ? null : new SchleimCloudSync({
+    profileDirectory,
+    profileId: profile.id,
+    profileName: profile.name,
+    safeStorage
+  });
+  if (!guest) await extensionManager.loadEnabled(profileSession.extensions);
   const state = {
     profile,
     guest,
     profileSession,
     dataStore,
+    profileDirectory,
+    extensionManager,
+    cloudSync,
     home,
     tabs: [],
     activeTabId: null,
@@ -587,7 +603,8 @@ async function openProfile(profile, guest = false, openAccount = false) {
       if (tab) addBookmark(win, dataStore, tab.url, tab.title);
     },
     showBookmarks: () => openToolPanel(win, 'bookmarks'),
-    showHistory: () => openToolPanel(win, 'history')
+    showHistory: () => openToolPanel(win, 'history'),
+    checkForUpdates: () => checkForUpdates({ manual: true })
   };
 
   win.setMenu(createMenu(win, actions));
@@ -690,6 +707,37 @@ async function openProfile(profile, guest = false, openAccount = false) {
         case 'profile-picker':
           createPicker();
           break;
+        case 'check-for-updates':
+          await checkForUpdates({ manual: true });
+          break;
+        case 'install-extension':
+          if (state.guest || !state.extensionManager) throw new Error('Erweiterungen können im Gastmodus nicht installiert werden.');
+          {
+            const picked = await dialog.showOpenDialog(win, {
+              title: 'Entpackten Erweiterungsordner auswählen',
+              properties: ['openDirectory']
+            });
+            if (!picked.canceled && picked.filePaths[0]) {
+              const list = await state.extensionManager.installFromDirectory(picked.filePaths[0], state.profileSession.extensions);
+              sendToChrome(win, 'browser:extensions', list);
+              sendToChrome(win, 'browser:toast', 'Erweiterung installiert.');
+            }
+          }
+          break;
+        case 'extension-toggle':
+          if (!state.extensionManager) throw new Error('Erweiterungen sind im Gastmodus nicht verfügbar.');
+          {
+            const list = await state.extensionManager.setEnabled(String(command.id || ''), Boolean(command.enabled), state.profileSession.extensions);
+            sendToChrome(win, 'browser:extensions', list);
+          }
+          break;
+        case 'extension-remove':
+          if (!state.extensionManager) throw new Error('Erweiterungen sind im Gastmodus nicht verfügbar.');
+          {
+            const list = await state.extensionManager.remove(String(command.id || ''), state.profileSession.extensions);
+            sendToChrome(win, 'browser:extensions', list);
+          }
+          break;
       }
     } catch (error) {
       sendToChrome(win, 'browser:error', error.message || 'Die Aktion konnte nicht ausgeführt werden.');
@@ -707,6 +755,105 @@ function getWindowStateForSender(event) {
   }
   return { win, state };
 }
+function getCloudWindowState(event) {
+  const { win, state } = getWindowStateForSender(event);
+  if (!state.cloudSync || !state.extensionManager) throw new Error('Schleim Cloud ist im Gastmodus nicht verfügbar.');
+  return { win, state };
+}
+
+ipcMain.handle('extensions:list', event => {
+  const { state } = getCloudWindowState(event);
+  return state.extensionManager.list(state.profileSession.extensions);
+});
+ipcMain.handle('extensions:install', async event => {
+  const { win, state } = getCloudWindowState(event);
+  const picked = await dialog.showOpenDialog(win, {
+    title: 'Entpackten Erweiterungsordner auswählen',
+    properties: ['openDirectory']
+  });
+  if (picked.canceled || !picked.filePaths[0]) return state.extensionManager.list(state.profileSession.extensions);
+  const list = await state.extensionManager.installFromDirectory(picked.filePaths[0], state.profileSession.extensions);
+  sendToChrome(win, 'browser:extensions', list);
+  return list;
+});
+ipcMain.handle('extensions:toggle', async (event, id, enabled) => {
+  const { win, state } = getCloudWindowState(event);
+  const list = await state.extensionManager.setEnabled(String(id || ''), Boolean(enabled), state.profileSession.extensions);
+  sendToChrome(win, 'browser:extensions', list);
+  return list;
+});
+ipcMain.handle('extensions:remove', async (event, id) => {
+  const { win, state } = getCloudWindowState(event);
+  const list = await state.extensionManager.remove(String(id || ''), state.profileSession.extensions);
+  sendToChrome(win, 'browser:extensions', list);
+  return list;
+});
+
+ipcMain.handle('cloud:status', event => {
+  const { state } = getCloudWindowState(event);
+  return { account: state.cloudSync.getAccount(), hasPassphrase: state.cloudSync.hasPassphrase() };
+});
+ipcMain.handle('cloud:begin-login', event => getCloudWindowState(event).state.cloudSync.beginDeviceFlow());
+ipcMain.handle('cloud:poll-login', event => getCloudWindowState(event).state.cloudSync.pollDeviceFlow());
+ipcMain.handle('cloud:set-passphrase', (event, value) => {
+  const { state } = getCloudWindowState(event);
+  state.cloudSync.setPassphrase(String(value || ''));
+  return true;
+});
+ipcMain.handle('cloud:sign-out', event => {
+  const { state } = getCloudWindowState(event);
+  state.cloudSync.signOut();
+  return true;
+});
+ipcMain.handle('cloud:backup', async event => {
+  const { win, state } = getCloudWindowState(event);
+  const extensionList = state.extensionManager.list(state.profileSession.extensions);
+  const extensionEntries = [];
+  for (const item of extensionList) {
+    const directory = path.join(state.extensionManager.baseDirectory, item.folder);
+    const files = await collectExtensionFiles(directory, 'windows/extensions/' + item.folder);
+    extensionEntries.push(...files.map(file => ({ ...file, archiveName: file.name })));
+  }
+  const result = await state.cloudSync.createBackup({
+    browserData: {
+      bookmarks: state.dataStore.getBookmarks(),
+      history: state.dataStore.getHistory(),
+      tabs: state.dataStore.getTabs()
+    },
+    passwords: state.passwordVault.exportAll(),
+    extensionEntries
+  });
+  sendToChrome(win, 'browser:toast', 'Verschlüsselte Browser-Sicherung mit der Schleim Cloud synchronisiert.');
+  return result;
+});
+ipcMain.handle('cloud:restore', async event => {
+  const { win, state } = getCloudWindowState(event);
+  const restored = await state.cloudSync.restoreBackup();
+  state.dataStore.replaceData(restored.browserData);
+  state.passwordVault.replaceAll(restored.passwords);
+  if (restored.hasWindowsExtensions) {
+    for (const item of state.extensionManager.list(state.profileSession.extensions)) {
+      if (state.profileSession.extensions.getExtension(item.id)) state.profileSession.extensions.removeExtension(item.id);
+    }
+    await state.extensionManager.restoreFromBackup(
+      restored.windowsExtensions,
+      restored.extensionFiles,
+      state.profileSession.extensions
+    );
+  }
+  notifyBrowserData(win, state.dataStore);
+  sendToChrome(win, 'browser:tabs-changed', state.dataStore.getTabs());
+  sendToChrome(win, 'browser:extensions', state.extensionManager.list(state.profileSession.extensions));
+  sendToChrome(win, 'browser:toast', 'Cloud-Backup wurde wiederhergestellt.');
+  return {
+    bookmarks: restored.browserData.bookmarks.length,
+    history: restored.browserData.history.length,
+    tabs: restored.browserData.tabs.length,
+    passwords: restored.passwords.length,
+    extensions: state.extensionManager.list(state.profileSession.extensions).length,
+    hasWindowsExtensions: restored.hasWindowsExtensions
+  };
+});
 ipcMain.handle('passwords:list', event => getWindowStateForSender(event).state.passwordVault.list());
 ipcMain.handle('passwords:save', (event, item) => {
   const { win, state } = getWindowStateForSender(event);
@@ -852,7 +999,20 @@ ipcMain.on('browser:command', (event, command) => {
   commandHandlers.get(event.sender.id)?.(command);
 });
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  const startupAction = process.argv.includes('--repair')
+    ? 'repair'
+    : process.argv.includes('--check-for-updates')
+      ? 'updates'
+      : '';
+  if (startupAction) {
+    try {
+      await checkForUpdates({ manual: true, repair: startupAction === 'repair' });
+    } finally {
+      app.quit();
+    }
+    return;
+  }
   createPicker();
   checkForUpdates();
   setInterval(checkForUpdates, 6 * 60 * 60 * 1000).unref();
