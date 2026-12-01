@@ -208,9 +208,9 @@ Would you prefer short sentences and simple explanations? Read the [English plai
 │   ├── Englisch/
 │   ├── Niederländisch/
 │   └── README.md
-├── Windows/
-├── Windows Template/
-├── extension-template/
+├── Platforms/Platforms/Windows/
+├── Templates/Platforms/Windows/
+├── Templates/Extension/
 │   ├── browser-data.cjs
 │   ├── browser-utils.cjs
 │   ├── browser.html
@@ -260,12 +260,12 @@ Would you prefer short sentences and simple explanations? Read the [English plai
 
 Choose an installer for a standard Windows installation. The portable executable can run without installation. Both package types are provided for x64 and ARM64.
 
-[Windows guide](docs/Englisch/WINDOWS-BROWSER.md) · [Windows source code](Windows/) · [Template for custom Windows browsers](Windows%20Template/README.md) · [Download Windows browser template](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip)
+[Windows guide](docs/Englisch/WINDOWS-BROWSER.md) · [Windows source code](Platforms/Windows/) · [Template for custom Windows browsers](Templates/Windows/README.md) · [Download Windows browser template](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip)
 ## 🧩 Build your own Browser OS
 
-Want to create your own version? The browser extension template is kept in [extension-template/](extension-template/). For a standalone Windows desktop browser starter project, use [Windows Template/](Windows%20Template/).
+Want to create your own version? The browser extension template is kept in [Templates/Extension/](Templates/Extension/). For a standalone Windows desktop browser starter project, use [Windows Template/](Templates/Windows/).
 
-[📦 **Download only the extension template (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Browser-OS-Extension-Template.zip) · [Browse extension template files](extension-template/) · [Windows browser template](Windows%20Template/README.md) · [Configuration](extension-template/CONFIGURATION.md)
+[📦 **Download only the extension template (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Browser-OS-Extension-Template.zip) · [Browse extension template files](Templates/Extension/) · [Windows browser template](Templates/Windows/README.md) · [Configuration](Templates/Extension/CONFIGURATION.md)
 
 **Import the template directly:** Do not extract the Template ZIP. Open the extension manager in a browser with ZIP import, enable Developer mode if required, select **+ (from .zip/.crx/.user.js)** and import `Browser-OS-Extension-Template.zip`. The browser asks you to confirm the import manually.
 
