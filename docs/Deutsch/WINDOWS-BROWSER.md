@@ -1,6 +1,6 @@
 # Schleim Browser für Windows
 
-**Schleim Browser für Windows 0.1.3** ist die installierbare Desktopversion von Schleim OS. Die Anwendung basiert auf Electron und Chromium und lädt die gemeinsame Original-Extension aus dem Ordner `extension/`. Die Oberfläche ist für Maus, Tastatur und große Bildschirme ausgelegt.
+**Schleim Browser für Windows 0.1.3** ist die installierbare Desktopversion von Schleim OS. Die Anwendung basiert auf Electron und Chromium und lädt die gemeinsame Original-Extension aus dem Repository-Ordner `extension/`. Die Oberfläche ist für Maus, Tastatur und große Bildschirme ausgelegt.
 
 ## Downloads für Windows
 
@@ -34,15 +34,29 @@ Beim Start und danach ungefähr alle sechs Stunden prüft die App den gemeinsame
 - Drucken über den Windows-Druckdialog, PDF-Export, Seitensuche, Zoom und Vollbild.
 - Gemeinsame Schleim-OS-Extension mit Startseite, Store, Personalisierung, Schleim-Konto und Foto-/Video-Cloud, soweit die benötigten Extension-APIs von Electron unterstützt werden.
 
+![UI-Vorschau des Windows-Browsers](../screenshots/windows-browser-overview.svg)
+
+## Browser-Menü, Lesezeichen und Erweiterungen
+
+Die obere Browserleiste enthält Adresse, Navigation, Profil und ein gemeinsames Browsermenü. Die zweite Leiste ist ausschließlich für Lesezeichen vorgesehen. Downloads, Verlauf, Passwortmanager, WireGuard VPN, Erweiterungen, Cloud, Seitensuche, Drucken, PDF-Export und Updateprüfung findest du im Menü neben dem Profil-Button.
+
+Über **Erweiterungen** kannst du einen Ordner mit einer entpackten Chromium-Erweiterung und `manifest.json` auswählen, installieren, aktivieren, deaktivieren oder entfernen. Die Erweiterungen werden getrennt je Browserprofil gespeichert. Eine direkte Installation aus dem Chrome Web Store oder von `.crx`-Dateien ist in Electron nicht verfügbar. Nicht jede Chrome-Erweiterung und nicht jede Chrome-API funktioniert in Electron.
+
 ## Profile, Konto und Cloud
 
-Jedes gespeicherte Profil besitzt einen eigenen Chromium-Speicherbereich. Gastdaten werden beim Schließen des Gastfensters verworfen. Für die gemeinsame Sicherung der Schleim-OS-Einstellungen kannst du in Schleim-Konto dasselbe GitHub-Konto und denselben Profilnamen wie auf Android verwenden. Die Sicherung wird bewusst durch den Nutzer ausgelöst; sie ist keine Live-Synchronisierung jeder geöffneten Webseite. Lesezeichen, Verlauf und lokale Tabs dieser Windows-Ausgabe bleiben auf dem Gerät. Cookies und aktive Website-Anmeldesitzungen werden nicht als unverschlüsselte Cloud-Daten hochgeladen.
+Jedes gespeicherte Profil besitzt einen eigenen Chromium-Speicherbereich. Gastdaten werden beim Schließen des Gastfensters verworfen. Öffne **Browsermenü → Schleim Cloud**, verbinde dein GitHub-Konto und verwende denselben Profilnamen und dasselbe Schleim-Cloud-Passwort wie auf Android. Das Repository `schleim-os-cloud` muss privat sein und deinem Konto gehören.
+
+**Browser-Backup:** Die manuell gestartete Sicherung enthält Lesezeichen, Verlauf, gespeicherte Tabs und Passwortmanager-Einträge. Sie wird mit AES-256-GCM und PBKDF2-HMAC-SHA256 verschlüsselt und unter `schleim-browser/profile-v1.enc` gespeichert. Das ist dasselbe Profilformat wie in der Android-App. Die Windows-spezifischen Erweiterungen werden zusätzlich in diesem verschlüsselten Backup abgelegt; Android ignoriert diese Windows-Erweiterungsdateien.
+
+**VPN-Synchronisierung:** WireGuard-Profile werden separat unter `schleim-browser/VPN/Server/*.conf.enc` verschlüsselt synchronisiert. Gleichnamige lokale Profile mit abweichendem Inhalt werden nicht automatisch überschrieben; der Abgleich meldet einen Konflikt.
+
+Die Synchronisierung wird bewusst manuell gestartet und ist keine Live-Synchronisierung jeder Webseitenänderung. Cookies und aktive Website-Anmeldesitzungen werden nicht in dieses Backup aufgenommen.
 
 ## Passwortmanager und WireGuard
 
 Der Passwortmanager speichert Einträge profilgetrennt über Electron `safeStorage` und die Windows-DPAPI. Speichern, Anzeigen, Kopieren und Löschen erfolgen manuell. GeckoView-Autofill und automatisches Speichern der Android-App sind keine Windows-Funktionen.
 
-Der WireGuard-Profilmanager speichert importierte Konfigurationsprofile verschlüsselt. Für eine Verbindung muss [WireGuard für Windows](https://www.wireguard.com/install/) installiert sein. Der Windows-Tunnel arbeitet systemweit nach den Einstellungen in `AllowedIPs`; er ist nicht auf den Browser beschränkt. Administratorrechte können erforderlich sein. Das unterscheidet sich vom appgebundenen Android-`VpnService`.
+Der WireGuard-Profilmanager speichert importierte Konfigurationsprofile verschlüsselt und kann sie über den Cloud-Bereich mit Android abgleichen. Für eine Verbindung muss [WireGuard für Windows](https://www.wireguard.com/install/) installiert sein. Der Windows-Tunnel arbeitet systemweit nach den Einstellungen in `AllowedIPs`; er ist nicht auf den Browser beschränkt. Administratorrechte können erforderlich sein. Das unterscheidet sich vom appgebundenen Android-`VpnService`.
 
 ## Systemanforderungen und Plattformunterschiede
 
@@ -57,7 +71,7 @@ Der WireGuard-Profilmanager speichert importierte Konfigurationsprofile verschl�
 Voraussetzungen: Windows 10 oder neuer, Node.js 24 und npm.
 
 ```powershell
-cd Windows
+cd Platforms/Windows
 npm install
 npm test
 npm start
@@ -76,11 +90,11 @@ npm run dist:win:installer
 npm run dist:win:portable
 ```
 
-Die fertigen Dateien liegen in `Windows/dist/`. Die GitHub-Actions-Workflows prüfen Syntax und Unit-Tests, bauen x64 und ARM64 und veröffentlichen die geprüften Pakete in den GitHub Releases.
+Die fertigen Dateien liegen in `Platforms/Windows/dist/`. Die GitHub-Actions-Workflows prüfen Syntax und Unit-Tests, bauen x64 und ARM64 und veröffentlichen die geprüften Pakete in den GitHub Releases.
 
 ## Quellcode und Vorlage
 
-- [Windows-Anwendung und Quellcode](../../Windows/README.md)
-- [Neutrales Windows-Browser-Template für eigene Projekte](../../Windows%20Template/README.md)
+- [Windows-Anwendung und Quellcode](../../Platforms/Windows/README.md)
+- [Neutrales Windows-Browser-Template für eigene Projekte](../../Templates/Windows/README.md)
 - [Hauptprojekt](../../README.md)
 - [Android-App](ANDROID-BROWSER.md)
