@@ -1,6 +1,6 @@
 {
   "name": "schleim-browser-windows",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "description": "Schleim Browser für Windows – Desktop-Browser mit gemeinsamer Schleim-OS-Extension, Profilen, Erweiterungen und kompatibler Schleim-Cloud-Sicherung",
   "main": "main.cjs",
