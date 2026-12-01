@@ -2,7 +2,7 @@
 
 const {
   app, BrowserWindow, WebContentsView, ipcMain, session, Menu, dialog,
-  clipboard, shell, safeStorage
+  clipboard, shell, safeStorage, Notification
 } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -149,6 +149,39 @@ function getDataStore(profile, guest) {
     dataStores.set(key, new BrowserDataStore(PROFILE_DATA_DIR, profile.id, guest));
   }
   return dataStores.get(key);
+}
+
+function readBrowserSettings(profileDirectory, guest = false) {
+  if (guest) return { desktopMode: true };
+  try {
+    const value = JSON.parse(fs.readFileSync(path.join(profileDirectory, 'browser-settings-v1.json'), 'utf8'));
+    return { desktopMode: value.desktopMode !== false };
+  } catch {
+    return { desktopMode: true };
+  }
+}
+
+function persistBrowserSettings(state) {
+  if (!state || state.guest || !state.profileDirectory) return;
+  const filePath = path.join(state.profileDirectory, 'browser-settings-v1.json');
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  const temporary = filePath + '.tmp';
+  fs.writeFileSync(temporary, JSON.stringify({ schemaVersion: 1, desktopMode: state.desktopMode !== false }, null, 2), { mode: 0o600 });
+  fs.renameSync(temporary, filePath);
+}
+
+function applyTabUserAgent(tab, desktopMode) {
+  if (!tab || tab.view.webContents.isDestroyed()) return;
+  const webContents = tab.view.webContents;
+  if (desktopMode) {
+    webContents.setUserAgent(tab.desktopUserAgent || app.userAgentFallback);
+    return;
+  }
+  const chromeVersion = process.versions.chrome || '120.0.0.0';
+  webContents.setUserAgent(
+    'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/' +
+    chromeVersion + ' Mobile Safari/537.36'
+  );
 }
 
 function sendToChrome(win, channel, value) {
@@ -385,10 +418,12 @@ async function createTab(win, sourceTab, initialUrl) {
   const tab = {
     id,
     view,
+    desktopUserAgent: view.webContents.getUserAgent(),
     title: 'Neuer Tab',
     url: startUrl,
     attached: false
   };
+  if (state.desktopMode === false) applyTabUserAgent(tab, false);
   state.tabs.push(tab);
   switchTab(win, id);
 
@@ -559,6 +594,7 @@ async function openProfile(profile, guest = false, openAccount = false) {
   win.once('ready-to-show', () => win.show());
   const dataStore = getDataStore(profile, guest);
   const profileDirectory = path.join(PROFILE_DATA_DIR, profile.id);
+  const browserSettings = readBrowserSettings(profileDirectory, guest);
   const extensionManager = guest ? null : new ExtensionManager(profileDirectory);
   const cloudSync = guest ? null : new SchleimCloudSync({
     profileDirectory,
@@ -573,6 +609,7 @@ async function openProfile(profile, guest = false, openAccount = false) {
     profileSession,
     dataStore,
     profileDirectory,
+    desktopMode: browserSettings.desktopMode !== false,
     extensionManager,
     cloudSync,
     home,
@@ -744,6 +781,25 @@ async function openProfile(profile, guest = false, openAccount = false) {
         case 'profile-picker':
           createPicker();
           break;
+        case 'leave-guest':
+          if (state.guest) { createPicker(); win.close(); }
+          break;
+        case 'test-notification':
+          if (!Notification.isSupported()) throw new Error('Windows-Benachrichtigungen werden auf diesem System nicht unterstützt.');
+          new Notification({ title: 'Schleim OS', body: 'Windows-Benachrichtigungen sind eingerichtet.', icon: path.join(__dirname, 'assets', 'icon.png') }).show();
+          break;
+        case 'open-default-browser-settings':
+          await shell.openExternal('ms-settings:defaultapps');
+          break;
+        case 'toggle-desktop-mode':
+          state.desktopMode = state.desktopMode === false;
+          persistBrowserSettings(state);
+          for (const item of state.tabs) {
+            applyTabUserAgent(item, state.desktopMode);
+            item.view.webContents.reload();
+          }
+          sendToChrome(win, 'browser:toast', state.desktopMode ? 'Desktop-Ansicht aktiviert.' : 'Mobile Website-Ansicht aktiviert.');
+          break;
         case 'check-for-updates':
           await checkForUpdates({ manual: true });
           break;
@@ -866,7 +922,8 @@ ipcMain.handle('cloud:backup', async event => {
     browserData: {
       bookmarks: state.dataStore.getBookmarks(),
       history: state.dataStore.getHistory(),
-      tabs: state.dataStore.getTabs()
+      tabs: state.dataStore.getTabs(),
+      desktopMode: state.desktopMode !== false
     },
     passwords: state.passwordVault.exportAll(),
     extensionEntries
@@ -889,6 +946,8 @@ ipcMain.handle('cloud:restore', async event => {
   state.activeTabId = null;
 
   state.dataStore.replaceData(restored.browserData);
+  state.desktopMode = restored.desktopMode !== false;
+  persistBrowserSettings(state);
   state.passwordVault.replaceAll(restored.passwords);
   if (restored.hasWindowsExtensions) {
     for (const item of state.extensionManager.list(state.profileSession.extensions)) {
