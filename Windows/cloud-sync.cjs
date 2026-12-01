@@ -487,7 +487,9 @@ class SchleimCloudSync {
   }
 
   async uploadEnvelope(envelope) {
-    const { session } = await this._request('/repos/' + this._readSecret(this.sessionFile).repository);
+    const session = this._readSecret(this.sessionFile);
+    if (!session) throw new Error('Bitte verbinde zuerst dein Schleim-Konto.');
+    await this._refreshIfNeeded(session);
     await this._verifyPrivateRepository(session);
     const existingSha = await this._contentsSha(session, this.backupPath);
     const body = {
@@ -503,7 +505,9 @@ class SchleimCloudSync {
   }
 
   async downloadEnvelope() {
-    const { session } = await this._request('/repos/' + this._readSecret(this.sessionFile).repository);
+    const session = this._readSecret(this.sessionFile);
+    if (!session) throw new Error('Bitte verbinde zuerst dein Schleim-Konto.');
+    await this._refreshIfNeeded(session);
     await this._verifyPrivateRepository(session);
     const candidates = [...new Set([this.backupPath, this.legacyBackupPath])];
     for (const candidate of candidates) {
@@ -539,7 +543,7 @@ class SchleimCloudSync {
       exportedAt: new Date().toISOString(),
       ownerLogin: account.login,
       preferences,
-      passwords: Array.isArray(passwords) ? passwords : [],
+      passwords: Array.isArray(passwords) ? passwords.map(item => ({ ...item, guid: item.guid || item.id || '', formActionOrigin: item.formActionOrigin || '', httpRealm: item.httpRealm || '' })) : [],
       addons: [],
       windowsExtensions: Array.isArray(extensionEntries) ? extensionEntries.map(({ id, name, version, enabled, folder }) => ({
         id, name, version, enabled: enabled !== false, folder
