@@ -48,11 +48,18 @@ Die obere Browserleiste enthält Adresse, Navigation, Profil und ein gemeinsames
 
 Jedes gespeicherte Profil besitzt einen eigenen Chromium-Speicherbereich. Gastdaten werden beim Schließen des Gastfensters verworfen. Öffne **Browsermenü → Schleim Cloud**, verbinde dein GitHub-Konto und verwende denselben Profilnamen und dasselbe Schleim-Cloud-Passwort wie auf Android. Das Repository `schleim-os-cloud` muss privat sein und deinem Konto gehören.
 
-**Browser-Backup:** Die manuell gestartete Sicherung enthält Lesezeichen, Verlauf, gespeicherte Tabs und Passwortmanager-Einträge. Sie wird mit AES-256-GCM und PBKDF2-HMAC-SHA256 verschlüsselt und unter `schleim-browser/profile-v1.enc` gespeichert. Das ist dasselbe Profilformat wie in der Android-App. Die Windows-spezifischen Erweiterungen werden zusätzlich in diesem verschlüsselten Backup abgelegt; Android ignoriert diese Windows-Erweiterungsdateien.
+**Browser-Backup:** Die manuell gestartete Sicherung enthält Lesezeichen, Verlauf, gespeicherte Tabs und Passwortmanager-Einträge. Sie wird mit AES-256-GCM und PBKDF2-HMAC-SHA256 verschlüsselt und unter `schleim-browser/profile-v1.enc` gespeichert. Das ist dasselbe Profilformat wie in der Android-App. Die Windows-spezifischen Erweiterungen werden zusätzlich in diesem verschlüsselten Backup abgelegt; Android installiert diese Chromium-Erweiterungen nicht und lässt vorhandene Android-XPI-Add-ons bei einer Wiederherstellung unverändert.
 
 **VPN-Synchronisierung:** WireGuard-Profile werden separat unter `schleim-browser/VPN/Server/*.conf.enc` verschlüsselt synchronisiert. Gleichnamige lokale Profile mit abweichendem Inhalt werden nicht automatisch überschrieben; der Abgleich meldet einen Konflikt.
 
 Die Synchronisierung wird bewusst manuell gestartet und ist keine Live-Synchronisierung jeder Webseitenänderung. Cookies und aktive Website-Anmeldesitzungen werden nicht in dieses Backup aufgenommen.
+
+
+## Einstellungen und Wartung
+
+Unter **Browsermenü → Einstellungen** kannst du die Desktop-/Mobile-Websiteansicht umschalten, eine Windows-Benachrichtigung testen, die Windows-Standardbrowser-Einstellungen öffnen und manuell nach Updates suchen. Windows verwendet die Windows-Netzwerk- und App-Einstellungen; Android-spezifische DNS-over-HTTPS- und Standardbrowser-Rollen werden nicht identisch übernommen.
+
+Beim Deinstallieren zeigt der Assistent einen Wartungsdialog: **Ja** öffnet den Reparatur-Installer, **Nein** prüft Updates, **Abbrechen** führt die vollständige Deinstallation fort. Reparatur und Updateprüfung behalten lokale Browserprofile und starten den offiziellen Installer.
 
 ## Passwortmanager und WireGuard
 
