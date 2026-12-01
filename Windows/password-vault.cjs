@@ -102,7 +102,7 @@ class PasswordVault {
       if (!username || !password || password.length > 4096) continue;
       const origin = url.origin;
       const id = String(item.id || item.guid || crypto.randomUUID()).slice(0, 128);
-      const key = origin + '\\n' + username;
+      const key = origin + '|' + username;
       if (seen.has(key)) continue;
       seen.add(key);
       normalized.push({
@@ -110,6 +110,8 @@ class PasswordVault {
         origin,
         username,
         password,
+        formActionOrigin: String(item.formActionOrigin || item.form_action_origin || ''),
+        httpRealm: String(item.httpRealm || item.http_realm || ''),
         createdAt: String(item.createdAt || item.created_at || new Date().toISOString()),
         updatedAt: String(item.updatedAt || item.updated_at || new Date().toISOString())
       });
