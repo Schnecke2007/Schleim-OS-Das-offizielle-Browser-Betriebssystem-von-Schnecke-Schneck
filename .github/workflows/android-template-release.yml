@@ -47,7 +47,7 @@ jobs:
           mkdir -p dist/release
 
           python3 Templates/Android-App/tools/build_template.py \
-            --android android \
+            --android Platforms/Android \
             --extension extension \
             --docs Templates/Android-App \
             --output dist/android-template
