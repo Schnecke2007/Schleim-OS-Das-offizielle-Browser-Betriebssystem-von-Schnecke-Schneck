@@ -6,4 +6,4 @@
 
 Die Prüfsummen werden mit dem Release-Prüfsummenmanifest abgeglichen. Android verifiziert zusätzlich den SHA-256-Wert der APK vor dem Öffnen des Installers. Windows und die Erweiterung öffnen die passende GitHub-Download-Adresse; die Installation wird vom Nutzer bestätigt.
 
-Für ein eigenes Projekt siehe [`Update-Server-Template`](../Update-Server-Template/README.md).
+Für ein eigenes Projekt siehe [`Update-Server-Template`](../Templates/Update-Server/README.md).
