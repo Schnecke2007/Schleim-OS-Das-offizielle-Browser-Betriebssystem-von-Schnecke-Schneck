@@ -7,8 +7,8 @@ Die Dokumentation ist nach Sprache geordnet. Sie enthält Installationsanleitung
 - [Android-App – Schleim Browser](Deutsch/ANDROID-BROWSER.md)
 - [Windows-App – Schleim Browser](Deutsch/WINDOWS-BROWSER.md)
 - [Windows Browser 0.1.3 – Release Notes](Deutsch/RELEASE-NOTES-WINDOWS-0.1.3.md)
-- [Windows-Quellcode und Installer/Portable-Pakete](../Windows/README.md)
-- [Template für eigene Windows-Browser](../Windows%20Template/README.md)
+- [Windows-Quellcode und Installer/Portable-Pakete](../Platforms/Windows/README.md)
+- [Template für eigene Windows-Browser](../Templates/Windows/README.md)
 - [Release Notes 3.22.3](Deutsch/RELEASE-NOTES-3.22.3.md) · [Leichte Sprache](Leichte-Sprache/Deutsch/RELEASE-NOTES-3.22.3.md)
 
 - [Installationsanleitung](Deutsch/INSTALLATION.md)
@@ -24,8 +24,8 @@ Die Dokumentation ist nach Sprache geordnet. Sie enthält Installationsanleitung
 - [Android app – Schleim Browser](Englisch/ANDROID-BROWSER.md)
 - [Windows app – Schleim Browser](Englisch/WINDOWS-BROWSER.md)
 - [Windows Browser 0.1.3 – release notes](Englisch/RELEASE-NOTES-WINDOWS-0.1.3.md)
-- [Windows source code and installer/portable packages](../Windows/README.md)
-- [Template for custom Windows browsers](../Windows%20Template/README.md)
+- [Windows source code and installer/portable packages](../Platforms/Windows/README.md)
+- [Template for custom Windows browsers](../Templates/Windows/README.md)
 - [Release notes 3.22.3](Englisch/RELEASE-NOTES-3.22.3.md) · [Plain language](Leichte-Sprache/Englisch/RELEASE-NOTES-3.22.3.md)
 
 - [Installation guide](Englisch/INSTALLATION.md)
@@ -41,8 +41,8 @@ Die Dokumentation ist nach Sprache geordnet. Sie enthält Installationsanleitung
 - [Android-app – Schleim Browser](Niederländisch/ANDROID-BROWSER.md)
 - [Windows-app – Schleim Browser](Niederländisch/WINDOWS-BROWSER.md)
 - [Windows Browser 0.1.3 – release-opmerkingen](Niederländisch/RELEASE-NOTES-WINDOWS-0.1.3.md)
-- [Windows-broncode en installer/portable pakketten](../Windows/README.md)
-- [Template voor eigen Windows-browsers](../Windows%20Template/README.md)
+- [Windows-broncode en installer/portable pakketten](../Platforms/Windows/README.md)
+- [Template voor eigen Windows-browsers](../Templates/Windows/README.md)
 - [Release-opmerkingen 3.22.3](Niederländisch/RELEASE-NOTES-3.22.3.md) · [Eenvoudige taal](Leichte-Sprache/Niederländisch/RELEASE-NOTES-3.22.3.md)
 
 - [Installatiehandleiding](Niederländisch/INSTALLATIE.md)
@@ -71,7 +71,7 @@ Der installierbare **Schleim Browser für Windows 0.1.3** ist für x64 und ARM64
 - [Windows Browser – Deutsch](Deutsch/WINDOWS-BROWSER.md) · [Release Notes 0.1.3](Deutsch/RELEASE-NOTES-WINDOWS-0.1.3.md)
 - [Windows Browser – English](Englisch/WINDOWS-BROWSER.md) · [Release Notes 0.1.3](Englisch/RELEASE-NOTES-WINDOWS-0.1.3.md)
 - [Windows Browser – Nederlands](Niederländisch/WINDOWS-BROWSER.md) · [Release-opmerkingen 0.1.3](Niederländisch/RELEASE-NOTES-WINDOWS-0.1.3.md)
-- [Windows-Quellcode](../Windows/) · [Windows-Template für eigene Browserprojekte](../Windows%20Template/README.md)
+- [Windows-Quellcode](../Platforms/Windows/) · [Windows-Template für eigene Browserprojekte](../Templates/Windows/README.md)
 
 ## Android-Entwicklerdokumentation
 
