@@ -179,7 +179,7 @@ class ExtensionManager {
       const folder = safeExtensionFolder(item.folder);
       const fullPath = path.join(this.baseDirectory, folder);
       const manifest = readExtensionManifest(fullPath);
-      const loaded = await extensionsApi.loadExtension(fullPath, { allowFileAccess: false });
+      const loaded = extensionsApi.getExtension(item.id) || await extensionsApi.loadExtension(fullPath, { allowFileAccess: false });
       item.id = loaded.id;
       item.name = manifest.name;
       item.version = manifest.version;
