@@ -8,7 +8,7 @@ Neutrale Electron-Vorlage zum Erstellen eines eigenen Windows-Browsers. Dieses P
 
 ## Starten
 ```powershell
-cd "Windows Template"
+cd "Templates/Windows"
 npm install
 npm start
 ```
