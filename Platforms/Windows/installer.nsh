@@ -8,7 +8,7 @@
 
 !macro customUnInstall
   MessageBox MB_YESNOCANCEL|MB_ICONQUESTION \
-    "Wie möchtest du mit Schleim Browser fortfahren?$\\r$\\n$\\r$\\nJa: Installation reparieren (aktuellen Installer erneut öffnen)$\\r$\\nNein: Nach Updates suchen$\\r$\\nAbbrechen: Browser vollständig deinstallieren" \
+    "Wie möchtest du fortfahren? Ja: Installation reparieren. Nein: Nach Updates suchen. Abbrechen: Browser deinstallieren." \
     IDYES repair IDNO updates uninstall
 
 repair:
