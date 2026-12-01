@@ -489,7 +489,7 @@ class SchleimCloudSync {
   async uploadEnvelope(envelope) {
     const { session } = await this._request('/repos/' + this._readSecret(this.sessionFile).repository);
     await this._verifyPrivateRepository(session);
-    const existingSha = await this._contentsSha(session, BACKUP_PATH);
+    const existingSha = await this._contentsSha(session, this.backupPath);
     const body = {
       message: 'Update encrypted Schleim Browser profile backup',
       content: Buffer.from(JSON.stringify(envelope, null, 2) + '\n', 'utf8').toString('base64'),
