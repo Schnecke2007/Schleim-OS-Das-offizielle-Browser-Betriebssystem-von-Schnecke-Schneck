@@ -1,6 +1,6 @@
 # Schleim Browser – Android-App (0.1.0-alpha33)
 
-Schleim Browser ist die eigenständige Android-App des Schleim-OS-Projekts. Sie basiert auf Mozilla GeckoView und bündelt die originale WebExtension aus extension/.
+Schleim Browser ist die eigenständige Android-App des Schleim-OS-Projekts. Sie basiert auf Mozilla GeckoView und bündelt die originale WebExtension aus ../../extension/.
 
 ## Windows-Desktopversion
 
@@ -10,7 +10,7 @@ Schleim Browser ist die eigenständige Android-App des Schleim-OS-Projekts. Sie 
 - [Windows ARM64 Installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
 - [Windows x64 Portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe)
 - [Windows ARM64 Portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe)
-- [Windows-Dokumentation](../docs/Deutsch/WINDOWS-BROWSER.md)
+- [Windows-Dokumentation](../../docs/Deutsch/WINDOWS-BROWSER.md)
 - [Windows-Quellcode](../Windows/README.md)
 - [Windows-Template für eigene Browser](../Windows%20Template/README.md)
 
@@ -70,8 +70,8 @@ Die Android-Gerätesperre, GeckoView-Autofill und der appgebundene Android-`VpnS
 
 ## Lokal bauen
 
-1. Java 17, Android SDK Platform 36 und Gradle 8.13 installieren. Der Quellordner `android/` enthält keinen Gradle-Wrapper; das herunterladbare **Android-App Template** erhält beim ZIP-Build automatisch einen Wrapper.
-2. Repository im Android Studio öffnen und den Ordner android/ als Projekt auswählen.
+1. Java 17, Android SDK Platform 36 und Gradle 8.13 installieren. Der Quellordner `Platforms/Android/` enthält keinen Gradle-Wrapper; das herunterladbare **Android-App Template** erhält beim ZIP-Build automatisch einen Wrapper.
+2. Repository im Android Studio öffnen und den Ordner Platforms/Android/ als Projekt auswählen.
 3. Die Original-Extension nach app/src/main/assets/extension kopieren und das Android-Gecko-Manifest vorbereiten. Der GitHub-Workflow übernimmt diese Schritte automatisch.
 4. In der Projektwurzel den Build mit Gradle ausführen:
 
@@ -83,11 +83,11 @@ Die Android-Gerätesperre, GeckoView-Autofill und der appgebundene Android-`VpnS
 
 Die Android-App wird zusammen mit der Extension im großen Release veröffentlicht. Die vollständige Installations-, Update- und Fehlerbehebungsanleitung steht in den drei Sprachen:
 
-- Deutsch: ../docs/Deutsch/ANDROID-BROWSER.md
-- English: ../docs/Englisch/ANDROID-BROWSER.md
-- Nederlands: ../docs/Niederländisch/ANDROID-BROWSER.md
+- Deutsch: ../../docs/Deutsch/ANDROID-BROWSER.md
+- English: ../../docs/Englisch/ANDROID-BROWSER.md
+- Nederlands: ../../docs/Niederländisch/ANDROID-BROWSER.md
 
-Die Anleitung und der Generator liegen im Repository unter Android-App/. Im heruntergeladenen ZIP heißt der vollständige Android-Studio-Projektordner **Android-App Template**.
+Die Anleitung und der Generator liegen im Repository unter Templates/Android-App/. Im heruntergeladenen ZIP heißt der vollständige Android-Studio-Projektordner **Android-App Template**.
 
 
 ## Schleim VPN (WireGuard)
