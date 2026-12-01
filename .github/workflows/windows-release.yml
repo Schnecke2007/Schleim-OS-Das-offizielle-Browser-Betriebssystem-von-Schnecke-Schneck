@@ -36,7 +36,7 @@ jobs:
           node --check Platforms/Windows/browser-utils.cjs
           node --check Platforms/Windows/browser-data.cjs
           node -e "JSON.parse(require('fs').readFileSync('Platforms/Windows/package.json','utf8'))"
-          Push-Location Windows
+          Push-Location Platforms/Windows
           npm test
           if ($LASTEXITCODE -ne 0) { throw 'Windows browser tests failed.' }
           Pop-Location
