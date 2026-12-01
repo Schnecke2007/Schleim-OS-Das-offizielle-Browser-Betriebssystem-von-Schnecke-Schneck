@@ -122,6 +122,8 @@ if ($('#profiles')) {
     panel.dataset.panel = name || '';
     command(name ? 'show-panel' : 'close-panel', name ? { panel: name } : {});
     if (name === 'find') $('#find-query').focus();
+    if (name === 'extensions') api.listExtensions().then(renderExtensionPanel).catch(error => report(error.message));
+    if (name === 'cloud') api.getCloudStatus().then(renderCloudPanel).catch(error => report(error.message));
   }
 
   function addPanelRow(container, titleValue, subtitleValue, action, secondaryAction) {
@@ -140,6 +142,197 @@ if ($('#profiles')) {
     container.append(row);
   }
 
+
+  function renderBookmarkBar(items) {
+    const host = $('#bookmark-items');
+    if (!host) return;
+    host.replaceChildren();
+    (Array.isArray(items) ? items : []).slice(0, 8).forEach(item => {
+      const button = createActionButton(item.title || item.url, () => command('open-url', { url: item.url }), 'bookmark-chip');
+      button.title = item.url || '';
+      host.append(button);
+    });
+  }
+
+  function renderExtensionPanel(items) {
+    const host = $('#panel-content');
+    host.replaceChildren();
+    $('#panel-title').textContent = 'Erweiterungen';
+    const actions = document.createElement('div');
+    actions.className = 'panel-actions';
+    actions.append(createActionButton('Erweiterung aus Ordner installieren', async () => {
+      try {
+        const updated = await api.installExtension();
+        renderExtensionPanel(updated);
+      } catch (error) { report(error.message); }
+    }, 'small-button'));
+    const note = document.createElement('p');
+    note.className = 'muted';
+    note.textContent = 'Wähle einen Ordner mit manifest.json. Electron lädt entpackte Chromium-Erweiterungen; nicht jede Chrome-Erweiterung und nicht alle Chrome-APIs sind kompatibel. Der Chrome Web Store und .crx-Dateien werden nicht direkt installiert.';
+    host.append(actions, note);
+    const entries = Array.isArray(items) ? items : [];
+    if (!entries.length) {
+      const empty = document.createElement('p');
+      empty.className = 'muted';
+      empty.textContent = 'Noch keine zusätzlichen Erweiterungen installiert.';
+      host.append(empty);
+      return;
+    }
+    entries.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'panel-row';
+      const details = document.createElement('div');
+      details.className = 'panel-row-details';
+      const title = document.createElement('b');
+      title.textContent = item.name || 'Erweiterung';
+      const subtitle = document.createElement('small');
+      subtitle.textContent = 'Version ' + (item.version || '—') + ' · Manifest V' + (item.manifestVersion || '—') +
+        (item.lastError ? ' · ' + item.lastError : '');
+      details.append(title, subtitle);
+      const toggle = createActionButton(item.enabled ? 'Deaktivieren' : 'Aktivieren', async () => {
+        try {
+          const updated = await api.toggleExtension(item.id, !item.enabled);
+          renderExtensionPanel(updated);
+        } catch (error) { report(error.message); }
+      }, 'small-button');
+      const remove = createActionButton('Entfernen', async () => {
+        try {
+          const updated = await api.removeExtension(item.id);
+          renderExtensionPanel(updated);
+        } catch (error) { report(error.message); }
+      }, 'small-button secondary');
+      row.append(details, toggle, remove);
+      host.append(row);
+    });
+  }
+
+  async function beginCloudLogin() {
+    try {
+      const flow = await api.beginCloudLogin();
+      const host = $('#panel-content');
+      host.replaceChildren();
+      const heading = document.createElement('b');
+      heading.textContent = 'GitHub-Geräteanmeldung';
+      const code = document.createElement('p');
+      code.className = 'cloud-code';
+      code.textContent = flow.userCode;
+      code.style.cssText = 'font-size:24px;letter-spacing:.18em;font-weight:800;color:#f5ddb3;margin:3px 0';
+      const detail = document.createElement('p');
+      detail.className = 'muted';
+      detail.textContent = 'Öffne GitHub, gib den oben angezeigten Code ein und bestätige den Zugriff auf Schleim OS Account.';
+      const buttons = document.createElement('div');
+      buttons.className = 'panel-actions';
+      buttons.append(
+        createActionButton('GitHub öffnen', () => command('open-url', { url: flow.verificationUri }), 'small-button'),
+        createActionButton('Code kopieren', () => {
+          if (navigator.clipboard?.writeText) navigator.clipboard.writeText(flow.userCode).then(() => toast('Gerätecode kopiert.')).catch(() => report('Code konnte nicht kopiert werden.'));
+        }, 'small-button secondary')
+      );
+      const status = document.createElement('p');
+      status.className = 'muted';
+      status.textContent = 'Warte auf Bestätigung bei GitHub …';
+      host.append(heading, code, detail, buttons, status);
+      const expiresAt = Number(flow.expiresAt) || (Date.now() + 15 * 60 * 1000);
+      const interval = Math.max(5, Number(flow.intervalSeconds) || 5) * 1000;
+      while (Date.now() < expiresAt && activePanel === 'cloud') {
+        await new Promise(resolve => window.setTimeout(resolve, interval));
+        const result = await api.pollCloudLogin();
+        if (!result.pending) {
+          toast('Schleim-Konto erfolgreich verbunden.');
+          renderCloudPanel(await api.getCloudStatus());
+          return;
+        }
+        status.textContent = 'Noch keine Bestätigung. GitHub wird erneut geprüft …';
+      }
+      if (activePanel === 'cloud') {
+        report('Der Gerätecode ist abgelaufen. Starte die Anmeldung erneut.');
+        renderCloudPanel(await api.getCloudStatus());
+      }
+    } catch (error) {
+      report(error.message);
+      if (activePanel === 'cloud') {
+        try { renderCloudPanel(await api.getCloudStatus()); } catch {}
+      }
+    }
+  }
+
+  function renderCloudPanel(status) {
+    const host = $('#panel-content');
+    host.replaceChildren();
+    $('#panel-title').textContent = 'Schleim Cloud';
+    if (!status || !status.account) {
+      const note = document.createElement('p');
+      note.className = 'muted';
+      note.textContent = 'Verbinde dein GitHub-Konto mit dem privaten Repository schleim-os-cloud. Der Windows-Browser verwendet dasselbe verschlüsselte Profilformat wie die Android-App.';
+      const login = createActionButton('Mit GitHub verbinden', beginCloudLogin, 'small-button');
+      host.append(note, login);
+      return;
+    }
+    const account = status.account;
+    const summary = document.createElement('div');
+    summary.className = 'panel-row';
+    const details = document.createElement('div');
+    details.className = 'panel-row-details';
+    const title = document.createElement('b');
+    title.textContent = account.name || account.login;
+    const subtitle = document.createElement('small');
+    subtitle.textContent = account.repository + (account.lastBackupAt ? ' · Letzte Sicherung: ' + new Date(account.lastBackupAt).toLocaleString() : ' · Noch keine Sicherung');
+    details.append(title, subtitle);
+    summary.append(details);
+    host.append(summary);
+    if (!status.hasPassphrase) {
+      const note = document.createElement('p');
+      note.className = 'muted';
+      note.textContent = 'Lege ein mindestens 12 Zeichen langes Backup-Passwort fest. Verwende auf Android und Windows dasselbe Passwort. Es wird lokal verschlüsselt gespeichert und nicht an GitHub übertragen.';
+      const input = document.createElement('input');
+      input.className = 'cloud-passphrase';
+      input.type = 'password';
+      input.minLength = 12;
+      input.autocomplete = 'new-password';
+      input.placeholder = 'Schleim-Cloud-Passwort (mind. 12 Zeichen)';
+      const save = createActionButton('Passwort sicher speichern', async () => {
+        try {
+          await api.setCloudPassphrase(input.value);
+          input.value = '';
+          toast('Cloud-Passwort lokal verschlüsselt gespeichert.');
+          renderCloudPanel(await api.getCloudStatus());
+        } catch (error) { report(error.message); }
+      }, 'small-button');
+      host.append(note, input, save);
+    } else {
+      const note = document.createElement('p');
+      note.className = 'muted';
+      note.textContent = 'Das Backup-Passwort ist auf diesem Windows-Profil verschlüsselt gespeichert. Die Cloud-Sicherung wird vor dem Upload mit AES-256-GCM verschlüsselt.';
+      const actions = document.createElement('div');
+      actions.className = 'panel-actions';
+      actions.append(
+        createActionButton('Jetzt in der Cloud sichern', async () => {
+          try {
+            const result = await api.backupCloud();
+            toast('Browser-Profil verschlüsselt synchronisiert (' + Math.round(result.bytes / 1024) + ' KB).');
+            renderCloudPanel(await api.getCloudStatus());
+          } catch (error) { report(error.message); }
+        }, 'small-button'),
+        createActionButton('Cloud-Backup wiederherstellen', async () => {
+          if (!window.confirm('Das aktuelle Windows-Browserprofil wird durch die Cloud-Sicherung ersetzt. Fortfahren?')) return;
+          try {
+            const result = await api.restoreCloud();
+            toast('Wiederhergestellt: ' + result.bookmarks + ' Lesezeichen, ' + result.history + ' Verlaufseinträge, ' + result.passwords + ' Passwörter.');
+            renderCloudPanel(await api.getCloudStatus());
+          } catch (error) { report(error.message); }
+        }, 'small-button')
+      );
+      host.append(note, actions);
+    }
+    const signOut = createActionButton('GitHub-Konto trennen', async () => {
+      try {
+        await api.signOutCloud();
+        renderCloudPanel(await api.getCloudStatus());
+      } catch (error) { report(error.message); }
+    }, 'small-button secondary');
+    host.append(signOut);
+  }
+
   function renderPanelContent(name, data) {
     const host = $('#panel-content');
     host.replaceChildren();
@@ -149,8 +342,12 @@ if ($('#profiles')) {
       downloads: 'Downloads',
       find: 'Auf Seite suchen',
       passwords: 'Passwortmanager',
-      vpn: 'WireGuard VPN'
+      vpn: 'WireGuard VPN',
+      extensions: 'Erweiterungen',
+      cloud: 'Schleim Cloud'
     })[name] || 'Browser';
+    if (name === 'extensions') { renderExtensionPanel(data); return; }
+    if (name === 'cloud') { renderCloudPanel(data); return; }
     if (name === 'find') {
       const input = document.createElement('input');
       input.id = 'find-query';
@@ -354,21 +551,34 @@ if ($('#profiles')) {
     if (event.key === 'Enter') $('#go').click();
   });
 
-  $('#show-bookmarks').addEventListener('click', () => showPanel('bookmarks'));
-  $('#show-history').addEventListener('click', () => showPanel('history'));
-  $('#show-downloads').addEventListener('click', () => showPanel('downloads'));
-  $('#show-passwords').addEventListener('click', () => showPanel('passwords'));
-  $('#show-vpn').addEventListener('click', () => showPanel('vpn'));
-  $('#open-account-dashboard').addEventListener('click', () => command('open-account'));
-  $('#show-find').addEventListener('click', () => showPanel('find'));
-  $('#show-print').addEventListener('click', () => command('print'));
-  $('#save-pdf').addEventListener('click', () => command('save-pdf'));
   $('#save-bookmark').addEventListener('click', () => command('bookmark-current'));
+  $('#manage-bookmarks').addEventListener('click', () => showPanel('bookmarks'));
   $('#switch-profile').addEventListener('click', () => command('profile-picker'));
   $('#close-panel').addEventListener('click', () => showPanel(null));
+  const menuButton = $('#browser-menu-button');
+  const menuPopup = $('#browser-menu-popup');
+  menuButton.addEventListener('click', event => {
+    event.stopPropagation();
+    menuPopup.hidden = !menuPopup.hidden;
+    menuButton.setAttribute('aria-expanded', String(!menuPopup.hidden));
+  });
+  document.querySelectorAll('#browser-menu-popup [data-panel]').forEach(button => {
+    button.addEventListener('click', () => {
+      showPanel(button.dataset.panel);
+      menuPopup.hidden = true;
+      menuButton.setAttribute('aria-expanded', 'false');
+    });
+  });
+  document.addEventListener('click', event => {
+    if (!menuPopup.hidden && !menuPopup.contains(event.target) && !menuButton.contains(event.target)) {
+      menuPopup.hidden = true;
+      menuButton.setAttribute('aria-expanded', 'false');
+    }
+  });
 
   api.onPasswords(items => { if (activePanel === 'passwords') renderPanelContent('passwords', items); });
   api.onVpnProfiles(items => { if (activePanel === 'vpn') renderPanelContent('vpn', items); });
+  api.onExtensions(items => { if (activePanel === 'extensions') renderExtensionPanel(items); });
   api.onTabsChanged(renderTabs);
   api.onProfileActive(profile => {
     $('#profile').textContent = profile.guest ? 'Gast' : profile.name;
@@ -379,10 +589,12 @@ if ($('#profiles')) {
   });
   api.onFocusAddress(() => { $('#address').focus(); $('#address').select(); });
   api.onBrowserData(data => {
+    renderBookmarkBar(data.bookmarks);
     if (activePanel === 'bookmarks') renderPanelContent('bookmarks', data.bookmarks);
     if (activePanel === 'history') renderPanelContent('history', data.history);
   });
   api.onBookmarks(items => {
+    renderBookmarkBar(items);
     if (activePanel === 'bookmarks') renderPanelContent('bookmarks', items);
   });
   api.onHistory(items => {
@@ -401,6 +613,8 @@ if ($('#profiles')) {
     activePanel = name;
     panel.hidden = !name;
     if (name === 'find') renderPanelContent('find');
+    if (name === 'extensions') api.listExtensions().then(renderExtensionPanel).catch(error => report(error.message));
+    if (name === 'cloud') api.getCloudStatus().then(renderCloudPanel).catch(error => report(error.message));
   });
   api.onBrowserError(report);
   api.onBrowserToast(message => {
