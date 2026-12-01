@@ -96,6 +96,16 @@ class WindowsVpnManager {
     return this._read().map(({ id, name, tunnelName, connected }) => ({ id, name, tunnelName, connected: connected === true }));
   }
 
+  profileNames() {
+    return this._read().map(item => item.name);
+  }
+
+  exportProfile(name) {
+    const item = this._read().find(entry => entry.name === String(name));
+    if (!item) throw new Error('VPN-Profil wurde nicht gefunden.');
+    return item.config;
+  }
+
   importProfile(name, configText) {
     const cleanName = String(name || '').trim().replace(/[\\/:*?"<>|\x00-\x1f]/g, '-').slice(0, 64);
     if (!cleanName) throw new Error('Bitte gib dem VPN-Profil einen Namen.');
