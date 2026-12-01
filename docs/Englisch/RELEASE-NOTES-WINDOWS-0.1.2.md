@@ -34,4 +34,4 @@ The Windows packages are not currently signed with a public code-signing certifi
 
 ## Documentation
 
-[Windows guide](WINDOWS-BROWSER.md) · [Windows source code](../../Windows/README.md) · [Windows template](../../Windows%20Template/README.md)
+[Windows guide](WINDOWS-BROWSER.md) · [Windows source code](../../Platforms/Windows/README.md) · [Windows template](../../Templates/Windows/README.md)
