@@ -257,7 +257,7 @@ Mit **Schleim Browser** gibt es eine eigenständige Android-App. Sie bündelt di
 
 Der **Schleim Browser für Windows 0.1.5** ist die installierbare Desktopversion von Schleim OS. Er basiert auf Electron und Chromium und verwendet dieselbe Schleim-OS-Extension wie die anderen Projektvarianten. Die Windows-Oberfläche ist für Maus, Tastatur und große Bildschirme ausgelegt.
 
-Die versie 0.1.5 ergänzt die Android-kompatible Schleim-Cloud-Wiederherstellung, Erweiterungsverwaltung, eine eigene Lesezeichenleiste mit zentralem Browsermenü sowie Reparatur- und Updateoptionen im Deinstallationsdialog.
+Die Version 0.1.5 ergänzt die Android-kompatible Schleim-Cloud-Wiederherstellung, Erweiterungsverwaltung, eine eigene Lesezeichenleiste mit zentralem Browsermenü sowie Reparatur- und Updateoptionen im Deinstallationsdialog. Der aktive Tab wird bei Tabwechsel und vor dem Cloud-Backup gespeichert.
 
 **Funktionen**
 - Bis zu zwölf getrennte Browserprofile sowie ein Gastmodus mit temporärer Sitzung.
