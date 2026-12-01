@@ -517,7 +517,7 @@ function persistOpenTabs(win) {
   const state = win.__schleimState;
   if (!state || state.guest) return;
   const saved = state.tabs
-    .map(tab => ({ url: safeHttpUrl(tab.url) ? tab.url : null }))
+    .map(tab => ({ url: safeHttpUrl(tab.url) ? tab.url : null, title: tab.title || '', active: tab.id === state.activeTabId }))
     .filter(tab => tab.url)
     .slice(-20);
   state.dataStore.saveTabs(saved);
@@ -923,6 +923,7 @@ ipcMain.handle('cloud:backup', async event => {
       bookmarks: state.dataStore.getBookmarks(),
       history: state.dataStore.getHistory(),
       tabs: state.dataStore.getTabs(),
+      activeTabIndex: state.dataStore.getTabs().findIndex(item => item.active),
       desktopMode: state.desktopMode !== false
     },
     passwords: state.passwordVault.exportAll(),
@@ -960,13 +961,18 @@ ipcMain.handle('cloud:restore', async event => {
     );
   }
 
-  const restoredUrls = restored.browserData.tabs
-    .map(item => safeHttpUrl(item?.url))
-    .filter(Boolean)
+  const restoredTabs = restored.browserData.tabs
+    .map(item => ({ url: safeHttpUrl(item?.url), title: safeDisplayName(item?.title) }))
+    .filter(item => item.url)
     .slice(0, 20);
-  for (const url of restoredUrls) await createTab(win, null, url);
+  for (const item of restoredTabs) {
+    const created = await createTab(win, null, item.url);
+    if (item.title) created.title = item.title;
+  }
   if (!state.tabs.length) await createTab(win, null, state.home);
-  switchTab(win, state.tabs[0].id);
+  const activeIndex = Math.max(0, Math.min(Number(restored.activeTabIndex) || 0, state.tabs.length - 1));
+  switchTab(win, state.tabs[activeIndex].id);
+  persistOpenTabs(win);
   notifyBrowserData(win, state.dataStore);
   sendTabSnapshot(win);
   sendToChrome(win, 'browser:extensions', state.extensionManager.list(state.profileSession.extensions));
