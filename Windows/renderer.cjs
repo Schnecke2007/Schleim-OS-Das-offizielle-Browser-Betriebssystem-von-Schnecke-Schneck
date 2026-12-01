@@ -320,7 +320,15 @@ if ($('#profiles')) {
             toast('Wiederhergestellt: ' + result.bookmarks + ' Lesezeichen, ' + result.history + ' Verlaufseinträge, ' + result.passwords + ' Passwörter.');
             renderCloudPanel(await api.getCloudStatus());
           } catch (error) { report(error.message); }
-        }, 'small-button')
+        }, 'small-button'),
+        createActionButton('WireGuard-Profile abgleichen', async () => {
+          try {
+            const result = await api.syncCloudVpn();
+            toast('VPN-Cloud: ' + result.downloaded + ' geladen · ' + result.uploaded + ' hochgeladen' +
+              (result.conflicts ? ' · ' + result.conflicts + ' Konflikte ausgelassen' : ''));
+            if (activePanel === 'vpn') api.listVpnProfiles().then(items => renderPanelContent('vpn', items));
+          } catch (error) { report(error.message); }
+        }, 'small-button secondary')
       );
       host.append(note, actions);
     }
