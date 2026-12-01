@@ -508,6 +508,7 @@ function switchTab(win, id) {
     target.attached = true;
   }
   state.activeTabId = target.id;
+  persistOpenTabs(win);
   setViewportBounds(win);
   sendTabSnapshot(win);
   sendToChrome(win, 'browser:active-url', target.url);
@@ -911,6 +912,7 @@ ipcMain.handle('cloud:sync-vpn', async event => {
 });
 ipcMain.handle('cloud:backup', async event => {
   const { win, state } = getCloudWindowState(event);
+  persistOpenTabs(win);
   const extensionList = state.extensionManager.list(state.profileSession.extensions);
   const extensionEntries = [];
   for (const item of extensionList) {
