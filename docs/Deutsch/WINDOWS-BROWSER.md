@@ -36,6 +36,8 @@ Beim Start und danach ungefähr alle sechs Stunden prüft die App den gemeinsame
 
 ![UI-Vorschau des Windows-Browsers](../screenshots/windows-browser-overview.svg)
 
+![Browser-Menü und Cloud-Backup – UI-Vorschau](../screenshots/windows-browser-menu-cloud.svg)
+
 ## Browser-Menü, Lesezeichen und Erweiterungen
 
 Die obere Browserleiste enthält Adresse, Navigation, Profil und ein gemeinsames Browsermenü. Die zweite Leiste ist ausschließlich für Lesezeichen vorgesehen. Downloads, Verlauf, Passwortmanager, WireGuard VPN, Erweiterungen, Cloud, Seitensuche, Drucken, PDF-Export und Updateprüfung findest du im Menü neben dem Profil-Button.
