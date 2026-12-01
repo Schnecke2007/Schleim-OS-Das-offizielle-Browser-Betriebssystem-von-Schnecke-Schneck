@@ -4,9 +4,19 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/release.yml'
-      - 'extension/**'
-      - 'Templates/Extension/**'
+      # Only runtime/source changes trigger an automatic extension release.
+      # README-only edits and the template-directory move are handled separately
+      # by the consolidated Android release or a manual workflow dispatch.
+      - 'extension/manifest.json'
+      - 'extension/scripts/**'
+      - 'extension/pages/**'
+      - 'extension/styles/**'
+      - 'extension/locales/**'
+      - 'extension/assets/**'
+      - 'extension/data/**'
+      - 'extension/standalone/**'
+      - 'extension/docs/**'
+      - 'extension/SHA256SUMS.txt'
   schedule:
     # GitHub's shortest supported scheduled interval is five minutes.
     - cron: '*/5 * * * *'
