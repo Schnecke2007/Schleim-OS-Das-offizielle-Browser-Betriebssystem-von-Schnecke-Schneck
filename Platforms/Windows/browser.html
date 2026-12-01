@@ -75,30 +75,37 @@
     <button id="switch-profile" class="profile" title="Profil wechseln"><span id="profile">Profil</span></button>
     <button id="browser-menu-button" class="menu-button" aria-label="Browsermenü öffnen" aria-haspopup="true" aria-expanded="false" title="Browsermenü">☰</button>
     <div id="browser-menu-popup" class="browser-menu" hidden role="menu">
-      <div class="menu-caption">Browser und Verlauf</div>
-      <div class="menu-grid">
+      <div class="menu-caption" data-regular-only>Browser und Verlauf</div>
+      <div class="menu-grid" data-regular-only>
         <button type="button" data-panel="downloads">↓ Downloads</button>
         <button type="button" data-panel="history">◷ Verlauf</button>
         <button type="button" data-panel="bookmarks">★ Lesezeichen</button>
         <button type="button" data-panel="passwords">▣ Passwortmanager</button>
         <button type="button" data-panel="vpn">⌁ WireGuard VPN</button>
         <button type="button" data-panel="extensions">⬡ Erweiterungen</button>
+        <button type="button" data-panel="settings">⚙ Einstellungen</button>
       </div>
-      <div class="menu-divider"></div>
-      <div class="menu-caption">Schleim-Dienste</div>
-      <div class="menu-grid">
+      <div class="menu-divider" data-regular-only></div>
+      <div class="menu-caption" data-regular-only>Schleim-Dienste</div>
+      <div class="menu-grid" data-regular-only>
         <button type="button" data-panel="cloud">☁ Schleim Cloud</button>
         <button type="button" data-command="open-account">◉ Schleim-Konto</button>
       </div>
-      <div class="menu-divider"></div>
-      <div class="menu-caption">Seite und Werkzeuge</div>
-      <div class="menu-grid">
+      <div class="menu-divider" data-regular-only></div>
+      <div class="menu-caption" data-regular-only>Seite und Werkzeuge</div>
+      <div class="menu-grid" data-regular-only>
         <button type="button" data-panel="find">⌕ Auf Seite suchen</button>
         <button type="button" data-command="print">▤ Drucken</button>
         <button type="button" data-command="save-pdf">▧ Als PDF speichern</button>
         <button type="button" data-command="check-for-updates">↻ Nach Updates suchen</button>
       </div>
-      <div class="menu-status">Erweiterungen werden profilbezogen installiert. Unterstützt werden kompatible, entpackte Chromium-Erweiterungen.</div>
+      <div class="menu-status" data-regular-only>Erweiterungen werden profilbezogen installiert. Unterstützt werden kompatible, entpackte Chromium-Erweiterungen.</div>
+      <div class="menu-caption" data-guest-only hidden>Gastmodus</div>
+      <div class="menu-grid" data-guest-only hidden>
+        <button type="button" data-command="new-tab">＋ Neuer privater Tab</button>
+        <button type="button" data-command="leave-guest">↩ Gastmodus beenden</button>
+        <button type="button" data-command="reload">↻ Aktualisieren</button>
+      </div>
     </div>
   </header>
   <nav class="bookmarkbar" aria-label="Lesezeichenleiste">
