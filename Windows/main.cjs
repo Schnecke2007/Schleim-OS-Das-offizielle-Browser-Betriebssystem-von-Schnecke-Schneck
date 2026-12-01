@@ -42,8 +42,8 @@ function compareVersions(left, right) {
 }
 
 let updateCheckRunning = false;
-async function checkForUpdates() {
-  if (!app.isPackaged || updateCheckRunning) return;
+async function checkForUpdates({ manual = false, repair = false } = {}) {
+  if (!app.isPackaged || updateCheckRunning) return false;
   updateCheckRunning = true;
   try {
     const response = await fetch(UPDATE_MANIFEST_URL, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(12000) });
@@ -51,22 +51,54 @@ async function checkForUpdates() {
     const manifest = await response.json();
     const update = manifest?.windows;
     const latest = update?.version;
-    if (!/^\d+(?:\.\d+){1,3}$/.test(String(latest || '')) || compareVersions(latest, app.getVersion()) <= 0) return;
+    if (!/^\\d+(?:\\.\\d+){1,3}$/.test(String(latest || ''))) {
+      throw new Error('Das Windows-Update-Manifest enthält keine gültige Versionsnummer.');
+    }
     const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
     const downloadUrl = update?.[arch]?.installerUrl;
-    if (!/^https:\/\/github\.com\/Schnecke2007\//.test(String(downloadUrl || ''))) return;
+    if (!/^https:\\/\\/github\\.com\\/Schnecke2007\\//.test(String(downloadUrl || ''))) {
+      throw new Error('Im Update-Manifest fehlt ein vertrauenswürdiger Windows-Installer für ' + arch + '.');
+    }
+    const isNewer = compareVersions(latest, app.getVersion()) > 0;
+    if (!repair && !isNewer) {
+      if (manual) {
+        await dialog.showMessageBox({
+          type: 'info',
+          title: 'Schleim Browser – Keine Updates',
+          message: 'Der Schleim Browser ist aktuell.',
+          detail: 'Installierte Version: ' + app.getVersion() + ' · Windows ' + arch + '.'
+        });
+      }
+      return false;
+    }
+    const title = repair ? 'Schleim Browser reparieren' : 'Schleim Browser – Update verfügbar';
+    const message = repair
+      ? 'Die aktuelle Installationsdatei wird geöffnet.'
+      : 'Schleim Browser ' + latest + ' ist verfügbar.';
+    const detail = 'Installiert: ' + app.getVersion() + ' · Verfügbar: ' + latest + ' · Windows ' + arch +
+      '. Die Neuinstallation behält deine lokalen Browserprofile bei.';
     const result = await dialog.showMessageBox({
       type: 'info',
-      title: 'Schleim Browser – Update verfügbar',
-      message: `Schleim Browser ${latest} ist verfügbar.`,
-      detail: `Installierte Version: ${app.getVersion()} · Windows ${arch}. Die Installationsdatei wird auf der GitHub-Release-Seite geöffnet.`,
-      buttons: ['Später', 'Download öffnen'],
+      title,
+      message,
+      detail,
+      buttons: ['Abbrechen', repair ? 'Installation starten' : 'Update herunterladen'],
       defaultId: 1,
       cancelId: 0
     });
     if (result.response === 1) await shell.openExternal(downloadUrl);
+    return result.response === 1;
   } catch (error) {
     console.warn('[Schleim Browser updater]', error);
+    if (manual || repair) {
+      await dialog.showMessageBox({
+        type: 'error',
+        title: 'Schleim Browser – Updateprüfung fehlgeschlagen',
+        message: 'Die Update-Informationen konnten nicht geladen werden.',
+        detail: String(error.message || error)
+      });
+    }
+    return false;
   } finally {
     updateCheckRunning = false;
   }
