@@ -12,4 +12,4 @@ Diese Vorlage beschreibt den gemeinsamen JSON-Katalog für Browser-Erweiterung, 
 
 Windows unterstützt getrennte x64- und ARM64-Dateien. Erweiterungs- und Android-Installationen brauchen weiterhin die jeweilige Bestätigung durch Browser oder Betriebssystem; der Katalog startet keine stillen Installationen.
 
-Das produktive Schleim-OS-Manifest und sein Generator befinden sich im Ordner [`Updates`](../Updates/README.md).
+Das produktive Schleim-OS-Manifest und sein Generator befinden sich im Ordner [`Updates`](../../Updates/README.md).
