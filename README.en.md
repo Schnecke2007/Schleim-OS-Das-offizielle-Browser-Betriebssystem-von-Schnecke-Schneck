@@ -255,7 +255,7 @@ Would you prefer short sentences and simple explanations? Read the [English plai
 
 **Schleim Browser for Windows 0.1.5** is the installable desktop edition of Schleim OS. It is built with Electron and Chromium and uses the same Schleim OS extension as the other project editions. Its interface is designed for mouse, keyboard and desktop displays.
 
-Version 0.1.5 adds Android-compatible Schleim Cloud restore, extension management, a dedicated bookmarks bar with a unified browser menu, and repair/update options in the uninstaller.
+Version 0.1.5 adds Android-compatible Schleim Cloud restore, extension management, a dedicated bookmarks bar with a unified browser menu, and repair/update options in the uninstaller. Active-tab selection is saved on tab switch and before cloud backup.
 
 **Features**
 - Up to twelve separate browser profiles plus a guest mode with a temporary session.
