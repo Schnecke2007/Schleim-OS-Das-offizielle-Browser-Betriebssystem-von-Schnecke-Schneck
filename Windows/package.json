@@ -2,7 +2,7 @@
   "name": "schleim-browser-windows",
   "version": "0.1.3",
   "private": true,
-  "description": "Schleim Browser für Windows – Desktop-Ausgabe der gemeinsamen Schleim-OS-Extension",
+  "description": "Schleim Browser für Windows – Desktop-Browser mit gemeinsamer Schleim-OS-Extension, Profilen, Erweiterungen und kompatibler Schleim-Cloud-Sicherung",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
@@ -33,7 +33,9 @@
       "browser-data.cjs",
       "password-vault.cjs",
       "windows-vpn-manager.cjs",
-      "package.json"
+      "package.json",
+      "cloud-sync.cjs",
+      "extension-manager.cjs"
     ],
     "extraResources": [
       {
@@ -61,7 +63,8 @@
           ]
         }
       ],
-      "artifactName": "Schleim-Browser-Windows-${version}-${arch}.${ext}"
+      "artifactName": "Schleim-Browser-Windows-${version}-${arch}.${ext}",
+      "icon": "assets/icon.png"
     },
     "nsis": {
       "oneClick": false,
@@ -79,7 +82,8 @@
       "license": "license.txt",
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "artifactName": "Schleim-Browser-Windows-${version}-${arch}-Installer.exe"
+      "artifactName": "Schleim-Browser-Windows-${version}-${arch}-Installer.exe",
+      "include": "installer.nsh"
     },
     "portable": {
       "artifactName": "Schleim-Browser-Windows-${version}-${arch}-Portable.${ext}"
