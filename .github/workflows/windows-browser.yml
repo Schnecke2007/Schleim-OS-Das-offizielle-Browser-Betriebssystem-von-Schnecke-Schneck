@@ -53,6 +53,10 @@ jobs:
           node --check Platforms/Windows/renderer.cjs
           node --check Platforms/Windows/browser-utils.cjs
           node --check Platforms/Windows/browser-data.cjs
+          node --check Platforms/Windows/password-vault.cjs
+          node --check Platforms/Windows/windows-vpn-manager.cjs
+          node --check Platforms/Windows/cloud-sync.cjs
+          node --check Platforms/Windows/extension-manager.cjs
           node -e "JSON.parse(require('fs').readFileSync('Platforms/Windows/package.json','utf8'))"
           if (!(Test-Path 'extension/manifest.json')) { throw 'Shared extension manifest is missing.' }
           Push-Location Windows
