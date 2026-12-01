@@ -25,6 +25,17 @@ contextBridge.exposeInMainWorld('schleimDesktop', Object.freeze({
   connectVpnProfile: id => ipcRenderer.invoke('vpn:connect', String(id || '')),
   disconnectVpnProfile: id => ipcRenderer.invoke('vpn:disconnect', String(id || '')),
   removeVpnProfile: id => ipcRenderer.invoke('vpn:remove', String(id || '')),
+  listExtensions: () => ipcRenderer.invoke('extensions:list'),
+  installExtension: () => ipcRenderer.invoke('extensions:install'),
+  toggleExtension: (id, enabled) => ipcRenderer.invoke('extensions:toggle', String(id || ''), Boolean(enabled)),
+  removeExtension: id => ipcRenderer.invoke('extensions:remove', String(id || '')),
+  getCloudStatus: () => ipcRenderer.invoke('cloud:status'),
+  beginCloudLogin: () => ipcRenderer.invoke('cloud:begin-login'),
+  pollCloudLogin: () => ipcRenderer.invoke('cloud:poll-login'),
+  setCloudPassphrase: value => ipcRenderer.invoke('cloud:set-passphrase', String(value || '')),
+  backupCloud: () => ipcRenderer.invoke('cloud:backup'),
+  restoreCloud: () => ipcRenderer.invoke('cloud:restore'),
+  signOutCloud: () => ipcRenderer.invoke('cloud:sign-out'),
   startGuest: () => ipcRenderer.invoke('profiles:guest'),
   sendBrowserCommand: command => ipcRenderer.send('browser:command', command),
   onProfileActive: callback => subscribe('profile:active', callback),
@@ -40,5 +51,6 @@ contextBridge.exposeInMainWorld('schleimDesktop', Object.freeze({
   onDownloadChanged: callback => subscribe('download:changed', callback),
   onPanel: callback => subscribe('browser:panel', callback),
   onPasswords: callback => subscribe('browser:passwords', callback),
-  onVpnProfiles: callback => subscribe('browser:vpn-profiles', callback)
+  onVpnProfiles: callback => subscribe('browser:vpn-profiles', callback),
+  onExtensions: callback => subscribe('browser:extensions', callback)
 }));
