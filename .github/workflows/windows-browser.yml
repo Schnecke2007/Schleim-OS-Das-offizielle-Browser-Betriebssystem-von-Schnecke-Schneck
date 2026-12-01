@@ -59,7 +59,7 @@ jobs:
           node --check Platforms/Windows/extension-manager.cjs
           node -e "JSON.parse(require('fs').readFileSync('Platforms/Windows/package.json','utf8'))"
           if (!(Test-Path 'extension/manifest.json')) { throw 'Shared extension manifest is missing.' }
-          Push-Location Windows
+          Push-Location Platforms/Windows
           npm test
           if ($LASTEXITCODE -ne 0) { throw 'Windows browser unit tests failed.' }
           Pop-Location
