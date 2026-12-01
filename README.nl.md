@@ -208,18 +208,29 @@ Wil je korte zinnen en eenvoudige uitleg? Bekijk de [Nederlandse documentatie in
 │   ├── Englisch/
 │   ├── Niederländisch/
 │   └── README.md
-├── Platforms/Platforms/Windows/
-├── Templates/Platforms/Windows/
-├── Templates/Extension/
-│   ├── browser-data.cjs
-│   ├── browser-utils.cjs
-│   ├── browser.html
-│   ├── main.cjs
-│   ├── package.json
-│   ├── preload.cjs
-│   ├── profile-picker.html
-│   ├── renderer.cjs
-│   └── tests/
+├── Platforms/
+│   ├── Android/
+│   └── Windows/
+├── Templates/
+│   ├── Android-App/
+│   ├── Windows/
+│   ├── Extension/
+│   │   ├── browser-data.cjs
+│   │   ├── browser-utils.cjs
+│   │   ├── browser.html
+│   │   ├── main.cjs
+│   │   ├── package.json
+│   │   ├── preload.cjs
+│   │   ├── profile-picker.html
+│   │   ├── renderer.cjs
+│   │   └── tests/
+│   └── Update-Server/
+├── Tools/
+│   └── Updates/
+│       └── generate-manifest.mjs
+├── Updates/
+│   ├── manifest.json
+│   └── README.md
 ├── .gitignore
 ├── README.md
 ├── README.en.md
