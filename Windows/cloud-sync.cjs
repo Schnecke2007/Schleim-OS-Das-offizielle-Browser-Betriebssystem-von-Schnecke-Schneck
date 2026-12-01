@@ -213,13 +213,19 @@ class SchleimCloudSync {
     this.profileDirectory = profileDirectory;
     this.profileId = String(profileId || 'default');
     this.profileName = String(profileName || 'Standard');
-    this.profileSlug = this.profileName.normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'profile';
+    this.profileSlug = this.profileName.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'profile';
     this.backupPath = this.profileName.toLowerCase() === 'standard'
       ? BACKUP_PATH
       : 'schleim-browser/profiles/' + this.profileSlug + '/profile-v1.enc';
     this.legacyBackupPath = this.profileName.toLowerCase() === 'standard'
       ? BACKUP_PATH
       : 'schleim-browser/profiles/' + this.profileId + '/profile-v1.enc';
+    this.vpnServerDirectory = this.profileName.toLowerCase() === 'standard'
+      ? 'schleim-browser/VPN/Server'
+      : 'schleim-browser/profiles/' + this.profileSlug + '/VPN/Server';
+    this.legacyVpnServerDirectory = this.profileName.toLowerCase() === 'standard'
+      ? 'schleim-browser/VPN/Server'
+      : 'schleim-browser/profiles/' + this.profileId + '/VPN/Server';
     this.safeStorage = safeStorage;
     this.fetch = fetchImpl;
     this.sessionFile = path.join(profileDirectory, 'schleim-cloud-session.enc');
@@ -523,6 +529,130 @@ class SchleimCloudSync {
       }
     }
     throw new Error('Für dieses Browserprofil wurde noch keine Cloud-Sicherung gefunden.');
+  }
+
+  _vpnProfileFileName(profileName) {
+    const name = String(profileName || '');
+    if (!name || name.length > 80 || /[\/\\\x00-\x1f]/.test(name)) {
+      throw new Error('Der VPN-Profilname ist ungültig.');
+    }
+    return Buffer.from(name, 'utf8').toString('base64url') + '.conf.enc';
+  }
+
+  async listEncryptedVpnProfiles() {
+    const session = this._readSecret(this.sessionFile);
+    if (!session) throw new Error('Bitte verbinde zuerst dein Schleim-Konto.');
+    await this._refreshIfNeeded(session);
+    await this._verifyPrivateRepository(session);
+    const names = new Set();
+    for (const directory of [...new Set([this.vpnServerDirectory, this.legacyVpnServerDirectory])]) {
+      let entries;
+      try {
+        ({ data: entries } = await this._oauthApi(
+          session,
+          '/repos/' + session.repository + '/contents/' + directory + '?ref=' + encodeURIComponent(session.defaultBranch)
+        ));
+      } catch (error) {
+        if (error.status === 404) continue;
+        throw error;
+      }
+      for (const item of Array.isArray(entries) ? entries : []) {
+        if (item.type !== 'file' || !String(item.name || '').endsWith('.conf.enc')) continue;
+        const encoded = String(item.name).slice(0, -'.conf.enc'.length);
+        try {
+          const name = Buffer.from(encoded, 'base64url').toString('utf8');
+          if (name && name.length <= 80 && !/[\/\\\x00-\x1f]/.test(name)) names.add(name);
+        } catch {}
+      }
+    }
+    return [...names].sort((a, b) => a.localeCompare(b, 'de'));
+  }
+
+  async uploadEncryptedVpnProfile(profileName, configText) {
+    const config = String(configText || '');
+    if (!config || Buffer.byteLength(config, 'utf8') > 256 * 1024) {
+      throw new Error('WireGuard-Konfiguration ist leer oder überschreitet 256 KB.');
+    }
+    const passphrase = this.getPassphrase();
+    if (!passphrase) throw new Error('Lege zuerst dein Schleim-Cloud-Passwort fest.');
+    const session = this._readSecret(this.sessionFile);
+    if (!session) throw new Error('Bitte verbinde zuerst dein Schleim-Konto.');
+    await this._refreshIfNeeded(session);
+    await this._verifyPrivateRepository(session);
+    const pathName = this.vpnServerDirectory + '/' + this._vpnProfileFileName(profileName);
+    const existingSha = await this._contentsSha(session, pathName);
+    const envelope = encryptBackup(Buffer.from(config, 'utf8'), passphrase);
+    const body = {
+      message: 'Update encrypted Schleim VPN profile',
+      content: Buffer.from(JSON.stringify(envelope, null, 2) + '\n', 'utf8').toString('base64'),
+      branch: session.defaultBranch || 'main',
+      ...(existingSha ? { sha: existingSha } : {})
+    };
+    await this._oauthApi(session, '/repos/' + session.repository + '/contents/' + pathName, { method: 'PUT', body });
+  }
+
+  async downloadEncryptedVpnProfile(profileName) {
+    const passphrase = this.getPassphrase();
+    if (!passphrase) throw new Error('Lege zuerst dein Schleim-Cloud-Passwort fest.');
+    const session = this._readSecret(this.sessionFile);
+    if (!session) throw new Error('Bitte verbinde zuerst dein Schleim-Konto.');
+    await this._refreshIfNeeded(session);
+    await this._verifyPrivateRepository(session);
+    const filename = this._vpnProfileFileName(profileName);
+    let responseData = null;
+    for (const directory of [...new Set([this.vpnServerDirectory, this.legacyVpnServerDirectory])]) {
+      try {
+        ({ data: responseData } = await this._oauthApi(
+          session,
+          '/repos/' + session.repository + '/contents/' + directory + '/' + filename + '?ref=' + encodeURIComponent(session.defaultBranch)
+        ));
+        if (responseData) break;
+      } catch (error) {
+        if (error.status === 404) continue;
+        throw error;
+      }
+    }
+    const encoded = String(responseData?.content || '').replace(/\s/g, '');
+    if (!encoded) throw new Error('Die verschlüsselte VPN-Datei enthält keine Daten.');
+    let envelope;
+    try { envelope = JSON.parse(Buffer.from(encoded, 'base64').toString('utf8')); }
+    catch { throw new Error('Die VPN-Datei enthält keine gültige Verschlüsselungshülle.'); }
+    let plain;
+    try { plain = decryptBackup(envelope, passphrase); }
+    catch (error) { throw new Error('Schleim-Cloud-Passwort falsch oder VPN-Profil beschädigt.'); }
+    if (!plain.length || plain.length > 256 * 1024) throw new Error('Das VPN-Profil ist leer oder zu groß.');
+    return plain.toString('utf8');
+  }
+
+  async syncVpnProfiles(vpnManager) {
+    if (!vpnManager || typeof vpnManager.profileNames !== 'function' ||
+        typeof vpnManager.exportProfile !== 'function' || typeof vpnManager.importProfile !== 'function') {
+      throw new Error('Der lokale WireGuard-Profilmanager ist nicht verfügbar.');
+    }
+    const localNames = vpnManager.profileNames();
+    const remoteNames = await this.listEncryptedVpnProfiles();
+    const remoteSet = new Set(remoteNames);
+    let downloaded = 0;
+    let uploaded = 0;
+    let conflicts = 0;
+    for (const name of remoteNames) {
+      const remoteConfig = await this.downloadEncryptedVpnProfile(name);
+      if (localNames.includes(name)) {
+        const localConfig = vpnManager.exportProfile(name);
+        if (localConfig.trimEnd() !== remoteConfig.trimEnd()) conflicts += 1;
+      } else {
+        vpnManager.importProfile(name, remoteConfig);
+        downloaded += 1;
+      }
+    }
+    for (const name of localNames) {
+      if (!remoteSet.has(name)) {
+        vpnManager.exportProfile(name);
+        await this.uploadEncryptedVpnProfile(name, vpnManager.exportProfile(name));
+        uploaded += 1;
+      }
+    }
+    return { downloaded, uploaded, conflicts };
   }
 
   async createBackup({ browserData, passwords, extensionEntries = [] }) {
