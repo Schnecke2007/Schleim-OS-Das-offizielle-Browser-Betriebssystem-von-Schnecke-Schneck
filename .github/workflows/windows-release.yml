@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - 'Platforms/Windows/**'
-      - '.github/workflows/windows-release.yml'
   workflow_dispatch:
 
 permissions:
@@ -161,7 +160,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin main
-          git checkout main
+          git checkout -B main origin/main
           cp dist/windows/Schleim-OS-Update-Manifest.json Updates/manifest.json
           git add Updates/manifest.json
           if ! git diff --cached --quiet; then
