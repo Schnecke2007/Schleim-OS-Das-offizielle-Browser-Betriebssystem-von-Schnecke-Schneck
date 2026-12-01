@@ -36,6 +36,8 @@ Bij het starten en daarna ongeveer elke zes uur controleert de app de gedeelde u
 
 ![Voorbeeld van de Windows-browserinterface](../screenshots/windows-browser-overview.svg)
 
+![Voorbeeld van browsermenu en cloudback-up](../screenshots/windows-browser-menu-cloud.svg)
+
 ## Browsermenu, bladwijzers en extensies
 
 De bovenste browserbalk bevat het adresveld, navigatie, profiel en een gezamenlijk browsermenu. De tweede balk is uitsluitend voor bladwijzers. Downloads, geschiedenis, wachtwoordbeheer, WireGuard VPN, extensies, cloud, zoeken op pagina, afdrukken, PDF-export en updatecontrole staan in het menu naast de profielknop.
