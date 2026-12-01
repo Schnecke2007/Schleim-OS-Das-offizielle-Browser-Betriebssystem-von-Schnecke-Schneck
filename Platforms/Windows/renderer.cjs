@@ -352,8 +352,24 @@ if ($('#profiles')) {
       passwords: 'Passwortmanager',
       vpn: 'WireGuard VPN',
       extensions: 'Erweiterungen',
+      settings: 'Einstellungen',
       cloud: 'Schleim Cloud'
     })[name] || 'Browser';
+    if (name === 'settings') {
+      const note = document.createElement('p');
+      note.className = 'muted';
+      note.textContent = 'Windows-Browseroptionen. Die Android-spezifische DNS-over-HTTPS-Konfiguration und die Android-Rolle als Standardbrowser werden hier durch Windows-Netzwerk- und App-Einstellungen ersetzt.';
+      const actions = document.createElement('div');
+      actions.className = 'panel-actions';
+      actions.append(
+        createActionButton('Desktop-/Mobile-Ansicht wechseln', () => command('toggle-desktop-mode'), 'small-button'),
+        createActionButton('Benachrichtigung testen', () => command('test-notification'), 'small-button'),
+        createActionButton('Windows-Standardbrowser wählen', () => command('open-default-browser-settings'), 'small-button'),
+        createActionButton('Nach Updates suchen', () => command('check-for-updates'), 'small-button')
+      );
+      host.append(note, actions);
+      return;
+    }
     if (name === 'extensions') { renderExtensionPanel(data); return; }
     if (name === 'cloud') { renderCloudPanel(data); return; }
     if (name === 'find') {
@@ -561,7 +577,7 @@ if ($('#profiles')) {
 
   $('#save-bookmark').addEventListener('click', () => command('bookmark-current'));
   $('#manage-bookmarks').addEventListener('click', () => showPanel('bookmarks'));
-  $('#switch-profile').addEventListener('click', () => command('profile-picker'));
+  $('#switch-profile').addEventListener('click', () => command(document.body.classList.contains('guest-mode') ? 'leave-guest' : 'profile-picker'));
   $('#close-panel').addEventListener('click', () => showPanel(null));
   const menuButton = $('#browser-menu-button');
   const menuPopup = $('#browser-menu-popup');
@@ -591,6 +607,8 @@ if ($('#profiles')) {
   api.onProfileActive(profile => {
     $('#profile').textContent = profile.guest ? 'Gast' : profile.name;
     document.body.classList.toggle('guest-mode', !!profile.guest);
+    document.querySelectorAll('[data-regular-only]').forEach(node => { node.hidden = !!profile.guest; });
+    document.querySelectorAll('[data-guest-only]').forEach(node => { node.hidden = !profile.guest; });
   });
   api.onActiveUrl(url => {
     if (document.activeElement !== $('#address')) $('#address').value = url || '';
