@@ -208,9 +208,18 @@ function readZip(buffer) {
 }
 
 class SchleimCloudSync {
-  constructor({ profileDirectory, safeStorage, fetchImpl = globalThis.fetch }) {
+  constructor({ profileDirectory, profileId = 'default', profileName = 'Standard', safeStorage, fetchImpl = globalThis.fetch }) {
     if (!profileDirectory) throw new Error('Profilverzeichnis fehlt.');
     this.profileDirectory = profileDirectory;
+    this.profileId = String(profileId || 'default');
+    this.profileName = String(profileName || 'Standard');
+    this.profileSlug = this.profileName.normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'profile';
+    this.backupPath = this.profileName.toLowerCase() === 'standard'
+      ? BACKUP_PATH
+      : 'schleim-browser/profiles/' + this.profileSlug + '/profile-v1.enc';
+    this.legacyBackupPath = this.profileName.toLowerCase() === 'standard'
+      ? BACKUP_PATH
+      : 'schleim-browser/profiles/' + this.profileId + '/profile-v1.enc';
     this.safeStorage = safeStorage;
     this.fetch = fetchImpl;
     this.sessionFile = path.join(profileDirectory, 'schleim-cloud-session.enc');
@@ -487,7 +496,7 @@ class SchleimCloudSync {
       branch: session.defaultBranch || 'main',
       ...(existingSha ? { sha: existingSha } : {})
     };
-    await this._oauthApi(session, '/repos/' + session.repository + '/contents/' + BACKUP_PATH, { method: 'PUT', body });
+    await this._oauthApi(session, '/repos/' + session.repository + '/contents/' + this.backupPath, { method: 'PUT', body });
     session.lastBackupAt = new Date().toISOString();
     this._writeSecret(this.sessionFile, session);
     return session.lastBackupAt;
@@ -496,12 +505,20 @@ class SchleimCloudSync {
   async downloadEnvelope() {
     const { session } = await this._request('/repos/' + this._readSecret(this.sessionFile).repository);
     await this._verifyPrivateRepository(session);
-    const pathname = '/repos/' + session.repository + '/contents/' + BACKUP_PATH + '?ref=' + encodeURIComponent(session.defaultBranch);
-    const { response } = await this._request(pathname, { accept: 'application/vnd.github.raw+json' });
-    const raw = await response.text();
-    let envelope;
-    try { envelope = JSON.parse(raw); } catch { throw new Error('Die Cloud-Sicherung ist keine gültige JSON-Verschlüsselungshülle.'); }
-    return envelope;
+    const candidates = [...new Set([this.backupPath, this.legacyBackupPath])];
+    for (const candidate of candidates) {
+      const pathname = '/repos/' + session.repository + '/contents/' + candidate + '?ref=' + encodeURIComponent(session.defaultBranch);
+      try {
+        const { response } = await this._request(pathname, { accept: 'application/vnd.github.raw+json' });
+        const raw = await response.text();
+        try { return JSON.parse(raw); }
+        catch { throw new Error('Die Cloud-Sicherung ist keine gültige JSON-Verschlüsselungshülle.'); }
+      } catch (error) {
+        if (error.status === 404) continue;
+        throw error;
+      }
+    }
+    throw new Error('Für dieses Browserprofil wurde noch keine Cloud-Sicherung gefunden.');
   }
 
   async createBackup({ browserData, passwords, extensionEntries = [] }) {
@@ -575,6 +592,7 @@ class SchleimCloudSync {
         tabs: parseArray('saved_open_tabs')
       },
       passwords: Array.isArray(profile.passwords) ? profile.passwords : [],
+      hasWindowsExtensions: Array.isArray(profile.windowsExtensions),
       windowsExtensions: Array.isArray(profile.windowsExtensions) ? profile.windowsExtensions : [],
       extensionFiles,
       exportedAt: profile.exportedAt || ''
