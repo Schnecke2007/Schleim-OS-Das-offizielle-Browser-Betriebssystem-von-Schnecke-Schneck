@@ -237,7 +237,7 @@ def main() -> None:
         # Repository guides are outside the exported project ZIP. Keep their
         # links valid by pointing back to the corresponding public repository files.
         readme_text = re.sub(
-            r'\]\(\.\./docs/(Deutsch|Englisch|Niederländisch)/(ANDROID-BROWSER|WINDOWS-BROWSER)\.md\)',
+            r'\]\((?:\.\./)+docs/(Deutsch|Englisch|Niederländisch)/(ANDROID-BROWSER|WINDOWS-BROWSER)\.md\)',
             lambda match: f'](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/main/docs/{match.group(1)}/{match.group(2)}.md)',
             readme_text
         )
