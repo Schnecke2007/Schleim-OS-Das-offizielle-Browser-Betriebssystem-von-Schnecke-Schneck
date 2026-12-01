@@ -44,7 +44,7 @@ Das ZIP enthält den Gradle-Wrapper 8.13; eine systemweite Gradle-Installation i
 
 Die Vorlage basiert auf einem GeckoView-Browser mit einer eingebundenen WebExtension. Die Demo-Extension muss vor dem ersten Start angepasst werden. Android-Kamera- und Mikrofonaufnahme sind in der übernommenen Android-Browserlogik standardmäßig nicht freigeschaltet.
 
-[English instructions](README.en.md) · [Nederlandse handleiding](README.nl.md) · [Android-Browser-Dokumentation](../docs/Deutsch/ANDROID-BROWSER.md)
+[English instructions](README.en.md) · [Nederlandse handleiding](README.nl.md) · [Android-Browser-Dokumentation](../../docs/Deutsch/ANDROID-BROWSER.md)
 
 
 ## VPN-Integration und universelle APK
@@ -72,8 +72,8 @@ Neben der Android-App gibt es **Schleim Browser für Windows 0.1.2**. Die Deskto
 - [Windows ARM64 Installer herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
 - [Windows x64 Portable EXE herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe)
 - [Windows ARM64 Portable EXE herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe)
-- [Windows-Dokumentation](../docs/Deutsch/WINDOWS-BROWSER.md)
-- [Windows-Quellcode](../Windows/README.md)
-- [Windows-Template für eigene Browser](../Windows%20Template/README.md)
+- [Windows-Dokumentation](../../docs/Deutsch/WINDOWS-BROWSER.md)
+- [Windows-Quellcode](../../Platforms/Windows/README.md)
+- [Windows-Template für eigene Browser](../Windows/README.md)
 
 Die Windows-Version verwendet Electron/Chromium. Android-Keystore-Biometrie, GeckoView-Autofill und der appgebundene Android-`VpnService` sind plattformspezifisch. Der Windows-WireGuard-Tunnel ist dagegen systemweit.
