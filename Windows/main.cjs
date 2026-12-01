@@ -842,6 +842,17 @@ ipcMain.handle('cloud:sign-out', event => {
   state.cloudSync.signOut();
   return true;
 });
+ipcMain.handle('cloud:sync-vpn', async event => {
+  const { win, state } = getCloudWindowState(event);
+  if (!state.vpnManager) throw new Error('WireGuard-Profile sind nicht verfügbar.');
+  const result = await state.cloudSync.syncVpnProfiles(state.vpnManager);
+  sendToChrome(win, 'browser:vpn-profiles', state.vpnManager.list());
+  sendToChrome(win, 'browser:toast',
+    'VPN-Cloud: ' + result.downloaded + ' geladen · ' + result.uploaded + ' hochgeladen' +
+    (result.conflicts ? ' · ' + result.conflicts + ' Konflikte unverändert gelassen' : '')
+  );
+  return result;
+});
 ipcMain.handle('cloud:backup', async event => {
   const { win, state } = getCloudWindowState(event);
   const extensionList = state.extensionManager.list(state.profileSession.extensions);
