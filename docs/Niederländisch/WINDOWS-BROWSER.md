@@ -48,11 +48,18 @@ Onder **Extensies** kun je een map met een uitgepakte Chromium-extensie en `mani
 
 Elk opgeslagen profiel heeft een eigen Chromium-opslaggebied. Gastgegevens worden verwijderd wanneer het gastvenster wordt gesloten. Open **Browsermenu → Schleim Cloud**, verbind je GitHub-account en gebruik dezelfde profielnaam en hetzelfde Schleim Cloud-wachtwoord als op Android. De repository `schleim-os-cloud` moet privé zijn en eigendom zijn van je account.
 
-**Browserback-up:** De handmatig gestarte back-up bevat bladwijzers, geschiedenis, opgeslagen tabbladen en wachtwoordbeheeritems. De back-up wordt versleuteld met AES-256-GCM en PBKDF2-HMAC-SHA256 en opgeslagen als `schleim-browser/profile-v1.enc`. Dit is hetzelfde profielbestandformaat als in de Android-app. Windows-extensies worden als extra bestanden in de versleutelde back-up opgenomen; Android negeert deze Windows-extensiebestanden.
+**Browserback-up:** De handmatig gestarte back-up bevat bladwijzers, geschiedenis, opgeslagen tabbladen en wachtwoordbeheeritems. De back-up wordt versleuteld met AES-256-GCM en PBKDF2-HMAC-SHA256 en opgeslagen als `schleim-browser/profile-v1.enc`. Dit is hetzelfde profielbestandformaat als in de Android-app. Windows-extensies worden als extra bestanden in de versleutelde back-up opgenomen; Android installeert deze Chromium-extensies niet en behoudt bestaande Android-XPI-add-ons bij het herstellen van een Windows-back-up.
 
 **VPN-synchronisatie:** WireGuard-profielen worden afzonderlijk versleuteld gesynchroniseerd onder `schleim-browser/VPN/Server/*.conf.enc`. Lokale profielen met dezelfde naam maar een andere inhoud worden niet automatisch overschreven; de synchronisatie meldt een conflict.
 
 Synchronisatie wordt handmatig gestart en is geen live-synchronisatie van elke websitewijziging. Cookies en actieve website-aanmeldsessies maken geen deel uit van deze back-up.
+
+
+## Instellingen en onderhoud
+
+Onder **Browsermenu → Instellingen** kun je de desktop-/mobiele websiteweergave wisselen, een Windows-melding testen, de Windows-appinstellingen openen en handmatig op updates controleren. Windows gebruikt de Windows-netwerk- en appinstellingen; Android-specifieke DNS-over-HTTPS- en standaardbrowserfuncties zijn niet identiek.
+
+Bij het verwijderen toont de deïnstallatie een onderhoudsvenster: **Ja** opent de reparatie-installer, **Nee** controleert updates en **Annuleren** gaat verder met volledige verwijdering. Reparatie en updatecontrole behouden lokale browserprofielen en openen de officiële installer.
 
 ## Wachtwoordbeheer en WireGuard
 
