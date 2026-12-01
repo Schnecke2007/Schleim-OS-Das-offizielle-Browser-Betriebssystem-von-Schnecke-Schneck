@@ -7,12 +7,12 @@
 !macroend
 
 !macro customUnInstallSection
-  Section /o "Schleim Browser reparieren (aktuelle Installation erneut starten)" SEC_SCHLEIM_REPAIR
+  Section /o "un.Schleim Browser reparieren (aktuelle Installation erneut starten)" SEC_SCHLEIM_REPAIR
     ExecShell "" "$INSTDIR\Schleim Browser.exe" "--repair"
     Quit
   SectionEnd
 
-  Section /o "Nach Updates suchen" SEC_SCHLEIM_UPDATE
+  Section /o "un.Nach Updates suchen" SEC_SCHLEIM_UPDATE
     ExecShell "" "$INSTDIR\Schleim Browser.exe" "--check-for-updates"
     Quit
   SectionEnd
