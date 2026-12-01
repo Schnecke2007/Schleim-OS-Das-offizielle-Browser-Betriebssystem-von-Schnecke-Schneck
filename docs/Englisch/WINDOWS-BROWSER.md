@@ -36,6 +36,8 @@ At startup and about every six hours afterward, the app checks the shared update
 
 ![Windows browser UI preview](../screenshots/windows-browser-overview.svg)
 
+![Browser menu and cloud backup UI preview](../screenshots/windows-browser-menu-cloud.svg)
+
 ## Browser menu, bookmarks and extensions
 
 The top browser bar contains the address field, navigation, profile and a shared browser menu. The second bar is reserved for bookmarks. Downloads, history, password manager, WireGuard VPN, extensions, cloud, find-in-page, printing, PDF export and update checks are grouped in the menu beside the profile button.
