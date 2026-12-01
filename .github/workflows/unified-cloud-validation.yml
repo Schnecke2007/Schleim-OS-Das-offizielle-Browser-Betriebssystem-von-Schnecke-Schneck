@@ -84,6 +84,16 @@ jobs:
           rm -rf "$ASSET_DIR"
           mkdir -p "$ASSET_DIR"
           cp -a extension/. "$ASSET_DIR/"
+      - name: Validate Android Studio template generator after repository reorganization
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 Templates/Android-App/tools/build_template.py \
+            --android Platforms/Android \
+            --extension extension \
+            --docs Templates/Android-App \
+            --output /tmp/schleim-android-template
+          test -f "/tmp/schleim-android-template/Android-App Template/app/build.gradle.kts"
       - name: Compile Android debug APK (validation only)
         working-directory: Platforms/Android
         run: gradle --no-daemon --stacktrace -PgeckoviewVersion=153.0.20260810162159 :app:assembleDebug
