@@ -52,7 +52,7 @@ Windows verwendet Electron/Chromium; Android verwendet Mozilla GeckoView. Androi
 Voraussetzungen: Windows 10 oder neuer, Node.js 24 und npm.
 
 ```powershell
-cd Windows
+cd Platforms/Windows
 npm install
 npm test
 npm start
@@ -71,12 +71,12 @@ npm run dist:win:installer
 npm run dist:win:portable
 ```
 
-Die fertigen Dateien liegen in `Windows/dist/`. GitHub Actions prüft Syntax und Unit-Tests, baut beide Architekturen und veröffentlicht die Pakete in GitHub Releases.
+Die fertigen Dateien liegen in `Platforms/Windows/dist/`. GitHub Actions prüft Syntax und Unit-Tests, baut beide Architekturen und veröffentlicht die Pakete in GitHub Releases.
 
 ## Dokumentation und Vorlage
 
-- [Windows-Anleitung – Deutsch](../docs/Deutsch/WINDOWS-BROWSER.md)
-- [Windows guide – English](../docs/Englisch/WINDOWS-BROWSER.md)
-- [Windows-handleiding – Nederlands](../docs/Niederländisch/WINDOWS-BROWSER.md)
+- [Windows-Anleitung – Deutsch](../../docs/Deutsch/WINDOWS-BROWSER.md)
+- [Windows guide – English](../../docs/Englisch/WINDOWS-BROWSER.md)
+- [Windows-handleiding – Nederlands](../../docs/Niederländisch/WINDOWS-BROWSER.md)
 - [Neutrales Windows-Browser-Template für eigene Projekte](../Windows%20Template/README.md)
 - [Hauptprojekt](../README.md)
