@@ -272,9 +272,11 @@ Would you prefer short sentences and simple explanations? Read the [English plai
 Choose an installer for a standard Windows installation. The portable executable can run without installation. Both package types are provided for x64 and ARM64.
 
 [Windows guide](docs/Englisch/WINDOWS-BROWSER.md) · [Windows source code](Platforms/Windows/) · [Template for custom Windows browsers](Templates/Windows/README.md) · [Download Windows browser template](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip)
+
+![Schleim Browser for Windows – UI preview](docs/screenshots/windows-browser-overview.svg)
 ## 🧩 Build your own Browser OS
 
-Want to create your own version? The browser extension template is kept in [Templates/Extension/](Templates/Extension/). For a standalone Windows desktop browser starter project, use [Windows Template/](Templates/Windows/).
+Want to create your own version? The browser extension template is kept in [Templates/Extension/](Templates/Extension/). For a standalone Windows desktop browser starter project, use [Templates/Windows/](Templates/Windows/).
 
 [📦 **Download only the extension template (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Browser-OS-Extension-Template.zip) · [Browse extension template files](Templates/Extension/) · [Windows browser template](Templates/Windows/README.md) · [Configuration](Templates/Extension/CONFIGURATION.md)
 
