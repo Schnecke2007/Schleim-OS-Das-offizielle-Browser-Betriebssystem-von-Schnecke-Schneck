@@ -6,6 +6,7 @@
   !insertmacro MUI_UNPAGE_WELCOME
 !macroend
 
+; The maintenance prompt must abort removal after launching repair or update check.
 !macro customUnInstall
   MessageBox MB_YESNOCANCEL|MB_ICONQUESTION \
     "Wie möchtest du fortfahren? Ja: Installation reparieren. Nein: Nach Updates suchen. Abbrechen: Browser deinstallieren." \
