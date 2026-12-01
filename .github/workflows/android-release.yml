@@ -6,7 +6,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'Android-App/release-trigger.txt'
+      - 'Templates/Android-App/release-trigger.txt'
   workflow_dispatch:
 
 permissions:
@@ -49,7 +49,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ASSET_DIR="android/app/src/main/assets/extension"
+          ASSET_DIR="Platforms/Android/app/src/main/assets/extension"
           rm -rf "$ASSET_DIR"
           mkdir -p "$ASSET_DIR"
           cp -a extension/. "$ASSET_DIR/"
@@ -61,7 +61,7 @@ jobs:
           import json
           from pathlib import Path
 
-          manifest_path = Path("android/app/src/main/assets/extension/manifest.json")
+          manifest_path = Path("Platforms/Android/app/src/main/assets/extension/manifest.json")
           manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
           manifest["browser_specific_settings"] = {
@@ -97,16 +97,16 @@ jobs:
           assert "scripts/media-upload-worker.js" in manifest["background"]["scripts"]
           assert "offscreen" not in manifest.get("permissions", [])
           assert "nativeMessaging" in manifest.get("permissions", [])
-          assert Path("android/app/src/main/assets/extension/pages/newtab.html").is_file()
+          assert Path("Platforms/Android/app/src/main/assets/extension/pages/newtab.html").is_file()
           print("Original Schleim OS extension bundled; Android-specific Gecko manifest prepared.")
           PY
 
           test -s "$ASSET_DIR/manifest.json"
           test -s "$ASSET_DIR/pages/newtab.html"
           test -s "$ASSET_DIR/scripts/media-upload-worker.js"
-          test ! -e "android/app/src/main/assets/camera/camera-host.html"
-          test ! -e "android/app/src/main/java/de/schneckeschneck/schleimos/CameraCaptureActivity.kt"
-          test ! -e "android/app/src/main/assets/camera/camera.html"
+          test ! -e "Platforms/Android/app/src/main/assets/camera/camera-host.html"
+          test ! -e "Platforms/Android/app/src/main/java/de/schneckeschneck/schleimos/CameraCaptureActivity.kt"
+          test ! -e "Platforms/Android/app/src/main/assets/camera/camera.html"
           node --check "$ASSET_DIR/scripts/profile-bootstrap.js"
           node --check "$ASSET_DIR/scripts/profile-manager.js"
           node --check "$ASSET_DIR/scripts/app.js"
@@ -119,11 +119,11 @@ jobs:
           from pathlib import Path
           import json
 
-          bundle_manifest = json.loads(Path("android/app/src/main/assets/extension/manifest.json").read_text())
+          bundle_manifest = json.loads(Path("Platforms/Android/app/src/main/assets/extension/manifest.json").read_text())
           assert "geckoViewAddons" in bundle_manifest.get("permissions", [])
           assert "nativeMessaging" in bundle_manifest.get("permissions", [])
 
-          main = Path("android/app/src/main/java/de/schneckeschneck/schleimos/MainActivity.kt").read_text()
+          main = Path("Platforms/Android/app/src/main/java/de/schneckeschneck/schleimos/MainActivity.kt").read_text()
           assert "onNewSession" not in main
           assert "request.target == GeckoSession.NavigationDelegate.TARGET_WINDOW_NEW" in main
           assert "createTab(uri)" in main
@@ -137,23 +137,23 @@ jobs:
           assert "callback.grant(videoSource, audioSource)" not in main
           assert "requestAndroidPermissions(" not in main
 
-          android_manifest = Path("android/app/src/main/AndroidManifest.xml").read_text()
+          android_manifest = Path("Platforms/Android/app/src/main/AndroidManifest.xml").read_text()
           assert ".CameraCaptureActivity" not in android_manifest
           assert "android.permission.CAMERA" not in android_manifest
           assert "android.permission.RECORD_AUDIO" not in android_manifest
           assert "android.hardware.camera" not in android_manifest
 
-          gradle = Path("android/app/build.gradle.kts").read_text()
+          gradle = Path("Platforms/Android/app/build.gradle.kts").read_text()
           assert "androidx.webkit" not in gradle
           assert "versionCode = 34" in gradle
           assert 'versionName = "0.1.0-alpha34"' in gradle
           for abi in ("armeabi-v7a", "arm64-v8a", "x86_64"):
               assert abi in gradle, f"Universal APK ABI missing from Gradle config: {abi}"
           assert "abiFilters" in gradle
-          vpn_manager = Path("android/app/src/main/java/de/schneckeschneck/schleimos/BrowserVpnManager.kt").read_text()
-          assert Path("android/app/src/main/java/de/schneckeschneck/schleimos/VpnServerCatalog.kt").is_file()
-          assert Path("android/app/src/main/java/de/schneckeschneck/schleimos/BrowserVpnManager.kt").is_file()
-          assert Path("android/app/src/main/java/de/schneckeschneck/schleimos/VPN/Server/servers.json").is_file()
+          vpn_manager = Path("Platforms/Android/app/src/main/java/de/schneckeschneck/schleimos/BrowserVpnManager.kt").read_text()
+          assert Path("Platforms/Android/app/src/main/java/de/schneckeschneck/schleimos/VpnServerCatalog.kt").is_file()
+          assert Path("Platforms/Android/app/src/main/java/de/schneckeschneck/schleimos/BrowserVpnManager.kt").is_file()
+          assert Path("Platforms/Android/app/src/main/java/de/schneckeschneck/schleimos/VPN/Server/servers.json").is_file()
           assert "vpn.open" in main.lower()
           assert "wireguard" in main.lower()
           assert "com.wireguard.android:tunnel" in gradle.lower()
@@ -164,17 +164,17 @@ jobs:
           assert "saveProfile(text)" in main
           assert "startsWith(\"#\")" in vpn_manager
           assert "BIND_VPN_SERVICE" in android_manifest
-          for extension_root in ("extension", "extension-template"):
+          for extension_root in ("extension", "Templates/Extension"):
               newtab = Path(extension_root, "pages/newtab.html").read_text(encoding="utf-8").lower()
               app_script = Path(extension_root, "scripts/app.js").read_text(encoding="utf-8").lower()
               assert "openvpn" not in newtab and "wireguard" in newtab and "schleim vpn" in newtab
               assert "openvpn" not in app_script and "vpn.open" in app_script and "wireguard" not in app_script
           assert '"version": "3.22.1"' in Path("extension/manifest.json").read_text()
-          assert Path("Android-App/tools/build_template.py").is_file()
+          assert Path("Templates/Android-App/tools/build_template.py").is_file()
           assert 'applicationId = "de.schneckeschneck.schleimbrowser"' in gradle
           assert 'android:label="Schleim Browser"' in android_manifest
           assert 'android:icon="@mipmap/ic_launcher"' in android_manifest
-          assert Path("android/app/src/main/file_00000000f7dc8210993324a486df07ef.png").is_file() or Path("extension/assets/icons/icon-512.png").is_file()
+          assert Path("Platforms/Android/app/src/main/file_00000000f7dc8210993324a486df07ef.png").is_file() or Path("extension/assets/icons/icon-512.png").is_file()
           assert '"file.save" -> saveFileFromExtension(payload)' in main
           assert "ACTION_CREATE_DOCUMENT" in main
           assert "REQUEST_SAVE_FILE" in main
@@ -232,8 +232,8 @@ jobs:
           assert ".ssos-camera-android-card" in css
           assert ".ssos-camera-native-card" not in css
 
-          assert not Path("android/app/src/main/java/de/schneckeschneck/schleimos/CameraCaptureActivity.kt").exists()
-          assert not Path("android/app/src/main/assets/camera/camera.html").exists()
+          assert not Path("Platforms/Android/app/src/main/java/de/schneckeschneck/schleimos/CameraCaptureActivity.kt").exists()
+          assert not Path("Platforms/Android/app/src/main/assets/camera/camera.html").exists()
           assert 'type = if (allowedMimeTypes.size > 1) "*/*"' in main
           assert "putExtra(Intent.EXTRA_MIME_TYPES, allowedMimeTypes)" in main
           assert 'applicationId = "de.schneckeschneck.schleimbrowser"' in gradle
@@ -262,8 +262,8 @@ jobs:
           assert "private fun showPasswordManagerUnlocked()" in main
           assert "private fun showAccountDialog()" in main
           assert "SecureProfileStore.encryptBackup" in main
-          assert Path("android/app/src/main/java/de/schneckeschneck/schleimos/SecureProfileStore.kt").is_file()
-          assert Path("android/app/src/main/java/de/schneckeschneck/schleimos/BrowserCloudSync.kt").is_file()
+          assert Path("Platforms/Android/app/src/main/java/de/schneckeschneck/schleimos/SecureProfileStore.kt").is_file()
+          assert Path("Platforms/Android/app/src/main/java/de/schneckeschneck/schleimos/BrowserCloudSync.kt").is_file()
           assert "private fun restoreOpenTabs(" in main
           assert "private fun saveOpenTabs(" in main
           assert "private fun showHistoryDialog(" in main
@@ -271,7 +271,7 @@ jobs:
           assert "Sichere DNS-Verbindung" in main
           assert "MessageDigest.getInstance(\"SHA-256\")" in main
           assert "Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES" in main
-          assert "android.permission.REQUEST_INSTALL_PACKAGES" in Path("android/app/src/main/AndroidManifest.xml").read_text()
+          assert "android.permission.REQUEST_INSTALL_PACKAGES" in Path("Platforms/Android/app/src/main/AndroidManifest.xml").read_text()
           assert "Content providers (cloud drives, file managers, USB storage) may take" in main
           assert "geckoView.post {" in main
           assert "GeckoRuntime.create(applicationContext, runtimeSettings)" in main
@@ -341,10 +341,10 @@ jobs:
           assert "GeckoSessionSettings.USER_AGENT_MODE_DESKTOP" in main
           assert "onCanGoBack(session: GeckoSession, canGoBack: Boolean)" in main
           assert "onCanGoForward(session: GeckoSession, canGoForward: Boolean)" in main
-          provider = Path("android/app/src/main/AndroidManifest.xml").read_text()
+          provider = Path("Platforms/Android/app/src/main/AndroidManifest.xml").read_text()
           assert "androidx.core.content.FileProvider" in provider
           assert '@xml/file_paths' in provider
-          file_paths = Path("android/app/src/main/res/xml/file_paths.xml").read_text()
+          file_paths = Path("Platforms/Android/app/src/main/res/xml/file_paths.xml").read_text()
           assert 'path="Download/"' in file_paths
           print("Compact browser UI, Google search, tab navigation, downloads, XPI extension manager and Android settings validated. Camera capture remains disabled.")
           print("Android camera removed; original extension JavaScript webcam and its controls retained. Android media capture is explicitly rejected.")
@@ -364,7 +364,7 @@ jobs:
         run: |
           # grep -q may close its pipe early; avoid pipefail SIGPIPE false negatives.
           set -eu
-          APK="android/app/build/outputs/apk/release/app-release.apk"
+          APK="Platforms/Android/app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
           BUILD_TOOLS="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)"
           "$ANDROID_HOME/build-tools/$BUILD_TOOLS/aapt" dump badging "$APK" | grep -q "package: name='de.schneckeschneck.schleimbrowser'"
@@ -383,9 +383,9 @@ jobs:
           else
             echo "Notice: 32-bit x86 is not supported by the pinned GeckoView AAR; ARMv7, ARM64 and x86_64 are bundled."
           fi
-          ICON_SOURCE="android/app/src/main/file_00000000f7dc8210993324a486df07ef.png"
+          ICON_SOURCE="Platforms/Android/app/src/main/file_00000000f7dc8210993324a486df07ef.png"
           if [ ! -s "$ICON_SOURCE" ]; then ICON_SOURCE="extension/assets/icons/icon-512.png"; fi
-          cmp -s "$ICON_SOURCE" "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png"
+          cmp -s "$ICON_SOURCE" "Platforms/Android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png"
           # Any valid Android debug certificate is accepted. GitHub-hosted runners
           # may generate a fresh debug key, intentionally requiring reinstall.
           cp "$APK" "Schleim-Browser-Android-0.1.0-alpha34.apk"
@@ -444,12 +444,12 @@ jobs:
           mkdir -p dist/release
 
           (cd extension && zip -qr "$GITHUB_WORKSPACE/dist/release/Schleim-OS-Extension.zip" .)
-          (cd extension-template && zip -qr "$GITHUB_WORKSPACE/dist/release/Browser-OS-Extension-Template.zip" .)
-          zip -qr dist/release/Schleim-Browser-Windows-Template.zip "Windows Template"
-          python3 Android-App/tools/build_template.py \
-            --android android \
+          (cd Templates/Extension && zip -qr "$GITHUB_WORKSPACE/dist/release/Browser-OS-Extension-Template.zip" .)
+          (cd Templates/Windows && zip -qr "$GITHUB_WORKSPACE/dist/release/Schleim-Browser-Windows-Template.zip" .)
+          python3 Templates/Android-App/tools/build_template.py \
+            --android Platforms/Android \
             --extension extension \
-            --docs Android-App \
+            --docs Templates/Android-App \
             --output dist/android-template
 
           TEMPLATE_PROJECT="dist/android-template/Android-App Template"
