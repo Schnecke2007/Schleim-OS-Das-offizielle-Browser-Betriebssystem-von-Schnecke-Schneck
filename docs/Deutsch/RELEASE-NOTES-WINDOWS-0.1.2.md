@@ -34,4 +34,4 @@ Die Windows-Pakete sind derzeit nicht mit einem öffentlichen Code-Signaturzerti
 
 ## Dokumentation
 
-[Windows-Anleitung](WINDOWS-BROWSER.md) · [Windows-Quellcode](../../Windows/README.md) · [Windows-Template](../../Windows%20Template/README.md)
+[Windows-Anleitung](WINDOWS-BROWSER.md) · [Windows-Quellcode](../../Platforms/Windows/README.md) · [Windows-Template](../../Templates/Windows/README.md)
