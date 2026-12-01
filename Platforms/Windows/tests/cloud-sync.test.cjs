@@ -44,8 +44,9 @@ test('zip writer and reader preserve Android profile.json and Windows extension 
 test('zip reader rejects traversal names and corrupted checksums', () => {
   const valid = createZip([{ name: 'profile.json', data: Buffer.from('{}') }]);
   const damaged = Buffer.from(valid);
-  const dataOffset = 30 + Buffer.byteLength('profile.json');
-  damaged[dataOffset] ^= 0xff;
+  const endOfCentralDirectory = damaged.length - 22;
+  const centralDirectoryOffset = damaged.readUInt32LE(endOfCentralDirectory + 16);
+  damaged[centralDirectoryOffset + 16] ^= 0xff; // Corrupt the stored CRC while keeping DEFLATE data intact.
   assert.throws(() => readZip(damaged), /Prüfsumme/);
   assert.throws(() => createZip([{ name: '../escape', data: Buffer.from('x') }]), /Dateiname/);
 });
