@@ -51,12 +51,17 @@ async function checkForUpdates({ manual = false, repair = false } = {}) {
     const manifest = await response.json();
     const update = manifest?.windows;
     const latest = update?.version;
-    if (!/^\\d+(?:\\.\\d+){1,3}$/.test(String(latest || ''))) {
+    const versionParts = String(latest || '').split('.');
+    if (versionParts.length < 2 || versionParts.length > 4 ||
+        versionParts.some(part => !part || [...part].some(character => character < '0' || character > '9'))) {
       throw new Error('Das Windows-Update-Manifest enthält keine gültige Versionsnummer.');
     }
     const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
     const downloadUrl = update?.[arch]?.installerUrl;
-    if (!/^https:\\/\\/github\\.com\\/Schnecke2007\\//.test(String(downloadUrl || ''))) {
+    let parsedDownloadUrl;
+    try { parsedDownloadUrl = new URL(String(downloadUrl || '')); } catch {}
+    if (parsedDownloadUrl?.protocol !== 'https:' || parsedDownloadUrl.hostname !== 'github.com' ||
+        !parsedDownloadUrl.pathname.startsWith('/Schnecke2007/')) {
       throw new Error('Im Update-Manifest fehlt ein vertrauenswürdiger Windows-Installer für ' + arch + '.');
     }
     const isNewer = compareVersions(latest, app.getVersion()) > 0;
