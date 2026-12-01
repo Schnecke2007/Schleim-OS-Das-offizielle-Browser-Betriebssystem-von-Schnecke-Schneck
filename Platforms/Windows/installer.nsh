@@ -4,6 +4,7 @@
   !define MUI_WELCOMEPAGE_TITLE "Schleim Browser – Reparieren, aktualisieren oder deinstallieren"
   !define MUI_WELCOMEPAGE_TEXT "Im nächsten Schritt kannst du zwischen Reparatur, Updateprüfung und Deinstallation wählen. Reparatur und Update öffnen den offiziellen Windows-Installer und behalten deine Browserprofile."
   !insertmacro MUI_UNPAGE_WELCOME
+  !insertmacro MUI_UNPAGE_COMPONENTS
 !macroend
 
 !macro customUnInstall
