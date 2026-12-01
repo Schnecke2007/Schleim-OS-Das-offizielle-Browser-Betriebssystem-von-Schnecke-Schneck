@@ -1,6 +1,6 @@
 # Schleim Browser for Windows
 
-**Schleim Browser for Windows 0.1.3** is the installable desktop edition of Schleim OS. It is built with Electron and Chromium and loads the shared original extension from the `extension/` directory. The interface is designed for mouse, keyboard and desktop displays.
+**Schleim Browser for Windows 0.1.4** is the installable desktop edition of Schleim OS. It is built with Electron and Chromium and loads the shared original extension from the `extension/` directory. The interface is designed for mouse, keyboard and desktop displays.
 
 ## Windows downloads
 
@@ -8,8 +8,8 @@ Choose the package that matches your PC's processor architecture. x64 is intende
 
 | Architecture | Installer | Portable edition |
 |---|---|---|
-| Windows x64 | [Download installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.3-x64-Installer.exe) | [Download portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.3-x64-Portable.exe) |
-| Windows ARM64 | [Download installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.3-arm64-Installer.exe) | [Download portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.3-arm64-Portable.exe) |
+| Windows x64 | [Download installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.4-x64-Installer.exe) | [Download portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.4-x64-Portable.exe) |
+| Windows ARM64 | [Download installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.4-arm64-Installer.exe) | [Download portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.4-arm64-Portable.exe) |
 
 All four files are part of the Windows publication in [GitHub Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest). Installer files end in `-Installer.exe`; the versions that run without installation end in `-Portable.exe`.
 
@@ -34,15 +34,38 @@ At startup and about every six hours afterward, the app checks the shared update
 - Printing through the Windows print dialog, PDF export, find-in-page, zoom and full-screen mode.
 - Shared Schleim OS extension with home screen, Store, personalization, Schleim Account and photo/video cloud, where Electron supports the required extension APIs.
 
+![Windows browser UI preview](../screenshots/windows-browser-overview.svg)
+
+![Browser menu and cloud backup UI preview](../screenshots/windows-browser-menu-cloud.svg)
+
+## Browser menu, bookmarks and extensions
+
+The top browser bar contains the address field, navigation, profile and a shared browser menu. The second bar is reserved for bookmarks. Downloads, history, password manager, WireGuard VPN, extensions, cloud, find-in-page, printing, PDF export and update checks are grouped in the menu beside the profile button.
+
+Under **Extensions**, choose a folder containing an unpacked Chromium extension and `manifest.json`. You can install, enable, disable or remove extensions. They are stored separately per browser profile. Electron does not support direct installation from the Chrome Web Store or `.crx` files. Not every Chrome extension or Chrome API is supported by Electron.
+
 ## Profiles, account and cloud
 
-Each saved profile has its own Chromium storage area. Guest data is discarded when the guest window closes. For the shared Schleim OS settings backup, use the same GitHub account and profile name on Windows and Android in Schleim Account. Backups are explicitly initiated by the user; this is not live synchronization of every open webpage. Bookmarks, history and local tabs in this Windows edition remain on the device. Cookies and active website sign-in sessions are not uploaded as unencrypted cloud data.
+Each saved profile has its own Chromium storage area. Guest data is discarded when the guest window closes. Open **Browser menu → Schleim Cloud**, connect your GitHub account and use the same profile name and Schleim Cloud passphrase as on Android. The `schleim-os-cloud` repository must be private and owned by your account.
+
+**Browser backup:** The user-triggered backup includes bookmarks, history, saved tabs and password-manager entries. It is encrypted with AES-256-GCM and PBKDF2-HMAC-SHA256 and stored at `schleim-browser/profile-v1.enc`. This is the same profile format used by the Android app. Windows-specific extensions are included as additional files in the encrypted backup; Android does not install these Chromium extensions and preserves existing Android XPI add-ons when restoring a Windows backup.
+
+**VPN synchronization:** WireGuard profiles are encrypted and synchronized separately under `schleim-browser/VPN/Server/*.conf.enc`. Local profiles with the same name but different contents are not overwritten automatically; the sync reports a conflict.
+
+Synchronization is started manually and is not live synchronization of every website change. Cookies and active website sign-in sessions are not included in this backup.
+
+
+## Settings and maintenance
+
+Under **Browser menu → Settings**, you can switch desktop/mobile site mode, test a Windows notification, open Windows default-app settings and manually check for updates. Windows uses Windows network and app settings; Android-specific DNS-over-HTTPS and default-browser-role behavior are not identical.
+
+When uninstalling, the uninstaller offers a maintenance prompt: **Yes** opens the repair installer, **No** checks for updates, and **Cancel** continues full removal. Repair and update check preserve local browser profiles and open the official installer.
 
 ## Password manager and WireGuard
 
 The password manager stores entries separately per profile using Electron `safeStorage` and Windows DPAPI. Saving, revealing, copying and deleting entries are manual actions. GeckoView autofill and automatic saving from the Android app are not Windows features.
 
-The WireGuard profile manager stores imported configuration profiles encrypted. To connect, [WireGuard for Windows](https://www.wireguard.com/install/) must be installed. The Windows tunnel works system-wide according to `AllowedIPs`; it is not restricted to the browser. Administrator privileges may be required. This differs from Android's app-scoped `VpnService`.
+The WireGuard profile manager stores imported configuration profiles encrypted and can sync them with Android from the cloud panel. To connect, [WireGuard for Windows](https://www.wireguard.com/install/) must be installed. The Windows tunnel works system-wide according to `AllowedIPs`; it is not restricted to the browser. Administrator privileges may be required. This differs from Android's app-scoped `VpnService`.
 
 ## System requirements and platform differences
 
@@ -57,7 +80,7 @@ The WireGuard profile manager stores imported configuration profiles encrypted. 
 Requirements: Windows 10 or later, Node.js 24 and npm.
 
 ```powershell
-cd Windows
+cd Platforms/Windows
 npm install
 npm test
 npm start
@@ -76,11 +99,11 @@ npm run dist:win:installer
 npm run dist:win:portable
 ```
 
-The generated files are written to `Windows/dist/`. GitHub Actions checks syntax and unit tests, builds x64 and ARM64, and publishes the verified packages to GitHub Releases.
+The generated files are written to `Platforms/Windows/dist/`. GitHub Actions checks syntax and unit tests, builds x64 and ARM64, and publishes the verified packages to GitHub Releases.
 
 ## Source code and template
 
-- [Windows application and source code](../../Windows/README.md)
-- [Neutral Windows browser template for your own projects](../../Windows%20Template/README.md)
+- [Windows application and source code](../../Platforms/Windows/README.md)
+- [Neutral Windows browser template for your own projects](../../Templates/Windows/README.md)
 - [Main project](../../README.en.md)
 - [Android app](ANDROID-BROWSER.md)

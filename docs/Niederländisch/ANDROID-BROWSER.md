@@ -98,7 +98,7 @@ De release bevat ook **Schleim-Browser-Android-Studio-Template.zip**. Het archie
 4. Synchroniseer Gradle en bouw je eigen test-APK.
 5. Configureer voor publicatie je eigen blijvende ondertekeningssleutel.
 
-[Android Studio-sjabloon downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip) · [Sjabloonhandleiding](../../Android-App/README.nl.md)
+[Android Studio-sjabloon downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip) · [Sjabloonhandleiding](../../Templates/Android-App/README.nl.md)
 
 ## Problemen oplossen
 

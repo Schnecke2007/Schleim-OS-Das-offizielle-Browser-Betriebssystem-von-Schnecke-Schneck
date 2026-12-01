@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "Android-App/publish-clean-apk.txt"
+      - "Templates/Android-App/publish-clean-apk.txt"
   workflow_dispatch:
 
 permissions:

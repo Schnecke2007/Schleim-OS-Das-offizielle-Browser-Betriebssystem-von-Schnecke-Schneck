@@ -34,4 +34,4 @@ De Windows-pakketten zijn momenteel niet ondertekend met een openbaar codeondert
 
 ## Documentatie
 
-[Windows-handleiding](WINDOWS-BROWSER.md) · [Windows-broncode](../../Windows/README.md) · [Windows-template](../../Windows%20Template/README.md)
+[Windows-handleiding](WINDOWS-BROWSER.md) · [Windows-broncode](../../Platforms/Windows/README.md) · [Windows-template](../../Templates/Windows/README.md)

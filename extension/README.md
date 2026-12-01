@@ -34,7 +34,7 @@ Profile trennen lokale Einstellungen und Erweiterungs-Kontositzungen. Android ve
 - [Windows-Anleitung auf Deutsch](../docs/Deutsch/WINDOWS-BROWSER.md)
 - [Windows guide in English](../docs/Englisch/WINDOWS-BROWSER.md)
 - [Windows-handleiding in het Nederlands](../docs/Niederländisch/WINDOWS-BROWSER.md)
-- [Windows-Quellcode](../Windows/README.md)
+- [Windows-Quellcode](../Platforms/Windows/README.md)
 - [Windows-Template für eigene Browser](../Windows%20Template/README.md)
 
 Die Windows-Version verwendet Electron/Chromium. Electron unterstützt nicht sämtliche Chrome-Extension-APIs; einzelne Funktionen müssen deshalb plattformspezifisch getestet werden. Der Windows-WireGuard-Tunnel arbeitet systemweit nach `AllowedIPs`; Android `VpnService` bleibt auf die Browser-App begrenzt.
@@ -160,4 +160,4 @@ Die neue Tab-Seite enthält einen Eintrag für Schleim VPN. In der Android-Versi
 VPN-Profile werden in der Android-App importiert und mit Android Keystore (AES-GCM) verschlüsselt gespeichert. Der Tunnel ist auf das Paket von Schleim Browser beschränkt. Private WireGuard-Schlüssel dürfen nicht in Extension-Dateien, den öffentlichen Serverkatalog oder die APK gelangen. Der öffentliche Katalog enthält nur Standortnamen und wird beim Öffnen des VPN-Menüs aus dem Repository geladen.
 
 
-## Windows-Desktopintegration`r`n`r`nDie Schleim-OS-Extension ist auch Bestandteil des installierbaren **Schleim Browser für Windows 0.1.2**. Die Electron-/Chromium-Desktop-App ergänzt sie um Windows-Funktionen wie getrennte Browserprofile, DPAPI-geschützte Passwörter und die Verwaltung von WireGuard-Profilen über den installierten WireGuard-Windows-Dienst. Installer und portable Ausgaben stehen für x64 und ARM64 bereit.`r`n`r`n- [Windows-Desktopversion und Downloads](../README.md#-schleim-browser-für-windows)`r`n- [Windows-Anleitung](../docs/Deutsch/WINDOWS-BROWSER.md)`r`n- [Windows-Quellcode](../Windows/)
+## Windows-Desktopintegration`r`n`r`nDie Schleim-OS-Extension ist auch Bestandteil des installierbaren **Schleim Browser für Windows 0.1.2**. Die Electron-/Chromium-Desktop-App ergänzt sie um Windows-Funktionen wie getrennte Browserprofile, DPAPI-geschützte Passwörter und die Verwaltung von WireGuard-Profilen über den installierten WireGuard-Windows-Dienst. Installer und portable Ausgaben stehen für x64 und ARM64 bereit.`r`n`r`n- [Windows-Desktopversion und Downloads](../README.md#-schleim-browser-für-windows)`r`n- [Windows-Anleitung](../docs/Deutsch/WINDOWS-BROWSER.md)`r`n- [Windows-Quellcode](../Platforms/Windows/)

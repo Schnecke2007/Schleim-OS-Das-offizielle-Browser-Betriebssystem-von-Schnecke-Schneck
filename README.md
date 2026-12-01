@@ -26,7 +26,7 @@ Was mich daran begeistert? Aus einer Idee Schritt für Schritt etwas Funktionier
 
 Schleim OS ist eine Browser-Erweiterung, die den normalen neuen Tab durch eine eigene Oberfläche ersetzt. Statt einer leeren oder standardmäßigen Tab-Seite öffnet sich ein persönlicher Startbildschirm mit Apps und Verknüpfungen.
 
-Schleim OS besteht aus drei Varianten: der Browser-Extension für kompatible Chromium-Browser, der eigenständigen Android-App **Schleim Browser** auf Basis von Mozilla GeckoView und dem installierbaren **Schleim Browser für Windows 0.1.3** auf Basis von Electron und Chromium. Alle drei Varianten verwenden dieselbe Schleim-OS-Extension als gemeinsame Oberfläche. Die Apps ergänzen diese um plattformspezifische Browserfunktionen.
+Schleim OS besteht aus drei Varianten: der Browser-Extension für kompatible Chromium-Browser, der eigenständigen Android-App **Schleim Browser** auf Basis von Mozilla GeckoView und dem installierbaren **Schleim Browser für Windows 0.1.4** auf Basis von Electron und Chromium. Alle drei Varianten verwenden dieselbe Schleim-OS-Extension als gemeinsame Oberfläche. Die Apps ergänzen diese um plattformspezifische Browserfunktionen.
 
 ## ⭐ Funktionen
 
@@ -73,10 +73,10 @@ Auf der [GitHub-Releases-Seite](https://github.com/Schnecke2007/Schleim-OS-Das-o
 - [**Schleim Browser für Android herunterladen (APK)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha34.apk) – native Android-App.
 - [**Android-Studio-Projektvorlage herunterladen (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip) – neutrales, anpassbares Android-Projekt; das ZIP enthält den Ordner **Android-App Template**.
 - [**Gemeinsamer Update-Katalog (JSON)**](Updates/manifest.json) – Versions- und Downloadinformationen für Extension, Android und Windows.
-- [**Windows x64 Installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.3-x64-Installer.exe) – installierbare Windows-Version für x64.
-- [**Windows ARM64 Installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.3-arm64-Installer.exe) – installierbare Windows-Version für ARM64.
-- [**Windows x64 Portable-Version (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.3-x64-Portable.exe) – portable Windows-Version ohne Installation.
-- [**Windows ARM64 Portable-Version (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.3-arm64-Portable.exe) – portable Windows-Version ohne Installation.
+- [**Windows x64 Installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.4-x64-Installer.exe) – installierbare Windows-Version für x64.
+- [**Windows ARM64 Installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.4-arm64-Installer.exe) – installierbare Windows-Version für ARM64.
+- [**Windows x64 Portable-Version (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.4-x64-Portable.exe) – portable Windows-Version ohne Installation.
+- [**Windows ARM64 Portable-Version (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.4-arm64-Portable.exe) – portable Windows-Version ohne Installation.
 - [**Windows-Browser-Template (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip) – neutrale Electron-Vorlage zum Erstellen eines eigenen Windows-Browsers.
 - [**SHA-256-Prüfsummen (TXT)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-SHA256SUMS.txt) – Prüfsummen zur Integritätskontrolle der Release-Dateien.
 
@@ -147,7 +147,7 @@ Wenn das Problem weiterhin besteht, melde es bitte über [GitHub Issues](https:/
 - [Installationsanleitung](docs/Deutsch/INSTALLATION.md)
 - [Schleim Browser für Android](docs/Deutsch/ANDROID-BROWSER.md)
 - [Schleim Browser für Windows](docs/Deutsch/WINDOWS-BROWSER.md)
-- [Windows Browser 0.1.3 – Release Notes](docs/Deutsch/RELEASE-NOTES-WINDOWS-0.1.3.md)
+- [Windows Browser 0.1.4 – Release Notes](docs/Deutsch/RELEASE-NOTES-WINDOWS-0.1.4.md)
 - [Release Notes 3.22.3](docs/Deutsch/RELEASE-NOTES-3.22.3.md)
 - [Fehlerbehebung](docs/Deutsch/FEHLERBEHEBUNG.md)
 - [Technische Hinweise](docs/Deutsch/TECHNISCHE-HINWEISE.md)
@@ -211,18 +211,29 @@ Du möchtest kurze Sätze und einfache Erklärungen? Hier findest du die [deutsc
 │   ├── Englisch/
 │   ├── Niederländisch/
 │   └── README.md
-├── Windows/
-├── Windows Template/
-├── extension-template/
-│   ├── browser-data.cjs
-│   ├── browser-utils.cjs
-│   ├── browser.html
-│   ├── main.cjs
-│   ├── package.json
-│   ├── preload.cjs
-│   ├── profile-picker.html
-│   ├── renderer.cjs
-│   └── tests/
+├── Platforms/
+│   ├── Android/
+│   └── Windows/
+├── Templates/
+│   ├── Android-App/
+│   ├── Windows/
+│   ├── Extension/
+│   │   ├── browser-data.cjs
+│   │   ├── browser-utils.cjs
+│   │   ├── browser.html
+│   │   ├── main.cjs
+│   │   ├── package.json
+│   │   ├── preload.cjs
+│   │   ├── profile-picker.html
+│   │   ├── renderer.cjs
+│   │   └── tests/
+│   └── Update-Server/
+├── Tools/
+│   └── Updates/
+│       └── generate-manifest.mjs
+├── Updates/
+│   ├── manifest.json
+│   └── README.md
 ├── .gitignore
 ├── README.md
 ├── README.en.md
@@ -244,7 +255,9 @@ Mit **Schleim Browser** gibt es eine eigenständige Android-App. Sie bündelt di
 
 ## 🖥️ Schleim Browser für Windows
 
-Der **Schleim Browser für Windows 0.1.3** ist die installierbare Desktopversion von Schleim OS. Er basiert auf Electron und Chromium und verwendet dieselbe Schleim-OS-Extension wie die anderen Projektvarianten. Die Windows-Oberfläche ist für Maus, Tastatur und große Bildschirme ausgelegt.
+Der **Schleim Browser für Windows 0.1.4** ist die installierbare Desktopversion von Schleim OS. Er basiert auf Electron und Chromium und verwendet dieselbe Schleim-OS-Extension wie die anderen Projektvarianten. Die Windows-Oberfläche ist für Maus, Tastatur und große Bildschirme ausgelegt.
+
+Die versie 0.1.4 ergänzt die Android-kompatible Schleim-Cloud-Wiederherstellung, Erweiterungsverwaltung, eine eigene Lesezeichenleiste mit zentralem Browsermenü sowie Reparatur- und Updateoptionen im Deinstallationsdialog.
 
 **Funktionen**
 - Bis zu zwölf getrennte Browserprofile sowie ein Gastmodus mit temporärer Sitzung.
@@ -255,19 +268,21 @@ Der **Schleim Browser für Windows 0.1.3** ist die installierbare Desktopversion
 - Gemeinsame Schleim-OS-Startseite mit Store, Personalisierung, Schleim-Konto und Foto-/Video-Cloud, soweit die jeweilige Extension-Funktion von Electron unterstützt wird.
 
 **Windows-Downloads**
-- [Windows x64 Installer herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.3-x64-Installer.exe)
-- [Windows ARM64 Installer herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.3-arm64-Installer.exe)
-- [Windows x64 Portable-Version herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.3-x64-Portable.exe)
-- [Windows ARM64 Portable-Version herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.3-arm64-Portable.exe)
+- [Windows x64 Installer herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.4-x64-Installer.exe)
+- [Windows ARM64 Installer herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.4-arm64-Installer.exe)
+- [Windows x64 Portable-Version herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.4-x64-Portable.exe)
+- [Windows ARM64 Portable-Version herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.4-arm64-Portable.exe)
 
 Wähle den Installer, wenn du Schleim Browser normal unter Windows installieren möchtest. Die portable EXE kann ohne Installation gestartet werden. Beide Varianten sind für x64 und ARM64 vorgesehen.
 
-[Windows-Anleitung](docs/Deutsch/WINDOWS-BROWSER.md) · [Windows-Quellcode](Windows/) · [Template für eigene Windows-Browser](Windows%20Template/README.md) · [Windows-Template herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip)
+[Windows-Anleitung](docs/Deutsch/WINDOWS-BROWSER.md) · [Windows-Quellcode](Platforms/Windows/) · [Template für eigene Windows-Browser](Templates/Windows/README.md) · [Windows-Template herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip)
+
+![Schleim Browser für Windows – UI-Vorschau](docs/screenshots/windows-browser-overview.svg)
 ## 🧩 Eigenes Browser OS erstellen
 
-Du möchtest eine eigene Variante entwickeln? Das vollständige, neutrale Template mit Demo-Seiten, Beispielgrafiken und Platzhaltern liegt separat im Ordner [extension-template/](extension-template/).
+Du möchtest eine eigene Variante entwickeln? Das vollständige, neutrale Template mit Demo-Seiten, Beispielgrafiken und Platzhaltern liegt separat im Ordner [Templates/Extension/](Templates/Extension/).
 
-[📦 **Nur das Extension-Template herunterladen (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Browser-OS-Extension-Template.zip) · [Template-Dateien ansehen](extension-template/) · [Konfiguration](extension-template/CONFIGURATION.md)
+[📦 **Nur das Extension-Template herunterladen (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Browser-OS-Extension-Template.zip) · [Template-Dateien ansehen](Templates/Extension/) · [Konfiguration](Templates/Extension/CONFIGURATION.md)
 
 **Template direkt importieren:** Entpacke das Template-ZIP nicht. Öffne die Erweiterungsverwaltung eines Browsers mit ZIP-Import, aktiviere bei Bedarf den Entwicklermodus, wähle **+ (from .zip/.crx/.user.js)** und importiere `Browser-OS-Extension-Template.zip`. Der Browser fordert dich zur manuellen Bestätigung auf.
 

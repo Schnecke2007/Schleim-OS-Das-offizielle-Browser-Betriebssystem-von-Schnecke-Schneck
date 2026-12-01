@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "Android-App/publish-android-template.txt"
+      - "Templates/Android-App/publish-android-template.txt"
   workflow_dispatch:
 
 permissions:
@@ -29,10 +29,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist/template
-          python3 source/Android-App/tools/build_template.py \
-            --android source/android \
+          python3 source/Templates/Android-App/tools/build_template.py \
+            --android source/Platforms/Android \
             --extension source/extension \
-            --docs source/Android-App \
+            --docs source/Templates/Android-App \
             --output dist/template
           cd dist/template
           zip -q -r ../../dist/Schleim-Browser-Android-Studio-Template.zip "Android-App Template"
