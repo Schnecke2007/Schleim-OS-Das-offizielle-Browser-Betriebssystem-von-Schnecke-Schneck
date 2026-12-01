@@ -122,6 +122,7 @@ if ($('#profiles')) {
     panel.dataset.panel = name || '';
     command(name ? 'show-panel' : 'close-panel', name ? { panel: name } : {});
     if (name === 'find') $('#find-query').focus();
+    if (name === 'settings') renderPanelContent('settings');
     if (name === 'extensions') api.listExtensions().then(renderExtensionPanel).catch(error => report(error.message));
     if (name === 'cloud') api.getCloudStatus().then(renderCloudPanel).catch(error => report(error.message));
   }
@@ -639,6 +640,7 @@ if ($('#profiles')) {
     activePanel = name;
     panel.hidden = !name;
     if (name === 'find') renderPanelContent('find');
+    if (name === 'settings') renderPanelContent('settings');
     if (name === 'extensions') api.listExtensions().then(renderExtensionPanel).catch(error => report(error.message));
     if (name === 'cloud') api.getCloudStatus().then(renderCloudPanel).catch(error => report(error.message));
   });
