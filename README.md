@@ -274,6 +274,8 @@ Der **Schleim Browser für Windows 0.1.3** ist die installierbare Desktopversion
 Wähle den Installer, wenn du Schleim Browser normal unter Windows installieren möchtest. Die portable EXE kann ohne Installation gestartet werden. Beide Varianten sind für x64 und ARM64 vorgesehen.
 
 [Windows-Anleitung](docs/Deutsch/WINDOWS-BROWSER.md) · [Windows-Quellcode](Platforms/Windows/) · [Template für eigene Windows-Browser](Templates/Windows/README.md) · [Windows-Template herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip)
+
+![Schleim Browser für Windows – UI-Vorschau](docs/screenshots/windows-browser-overview.svg)
 ## 🧩 Eigenes Browser OS erstellen
 
 Du möchtest eine eigene Variante entwickeln? Das vollständige, neutrale Template mit Demo-Seiten, Beispielgrafiken und Platzhaltern liegt separat im Ordner [Templates/Extension/](Templates/Extension/).
