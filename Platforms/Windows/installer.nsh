@@ -1,19 +1,23 @@
 !include "MUI2.nsh"
 
 !macro customUnWelcomePage
-  !define MUI_WELCOMEPAGE_TITLE "Schleim Browser – Wartung oder Deinstallation"
-  !define MUI_WELCOMEPAGE_TEXT "Du kannst den Browser deinstallieren oder auf der nächsten Seite eine Reparatur beziehungsweise Updateprüfung starten. Bei Reparatur und Update bleiben deine lokalen Browserprofile erhalten."
+  !define MUI_WELCOMEPAGE_TITLE "Schleim Browser – Reparieren, aktualisieren oder deinstallieren"
+  !define MUI_WELCOMEPAGE_TEXT "Im nächsten Schritt kannst du zwischen Reparatur, Updateprüfung und Deinstallation wählen. Reparatur und Update öffnen den offiziellen Windows-Installer und behalten deine Browserprofile."
   !insertmacro MUI_UNPAGE_WELCOME
 !macroend
 
-!macro customUnInstallSection
-  Section /o "un.Schleim Browser reparieren (aktuelle Installation erneut starten)" SEC_SCHLEIM_REPAIR
-    ExecShell "" "$INSTDIR\Schleim Browser.exe" "--repair"
-    Quit
-  SectionEnd
+!macro customUnInstall
+  MessageBox MB_YESNOCANCEL|MB_ICONQUESTION \
+    "Wie möchtest du mit Schleim Browser fortfahren?$\\r$\\n$\\r$\\nJa: Installation reparieren (aktuellen Installer erneut öffnen)$\\r$\\nNein: Nach Updates suchen$\\r$\\nAbbrechen: Browser vollständig deinstallieren" \
+    IDYES repair IDNO updates uninstall
 
-  Section /o "un.Nach Updates suchen" SEC_SCHLEIM_UPDATE
-    ExecShell "" "$INSTDIR\Schleim Browser.exe" "--check-for-updates"
-    Quit
-  SectionEnd
+repair:
+  ExecShell "open" "$INSTDIR\\Schleim Browser.exe" "--repair"
+  Abort
+
+updates:
+  ExecShell "open" "$INSTDIR\\Schleim Browser.exe" "--check-for-updates"
+  Abort
+
+uninstall:
 !macroend
