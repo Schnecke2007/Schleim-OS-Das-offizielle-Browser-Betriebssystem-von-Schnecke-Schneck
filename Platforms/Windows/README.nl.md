@@ -12,6 +12,7 @@ Schleim Browser is de Windows-desktopversie van Schleim OS. De app gebruikt Elec
 - Downloads, Windows-bestandsvensters, contextmenu's, afdrukken, PDF-export, zoeken op pagina, zoom en volledig scherm
 - Compatibele uitgepakte Chromium-extensies per profiel installeren, activeren, deactiveren en verwijderen
 - Versleutelde Schleim Cloud-back-up en herstel met het Android-compatibele `schleim-browser-profile`-formaat
+- Actieve tabselectie wordt bij tabwissel en direct vóór cloudback-ups opgeslagen
 - Afzonderlijke versleutelde synchronisatie van WireGuard-profielen
 - Instellingen voor desktop-/mobiele websiteweergave, Windows-appinstellingen, testmelding en updatecontrole
 - Onderhoudsvenster bij deïnstallatie: reparatie-installer openen, updates controleren of verwijderen
