@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'Windows/**'
+      - 'Platforms/Windows/**'
       - '.github/workflows/windows-release.yml'
   workflow_dispatch:
 
@@ -25,31 +25,31 @@ jobs:
         with:
           node-version: '24'
       - name: Install dependencies
-        working-directory: Windows
+        working-directory: Platforms/Windows
         run: npm install --no-audit --no-fund
       - name: Validate source and tests
         shell: pwsh
         run: |
-          node --check Windows/main.cjs
-          node --check Windows/preload.cjs
-          node --check Windows/renderer.cjs
-          node --check Windows/browser-utils.cjs
-          node --check Windows/browser-data.cjs
-          node -e "JSON.parse(require('fs').readFileSync('Windows/package.json','utf8'))"
+          node --check Platforms/Windows/main.cjs
+          node --check Platforms/Windows/preload.cjs
+          node --check Platforms/Windows/renderer.cjs
+          node --check Platforms/Windows/browser-utils.cjs
+          node --check Platforms/Windows/browser-data.cjs
+          node -e "JSON.parse(require('fs').readFileSync('Platforms/Windows/package.json','utf8'))"
           Push-Location Windows
           npm test
           if ($LASTEXITCODE -ne 0) { throw 'Windows browser tests failed.' }
           Pop-Location
       - name: Build installer and portable executable
-        working-directory: Windows
+        working-directory: Platforms/Windows
         run: npx electron-builder --win nsis portable --${{ matrix.arch }} --publish never
       - name: Verify installer and portable executables
         shell: pwsh
         run: |
-          $version = (Get-Content 'Windows/package.json' | ConvertFrom-Json).version
+          $version = (Get-Content 'Platforms/Windows/package.json' | ConvertFrom-Json).version
           $arch = '${{ matrix.arch }}'
-          $installer = "Windows/dist/Schleim-Browser-Windows-$version-$arch-Installer.exe"
-          $portable = "Windows/dist/Schleim-Browser-Windows-$version-$arch-Portable.exe"
+          $installer = "Platforms/Windows/dist/Schleim-Browser-Windows-$version-$arch-Installer.exe"
+          $portable = "Platforms/Windows/dist/Schleim-Browser-Windows-$version-$arch-Portable.exe"
           if (!(Test-Path $installer)) { throw "Installer missing: $installer" }
           if (!(Test-Path $portable)) { throw "Portable executable missing: $portable" }
           Get-FileHash $installer -Algorithm SHA256 | Format-List
@@ -58,8 +58,8 @@ jobs:
         with:
           name: windows-packages-${{ matrix.arch }}
           path: |
-            Windows/dist/*-${{ matrix.arch }}-Installer.exe
-            Windows/dist/*-${{ matrix.arch }}-Portable.exe
+            Platforms/Windows/dist/*-${{ matrix.arch }}-Installer.exe
+            Platforms/Windows/dist/*-${{ matrix.arch }}-Portable.exe
           if-no-files-found: error
           retention-days: 7
 
@@ -108,7 +108,7 @@ jobs:
           fi
           cp "$RELEASE_ASSETS/Schleim-OS-SHA256SUMS.txt" dist/windows/Schleim-OS-SHA256SUMS.txt
           cp "$RELEASE_ASSETS/Schleim-Browser-Android-update.json" dist/windows/Schleim-Browser-Android-update.json
-          VERSION="$(node -p "require('./Windows/package.json').version")"
+          VERSION="$(node -p "require('./Platforms/Windows/package.json').version")"
           X64_INSTALLER="Schleim-Browser-Windows-${VERSION}-x64-Installer.exe"
           ARM64_INSTALLER="Schleim-Browser-Windows-${VERSION}-arm64-Installer.exe"
           X64_PORTABLE="Schleim-Browser-Windows-${VERSION}-x64-Portable.exe"
@@ -128,7 +128,7 @@ jobs:
             sha256sum "dist/windows/$file" | sed "s#  dist/windows/#  #" >> dist/windows/SHA256SUMS.txt
           done
           mv dist/windows/SHA256SUMS.txt "$CHECKSUM_FILE"
-          node Updates/generate-manifest.mjs \
+          node Tools/Updates/generate-manifest.mjs \
             --tag "$TAG" \
             --repository "$GITHUB_REPOSITORY" \
             --assets-dir dist/windows \
