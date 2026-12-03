@@ -1,6 +1,6 @@
 # Schleim OS 3.22.3 – Update für drei Gerätearten
 
-- **Windows 0.1.3:** Der Browser bleibt offen, wenn du ein Profil öffnest oder als Gast surfst.
+- **Windows 0.1.6:** Der Browser bleibt offen, wenn du ein Profil öffnest oder als Gast surfst.
 - Es gibt neue Windows-Dateien für x64 und ARM64.
 - Extension, Android und Windows prüfen jetzt mit derselben Update-Datei nach neuen Versionen.
 - Windows prüft beim Start und später regelmäßig. Android prüft beim Start. Die Extension prüft, wenn du das Update-Center öffnest.
