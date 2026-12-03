@@ -99,7 +99,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="v3.22.3"
+          TAG="$(node -e "const m=require('./Updates/manifest.json'); process.stdout.write(String(m.release?.tag || ''))")"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid shared release tag in Updates/manifest.json: $TAG" >&2
+            exit 1
+          fi
           RELEASE_ASSETS="dist/windows/release-base"
           mkdir -p "$RELEASE_ASSETS"
           READY=0
@@ -141,6 +145,31 @@ jobs:
             "dist/windows/$X64_PORTABLE" \
             "dist/windows/$ARM64_PORTABLE" \
             --repo "$GITHUB_REPOSITORY" --clobber
+
+          # Do not publish a mixture of several historical Windows builds.
+          # First verify that all four files for this version are attached.
+          ASSET_NAMES="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
+          for file in "$X64_INSTALLER" "$ARM64_INSTALLER" "$X64_PORTABLE" "$ARM64_PORTABLE"; do
+            if ! printf '%s\n' "$ASSET_NAMES" | grep -Fxq "$file"; then
+              echo "Current Windows release asset is missing: $file" >&2
+              exit 1
+            fi
+          done
+
+          # Delete only obsolete versioned Windows EXEs, after the new set is verified.
+          while IFS= read -r asset; do
+            if [[ "$asset" =~ ^Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(x64|arm64)-(Installer|Portable)\.exe$ ]]; then
+              case "$asset" in
+                "$X64_INSTALLER"|"$ARM64_INSTALLER"|"$X64_PORTABLE"|"$ARM64_PORTABLE")
+                  ;;
+                *)
+                  echo "Removing outdated Windows release asset: $asset"
+                  gh release delete-asset "$TAG" "$asset" --repo "$GITHUB_REPOSITORY" --yes
+                  ;;
+              esac
+            fi
+          done < <(printf '%s\n' "$ASSET_NAMES")
+
           CHECKSUM_FILE="dist/windows/Schleim-OS-SHA256SUMS.txt"
           sed "/Schleim-Browser-Windows-/d" "$CHECKSUM_FILE" > dist/windows/SHA256SUMS.txt
           for file in "$X64_INSTALLER" "$ARM64_INSTALLER" "$X64_PORTABLE" "$ARM64_PORTABLE"; do
@@ -155,6 +184,8 @@ jobs:
           gh release upload "$TAG" dist/windows/Schleim-OS-Update-Manifest.json --repo "$GITHUB_REPOSITORY" --clobber
           gh release upload "$TAG" "$CHECKSUM_FILE" --repo "$GITHUB_REPOSITORY" --clobber
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body > dist/windows/release-notes.md
+          # Replace stale Windows component versions in the original trilingual notes.
+          sed -i -E "s/0\\.1\\.[345]/$VERSION/g" dist/windows/release-notes.md
           sed -i '/^## 🇩🇪 Schleim Browser für Windows /,$d' dist/windows/release-notes.md
           {
             printf '\n\n## 🇩🇪 Schleim Browser für Windows %s\n\n' "$VERSION"

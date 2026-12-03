@@ -1,6 +1,6 @@
 # Schleim Browser für Windows
 
-**Version 0.1.5 – nächste Windows-Veröffentlichung**
+**Version 0.1.6 – aktuelle Windows-Veröffentlichung**
 
 Schleim Browser ist die Windows-Desktop-Ausgabe von Schleim OS. Die Anwendung basiert auf Electron und Chromium und lädt die gemeinsame Schleim-OS-Extension aus dem Repository-Verzeichnis `extension/`.
 
@@ -37,8 +37,8 @@ Im Browsermenü **Erweiterungen** öffnen und einen Ordner mit einer entpackten,
 
 | Architektur | Installer | Portable Version |
 |---|---|---|
-| x64 | [Installer 0.1.5](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.5-x64-Installer.exe) | [Portable 0.1.5](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.5-x64-Portable.exe) |
-| ARM64 | [Installer 0.1.5](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.5-arm64-Installer.exe) | [Portable 0.1.5](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.5-arm64-Portable.exe) |
+| x64 | [Installer 0.1.6](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-x64-Installer.exe) | [Portable 0.1.6](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-x64-Portable.exe) |
+| ARM64 | [Installer 0.1.6](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-arm64-Installer.exe) | [Portable 0.1.6](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-arm64-Portable.exe) |
 
 Die Dateien werden nach erfolgreicher Prüfung über das gemeinsame GitHub-Release veröffentlicht. Die portable Ausgabe benötigt keine Installation. Windows SmartScreen kann bei nicht signierten Paketen eine Warnung anzeigen.
 
