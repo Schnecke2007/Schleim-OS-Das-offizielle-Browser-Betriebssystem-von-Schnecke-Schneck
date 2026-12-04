@@ -24,6 +24,7 @@
       "output": "dist"
     },
     "files": [
+      "assets/**/*",
       "main.cjs",
       "preload.cjs",
       "profile-picker.html",
