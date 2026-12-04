@@ -19,26 +19,27 @@ Die ZIP-Datei ist das fertige Original-Extension-Paket und wird direkt aus GitHu
 
 ## Gemeinsames Profil- und Kontosystem
 
-Die erste Einrichtung bietet eine Profilauswahl. In der Chromium-Extension können mehrere lokale Profile angelegt und gewechselt werden. Die Android-App zeigt die Profilauswahl beim Start und ermöglicht den Wechsel über das Schnecken-Symbol in der Browserleiste. Die Windows-Ausgabe verwaltet Profile über ihren Desktop-Startdialog und das Menü **Datei → Neues Profil / Benutzer wechseln**.
+Die erste Einrichtung bietet eine Profilauswahl. In der Chromium-Extension können mehrere lokale Profile angelegt und gewechselt werden. Die Android-App zeigt die Profilauswahl beim Start und ermöglicht den Wechsel über das Schnecken-Symbol in der Browserleiste. Die Windows-Ausgabe ab 0.2.0 verwaltet getrennte native Firefox-Profile über den separaten Schleim-Browser-Manager; sie lädt diese Chromium-Extension nicht in Firefox.
 
 Profile trennen lokale Einstellungen und Erweiterungs-Kontositzungen. Android verwendet zusätzlich getrennte verschlüsselte Profileinstellungen, Android-Keystore-Schlüssel und GeckoView-Kontexte für Cookies und Website-Speicher. Gast-Sitzungen werden separat geführt.
 
 ## Windows-Desktop-App
 
-**Schleim Browser für Windows 0.1.2** ist die Desktop-App zur gemeinsamen Schleim-OS-Extension. Sie lädt die Original-Extension aus diesem Repository in Electron/Chromium und ergänzt sie um Profile, Tabs, Lesezeichen, Verlauf, Downloads, Druck- und PDF-Funktionen. Installer und portable EXE stehen jeweils für x64 und ARM64 bereit.
+**Schleim Browser für Windows 0.2.0** ist eine separate Desktopanwendung. Sie startet den installierten Mozilla Firefox mit eigenen Profilen. Electron wird für Profilverwaltung und das eigenständige Schleim-Konto-Fenster verwendet; die Webseiten-Engine ist Firefox, nicht Chromium.
 
-- [Windows x64 Installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe)
-- [Windows ARM64 Installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
-- [Windows x64 Portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe)
-- [Windows ARM64 Portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe)
+- [Windows x64 Installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-x64-Installer.exe)
+- [Windows ARM64 Installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-arm64-Installer.exe)
+- [Windows x64 Portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-x64-Portable.exe)
+- [Windows ARM64 Portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-arm64-Portable.exe)
 - [Windows-Anleitung auf Deutsch](../docs/Deutsch/WINDOWS-BROWSER.md)
 - [Windows guide in English](../docs/Englisch/WINDOWS-BROWSER.md)
 - [Windows-handleiding in het Nederlands](../docs/Niederländisch/WINDOWS-BROWSER.md)
 - [Windows-Quellcode](../Platforms/Windows/README.md)
-- [Windows-Template für eigene Browser](../Windows%20Template/README.md)
 
-Die Windows-Version verwendet Electron/Chromium. Electron unterstützt nicht sämtliche Chrome-Extension-APIs; einzelne Funktionen müssen deshalb plattformspezifisch getestet werden. Der Windows-WireGuard-Tunnel arbeitet systemweit nach `AllowedIPs`; Android `VpnService` bleibt auf die Browser-App begrenzt.
+Firefox muss separat installiert werden. Add-ons werden über den nativen Mozilla Add-ons-Katalog im echten Firefox installiert und verwaltet. Die bestehende Schleim-OS-Chromium-Erweiterung wird nicht automatisch in Firefox installiert.
 
+Das separate Schleim-Konto-Fenster sichert das vollständige Firefox-Profil verschlüsselt in der Schleim Cloud und kann WireGuard-VPN-Profile separat sichern und wiederherstellen.
+ 
 ## Separate Android-App
 
 Neben der Chromium-Extension gibt es **Schleim Browser** als eigenständige Android-App auf Basis von Mozilla GeckoView. Sie enthält die Schleim-OS-Oberfläche und wird unabhängig von der Extension installiert und aktualisiert. Die Android-App ist nicht Bestandteil dieses Extension-ZIP-Pakets.
