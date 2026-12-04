@@ -1147,6 +1147,10 @@ ipcMain.handle('profiles:delete', async (_event, id) => {
   if (profiles.length <= 1) throw new Error('Das letzte Profil kann nicht gelöscht werden.');
   const target = profiles.find(profile => profile.id === id);
   if (!target) throw new Error('Profil wurde nicht gefunden.');
+  const targetFirefoxProfile = firefoxProfileDirectory(id);
+  if (isFirefoxProfileLocked(targetFirefoxProfile)) {
+    throw new Error('Das Profil kann nicht gelöscht werden, solange Firefox noch mit diesem Profil läuft. Schließe Firefox vollständig und versuche es erneut.');
+  }
   const result = await dialog.showMessageBox(pickerWindow || undefined, {
     type: 'warning',
     buttons: ['Abbrechen', 'Profil und lokale Daten löschen'],
@@ -1154,7 +1158,7 @@ ipcMain.handle('profiles:delete', async (_event, id) => {
     cancelId: 0,
     title: 'Profil löschen',
     message: 'Profil „' + target.name + '“ wirklich löschen?',
-    detail: 'Cookies, Website-Daten, Lesezeichen, Verlauf und lokale Browsereinstellungen dieses Profils werden entfernt.'
+    detail: 'Das Firefox-Profil einschließlich Cookies, Website-Daten, Lesezeichen, Verlauf, gespeicherten Anmeldungen, Add-ons und lokalen Schleim-Browser-Daten wird entfernt.'
   });
   if (result.response !== 1) return profiles;
   writeProfiles(profiles.filter(profile => profile.id !== id));
