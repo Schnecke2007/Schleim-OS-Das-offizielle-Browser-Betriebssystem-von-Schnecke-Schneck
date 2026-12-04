@@ -5,6 +5,7 @@ on:
     branches: [main, feature/schleim-cloud-subscriptions]
     paths:
       - 'Platforms/Windows/**'
+      - 'Templates/Android-App/**'
       - 'extension/**'
       - '.github/workflows/windows-browser.yml'
       - '.github/workflows/windows-release.yml'
