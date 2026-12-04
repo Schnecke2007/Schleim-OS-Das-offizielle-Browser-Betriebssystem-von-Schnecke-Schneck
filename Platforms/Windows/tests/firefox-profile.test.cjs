@@ -28,7 +28,15 @@ test('Firefox managed preferences accept only HTTP(S) homepage URLs', () => {
   const prefs = createFirefoxUserJs('https://example.com/start');
   assert.match(prefs, /browser\.startup\.homepage/);
   assert.match(prefs, /https:\/\/example\.com\/start/);
-  assert.throws(() => ensureFirefoxProfile(path.join(os.tmpdir(), 'firefox-test'), 'javascript:alert(1)'), /does not throw/);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'schleim-firefox-prefs-'));
+  try {
+    const profile = ensureFirefoxProfile(path.join(root, 'profile'), 'javascript:alert(1)');
+    const written = fs.readFileSync(path.join(profile, 'user.js'), 'utf8');
+    assert.match(written, /https:\/\/schnecke2007\.github\.io\//);
+    assert.doesNotMatch(written, /javascript:/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('Firefox profile collector preserves settings, history, extensions and site data but skips caches', async () => {
@@ -90,6 +98,18 @@ test('Firefox profile restore replaces the managed profile atomically', async ()
     assert.equal(result.files, 2);
     assert.equal(fs.readFileSync(path.join(profile, 'prefs.js'), 'utf8'), 'restored preferences');
     assert.equal(fs.existsSync(path.join(profile, 'old.txt')), false);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+
+test('Firefox profile collector rejects missing prefs.js and excessive files', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'schleim-firefox-invalid-'));
+  const empty = path.join(root, 'empty');
+  try {
+    fs.mkdirSync(empty, { recursive: true });
+    await assert.rejects(collectFirefoxProfileFiles(empty), /prefs\.js fehlt/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
