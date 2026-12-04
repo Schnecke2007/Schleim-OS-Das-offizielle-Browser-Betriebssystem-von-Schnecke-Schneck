@@ -12,7 +12,8 @@ const {
   isFirefoxProfileLocked,
   isSafeRelativeName,
   collectFirefoxProfileFiles,
-  restoreFirefoxProfileFiles
+  restoreFirefoxProfileFiles,
+  MAX_PROFILE_FILES
 } = require('../firefox-profile.cjs');
 
 test('Firefox executable detection checks common install candidates', () => {
@@ -113,4 +114,10 @@ test('Firefox profile collector rejects missing prefs.js and excessive files', a
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+
+test('Firefox profile file count limit matches supported ZIP archive entries', () => {
+  assert.ok(MAX_PROFILE_FILES < 5000);
+  assert.equal(MAX_PROFILE_FILES, 4500);
 });
