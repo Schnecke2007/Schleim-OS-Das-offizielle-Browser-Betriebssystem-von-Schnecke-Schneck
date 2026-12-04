@@ -276,7 +276,7 @@ Choose an installer for a standard Windows installation. The portable executable
 
 [Windows guide](docs/Englisch/WINDOWS-BROWSER.md) · [Windows 0.2.0 release notes](docs/Englisch/RELEASE-NOTES-WINDOWS-0.2.0.md) · [Windows source code](Platforms/Windows/) · [Template for custom Windows browsers](Templates/Windows/README.md) · [Download Windows browser template](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip)
 
-![Schleim Browser for Windows – UI preview](docs/screenshots/windows-browser-overview.svg)
+
 ## 🧩 Build your own Browser OS
 
 Want to create your own version? The browser extension template is kept in [Templates/Extension/](Templates/Extension/). For a standalone Windows desktop browser starter project, use [Templates/Windows/](Templates/Windows/).
