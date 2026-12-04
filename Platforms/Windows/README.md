@@ -1,6 +1,6 @@
 # Schleim Browser für Windows
 
-**Version 0.1.6 – aktuelle Windows-Veröffentlichung**
+**Version 0.1.7 – aktuelle Windows-Veröffentlichung**
 
 Schleim Browser ist die Windows-Desktop-Ausgabe von Schleim OS. Die Anwendung basiert auf Electron und Chromium und lädt die gemeinsame Schleim-OS-Extension aus dem Repository-Verzeichnis `extension/`.
 
@@ -11,7 +11,8 @@ Schleim Browser ist die Windows-Desktop-Ausgabe von Schleim OS. Die Anwendung ba
 - Lesezeichenleiste unter der Navigationsleiste; Browserwerkzeuge sind im Menü neben dem Profilbutton gruppiert
 - Profilgetrennter Passwortmanager mit Windows-DPAPI über Electron `safeStorage`
 - Downloads, Windows-Dateidialoge, Kontextmenüs, Drucken, PDF-Export, Seitensuche, Zoom und Vollbild
-- Installation, Aktivierung, Deaktivierung und Entfernung kompatibler entpackter Chromium-Erweiterungen pro Profil
+- Installation, Aktivierung, Deaktivierung und Entfernung kompatibler Chromium-WebExtensions pro Profil
+- Mozilla Add-ons Store als Add-on-Katalog; XPI-Import mit Kompatibilitätsprüfung für Chromium/Electron
 - Verschlüsselte Schleim-Cloud-Sicherung und Wiederherstellung im Android-kompatiblen `schleim-browser-profile`-Format
 - Aktiver Tab wird bei Tabwechsel und unmittelbar vor Cloud-Backups gespeichert
 - Separate verschlüsselte WireGuard-Profil-Synchronisierung
@@ -27,7 +28,7 @@ Windows verwendet dieselbe Cloud-Datei wie Android:
 
 Das Archiv enthält `profile.json` mit den Android-kompatiblen Feldern für Lesezeichen, Verlauf, gespeicherte Tabs, aktiven Tab, Desktopmodus und Passwortmanager. Verschlüsselung und Envelope entsprechen dem gemeinsamen AES-256-GCM/PBKDF2-Format. WireGuard-Profile werden separat unter `schleim-browser/VPN/Server/*.conf.enc` synchronisiert.
 
-Windows-Erweiterungen werden zusätzlich in einem Windows-spezifischen Archivbereich gesichert. Android kann Chromium-Erweiterungen nicht als GeckoView-XPI installieren und lässt bei einer Windows-Sicherung vorhandene Android-XPI-Add-ons unverändert.
+Windows-Erweiterungen werden zusätzlich in einem Windows-spezifischen Archivbereich gesichert. Android-XPI-Dateien bleiben im gemeinsamen Backup-Archiv erhalten; GeckoView-exklusive Erweiterungen können nicht in Electron/Chromium ausgeführt werden. Android kann Chromium-Erweiterungen nicht als GeckoView-XPI installieren und lässt bei einer Windows-Sicherung vorhandene Android-XPI-Add-ons unverändert.
 
 ## Erweiterungen
 

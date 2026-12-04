@@ -521,8 +521,20 @@ class SchleimCloudSync {
       try {
         const { response } = await this._request(pathname, { accept: 'application/vnd.github.raw+json' });
         const raw = await response.text();
-        try { return JSON.parse(raw); }
+        let parsed;
+        try { parsed = JSON.parse(raw); }
         catch { throw new Error('Die Cloud-Sicherung ist keine gültige JSON-Verschlüsselungshülle.'); }
+        // GitHub may return either the raw file (Android's preferred path) or
+        // a Contents API JSON wrapper depending on the negotiated media type.
+        // Normalize both representations to the exact Android envelope.
+        if (parsed?.format === BACKUP_FORMAT) return parsed;
+        if (parsed?.encoding === 'base64' && typeof parsed.content === 'string') {
+          try {
+            const envelope = JSON.parse(Buffer.from(parsed.content.replace(/\\s/g, ''), 'base64').toString('utf8'));
+            if (envelope?.format === BACKUP_FORMAT) return envelope;
+          } catch {}
+        }
+        throw new Error('Die Cloud-Datei wurde gefunden, enthält aber keine Android-kompatible AES-256-GCM-Verschlüsselungshülle.');
       } catch (error) {
         if (error.status === 404) continue;
         throw error;

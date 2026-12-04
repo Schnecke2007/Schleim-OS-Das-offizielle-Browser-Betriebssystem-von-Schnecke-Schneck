@@ -3,6 +3,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const os = require('node:os');
+const { readZip } = require('./cloud-sync.cjs');
 
 const MAX_MANIFEST_BYTES = 2 * 1024 * 1024;
 const MAX_EXTENSION_FILES = 4000;
@@ -126,6 +128,39 @@ class ExtensionManager {
     }
     this._write(registry);
     return registry;
+  }
+
+  async installFromXpiFile(xpiPath, extensionsApi) {
+    const source = path.resolve(String(xpiPath || ''));
+    const stat = await fs.promises.stat(source);
+    if (!stat.isFile() || stat.size < 1 || stat.size > 45 * 1024 * 1024) {
+      throw new Error('Die XPI-Datei ist leer oder überschreitet 45 MB.');
+    }
+    const files = readZip(await fs.promises.readFile(source));
+    if (!files.has('manifest.json')) {
+      throw new Error('Die XPI-Datei enthält keine manifest.json im Stammverzeichnis.');
+    }
+    if (files.size > MAX_EXTENSION_FILES) throw new Error('Die XPI-Datei enthält zu viele Dateien.');
+    const staging = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'schleim-xpi-'));
+    try {
+      let totalBytes = 0;
+      for (const [name, data] of files) {
+        if (!name || name.startsWith('/') || name.includes('\\\\') || /^[A-Za-z]:/.test(name) || name.split('/').includes('..')) {
+          throw new Error('Die XPI-Datei enthält einen unsicheren Dateipfad.');
+        }
+        totalBytes += data.length;
+        if (totalBytes > 45 * 1024 * 1024) throw new Error('Die entpackte XPI-Datei überschreitet 45 MB.');
+        const target = path.resolve(staging, name);
+        if (!target.startsWith(staging + path.sep)) throw new Error('Ungültiger XPI-Dateipfad.');
+        await fs.promises.mkdir(path.dirname(target), { recursive: true });
+        await fs.promises.writeFile(target, data, { mode: 0o600 });
+      }
+      // Electron/Chromium can load only the subset of Firefox WebExtensions
+      // whose manifest and APIs are compatible with Chromium.
+      return await this.installFromDirectory(staging, extensionsApi);
+    } finally {
+      await fs.promises.rm(staging, { recursive: true, force: true });
+    }
   }
 
   async installFromDirectory(sourceDirectory, extensionsApi) {

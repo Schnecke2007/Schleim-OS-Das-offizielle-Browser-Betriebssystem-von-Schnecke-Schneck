@@ -626,10 +626,17 @@ async function openProfile(profile, guest = false, openAccount = false) {
   profileWindows.set(guest ? 'guest:' + profile.id : profile.id, win);
   installSessionHandlers(profileSession, { window: win });
 
+  const browserWebContentsId = win.webContents.id;
   win.on('resize', () => setViewportBounds(win));
+  // Persist while the BrowserWindow and its data store are still alive.
+  win.on('close', () => {
+    if (state.closing) return;
+    state.closing = true;
+    try { persistOpenTabs(win); }
+    catch (error) { console.warn('[Schleim Browser] Tabs konnten beim Schließen nicht gespeichert werden:', error); }
+  });
   win.on('closed', () => {
-    persistOpenTabs(win);
-    commandHandlers.delete(win.webContents.id);
+    commandHandlers.delete(browserWebContentsId);
     profileWindows.delete(guest ? 'guest:' + profile.id : profile.id);
     for (const tab of state.tabs) {
       if (!tab.view.webContents.isDestroyed()) tab.view.webContents.close();
@@ -868,6 +875,29 @@ ipcMain.handle('extensions:install', async event => {
   if (picked.canceled || !picked.filePaths[0]) return state.extensionManager.list(state.profileSession.extensions);
   const list = await state.extensionManager.installFromDirectory(picked.filePaths[0], state.profileSession.extensions);
   sendToChrome(win, 'browser:extensions', list);
+  return list;
+});
+ipcMain.handle('extensions:install-xpi', async event => {
+  const { win, state } = getCloudWindowState(event);
+  const picked = await dialog.showOpenDialog(win, {
+    title: 'Mozilla-XPI-Datei auswählen',
+    properties: ['openFile'],
+    filters: [{ name: 'Firefox Add-on', extensions: ['xpi'] }]
+  });
+  if (picked.canceled || !picked.filePaths[0]) return state.extensionManager.list(state.profileSession.extensions);
+  const confirm = await dialog.showMessageBox(win, {
+    type: 'warning',
+    title: 'XPI-Erweiterung installieren',
+    message: 'Diese Erweiterung wird mit der Chromium-Engine geladen.',
+    detail: 'Nur XPI-Dateien mit einer zu Chromium/Electron kompatiblen WebExtension-Manifestdatei funktionieren. Firefox-exklusive APIs sind nicht verfügbar. Installiere nur Add-ons, denen du vertraust.',
+    buttons: ['Abbrechen', 'Installieren'],
+    defaultId: 0,
+    cancelId: 0
+  });
+  if (confirm.response !== 1) return state.extensionManager.list(state.profileSession.extensions);
+  const list = await state.extensionManager.installFromXpiFile(picked.filePaths[0], state.profileSession.extensions);
+  sendToChrome(win, 'browser:extensions', list);
+  sendToChrome(win, 'browser:toast', 'Kompatible XPI-Erweiterung installiert.');
   return list;
 });
 ipcMain.handle('extensions:toggle', async (event, id, enabled) => {

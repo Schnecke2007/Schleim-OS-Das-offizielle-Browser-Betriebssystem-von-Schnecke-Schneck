@@ -161,15 +161,24 @@ if ($('#profiles')) {
     $('#panel-title').textContent = 'Erweiterungen';
     const actions = document.createElement('div');
     actions.className = 'panel-actions';
-    actions.append(createActionButton('Erweiterung aus Ordner installieren', async () => {
-      try {
-        const updated = await api.installExtension();
-        renderExtensionPanel(updated);
-      } catch (error) { report(error.message); }
-    }, 'small-button'));
+    actions.append(
+      createActionButton('Mozilla Add-ons Store öffnen', () => command('open-url', { url: 'https://addons.mozilla.org/firefox/' }), 'small-button'),
+      createActionButton('XPI-Datei installieren', async () => {
+        try {
+          const updated = await api.installExtensionXpi();
+          renderExtensionPanel(updated);
+        } catch (error) { report(error.message); }
+      }, 'small-button'),
+      createActionButton('Erweiterungsordner installieren', async () => {
+        try {
+          const updated = await api.installExtension();
+          renderExtensionPanel(updated);
+        } catch (error) { report(error.message); }
+      }, 'small-button secondary')
+    );
     const note = document.createElement('p');
     note.className = 'muted';
-    note.textContent = 'Wähle einen Ordner mit manifest.json. Electron lädt entpackte Chromium-Erweiterungen; nicht jede Chrome-Erweiterung und nicht alle Chrome-APIs sind kompatibel. Der Chrome Web Store und .crx-Dateien werden nicht direkt installiert.';
+    note.textContent = 'Der Mozilla Add-ons Store wird direkt geöffnet. XPI-Dateien können importiert werden, wenn sie das Chromium-WebExtension-Format und die von Electron unterstützten APIs verwenden. Firefox-exklusive APIs und GeckoView-spezifische Add-ons sind mit der Chromium-Engine nicht kompatibel.';
     host.append(actions, note);
     const entries = Array.isArray(items) ? items : [];
     if (!entries.length) {
