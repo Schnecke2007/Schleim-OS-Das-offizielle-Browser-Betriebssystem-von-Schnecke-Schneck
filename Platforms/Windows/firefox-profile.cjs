@@ -5,7 +5,7 @@ const path = require('node:path');
 const os = require('node:os');
 const { execFileSync } = require('node:child_process');
 const MAX_PROFILE_BACKUP_BYTES = 44 * 1024 * 1024;
-const MAX_PROFILE_FILES = 12000;
+const MAX_PROFILE_FILES = 4500;
 const SKIP_DIRECTORIES = new Set([
   'cache', 'cache2', 'startupCache', 'crashes', 'datareporting',
   'saved-telemetry-pings', 'pending-pings', 'minidumps',
