@@ -5,6 +5,7 @@ on:
     branches: [main, feature/schleim-cloud-subscriptions]
     paths:
       - 'Platforms/Windows/**'
+      - 'Templates/Android-App/**'
       - 'extension/**'
       - '.github/workflows/windows-browser.yml'
       - '.github/workflows/windows-release.yml'
@@ -49,6 +50,11 @@ jobs:
         shell: pwsh
         run: |
           node --check Platforms/Windows/main.cjs
+          node --check Platforms/Windows/manager-preload.cjs
+          node --check Platforms/Windows/manager-renderer.cjs
+          node --check Platforms/Windows/account-preload.cjs
+          node --check Platforms/Windows/account-renderer.cjs
+          node --check Platforms/Windows/firefox-profile.cjs
           node --check Platforms/Windows/preload.cjs
           node --check Platforms/Windows/renderer.cjs
           node --check Platforms/Windows/browser-utils.cjs

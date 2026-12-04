@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+  <title>Schleim Browser</title>
+  <style>
+    :root{color-scheme:dark;font-family:"Segoe UI",Arial,sans-serif;background:#251205;color:#faf2e8}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:28px;background:radial-gradient(circle at 85% 0,#59351d,#251205 62%)}
+    header{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+    .snail{width:54px;height:54px;border-radius:16px;background:#d5a66d;color:#251205;display:grid;place-items:center;font-size:28px}
+    h1{font-size:25px;margin:0 0 3px}.muted{color:#c6ad94;font-size:13px;line-height:1.55;margin:0}
+    .card{background:#352217;border:1px solid #694c34;border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 12px 30px #0003}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    .status{font-size:13px;color:#edc58e;margin-top:8px;min-height:22px}
+    .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+    button{min-height:40px;padding:0 14px;border:1px solid #d5a66d;border-radius:10px;background:#d5a66d;color:#251205;font-weight:750;cursor:pointer}
+    button:hover{background:#f0c58f}button.secondary{background:transparent;color:#e4c8a9;border-color:#694c34}
+    button.secondary:hover{background:#48301e}button:disabled{opacity:.5;cursor:not-allowed}
+    .warning{color:#ffb6a8}.section-title{font-size:15px;margin:0 0 7px}
+    footer{margin-top:20px;font-size:11px;color:#a78a6d}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="snail" aria-hidden="true">🐌</div>
+    <div><h1>Schleim Browser</h1><p class="muted">Firefox für Windows · Eigenes Browserprofil und Schleim-Konto</p></div>
+  </header>
+  <section class="card">
+    <div class="row"><div><h2 class="section-title" id="profile-name">Profil</h2><p class="muted">Dieses Profil verwendet einen eigenen Firefox-Datenspeicher mit Cookies, Website-Daten, Lesezeichen, Verlauf, Passwörtern und Erweiterungen.</p></div><div id="engine-state" class="status">Firefox wird geprüft …</div></div>
+    <div class="actions">
+      <button id="open-firefox" type="button">Firefox öffnen</button>
+      <button id="open-addons" class="secondary" type="button">Mozilla Add-ons</button>
+      <button id="install-firefox" class="secondary" type="button" hidden>Firefox installieren</button>
+      <button id="account" class="secondary" type="button">Schleim-Konto & Sicherung</button>
+    </div>
+    <p id="firefox-message" class="status" role="status" aria-live="polite"></p>
+  </section>
+  <section class="card">
+    <h2 class="section-title">Firefox-Profil</h2>
+    <p class="muted">Schleim Browser startet den echten Firefox-Prozess. Add-ons werden in Firefox installiert und verwaltet. Die Browserdaten bleiben im ausgewählten Schleim-Profil.</p>
+    <div class="actions">
+      <button id="profile-folder" class="secondary" type="button">Profilordner öffnen</button>
+      <button id="profile-picker" class="secondary" type="button">Profil wechseln</button>
+    </div>
+  </section>
+  <section class="card">
+    <h2 class="section-title">Schleim Cloud</h2>
+    <p class="muted">Das separate Schleim-Konto-Fenster sichert das vollständige Firefox-Profil verschlüsselt und synchronisiert zusätzlich deine WireGuard-VPN-Profile. Die Firefox-Profil-Sicherung wird getrennt von der Android-Datei <code>profile-v1.enc</code> gespeichert.</p>
+    <p id="account-state" class="status">Konto wird geprüft …</p>
+  </section>
+  <p id="error" class="status warning" role="alert"></p>
+  <footer>Schleim Browser für Windows 0.2.0 · Firefox-Engine · Entwickelt von Schnecke Schneck</footer>
+  <script src="manager-renderer.cjs"></script>
+</body>
+</html>

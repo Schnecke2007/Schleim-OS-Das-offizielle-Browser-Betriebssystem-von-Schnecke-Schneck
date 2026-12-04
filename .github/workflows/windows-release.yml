@@ -5,6 +5,13 @@ on:
     branches: [main]
     paths:
       - 'Platforms/Windows/assets/**'
+      - 'Platforms/Windows/account.html'
+      - 'Platforms/Windows/account-preload.cjs'
+      - 'Platforms/Windows/account-renderer.cjs'
+      - 'Platforms/Windows/firefox-profile.cjs'
+      - 'Platforms/Windows/manager.html'
+      - 'Platforms/Windows/manager-preload.cjs'
+      - 'Platforms/Windows/manager-renderer.cjs'
       - 'Platforms/Windows/browser-data.cjs'
       - 'Platforms/Windows/browser-utils.cjs'
       - 'Platforms/Windows/browser.html'
@@ -50,6 +57,11 @@ jobs:
         shell: pwsh
         run: |
           node --check Platforms/Windows/main.cjs
+          node --check Platforms/Windows/manager-preload.cjs
+          node --check Platforms/Windows/manager-renderer.cjs
+          node --check Platforms/Windows/account-preload.cjs
+          node --check Platforms/Windows/account-renderer.cjs
+          node --check Platforms/Windows/firefox-profile.cjs
           node --check Platforms/Windows/preload.cjs
           node --check Platforms/Windows/renderer.cjs
           node --check Platforms/Windows/browser-utils.cjs

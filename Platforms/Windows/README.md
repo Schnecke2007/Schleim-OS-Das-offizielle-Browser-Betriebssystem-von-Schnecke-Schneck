@@ -1,64 +1,67 @@
 # Schleim Browser für Windows
 
-**Version 0.1.7 – aktuelle Windows-Veröffentlichung**
+**Version 0.2.0 – Firefox-Ausgabe**
 
-Schleim Browser ist die Windows-Desktop-Ausgabe von Schleim OS. Die Anwendung basiert auf Electron und Chromium und lädt die gemeinsame Schleim-OS-Extension aus dem Repository-Verzeichnis `extension/`.
+Schleim Browser für Windows verwaltet getrennte Browserprofile und startet für jedes Profil den installierten **Mozilla Firefox für Windows** mit einem eigenen Firefox-Profilordner. Webseiten werden vom nativen Firefox-Prozess dargestellt – nicht von Chromium oder einer Electron-WebView. Electron stellt nur die Profilverwaltung sowie die getrennten Schleim-Konto- und Sicherungsfenster bereit.
+
+## Voraussetzungen
+
+- Windows x64 oder Windows ARM64
+- Mozilla Firefox für Windows muss installiert sein. Der Installer enthält Firefox nicht. Fehlt Firefox, öffnet **Firefox installieren** die offizielle Mozilla-Downloadseite.
+- Für WireGuard-VPN-Funktionen wird WireGuard für Windows benötigt.
+
+Firefox für Windows: https://www.mozilla.org/firefox/new/
 
 ## Funktionen
 
-- Bis zu zwölf getrennte Browserprofile und ein temporärer Gastmodus
-- Tabs, Navigation, Adress-/Suchleiste, gespeicherte Tabs, Lesezeichen und Verlauf
-- Lesezeichenleiste unter der Navigationsleiste; Browserwerkzeuge sind im Menü neben dem Profilbutton gruppiert
-- Profilgetrennter Passwortmanager mit Windows-DPAPI über Electron `safeStorage`
-- Downloads, Windows-Dateidialoge, Kontextmenüs, Drucken, PDF-Export, Seitensuche, Zoom und Vollbild
-- Installation, Aktivierung, Deaktivierung und Entfernung kompatibler Chromium-WebExtensions pro Profil
-- Mozilla Add-ons Store als Add-on-Katalog; XPI-Import mit Kompatibilitätsprüfung für Chromium/Electron
-- Verschlüsselte Schleim-Cloud-Sicherung und Wiederherstellung im Android-kompatiblen `schleim-browser-profile`-Format
-- Aktiver Tab wird bei Tabwechsel und unmittelbar vor Cloud-Backups gespeichert
-- Separate verschlüsselte WireGuard-Profil-Synchronisierung
-- Einstellungen für Desktop-/Mobile-Websiteansicht, Windows-Standardbrowser-Einstellungen, Testbenachrichtigung und Updateprüfung
-- Wartungsdialog beim Deinstallieren: Reparatur-Installer öffnen, nach Updates suchen oder deinstallieren
-- Android-Browser-Icon für Fenster, Installer und portable Ausgabe
+- Bis zu zwölf getrennte Schleim-Browserprofile und ein temporäres Gastprofil
+- Eigener Firefox-Profilordner je Schleim-Profil
+- Vollständige Firefox-Oberfläche und native Firefox-WebExtension-Unterstützung
+- Mozilla Add-ons: Add-ons direkt im echten Firefox über https://addons.mozilla.org/firefox/ installieren und verwalten
+- Schleim OS als Startseite des verwalteten Firefox-Profils
+- Separates Schleim-Konto-Fenster – unabhängig von der in der Schleim-OS-Erweiterung eingebetteten Schleim Cloud
+- GitHub Device Flow und Speicherung der Zugangsdaten über Windows DPAPI / Electron safeStorage
+- Verschlüsselte Sicherung und Wiederherstellung des vollständigen Firefox-Profils
+- Separate verschlüsselte Sicherung und Wiederherstellung lokaler WireGuard-Profile
+- Lokale Lesezeichen-/Verlaufsspeicherung des bisherigen Windows-Browser-Managers bleibt im Profilverzeichnis erhalten
 
-## Cloud-Backup und Wiederherstellung
+## Das separate Schleim-Konto-Fenster
 
-Windows verwendet dieselbe Cloud-Datei wie Android:
+Öffne im Schleim-Browser-Manager **Schleim-Konto & Sicherung**. Das eigenständige Fenster unterstützt:
 
-`schleim-browser/profile-v1.enc`
+1. Anmeldung am privaten GitHub-Repository schleim-os-cloud über den offiziellen GitHub Device Flow.
+2. Festlegen des Schleim-Cloud-Passworts (mindestens 12 Zeichen). Das Passwort wird lokal über Windows DPAPI geschützt und nicht an GitHub übertragen.
+3. Vollständige Firefox-Profilsicherung und -Wiederherstellung.
+4. WireGuard-VPN-Profile separat sichern und wiederherstellen. Gleichnamige lokale Profile werden beim Wiederherstellen mit der Cloud-Version aktualisiert.
 
-Das Archiv enthält `profile.json` mit den Android-kompatiblen Feldern für Lesezeichen, Verlauf, gespeicherte Tabs, aktiven Tab, Desktopmodus und Passwortmanager. Verschlüsselung und Envelope entsprechen dem gemeinsamen AES-256-GCM/PBKDF2-Format. WireGuard-Profile werden separat unter `schleim-browser/VPN/Server/*.conf.enc` synchronisiert.
+Die Sicherungsdateien sind getrennt:
+- schleim-browser/firefox-profile-v1.enc – Firefox-Profil, verschlüsselt mit AES-256-GCM und PBKDF2-HMAC-SHA256.
+- schleim-browser/VPN/Server/*.conf.enc – einzelne verschlüsselte WireGuard-Profile.
+- schleim-browser/profile-v1.enc – bestehende Android-/Legacy-Browserprofilsicherung; sie wird durch das neue Firefox-Backup nicht überschrieben.
+- schleim-os-backup.json – Schleim-OS-Startseiten-/Erweiterungseinstellungen; sie bleibt ebenfalls unverändert.
 
-Windows-Erweiterungen werden zusätzlich in einem Windows-spezifischen Archivbereich gesichert. Android-XPI-Dateien bleiben im gemeinsamen Backup-Archiv erhalten; GeckoView-exklusive Erweiterungen können nicht in Electron/Chromium ausgeführt werden. Android kann Chromium-Erweiterungen nicht als GeckoView-XPI installieren und lässt bei einer Windows-Sicherung vorhandene Android-XPI-Add-ons unverändert.
+Firefox muss vor einer Profil-Sicherung oder -Wiederherstellung vollständig geschlossen sein. Der Dialog prüft die Firefox-Profil-Sperre und verhindert die Aktion, solange Firefox das Profil verwendet. Das Backup enthält Firefox-Einstellungen, Lesezeichen, Verlauf, Cookies, Website-Speicher, gespeicherte Anmeldungen und installierte Add-ons, soweit diese im Firefox-Profil abgelegt sind. Cache-, Absturz- und temporäre Dateien werden ausgelassen. Das Archiv ist auf 44 MiB Profilnutzdaten begrenzt.
 
-## Erweiterungen
+## Add-ons und Schleim OS
 
-Im Browsermenü **Erweiterungen** öffnen und einen Ordner mit einer entpackten, kompatiblen Chromium-Erweiterung samt `manifest.json` auswählen. Unterstützt werden die von Electron implementierten APIs. Eine direkte Installation aus dem Chrome Web Store oder von `.crx`-Dateien wird nicht angeboten.
+Die Schaltfläche **Mozilla Add-ons** öffnet den offiziellen Firefox-Add-on-Katalog in Firefox. Die Installation und Verwaltung von Add-ons findet in Firefox statt; es gibt keinen eigenen XPI-Loader in der Schleim-Browser-Oberfläche.
 
-## Windows-Downloads
+Die bisherige Chrome-/Chromium-Schleim-OS-Erweiterung wird nicht automatisch in Firefox installiert. Sie verwendet unter anderem Manifest-V3-Service-Worker- und Chromium-spezifische APIs und benötigt für eine eigenständige Firefox-Veröffentlichung eine separate Anpassung und Prüfung.
 
-| Architektur | Installer | Portable Version |
-|---|---|---|
-| x64 | [Installer 0.1.6](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-x64-Installer.exe) | [Portable 0.1.6](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-x64-Portable.exe) |
-| ARM64 | [Installer 0.1.6](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-arm64-Installer.exe) | [Portable 0.1.6](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-arm64-Portable.exe) |
+## Windows-Pakete
 
-Die Dateien werden nach erfolgreicher Prüfung über das gemeinsame GitHub-Release veröffentlicht. Die portable Ausgabe benötigt keine Installation. Windows SmartScreen kann bei nicht signierten Paketen eine Warnung anzeigen.
+Der Release-Workflow erzeugt Installer und portable EXE für x64 und ARM64. Die Pakete installieren oder bündeln Firefox nicht; sie verwalten die Schleim-Profile und starten eine vorhandene Firefox-Installation.
+
+Nach dem Merge und erfolgreichem Build stehen die Pakete in den GitHub Releases bereit:
+https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest
 
 ## Aus dem Repository bauen
 
-Aus dem Repository-Stamm:
-
-```powershell
+~~~powershell
 cd Platforms/Windows
 npm install
 npm test
 npm run dist:win
-```
+~~~
 
-Die Installer- und Portable-EXE-Dateien werden im Ordner `dist/` erzeugt. Der Release-Workflow baut x64 und ARM64 separat.
-
-## Dokumentation
-
-- [Windows-Browser-Anleitung](../../docs/Deutsch/WINDOWS-BROWSER.md)
-- [Englische Anleitung](../../docs/Englisch/WINDOWS-BROWSER.md)
-- [Nederlandse handleiding](../../docs/Niederländisch/WINDOWS-BROWSER.md)
-- [Windows-Browser-Template](../../Templates/Windows/README.md)
+Die Installer- und Portable-EXE-Dateien werden im Ordner dist/ erzeugt. Die GitHub-Actions-Workflows prüfen die Windows-Quellen und bauen x64 und ARM64 separat.

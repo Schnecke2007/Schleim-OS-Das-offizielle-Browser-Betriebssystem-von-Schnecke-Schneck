@@ -107,3 +107,87 @@ test('Windows backup writes Android-compatible profile preferences including act
   assert.deepEqual(JSON.parse(profile.preferences.browser_history), history);
   assert.deepEqual(JSON.parse(profile.preferences.saved_open_tabs), tabs);
 });
+
+
+test('Firefox profile backup uses its own encrypted file format and round-trips profile files', async () => {
+  const passphrase = 'shared-cloud-passphrase-2026';
+  const profileFiles = [
+    { name: 'prefs.js', data: Buffer.from('user_pref("browser.startup.page", 1);') },
+    { name: 'places.sqlite', data: Buffer.from('Firefox bookmarks and history') },
+    { name: 'extensions/addon@example.xpi', data: Buffer.from('Firefox add-on package') },
+    { name: 'storage/default/https+++example.com/ls/data.sqlite', data: Buffer.from('site storage') }
+  ];
+  let uploadedEnvelope;
+  let uploadedPath;
+  const cloud = Object.create(SchleimCloudSync.prototype);
+  cloud.getAccount = () => ({ login: 'schnecke2007' });
+  cloud.getPassphrase = () => passphrase;
+  cloud.firefoxBackupPath = 'schleim-browser/firefox-profile-v1.enc';
+  cloud.legacyFirefoxBackupPath = cloud.firefoxBackupPath;
+  cloud.uploadEnvelope = async (envelope, backupPath) => {
+    uploadedEnvelope = envelope;
+    uploadedPath = backupPath;
+  };
+  const saved = await cloud.createFirefoxBackup(profileFiles);
+  assert.equal(uploadedPath, 'schleim-browser/firefox-profile-v1.enc');
+  assert.equal(saved.files, profileFiles.length);
+  const zipped = decryptBackup(uploadedEnvelope, passphrase);
+  const files = readZip(zipped);
+  const metadata = JSON.parse(files.get('profile.json').toString('utf8'));
+  assert.equal(metadata.format, 'schleim-browser-firefox-profile');
+  assert.equal(metadata.ownerLogin, 'schnecke2007');
+  assert.deepEqual(files.get('firefox-profile/places.sqlite'), profileFiles[1].data);
+
+  cloud.downloadEnvelope = async (backupPath, legacyPath) => {
+    assert.equal(backupPath, cloud.firefoxBackupPath);
+    assert.equal(legacyPath, cloud.legacyFirefoxBackupPath);
+    return uploadedEnvelope;
+  };
+  const restored = await cloud.restoreFirefoxBackup();
+  assert.equal(restored.files, profileFiles.length);
+  assert.deepEqual(restored.profileFiles.map(item => item.name).sort(), profileFiles.map(item => item.name).sort());
+  assert.deepEqual(restored.profileFiles.find(item => item.name === 'prefs.js').data, profileFiles[0].data);
+});
+
+test('Firefox backup rejects traversal paths before cloud upload', async () => {
+  const cloud = Object.create(SchleimCloudSync.prototype);
+  cloud.getAccount = () => ({ login: 'schnecke2007' });
+  cloud.getPassphrase = () => 'shared-cloud-passphrase-2026';
+  cloud.firefoxBackupPath = 'schleim-browser/firefox-profile-v1.enc';
+  cloud.uploadEnvelope = async () => { throw new Error('upload must not run'); };
+  await assert.rejects(
+    cloud.createFirefoxBackup([{ name: '../escape', data: Buffer.from('x') }]),
+    /ungültigen oder zu großen Eintrag/
+  );
+});
+
+test('VPN cloud backup uploads each profile and restore replaces matches without duplicating', async () => {
+  const local = new Map([
+    ['Home VPN', '[Interface]\nPrivateKey = local\n'],
+  ]);
+  const uploaded = [];
+  const replaced = [];
+  const imported = [];
+  const vpnManager = {
+    profileNames: () => [...local.keys()],
+    exportProfile: name => local.get(name),
+    importProfile: (name, config) => { local.set(name, config); imported.push(name); },
+    replaceProfile: async (name, config) => { local.set(name, config); replaced.push(name); }
+  };
+  const cloud = Object.create(SchleimCloudSync.prototype);
+  cloud.uploadEncryptedVpnProfile = async (name, config) => uploaded.push({ name, config });
+  const result = await cloud.backupVpnProfiles(vpnManager);
+  assert.equal(result.uploaded, 1);
+  assert.equal(uploaded[0].name, 'Home VPN');
+  cloud.listEncryptedVpnProfiles = async () => ['Home VPN', 'Work VPN'];
+  cloud.downloadEncryptedVpnProfile = async name => name === 'Home VPN'
+    ? '[Interface]\nPrivateKey = cloud-updated\n'
+    : '[Interface]\nPrivateKey = work\n';
+  const restored = await cloud.restoreVpnProfiles(vpnManager);
+  assert.equal(restored.replaced, 1);
+  assert.equal(restored.imported, 1);
+  assert.deepEqual(replaced, ['Home VPN']);
+  assert.deepEqual(imported, ['Work VPN']);
+  assert.match(local.get('Home VPN'), /cloud-updated/);
+  assert.match(local.get('Work VPN'), /PrivateKey = work/);
+});

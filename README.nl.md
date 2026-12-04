@@ -2,7 +2,7 @@
 
 **Het officiële browserbesturingssysteem van Schnecke Schneck** – jouw persoonlijke, aanpasbare startpagina voor de browser, met app-tegels, personalisatie en een responsief ontwerp voor desktop, tablet en smartphone. 🌐✨
 
-![Version](https://img.shields.io/badge/version-3.22.3-806040) ![Manifest](https://img.shields.io/badge/Manifest-V3-blue) ![Browser](https://img.shields.io/badge/Browser-Chromium%20%2B%20Android%20%2B%20Windows-green)
+![Version](https://img.shields.io/badge/version-3.22.3-806040) ![Manifest](https://img.shields.io/badge/Manifest-V3-blue) ![Browser](https://img.shields.io/badge/Browser-Chromium%20%2B%20GeckoView%20%2B%20Firefox-green)
 
 [🌍 Officiële website](https://schnecke1.wixsite.com/schnecke-schneck) · [📦 Releases en downloads](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) · [⬇️ Alleen de extensie downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-Extension.zip)
 
@@ -26,7 +26,7 @@ Wat mij hierin zo aanspreekt? Het is geweldig om een idee stap voor stap om te z
 
 Schleim OS is een browserextensie die de gewone nieuw-tabbladpagina van de browser vervangt door een eigen interface. In plaats van een lege of standaard tabbladpagina opent een persoonlijk startscherm met apps en snelkoppelingen.
 
-Schleim OS is beschikbaar in drie varianten: de browserextensie voor compatibele Chromium-browsers, de zelfstandige Android-app **Schleim Browser** op basis van Mozilla GeckoView en de installeerbare desktopapp **Schleim Browser voor Windows 0.1.6** op basis van Electron en Chromium. Alle drie gebruiken dezelfde Schleim OS-extensie als gedeelde interface. De apps voegen browserfuncties toe die zijn aangepast aan hun platform.
+Schleim OS is beschikbaar in drie varianten: de browserextensie voor compatibele Chromium-browsers, de zelfstandige Android-app **Schleim Browser** op basis van Mozilla GeckoView en **Schleim Browser voor Windows 0.2.0**, die de native Mozilla Firefox met afzonderlijke profielen start. De Windows-app gebruikt Electron alleen voor profielbeheer en het aparte Schleim-accountvenster. De bestaande Chromium-extensie wordt niet automatisch in Firefox geïnstalleerd.
 
 ## ⭐ Functies
 
@@ -73,11 +73,11 @@ Op de [GitHub-Releases-pagina](https://github.com/Schnecke2007/Schleim-OS-Das-of
 - [**Schleim Browser voor Android downloaden (APK)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha34.apk) – de zelfstandige Android-browser.
 - [**Android Studio-projecttemplate downloaden (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip) – het ZIP-bestand bevat de projectmap **Android-App Template**.
 - [**Gedeelde updatecatalogus (JSON)**](Updates/manifest.json) – versie- en downloadinformatie voor de Extension, Android en Windows.
-- [**Windows x64-installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-x64-Installer.exe) – installeerbare Windows x64-versie.
-- [**Windows ARM64-installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-arm64-Installer.exe) – installeerbare Windows ARM64-versie.
-- [**Windows x64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-x64-Portable.exe) – starten zonder installatie.
-- [**Windows ARM64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-arm64-Portable.exe) – starten zonder installatie.
-- [**Windows-browsertemplate (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip) – neutrale Electron-sjabloon voor het maken van een eigen Windows-browser.
+- [**Windows x64-installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-x64-Installer.exe) – Windows x64; Mozilla Firefox moet apart zijn geïnstalleerd.
+- [**Windows ARM64-installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-arm64-Installer.exe) – Windows ARM64; Mozilla Firefox moet apart zijn geïnstalleerd.
+- [**Windows x64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-x64-Portable.exe) – starten zonder installatie; Firefox is afzonderlijk vereist.
+- [**Windows ARM64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-arm64-Portable.exe) – starten zonder installatie.
+- [**Windows-browsertemplate (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip) – afzonderlijke Electron-starttemplate voor eigen browsermanagers.
 - [**SHA-256-controlesommen (TXT)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-SHA256SUMS.txt) – controlesommen om de integriteit van releasebestanden te controleren.
 
 Elke release beschrijft nieuwe functies, verbeteringen, bekende beperkingen en waar van toepassing foutoplossingen. Bekijk de [release-opmerkingen](docs/Niederländisch/RELEASE-NOTES-3.22.3.md) voor de versiegeschiedenis.
@@ -253,29 +253,30 @@ Wil je korte zinnen en eenvoudige uitleg? Bekijk de [Nederlandse documentatie in
 
 ## 🖥️ Schleim Browser voor Windows
 
-**Schleim Browser voor Windows 0.1.6** is de installeerbare desktopversie van Schleim OS. De browser is gebouwd met Electron en Chromium en gebruikt dezelfde Schleim OS-extensie als de andere projectversies. De interface is ontworpen voor muis, toetsenbord en grote beeldschermen.
-
-Versie 0.1.6 voegt Android-compatibel Schleim Cloud-herstel, extensiebeheer, een aparte bladwijzerbalk met centraal browsermenu en reparatie-/updateopties in de deïnstallatie toe. De actieve tab wordt bij tabwissel en vóór een cloudback-up opgeslagen.
+**Schleim Browser voor Windows 0.2.0** start de geïnstalleerde Mozilla Firefox als daadwerkelijke browser. Electron wordt alleen gebruikt voor profielbeheer en de afzonderlijke Schleim-accountvensters. Firefox moet apart worden geïnstalleerd.
 
 **Functies**
-- Maximaal twaalf afzonderlijke browserprofielen en een gastmodus met een tijdelijke sessie.
-- Tabbladen, adres- en zoekbalk, bladwijzers, geschiedenis en downloads.
-- Contextmenu's, afdrukken, PDF-export, zoeken op de pagina, zoom en volledig scherm.
-- Profielgebonden wachtwoordkluis die met Windows DPAPI wordt beschermd.
-- Versleuteld WireGuard-profielbeheer voor de geïnstalleerde WireGuard voor Windows-service.
-- Gedeeld Schleim OS-startscherm met Store, personalisatie, Schleim-account en foto-/videocloud, voor zover Electron de extensie-API's ondersteunt.
+- Maximaal twaalf afzonderlijke Firefox-profielen en een tijdelijk gastprofiel.
+- Native Firefox-interface en ondersteuning voor reguliere Firefox-WebExtensions.
+- Add-ons installeren en beheren via de native Mozilla Add-ons-catalogus.
+- Afzonderlijk Schleim-accountvenster met GitHub-aanmelding.
+- Versleutelde back-up en herstel van het volledige Firefox-profiel.
+- Afzonderlijke versleutelde back-up en herstel van WireGuard-VPN-profielen.
+- Firefox-profielen, websitegegevens en add-ons blijven per Schleim-profiel gescheiden.
+
+De bestaande Chromium-extensie van Schleim OS wordt niet automatisch in Firefox geïnstalleerd; een Firefox-port is een afzonderlijk project.
 
 **Windows-downloads**
-- [Windows x64-installer downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-x64-Installer.exe)
-- [Windows ARM64-installer downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-arm64-Installer.exe)
-- [Windows x64-portable versie downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-x64-Portable.exe)
-- [Windows ARM64-portable versie downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-arm64-Portable.exe)
+- [Windows x64-installer downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-x64-Installer.exe)
+- [Windows ARM64-installer downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-arm64-Installer.exe)
+- [Windows x64-portable versie downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-x64-Portable.exe)
+- [Windows ARM64-portable versie downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-arm64-Portable.exe)
 
 Kies een installer voor een normale Windows-installatie. De portable EXE kan zonder installatie worden gestart. Beide pakkettypen zijn beschikbaar voor x64 en ARM64.
 
-[Windows-handleiding](docs/Niederländisch/WINDOWS-BROWSER.md) · [Windows-broncode](Platforms/Windows/) · [Template voor eigen Windows-browsers](Templates/Windows/README.md) · [Windows-browsertemplate downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip)
+[Windows-handleiding](docs/Niederländisch/WINDOWS-BROWSER.md) · [Windows 0.2.0-releaseopmerkingen](docs/Niederländisch/RELEASE-NOTES-WINDOWS-0.2.0.md) · [Windows-broncode](Platforms/Windows/) · [Template voor eigen Windows-browsers](Templates/Windows/README.md) · [Windows-browsertemplate downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip)
 
-![Schleim Browser voor Windows – UI-voorbeeld](docs/screenshots/windows-browser-overview.svg)
+
 ## 🧩 Bouw je eigen Browser OS
 
 Wil je je eigen browser maken? De extensietemplate staat in [Templates/Extension/](Templates/Extension/). Voor een zelfstandige Windows-desktopbrowser is er ook [Templates/Windows/](Templates/Windows/).

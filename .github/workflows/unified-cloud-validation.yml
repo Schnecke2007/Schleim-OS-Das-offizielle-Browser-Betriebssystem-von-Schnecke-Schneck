@@ -12,6 +12,7 @@ on:
       - 'site/cloud/**'
       - 'extension/manifest.json'
       - 'Platforms/Android/**'
+      - 'Templates/Android-App/**'
       - '.github/workflows/windows-browser.yml'
       - '.github/workflows/unified-cloud-validation.yml'
 
