@@ -27,6 +27,7 @@ contextBridge.exposeInMainWorld('schleimDesktop', Object.freeze({
   removeVpnProfile: id => ipcRenderer.invoke('vpn:remove', String(id || '')),
   listExtensions: () => ipcRenderer.invoke('extensions:list'),
   installExtension: () => ipcRenderer.invoke('extensions:install'),
+  installExtensionXpi: () => ipcRenderer.invoke('extensions:install-xpi'),
   toggleExtension: (id, enabled) => ipcRenderer.invoke('extensions:toggle', String(id || ''), Boolean(enabled)),
   removeExtension: id => ipcRenderer.invoke('extensions:remove', String(id || '')),
   getCloudStatus: () => ipcRenderer.invoke('cloud:status'),
