@@ -6,7 +6,7 @@ Die Dokumentation ist nach Sprache geordnet. Sie enthält Installationsanleitung
 
 - [Android-App – Schleim Browser](Deutsch/ANDROID-BROWSER.md)
 - [Windows-App – Schleim Browser](Deutsch/WINDOWS-BROWSER.md)
-- [Windows Browser 0.1.6 – Release Notes](Deutsch/RELEASE-NOTES-WINDOWS-0.1.6.md)
+- [Windows Browser 0.2.0 – Release Notes](Deutsch/RELEASE-NOTES-WINDOWS-0.2.0.md)
 - [Vorherige Windows-Release Notes 0.1.5](Deutsch/RELEASE-NOTES-WINDOWS-0.1.5.md)
 - [Windows-Quellcode und Installer/Portable-Pakete](../Platforms/Windows/README.md)
 - [Template für eigene Windows-Browser](../Templates/Windows/README.md)
@@ -24,7 +24,7 @@ Die Dokumentation ist nach Sprache geordnet. Sie enthält Installationsanleitung
 
 - [Android app – Schleim Browser](Englisch/ANDROID-BROWSER.md)
 - [Windows app – Schleim Browser](Englisch/WINDOWS-BROWSER.md)
-- [Windows Browser 0.1.6 – release notes](Englisch/RELEASE-NOTES-WINDOWS-0.1.6.md)
+- [Windows Browser 0.2.0 – release notes](Englisch/RELEASE-NOTES-WINDOWS-0.2.0.md)
 - [Previous Windows release notes 0.1.5](Englisch/RELEASE-NOTES-WINDOWS-0.1.5.md)
 - [Windows source code and installer/portable packages](../Platforms/Windows/README.md)
 - [Template for custom Windows browsers](../Templates/Windows/README.md)
@@ -42,7 +42,7 @@ Die Dokumentation ist nach Sprache geordnet. Sie enthält Installationsanleitung
 
 - [Android-app – Schleim Browser](Niederländisch/ANDROID-BROWSER.md)
 - [Windows-app – Schleim Browser](Niederländisch/WINDOWS-BROWSER.md)
-- [Windows Browser 0.1.6 – release-opmerkingen](Niederländisch/RELEASE-NOTES-WINDOWS-0.1.6.md)
+- [Windows Browser 0.2.0 – release-opmerkingen](Niederländisch/RELEASE-NOTES-WINDOWS-0.2.0.md)
 - [Vorige Windows-releaseopmerkingen 0.1.5](Niederländisch/RELEASE-NOTES-WINDOWS-0.1.5.md)
 - [Windows-broncode en installer/portable pakketten](../Platforms/Windows/README.md)
 - [Template voor eigen Windows-browsers](../Templates/Windows/README.md)
@@ -69,11 +69,11 @@ In jedem Sprachordner gibt es eine eigene Anleitung für den Schleim-Store:
 
 ## 🖥️ Windows-Desktopbrowser
 
-Der installierbare **Schleim Browser für Windows 0.1.6** ist für x64 und ARM64 verfügbar. Die Links führen zu den passenden Installern und portablen Ausgaben. Die Update-Prüfung liest dieselbe `Updates/manifest.json` wie Extension und Android.
+Der **Schleim Browser für Windows 0.2.0** startet Mozilla Firefox mit eigenen Profilen und einem separaten Schleim-Konto-Fenster. Firefox muss separat installiert sein. Installer und portable Ausgaben werden für x64 und ARM64 gebaut.
 
-- [Windows Browser – Deutsch](Deutsch/WINDOWS-BROWSER.md) · [Release Notes 0.1.6](Deutsch/RELEASE-NOTES-WINDOWS-0.1.6.md) · [Archiv 0.1.5](Deutsch/RELEASE-NOTES-WINDOWS-0.1.5.md)
-- [Windows Browser – English](Englisch/WINDOWS-BROWSER.md) · [Release Notes 0.1.6](Englisch/RELEASE-NOTES-WINDOWS-0.1.6.md) · [Archive 0.1.5](Englisch/RELEASE-NOTES-WINDOWS-0.1.5.md)
-- [Windows Browser – Nederlands](Niederländisch/WINDOWS-BROWSER.md) · [Release-opmerkingen 0.1.6](Niederländisch/RELEASE-NOTES-WINDOWS-0.1.6.md) · [Archief 0.1.5](Niederländisch/RELEASE-NOTES-WINDOWS-0.1.5.md)
+- [Windows Browser – Deutsch](Deutsch/WINDOWS-BROWSER.md) · [Release Notes 0.2.0](Deutsch/RELEASE-NOTES-WINDOWS-0.2.0.md) · [Archiv 0.1.5](Deutsch/RELEASE-NOTES-WINDOWS-0.1.5.md)
+- [Windows Browser – English](Englisch/WINDOWS-BROWSER.md) · [Release Notes 0.1.6](Englisch/RELEASE-NOTES-WINDOWS-0.2.0.md) · [Archive 0.1.5](Englisch/RELEASE-NOTES-WINDOWS-0.1.5.md)
+- [Windows Browser – Nederlands](Niederländisch/WINDOWS-BROWSER.md) · [Release-opmerkingen 0.2.0](Niederländisch/RELEASE-NOTES-WINDOWS-0.2.0.md) · [Archief 0.1.5](Niederländisch/RELEASE-NOTES-WINDOWS-0.1.5.md)
 - [Windows-Quellcode](../Platforms/Windows/) · [Windows-Template für eigene Browserprojekte](../Templates/Windows/README.md)
 
 ## Android-Entwicklerdokumentation
