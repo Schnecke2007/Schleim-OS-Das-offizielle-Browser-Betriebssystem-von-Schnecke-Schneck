@@ -278,7 +278,7 @@ Wähle den Installer, wenn du Schleim Browser normal unter Windows installieren 
 
 [Windows-Anleitung](docs/Deutsch/WINDOWS-BROWSER.md) · [Windows 0.2.0 Release Notes](docs/Deutsch/RELEASE-NOTES-WINDOWS-0.2.0.md) · [Windows-Quellcode](Platforms/Windows/) · [Template für eigene Windows-Browser](Templates/Windows/README.md) · [Windows-Template herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip)
 
-![Schleim Browser für Windows – UI-Vorschau](docs/screenshots/windows-browser-overview.svg)
+
 ## 🧩 Eigenes Browser OS erstellen
 
 Du möchtest eine eigene Variante entwickeln? Das vollständige, neutrale Template mit Demo-Seiten, Beispielgrafiken und Platzhaltern liegt separat im Ordner [Templates/Extension/](Templates/Extension/).
