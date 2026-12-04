@@ -21,6 +21,7 @@ function render(status) {
     : 'Noch nicht mit dem Schleim-Konto verbunden';
   $('#open-firefox').disabled = !status.firefoxInstalled;
   $('#open-addons').disabled = !status.firefoxInstalled;
+  $('#install-firefox').hidden = Boolean(status.firefoxInstalled);
 }
 async function refresh() {
   try { render(await api.getStatus()); } catch (error) { report(error.message); }
@@ -30,7 +31,7 @@ $('#open-addons').addEventListener('click', async () => { try { await api.openAd
 $('#account').addEventListener('click', async () => { try { await api.openAccount(); } catch (error) { report(error.message); } });
 $('#profile-folder').addEventListener('click', async () => { try { await api.openProfileFolder(); } catch (error) { report(error.message); } });
 $('#profile-picker').addEventListener('click', async () => { try { await api.openProfilePicker(); } catch (error) { report(error.message); } });
-$('#firefox-message').addEventListener('dblclick', async () => { try { await api.downloadFirefox(); } catch (error) { report(error.message); } });
+$('#install-firefox').addEventListener('click', async () => { try { await api.downloadFirefox(); } catch (error) { report(error.message); } });
 api.onStatus(render);
 refresh();
 setInterval(refresh, 4000);
