@@ -6,14 +6,14 @@
   const desktopGuest = params.get('desktopGuest') === '1';
   const desktopOpenAccount = params.get('desktopOpenAccount') === '1';
   async function getNativeProfile() {
-    if (desktopId) return { profileId: desktopId, profileName: desktopName || (desktopGuest ? 'Gast' : 'Windows-Profil'), guest: desktopGuest, managed: true };
+    if (desktopId) return { profileId: desktopId, profileName: desktopName || (desktopGuest ? 'Gast' : 'Windows-Profil'), guest: desktopGuest, managed: true, desktop: true };
     try {
       if (globalThis.browser?.runtime?.sendNativeMessage) {
         const response = await browser.runtime.sendNativeMessage('browser', { action: 'profile.current' });
-        if (response?.ok && response.profileId) return { profileId: response.profileId, profileName: response.profileName || 'Android-Profil', guest: !!response.guest, managed: true };
+        if (response?.ok && response.profileId) return { profileId: response.profileId, profileName: response.profileName || 'Android-Profil', guest: !!response.guest, managed: true, desktop: false };
       }
     } catch {}
-    return { managed: false };
+    return { managed: false, desktop: false };
   }
   function load(src) {
     return new Promise((resolve,reject) => {
