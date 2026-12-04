@@ -44,7 +44,7 @@ The ZIP includes the Gradle 8.13 wrapper, so no system-wide Gradle installation 
 
 The template is based on a GeckoView browser with a bundled WebExtension. Customize the example Extension before first use. Android camera and microphone capture are not enabled by default in the included Android browser logic.
 
-[Deutsche Anleitung](README.md) · [Nederlandse handleiding](README.nl.md) · [Android browser documentation](../docs/Englisch/ANDROID-BROWSER.md)
+[Deutsche Anleitung](README.md) · [Nederlandse handleiding](README.nl.md) · [Android browser documentation](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/main/docs/Englisch/ANDROID-BROWSER.md)
 
 
 ## VPN integration and universal APK
@@ -72,8 +72,8 @@ Profiles are not published to GitHub or bundled into the APK. On import, the app
 - [Download Windows ARM64 installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-arm64-Installer.exe)
 - [Download Windows x64 portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-x64-Portable.exe)
 - [Download Windows ARM64 portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-arm64-Portable.exe)
-- [Windows browser guide](../docs/Englisch/WINDOWS-BROWSER.md)
+- [Windows browser guide](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/main/docs/Englisch/WINDOWS-BROWSER.md)
 - [Windows source code](../Platforms/Windows/README.md)
-- [Windows release notes](../docs/Englisch/RELEASE-NOTES-WINDOWS-0.2.0.md)
+- [Windows release notes](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/blob/main/docs/Englisch/RELEASE-NOTES-WINDOWS-0.2.0.md)
 
 The separate Schleim Account window backs up and restores the complete Firefox profile using encryption and can separately back up and restore WireGuard VPN profiles. The existing Chromium Schleim OS extension is not automatically installed in Firefox.
