@@ -276,7 +276,7 @@ Kies een installer voor een normale Windows-installatie. De portable EXE kan zon
 
 [Windows-handleiding](docs/Niederländisch/WINDOWS-BROWSER.md) · [Windows 0.2.0-releaseopmerkingen](docs/Niederländisch/RELEASE-NOTES-WINDOWS-0.2.0.md) · [Windows-broncode](Platforms/Windows/) · [Template voor eigen Windows-browsers](Templates/Windows/README.md) · [Windows-browsertemplate downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip)
 
-![Schleim Browser voor Windows – UI-voorbeeld](docs/screenshots/windows-browser-overview.svg)
+
 ## 🧩 Bouw je eigen Browser OS
 
 Wil je je eigen browser maken? De extensietemplate staat in [Templates/Extension/](Templates/Extension/). Voor een zelfstandige Windows-desktopbrowser is er ook [Templates/Windows/](Templates/Windows/).
