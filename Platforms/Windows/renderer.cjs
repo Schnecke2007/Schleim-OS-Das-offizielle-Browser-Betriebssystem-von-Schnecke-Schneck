@@ -577,7 +577,14 @@ if ($('#profiles')) {
   }
 
   document.querySelectorAll('[data-command]').forEach(button => {
-    button.addEventListener('click', () => command(button.dataset.command));
+    button.addEventListener('click', () => {
+      if (button.closest('#browser-menu-popup') && !menuPopup.hidden) {
+        menuPopup.hidden = true;
+        menuButton.setAttribute('aria-expanded', 'false');
+        api.setMenuOpen(false);
+      }
+      command(button.dataset.command);
+    });
   });
   $('#new-tab').addEventListener('click', () => command('new-tab'));
   $('#go').addEventListener('click', () => command('navigate', { value: $('#address').value }));
