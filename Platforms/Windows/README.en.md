@@ -1,17 +1,17 @@
 # Schleim Browser for Windows
 
-**Version 0.1.6 – current Windows release**
+**Version 0.2.0 – Firefox edition**
 
-Schleim Browser is the Windows desktop edition of Schleim OS. It uses Electron and Chromium and loads the shared Schleim OS extension from the repository's `extension/` directory.
+Schleim Browser for Windows manages isolated profiles and launches the installed Mozilla Firefox desktop browser with a dedicated Firefox profile. Web pages are rendered by the native Firefox process; Electron is used only for profile management and the separate Schleim Account window. Firefox must be installed separately from https://www.mozilla.org/firefox/new/.
 
 ## Features
-- Up to twelve isolated browser profiles and a temporary guest session
+- Up to twelve isolated Firefox profiles and a temporary guest session
 - Tabs, navigation, address/search bar, saved tabs, bookmarks and history
 - Bookmark bar below navigation; browser tools are grouped in the menu beside the profile button
 - Per-profile password manager encrypted with Windows DPAPI through Electron `safeStorage`
 - Downloads, Windows file dialogs, context menus, print, PDF export, find-in-page, zoom and full-screen
-- Install, enable, disable and remove compatible unpacked Chromium extensions per profile
-- Encrypted Schleim Cloud backup and restore using the Android-compatible `schleim-browser-profile` format
+- Native Firefox WebExtensions and add-ons installed through the Mozilla Add-ons catalog
+- Separate Schleim Account window for GitHub Device Flow, Firefox profile backup/restore and WireGuard VPN backup/restore
 - Active tab selection is saved on tab switch and immediately before cloud backups
 - Separate encrypted WireGuard profile synchronization
 - Settings for desktop/mobile site mode, Windows default-app settings, test notification and update check
@@ -19,14 +19,14 @@ Schleim Browser is the Windows desktop edition of Schleim OS. It uses Electron a
 - Android browser icon reused for the app window, installer and portable edition
 
 ## Cloud backup and restore
-Windows uses the same cloud file as Android: `schleim-browser/profile-v1.enc`.
+The Windows Firefox edition stores its full encrypted Firefox profile separately at `schleim-browser/firefox-profile-v1.enc`. The existing Android/legacy file `schleim-browser/profile-v1.enc` is not overwritten.
 
-The archive contains `profile.json` with Android-compatible fields for bookmarks, history, saved tabs, active tab, desktop mode and password-manager entries. The encryption envelope uses the shared AES-256-GCM/PBKDF2 format. WireGuard profiles sync separately under `schleim-browser/VPN/Server/*.conf.enc`.
+Firefox profile backups include Firefox settings, bookmarks, history, cookies, site storage, saved logins and installed add-ons, except caches and temporary data. Firefox must be fully closed before backup or restore. WireGuard profiles are stored separately as encrypted files under `schleim-browser/VPN/Server/*.conf.enc`.
 
-Windows extensions are stored in an additional Windows-specific archive section. Android cannot install Chromium extensions as GeckoView XPI add-ons; when restoring a Windows backup, existing Android XPI add-ons are preserved.
+The new Firefox backup does not overwrite the legacy Android browser backup or the separate Schleim OS extension/start-page settings file `schleim-os-backup.json`. The Firefox profile archive is limited to 44 MiB of profile data.
 
-## Extensions
-Open **Extensions** from the browser menu and select a folder containing an unpacked compatible Chromium extension and `manifest.json`. Electron supports only the extension APIs it implements. Direct Chrome Web Store or `.crx` installation is not provided.
+## Firefox add-ons
+Open **Mozilla Add-ons** from the manager to visit https://addons.mozilla.org/firefox/ in Firefox. Install and manage add-ons through Firefox's native interface. The existing Chromium Schleim OS extension is not automatically installed in Firefox; it requires a separate Firefox port.
 
 ## Windows downloads
 | Architecture | Installer | Portable |
