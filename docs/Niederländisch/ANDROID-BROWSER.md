@@ -6,7 +6,7 @@ Schleim OS is beschikbaar op meerdere platformen:
 - **Schleim Browser:** Een zelfstandige Android-app op basis van Mozilla GeckoView. De app bevat de Schleim OS-Extension en combineert deze met een native browserbalk, tabbladen en Android-bestandsfuncties.
 
 De Android-app vervangt Android niet. Het is een browser die op Android draait.
-- **Windows-app:** [Schleim Browser voor Windows](WINDOWS-BROWSER.md) gebruikt dezelfde Schleim OS-extensie in Electron/Chromium en voegt een desktopbrowserinterface toe. Android-specifieke VPN- en Keystore-functies zijn daar nog niet overgezet.
+- **Windows-app:** [Schleim Browser voor Windows](WINDOWS-BROWSER.md) start de native Mozilla Firefox-desktopbrowser met afzonderlijke profielen. Het aparte Schleim-accountvenster maakt versleutelde back-ups en herstelt het volledige Firefox-profiel en WireGuard-VPN-profielen. De Chrome-/Chromium-extensie van Schleim OS wordt niet automatisch in Firefox geïnstalleerd en vereist een eigen Firefox-port.
 
 ## Download
 
