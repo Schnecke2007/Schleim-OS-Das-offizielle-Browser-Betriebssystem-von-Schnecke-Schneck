@@ -482,13 +482,17 @@ function setViewportBounds(win) {
   const [width, height] = win.getContentSize();
   const toolbarHeight = 134;
   const panelHeight = state.panel ? 250 : 0;
+  // The native child BrowserView is painted above the chrome WebContents.
+  // Reserve enough room for the open HTML menu so it remains fully clickable and scrollable.
+  const menuBottom = state.menuOpen ? Math.min(Math.max(toolbarHeight, height - 8), 528) : 0;
+  const viewportTop = Math.max(toolbarHeight + panelHeight, menuBottom);
   for (const tab of state.tabs) {
     if (tab.id === state.activeTabId) {
       tab.view.setBounds({
         x: 0,
-        y: toolbarHeight + panelHeight,
+        y: viewportTop,
         width,
-        height: Math.max(0, height - toolbarHeight - panelHeight)
+        height: Math.max(0, height - viewportTop)
       });
     }
   }
@@ -618,6 +622,7 @@ async function openProfile(profile, guest = false, openAccount = false) {
     activeTabId: null,
     nextTabId: 1,
     panel: null,
+    menuOpen: false,
     downloads: [],
     passwordVault: guest ? null : new PasswordVault(path.join(PROFILE_DATA_DIR, profile.id, 'password-vault.enc'), safeStorage),
     vpnManager: guest ? null : new WindowsVpnManager(path.join(PROFILE_DATA_DIR, profile.id, 'vpn-profiles.enc'), safeStorage)
@@ -1157,6 +1162,14 @@ ipcMain.handle('profiles:delete', async (_event, id) => {
   profileSessions.delete(id);
   dataStores.delete(id);
   return readProfiles();
+});
+
+ipcMain.on('browser:menu-visibility', (event, open) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  const state = win && win.__schleimState;
+  if (!win || win.isDestroyed() || !state) return;
+  state.menuOpen = Boolean(open);
+  setViewportBounds(win);
 });
 
 ipcMain.on('browser:command', (event, command) => {
