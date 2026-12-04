@@ -1,109 +1,84 @@
 # Schleim Browser for Windows
 
-**Schleim Browser for Windows 0.1.6** is the installable desktop edition of Schleim OS. It is built with Electron and Chromium and loads the shared original extension from the `extension/` directory. The interface is designed for mouse, keyboard and desktop displays.
+**Schleim Browser for Windows 0.2.0** uses the installed **Mozilla Firefox** as its actual browser engine. Electron is used only for profile management and the separate Schleim Account windows. Web pages are rendered by a native Firefox process, not Chromium or an Electron WebView.
 
-## Windows downloads
+## Requirements
 
-Choose the package that matches your PC's processor architecture. x64 is intended for most Intel and AMD PCs; ARM64 is for Windows devices with an ARM processor.
+- Windows x64 or Windows ARM64
+- Mozilla Firefox for Windows installed separately. Firefox is not bundled with the Schleim Browser installer.
+- Optional: WireGuard for Windows for VPN features.
+
+Download Firefox: https://www.mozilla.org/firefox/new/
+
+## Windows packages
+
+The GitHub Release workflow builds an installer and portable EXE for both architectures:
 
 | Architecture | Installer | Portable edition |
 |---|---|---|
-| Windows x64 | [Download installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-x64-Installer.exe) | [Download portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-x64-Portable.exe) |
-| Windows ARM64 | [Download installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-arm64-Installer.exe) | [Download portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-arm64-Portable.exe) |
+| Windows x64 | Installer 0.2.0 | Portable EXE 0.2.0 |
+| Windows ARM64 | Installer 0.2.0 | Portable EXE 0.2.0 |
 
-All four files are part of the Windows publication in [GitHub Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest). Installer files end in `-Installer.exe`; the versions that run without installation end in `-Portable.exe`.
+After a successful build, packages are attached to [GitHub Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest). Firefox must already be installed.
 
 ## Install and launch
 
-**Installer:** Download the installer for x64 or ARM64 and run the EXE. Follow the setup wizard and choose a different installation directory if needed. You can then launch Schleim Browser from the Start menu or desktop shortcut.
+Install Firefox from Mozilla, then start Schleim Browser. The manager locates Firefox and creates a dedicated profile directory for the selected Schleim profile. Select **Open Firefox** to launch the native Firefox process.
 
-**Portable edition:** Download the portable EXE for your architecture and run it directly. No installation is required. Make sure to use the file matching your Windows device's architecture.
+If Firefox is not found, the **Install Firefox** button opens Mozilla's official download page.
 
-The packages are currently not signed with a public code-signing certificate. Windows SmartScreen may therefore display a warning on first launch. Before running the file, verify that it came from the official Schleim OS GitHub Release.
+## Firefox and add-ons
 
-## Browser features
+Schleim Browser launches the actual Firefox desktop browser. Firefox's user interface, web platform and supported WebExtensions are therefore provided by Firefox itself.
 
-At startup and about every six hours afterward, the app checks the shared update catalog. If a newer Windows version is available, it opens the matching x64 or ARM64 installer on the GitHub Releases page. You confirm the download and installation; updates are never installed silently.
+The **Mozilla Add-ons** button opens https://addons.mozilla.org/firefox/ in Firefox. Install and manage add-ons there using Firefox's native flow. There is no Chromium XPI loader.
 
-- Up to twelve separate local browser profiles and a guest mode with a temporary session.
-- A separate Chromium session for each profile, with isolated cookies, website data and extension storage.
-- Tabs, address and search bar, back, forward, reload and home.
-- Per-profile bookmarks, history and saved tabs.
-- Downloads with the Windows save dialog and an option to open the download location.
-- Context menus for links, images and selected text.
-- Printing through the Windows print dialog, PDF export, find-in-page, zoom and full-screen mode.
-- Shared Schleim OS extension with home screen, Store, personalization, Schleim Account and photo/video cloud, where Electron supports the required extension APIs.
+The existing Chromium Schleim OS extension is not automatically installed in Firefox. It uses Manifest V3 service workers and Chromium-specific APIs; a Firefox edition must be adapted, tested and published separately.
 
-![Windows browser UI preview](../screenshots/windows-browser-overview.svg)
+## Profiles
 
-![Browser menu and cloud backup UI preview](../screenshots/windows-browser-menu-cloud.svg)
+Each Schleim profile receives its own Firefox profile directory under the local application data. Firefox stores its own cookies, website data, bookmarks, history, saved logins, add-ons and settings there. Schleim Browser profiles stay isolated from each other.
 
-## Browser menu, bookmarks and extensions
+Guest mode uses a temporary Firefox profile. It is removed after the Firefox process exits and its profile lock is released.
 
-The top browser bar contains the address field, navigation, profile and a shared browser menu. The second bar is reserved for bookmarks. Downloads, history, password manager, WireGuard VPN, extensions, cloud, find-in-page, printing, PDF export and update checks are grouped in the menu beside the profile button.
+## Separate Schleim Account window
 
-Under **Extensions**, choose a folder containing an unpacked Chromium extension and `manifest.json`. You can install, enable, disable or remove extensions. They are stored separately per browser profile. Electron does not support direct installation from the Chrome Web Store or `.crx` files. Not every Chrome extension or Chrome API is supported by Electron.
+Choose **Schleim Account & Backup** in the manager. This is a separate desktop window, not the Cloud page embedded in the Schleim OS extension.
 
-## Profiles, account and cloud
+Sign in to the private schleim-os-cloud repository using GitHub Device Flow. Then set a Schleim Cloud password of at least 12 characters. The password is protected locally using Windows DPAPI and is never sent to GitHub.
 
-Each saved profile has its own Chromium storage area. Guest data is discarded when the guest window closes. Open **Browser menu → Schleim Cloud**, connect your GitHub account and use the same profile name and Schleim Cloud passphrase as on Android. The `schleim-os-cloud` repository must be private and owned by your account.
+### Firefox backup
 
-**Browser backup:** The user-triggered backup includes bookmarks, history, saved tabs and password-manager entries. It is encrypted with AES-256-GCM and PBKDF2-HMAC-SHA256 and stored at `schleim-browser/profile-v1.enc`. This is the same profile format used by the Android app. Windows-specific extensions are included as additional files in the encrypted backup; Android does not install these Chromium extensions and preserves existing Android XPI add-ons when restoring a Windows backup.
+The backup includes the complete Firefox profile: settings, bookmarks, history, cookies, website data, saved logins and add-ons to the extent that Firefox stores them in the profile directory. Cache, crash and temporary files are skipped.
 
-**VPN synchronization:** WireGuard profiles are encrypted and synchronized separately under `schleim-browser/VPN/Server/*.conf.enc`. Local profiles with the same name but different contents are not overwritten automatically; the sync reports a conflict.
+The encrypted backup is stored at:
 
-The active tab is saved on each tab switch and immediately before a cloud backup. Synchronization is started manually and is not live synchronization of every website change. Cookies and active website sign-in sessions are not included in this backup.
+schleim-browser/firefox-profile-v1.enc
 
+Encryption uses AES-256-GCM with PBKDF2-HMAC-SHA256. Firefox must be fully closed before backup or restore. The operation is blocked while Firefox holds the profile lock. The archive is limited to 44 MiB of profile data.
 
-## Settings and maintenance
+### VPN backup
 
-Under **Browser menu → Settings**, you can switch desktop/mobile site mode, test a Windows notification, open Windows default-app settings and manually check for updates. Windows uses Windows network and app settings; Android-specific DNS-over-HTTPS and default-browser-role behavior are not identical.
+WireGuard profiles are backed up separately as encrypted files at schleim-browser/VPN/Server/*.conf.enc. Restore imports new profiles and updates local profiles with the same name using the cloud copy. Active tunnels are disconnected before replacement.
 
-When uninstalling, the uninstaller offers a maintenance prompt: **Yes** opens the repair installer, **No** checks for updates, and **Cancel** continues full removal. Repair and update check preserve local browser profiles and open the official installer.
+### Existing backups remain separate
 
-## Password manager and WireGuard
+The Firefox backup does not overwrite:
+- schleim-browser/profile-v1.enc – the existing Android/legacy browser profile backup.
+- schleim-os-backup.json – Schleim OS start-page/extension settings.
 
-The password manager stores entries separately per profile using Electron `safeStorage` and Windows DPAPI. Saving, revealing, copying and deleting entries are manual actions. GeckoView autofill and automatic saving from the Android app are not Windows features.
+## Security notes
 
-The WireGuard profile manager stores imported configuration profiles encrypted and can sync them with Android from the cloud panel. To connect, [WireGuard for Windows](https://www.wireguard.com/install/) must be installed. The Windows tunnel works system-wide according to `AllowedIPs`; it is not restricted to the browser. Administrator privileges may be required. This differs from Android's app-scoped `VpnService`.
+- Use only a private GitHub repository owned by the signed-in account.
+- Keep the Schleim Cloud password safe. Encrypted backups cannot be decrypted without it.
+- Completely close Firefox before profile backup or restore.
+- Windows packages are not signed with a public code-signing certificate; SmartScreen may show a warning.
 
-## System requirements and platform differences
+## Build from source
 
-- Windows 10 or later.
-- x64 or ARM64 processor; use the matching package.
-- Android uses Mozilla GeckoView; Windows uses Electron and Chromium.
-- Android Keystore biometrics, GeckoView autofill and app-scoped Android VPN routing are not one-to-one Windows features.
-- Electron does not expose every Chrome extension API. Some extension capabilities may therefore behave differently across platforms.
-
-## Development and local builds
-
-Requirements: Windows 10 or later, Node.js 24 and npm.
-
-```powershell
+~~~powershell
 cd Platforms/Windows
 npm install
 npm test
-npm start
-```
-
-Build installers and portable EXEs for both architectures:
-
-```powershell
 npm run dist:win
-```
-
-Build each package type separately:
-
-```powershell
-npm run dist:win:installer
-npm run dist:win:portable
-```
-
-The generated files are written to `Platforms/Windows/dist/`. GitHub Actions checks syntax and unit tests, builds x64 and ARM64, and publishes the verified packages to GitHub Releases.
-
-## Source code and template
-
-- [Windows application and source code](../../Platforms/Windows/README.md)
-- [Neutral Windows browser template for your own projects](../../Templates/Windows/README.md)
-- [Main project](../../README.en.md)
-- [Android app](ANDROID-BROWSER.md)
+~~~
