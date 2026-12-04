@@ -7,7 +7,9 @@ function render(status) {
   if (status.firefoxInstalled) {
     $('#engine-state').textContent = status.firefoxRunning ? 'Firefox läuft' : 'Firefox ist bereit';
     $('#engine-state').className = 'status';
-    $('#firefox-message').textContent = status.firefoxRunning
+    $('#firefox-message').textContent = status.guest
+    ? 'Gastmodus – Firefox verwendet ein temporäres Profil. Schleim-Konto und Cloud-Backup sind deaktiviert.'
+    : status.firefoxRunning
       ? 'Dein Firefox-Profil ist geöffnet. Schließe Firefox vollständig, bevor du ein Cloud-Backup erstellst oder wiederherstellst.'
       : 'Firefox verwendet den eigenen Profilordner von Schleim Browser.';
     $('#open-firefox').textContent = status.firefoxRunning ? 'Firefox-Fenster öffnen' : 'Firefox starten';
