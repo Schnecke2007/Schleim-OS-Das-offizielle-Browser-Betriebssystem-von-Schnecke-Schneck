@@ -540,7 +540,10 @@ class SchleimCloudSync {
         throw error;
       }
     }
-    throw new Error('Für dieses Browserprofil wurde noch keine Cloud-Sicherung gefunden.');
+    throw new Error(
+      'Keine verschlüsselte Browserprofil-Sicherung unter "' + this.backupPath + '" gefunden. ' +
+      'Die Schleim-OS-Startseiten-Sicherung "schleim-os-backup.json" ist eine separate Datei und wird über die Erweiterung wiederhergestellt.'
+    );
   }
 
   _vpnProfileFileName(profileName) {

@@ -40,6 +40,7 @@ contextBridge.exposeInMainWorld('schleimDesktop', Object.freeze({
   signOutCloud: () => ipcRenderer.invoke('cloud:sign-out'),
   startGuest: () => ipcRenderer.invoke('profiles:guest'),
   sendBrowserCommand: command => ipcRenderer.send('browser:command', command),
+  setMenuOpen: open => ipcRenderer.send('browser:menu-visibility', Boolean(open)),
   onProfileActive: callback => subscribe('profile:active', callback),
   onBrowserError: callback => subscribe('browser:error', callback),
   onBrowserToast: callback => subscribe('browser:toast', callback),

@@ -14,8 +14,13 @@
   const IS_GUEST = window.SSOS_ACTIVE_PROFILE?.guest === true;
   const PROFILE_NAME = window.SSOS_ACTIVE_PROFILE?.name || (PROFILE_ID === 'default' ? 'Standard' : 'Profil');
   const PROFILE_SLUG = PROFILE_NAME.normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40) || 'profile';
-  const BACKUP_PATH = PROFILE_NAME.toLowerCase() === 'standard' ? 'schleim-os-backup.json' : 'schleim-browser/profiles/' + PROFILE_SLUG + '/schleim-os-backup.json';
+  const ROOT_BACKUP_PATH = 'schleim-os-backup.json';
+  const BACKUP_PATH = PROFILE_NAME.toLowerCase() === 'standard' ? ROOT_BACKUP_PATH : 'schleim-browser/profiles/' + PROFILE_SLUG + '/schleim-os-backup.json';
   const LEGACY_BACKUP_PATH = PROFILE_ID === 'default' ? null : 'profiles/' + encodeURIComponent(PROFILE_ID) + '/schleim-os-backup.json';
+  const LEGACY_ROOT_BACKUP_PATH = window.SSOS_PROFILE_BOOTSTRAP?.desktop === true && BACKUP_PATH !== ROOT_BACKUP_PATH
+    ? ROOT_BACKUP_PATH
+    : null;
+  const BACKUP_PATH_CANDIDATES = [...new Set([BACKUP_PATH, LEGACY_ROOT_BACKUP_PATH, LEGACY_BACKUP_PATH].filter(Boolean))];
   const STORAGE_KEY = 'ssos-schleim-account-session-v1:' + PROFILE_ID;
   const LEGACY_STORAGE_KEY = 'ssos-schleim-account-session-v1';
   const API_VERSION = '2022-11-28';
@@ -31,7 +36,7 @@
       created:'Schleim-Konto verbunden. Dein privates Backup-Repository ist bereit.',
       saved:'Cloud-Sicherung erfolgreich gespeichert.', restored:'Cloud-Sicherung geladen. Schleim OS wird neu gestartet …',
       confirmRestore:'Die lokale Schleim-OS-Konfiguration wird durch die Cloud-Sicherung ersetzt. Fortfahren?',
-      noBackup:'In deinem privaten Repository wurde noch keine Sicherungsdatei gefunden.',
+      noBackup:'Keine Schleim-OS-Startseiten-Sicherung (schleim-os-backup.json) für dieses Profil gefunden. Die verschlüsselte Browser-Sicherung (schleim-browser/profile-v1.enc) ist eine separate Datei und wird über das native Browsermenü wiederhergestellt.',
       emailMissing:'Dein GitHub-Konto hat keine verifizierte primäre E-Mail-Adresse. Bitte bestätige sie zuerst direkt bei GitHub.',
       repoPublic:'Das Repository schleim-os-cloud ist nicht privat. Aus Sicherheitsgründen wird dort keine Sicherung gespeichert.',
       repoPermission:'GitHub hat den Zugriff verweigert. Prüfe die App-Berechtigungen: Repository creation (write), Contents (read/write) und Email addresses (read).',
@@ -61,7 +66,7 @@
       created:'Schleim account connected. Your private backup repository is ready.',
       saved:'Cloud backup saved successfully.', restored:'Cloud backup restored. Schleim OS is restarting …',
       confirmRestore:'Your local Schleim OS configuration will be replaced with the cloud backup. Continue?',
-      noBackup:'No backup file was found in your private repository.',
+      noBackup:'No Schleim OS start-page backup (schleim-os-backup.json) was found for this profile. The encrypted browser backup (schleim-browser/profile-v1.enc) is a separate file and is restored from the native browser menu.',
       emailMissing:'Your GitHub account has no verified primary email address. Verify it directly on GitHub first.',
       repoPublic:'The schleim-os-cloud repository is not private. No backup will be saved there for security reasons.',
       repoPermission:'GitHub denied access. Check the app permissions: Repository creation (write), Contents (read/write), and Email addresses (read).',
@@ -91,7 +96,7 @@
       created:'Schleim-account verbonden. Je privéback-uprepository is klaar.',
       saved:'Cloudback-up succesvol opgeslagen.', restored:'Cloudback-up hersteld. Schleim OS wordt opnieuw gestart …',
       confirmRestore:'Je lokale Schleim OS-configuratie wordt vervangen door de cloudback-up. Doorgaan?',
-      noBackup:'Er is nog geen back-upbestand gevonden in je privérepository.',
+      noBackup:'Geen Schleim OS-startpaginaback-up (schleim-os-backup.json) gevonden voor dit profiel. De versleutelde browserback-up (schleim-browser/profile-v1.enc) is een apart bestand en wordt via het native browsermenu hersteld.',
       emailMissing:'Je GitHub-account heeft geen geverifieerd primair e-mailadres. Verifieer het eerst rechtstreeks bij GitHub.',
       repoPublic:'De repository schleim-os-cloud is niet privé. Om veiligheidsredenen wordt daar geen back-up opgeslagen.',
       repoPermission:'GitHub heeft de toegang geweigerd. Controleer de app-machtigingen: Repository creation (write), Contents (read/write) en Email addresses (read).',
@@ -636,16 +641,18 @@
     if (IS_GUEST) throw new Error('Im Gastmodus können keine Cloud-Sicherungen wiederhergestellt werden.');
     if(!session?.user||!session?.repo)throw new Error(t('authError'));
     if(!await confirmAction(t('confirmRestore'),'Cloud-Sicherung wiederherstellen?'))return;
-    const path='/repos/'+session.repo.full_name+'/contents/'+BACKUP_PATH+'?ref='+encodeURIComponent(session.repo.default_branch);
-    let file;
-    try{file=await githubApi(path);}
-    catch(error){
-      if(error.status===404&&LEGACY_BACKUP_PATH){
-        try{file=await githubApi('/repos/'+session.repo.full_name+'/contents/'+LEGACY_BACKUP_PATH+'?ref='+encodeURIComponent(session.repo.default_branch));}
-        catch(legacyError){if(legacyError.status===404){setStatus(t('noBackup'),true);return;}throw legacyError;}
-      }else if(error.status===404){setStatus(t('noBackup'),true);return;}
-      else throw error;
+    let file=null;
+    for(const candidate of BACKUP_PATH_CANDIDATES){
+      const path='/repos/'+session.repo.full_name+'/contents/'+candidate+'?ref='+encodeURIComponent(session.repo.default_branch);
+      try{
+        file=await githubApi(path);
+        break;
+      }catch(error){
+        if(error.status===404)continue;
+        throw error;
+      }
     }
+    if(!file){setStatus(t('noBackup'),true);return;}
     const backup=JSON.parse(decodeBase64Utf8(file.content));
     if(backup?.format!=='schleim-os-cloud-backup'||![1,2].includes(backup.schemaVersion)||
        Number(backup.owner?.id)!==Number(session.user.id)||
