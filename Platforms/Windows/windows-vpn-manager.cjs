@@ -121,6 +121,26 @@ class WindowsVpnManager {
     return { id: item.id, name: item.name, tunnelName: item.tunnelName };
   }
 
+  async replaceProfile(name, configText) {
+    const cleanName = String(name || '').trim().replace(/[\\/:*?"<>|\x00-\x1f]/g, '-').slice(0, 64);
+    if (!cleanName) throw new Error('VPN-Profilname ist ungültig.');
+    const config = validateWireGuardConfig(configText);
+    let items = this._read();
+    let item = items.find(entry => entry.name.toLowerCase() === cleanName.toLowerCase());
+    if (!item) return this.importProfile(cleanName, config);
+    if (item.connected) {
+      await this.disconnect(item.id);
+      items = this._read();
+      item = items.find(entry => entry.name.toLowerCase() === cleanName.toLowerCase());
+      if (!item) throw new Error('VPN-Profil konnte nach dem Trennen nicht gefunden werden.');
+    }
+    item.config = config;
+    item.connected = false;
+    item.updatedAt = new Date().toISOString();
+    this._write(items);
+    return { id: item.id, name: item.name, tunnelName: item.tunnelName };
+  }
+
   async removeProfile(id) {
     let items = this._read();
     const item = items.find(entry => entry.id === String(id));
