@@ -16,9 +16,12 @@ function render(status) {
     $('#engine-state').className = 'status warning';
     $('#firefox-message').textContent = 'Installiere zuerst Mozilla Firefox. Schleim Browser verwendet anschließend die native Firefox-Engine.';
   }
-  $('#account-state').textContent = status.account
-    ? 'Verbunden als ' + (status.account.login || status.account.name) + (status.hasPassphrase ? ' · Cloud-Passwort eingerichtet' : ' · Cloud-Passwort fehlt')
-    : 'Noch nicht mit dem Schleim-Konto verbunden';
+  $('#account-state').textContent = status.guest
+    ? 'Gastmodus – Schleim-Konto und Cloud-Backup sind deaktiviert'
+    : status.account
+      ? 'Verbunden als ' + (status.account.login || status.account.name) + (status.hasPassphrase ? ' · Cloud-Passwort eingerichtet' : ' · Cloud-Passwort fehlt')
+      : 'Noch nicht mit dem Schleim-Konto verbunden';
+  $('#account').disabled = Boolean(status.guest);
   $('#open-firefox').disabled = !status.firefoxInstalled;
   $('#open-addons').disabled = !status.firefoxInstalled;
   $('#install-firefox').hidden = Boolean(status.firefoxInstalled);
