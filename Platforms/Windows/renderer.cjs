@@ -593,20 +593,32 @@ if ($('#profiles')) {
   const menuPopup = $('#browser-menu-popup');
   menuButton.addEventListener('click', event => {
     event.stopPropagation();
-    menuPopup.hidden = !menuPopup.hidden;
-    menuButton.setAttribute('aria-expanded', String(!menuPopup.hidden));
+    const opening = menuPopup.hidden;
+    menuPopup.hidden = !opening;
+    menuButton.setAttribute('aria-expanded', String(opening));
+    api.setMenuOpen(opening);
   });
   document.querySelectorAll('#browser-menu-popup [data-panel]').forEach(button => {
     button.addEventListener('click', () => {
       showPanel(button.dataset.panel);
       menuPopup.hidden = true;
       menuButton.setAttribute('aria-expanded', 'false');
+      api.setMenuOpen(false);
     });
   });
   document.addEventListener('click', event => {
     if (!menuPopup.hidden && !menuPopup.contains(event.target) && !menuButton.contains(event.target)) {
       menuPopup.hidden = true;
       menuButton.setAttribute('aria-expanded', 'false');
+      api.setMenuOpen(false);
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !menuPopup.hidden) {
+      menuPopup.hidden = true;
+      menuButton.setAttribute('aria-expanded', 'false');
+      api.setMenuOpen(false);
+      menuButton.focus();
     }
   });
 
