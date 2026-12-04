@@ -1,17 +1,17 @@
 # Schleim Browser voor Windows
 
-**Versie 0.1.6 – huidige Windows-release**
+**Versie 0.2.0 – Firefox-uitgave**
 
-Schleim Browser is de Windows-desktopversie van Schleim OS. De app gebruikt Electron en Chromium en laadt de gedeelde Schleim OS-extensie uit de map `extension/` van de repository.
+Schleim Browser voor Windows beheert gescheiden profielen en start de geïnstalleerde Mozilla Firefox-desktopbrowser met een eigen Firefox-profiel. Webpagina's worden door het native Firefox-proces weergegeven; Electron wordt alleen gebruikt voor profielbeheer en het afzonderlijke Schleim-accountvenster. Firefox moet apart worden geïnstalleerd via https://www.mozilla.org/firefox/new/.
 
 ## Functies
-- Maximaal twaalf gescheiden browserprofielen en een tijdelijke gastsessie
+- Maximaal twaalf gescheiden Firefox-profielen en een tijdelijk gastprofiel
 - Tabbladen, navigatie, adres-/zoekbalk, opgeslagen tabbladen, bladwijzers en geschiedenis
 - Bladwijzerbalk onder de navigatie; browserhulpmiddelen staan gegroepeerd in het menu naast de profielknop
 - Wachtwoordbeheer per profiel, versleuteld met Windows DPAPI via Electron `safeStorage`
 - Downloads, Windows-bestandsvensters, contextmenu's, afdrukken, PDF-export, zoeken op pagina, zoom en volledig scherm
-- Compatibele uitgepakte Chromium-extensies per profiel installeren, activeren, deactiveren en verwijderen
-- Versleutelde Schleim Cloud-back-up en herstel met het Android-compatibele `schleim-browser-profile`-formaat
+- Native Firefox-WebExtensions en add-ons installeren via de Mozilla Add-ons-catalogus
+- Afzonderlijk Schleim-accountvenster voor GitHub Device Flow, Firefox-profielback-up/-herstel en WireGuard-VPN-back-up/-herstel
 - Actieve tabselectie wordt bij tabwissel en direct vóór cloudback-ups opgeslagen
 - Afzonderlijke versleutelde synchronisatie van WireGuard-profielen
 - Instellingen voor desktop-/mobiele websiteweergave, Windows-appinstellingen, testmelding en updatecontrole
@@ -19,14 +19,14 @@ Schleim Browser is de Windows-desktopversie van Schleim OS. De app gebruikt Elec
 - Het Android-browserpictogram wordt gebruikt voor venster, installer en portable versie
 
 ## Cloudback-up en herstel
-Windows gebruikt hetzelfde cloudbestand als Android: `schleim-browser/profile-v1.enc`.
+De Windows Firefox-versie bewaart het volledige versleutelde Firefox-profiel apart in `schleim-browser/firefox-profile-v1.enc`. Het bestaande Android-/legacybestand `schleim-browser/profile-v1.enc` wordt niet overschreven.
 
-Het archief bevat `profile.json` met Android-compatibele velden voor bladwijzers, geschiedenis, opgeslagen tabbladen, actieve tab, desktopmodus en wachtwoorden. De versleutelingsenvelop gebruikt hetzelfde AES-256-GCM/PBKDF2-formaat. WireGuard-profielen worden afzonderlijk gesynchroniseerd onder `schleim-browser/VPN/Server/*.conf.enc`.
+Firefox-profielback-ups bevatten Firefox-instellingen, bladwijzers, geschiedenis, cookies, websiteopslag, opgeslagen aanmeldingen en geïnstalleerde add-ons, met uitzondering van caches en tijdelijke gegevens. Firefox moet volledig zijn afgesloten voordat je een back-up maakt of herstelt. WireGuard-profielen worden afzonderlijk versleuteld opgeslagen onder `schleim-browser/VPN/Server/*.conf.enc`.
 
-Windows-extensies worden in een extra Windows-specifiek archiefgedeelte opgeslagen. Android kan Chromium-extensies niet als GeckoView-XPI-add-ons installeren; bij herstel van een Windows-back-up blijven bestaande Android-XPI-add-ons behouden.
+De nieuwe Firefox-back-up overschrijft niet de bestaande Android-browserback-up of het afzonderlijke Schleim OS-startpagina-/extensiebestand `schleim-os-backup.json`. Het Firefox-profielarchief is beperkt tot 44 MiB profielgegevens.
 
-## Extensies
-Open **Extensies** via het browsermenu en selecteer een map met een uitgepakte compatibele Chromium-extensie en `manifest.json`. Electron ondersteunt alleen de extensie-API's die het implementeert. Directe installatie vanuit de Chrome Web Store of van `.crx`-bestanden is niet beschikbaar.
+## Firefox-add-ons
+Open **Mozilla Add-ons** in de manager om https://addons.mozilla.org/firefox/ in Firefox te openen. Installeer en beheer add-ons via de native Firefox-interface. De bestaande Chromium-extensie van Schleim OS wordt niet automatisch in Firefox geïnstalleerd; daarvoor is een afzonderlijke Firefox-port nodig.
 
 ## Windows-downloads
 | Architectuur | Installer | Portable |
