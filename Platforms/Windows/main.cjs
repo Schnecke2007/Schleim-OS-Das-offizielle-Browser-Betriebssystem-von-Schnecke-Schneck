@@ -598,7 +598,10 @@ function getManagerStatus(state) {
     guest: state.guest,
     firefoxInstalled: Boolean(firefoxExe),
     firefoxRunning: running,
-    firefoxExecutable: firefoxExe || ''
+    firefoxExecutable: firefoxExe || '',
+    account: state.cloudSync?.getAccount() || null,
+    hasPassphrase: Boolean(state.cloudSync?.hasPassphrase()),
+    vpnProfileCount: state.vpnManager ? state.vpnManager.profileNames().length : 0
   };
 }
 
@@ -773,7 +776,7 @@ async function openProfile(profile, guest = false, openAccount = false) {
   if (!guest && openAccount) {
     openAccountWindow(win);
   } else if (getManagerStatus(state).firefoxInstalled) {
-    await startFirefoxForState(state, 'about:home');
+    await startFirefoxForState(state, 'https://schnecke2007.github.io/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/');
   }
   notifyProfileWindows(state);
   return win;
@@ -782,7 +785,7 @@ async function openProfile(profile, guest = false, openAccount = false) {
 ipcMain.handle('manager:status', event => getManagerStatus(getManagerState(event).state));
 ipcMain.handle('manager:open-firefox', async event => {
   const { state } = getManagerState(event);
-  return startFirefoxForState(state, 'about:home');
+  return startFirefoxForState(state, 'https://schnecke2007.github.io/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/');
 });
 ipcMain.handle('manager:open-addons', async event => {
   const { state } = getManagerState(event);
