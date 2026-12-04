@@ -46,6 +46,9 @@ async function doLoginPoll() {
     const result = await api.pollLogin();
     if (result?.pending) {
       report('#login-status', 'Warte auf die Bestätigung bei GitHub …');
+      const nextInterval = Math.max(5000, (Number(result.intervalSeconds) || 5) * 1000);
+      clearInterval(pollTimer);
+      pollTimer = setInterval(doLoginPoll, nextInterval);
       return;
     }
     deviceFlow = null;
