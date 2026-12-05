@@ -31,9 +31,12 @@ function render(status) {
     ? 'Windows-Benachrichtigungen werden unterstützt.'
     : 'Windows-Benachrichtigungen sind auf diesem System nicht verfügbar.';
   const isDefault = Boolean(status.defaultHttpHandler && status.defaultHttpsHandler);
+  const isRegistered = Boolean(status.defaultAppRegistered);
   $('#default-browser-state').textContent = isDefault
-    ? 'HTTP und HTTPS sind für Schleim Browser registriert. Prüfe bei Bedarf die Windows-Standardeinstellungen.'
-    : 'Noch nicht als Standard ausgewählt. Registriere Schleim Browser und wähle ihn anschließend in Windows für HTTP und HTTPS aus.';
+    ? 'Schleim Browser ist für HTTP und HTTPS als Standard ausgewählt.'
+    : isRegistered
+      ? 'Schleim Browser ist registriert. Wähle ihn jetzt in Windows für HTTP und HTTPS aus.'
+      : 'Noch nicht registriert. Klicke auf „Als Standardbrowser festlegen“, um Schleim Browser in Windows anzubieten.';
   $('#test-notification').disabled = !status.notificationsSupported;
   $('#set-default-browser').disabled = !status.windows;
 }
