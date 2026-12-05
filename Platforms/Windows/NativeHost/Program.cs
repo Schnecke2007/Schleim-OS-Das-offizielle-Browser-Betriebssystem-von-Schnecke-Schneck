@@ -84,6 +84,7 @@ internal sealed class NativeHostService
 {
     private const string AppName = "Schleim Browser";
     private const string GitHubAppClientId = "Iv23lihfJBU95UVCrVt1";
+    private const string GitHubAppSlug = "schleim-os-account";
     private const string RepositoryName = "schleim-os-cloud";
     private const string GitHubApi = "https://api.github.com";
     private const string DeviceCodeUrl = "https://github.com/login/device/code";
