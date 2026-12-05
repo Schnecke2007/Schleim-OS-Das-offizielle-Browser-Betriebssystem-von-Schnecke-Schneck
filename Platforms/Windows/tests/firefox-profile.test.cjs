@@ -55,7 +55,7 @@ test('updates managed DNS preferences without removing unrelated profile prefere
     assert.match(chrome, /#59351d/);
     assert.match(chrome, /#d5a66d/);
     assert.match(chrome, /Segoe UI Variable/);
-    assert.match(chrome, /icons\\/schleim-browser\\.png/);
+    assert.match(chrome, /icons\/schleim-browser\.png/);
     assert.match(chrome, /BEGIN SCHLEIM BROWSER MANAGED THEME/);
     assert.match(chrome, /END SCHLEIM BROWSER MANAGED THEME/);
     assert.match(chrome, /Schleim Browser/);
