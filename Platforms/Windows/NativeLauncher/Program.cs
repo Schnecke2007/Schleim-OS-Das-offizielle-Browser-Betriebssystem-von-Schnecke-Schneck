@@ -42,8 +42,9 @@ internal static class Program
         const string registryPath = @"Software\Mozilla\NativeMessagingHosts\schleim-browser";
         try
         {
-            using var key = Registry.CurrentUser.OpenSubKey(registryPath, writable: false);
-            var manifestPath = key?.GetValue(string.Empty) as string;
+            string? manifestPath;
+            using (var key = Registry.CurrentUser.OpenSubKey(registryPath, writable: false))
+                manifestPath = key?.GetValue(string.Empty) as string;
             Registry.CurrentUser.DeleteSubKeyTree(registryPath, throwOnMissingSubKey: false);
             if (!string.IsNullOrWhiteSpace(manifestPath) && File.Exists(manifestPath))
             {
