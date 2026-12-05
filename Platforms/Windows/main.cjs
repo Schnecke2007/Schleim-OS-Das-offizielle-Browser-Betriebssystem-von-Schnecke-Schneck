@@ -1106,16 +1106,16 @@ ipcMain.handle('extensions:install', async event => {
 ipcMain.handle('extensions:install-xpi', async event => {
   const { win, state } = getCloudWindowState(event);
   const picked = await dialog.showOpenDialog(win, {
-    title: 'Mozilla-XPI-Datei auswählen',
+    title: 'Chromium-kompatible Erweiterungsdatei auswählen',
     properties: ['openFile'],
-    filters: [{ name: 'Firefox Add-on', extensions: ['xpi'] }]
+    filters: [{ name: 'WebExtension-Paket', extensions: ['xpi', 'zip'] }]
   });
   if (picked.canceled || !picked.filePaths[0]) return state.extensionManager.list(state.profileSession.extensions);
   const confirm = await dialog.showMessageBox(win, {
     type: 'warning',
     title: 'XPI-Erweiterung installieren',
-    message: 'Diese Erweiterung wird mit der Chromium-Engine geladen.',
-    detail: 'Nur XPI-Dateien mit einer zu Chromium/Electron kompatiblen WebExtension-Manifestdatei funktionieren. Firefox-exklusive APIs sind nicht verfügbar. Installiere nur Add-ons, denen du vertraust.',
+    message: 'Diese Erweiterung wird in der integrierten Chromium-WebEngine geladen.',
+    detail: 'Nur WebExtensions mit einer zu Chromium/Electron kompatiblen Manifestdatei funktionieren. Firefox-exklusive APIs und GeckoView-spezifische Funktionen sind nicht verfügbar. Installiere nur Erweiterungen, denen du vertraust.',
     buttons: ['Abbrechen', 'Installieren'],
     defaultId: 0,
     cancelId: 0
@@ -1123,7 +1123,7 @@ ipcMain.handle('extensions:install-xpi', async event => {
   if (confirm.response !== 1) return state.extensionManager.list(state.profileSession.extensions);
   const list = await state.extensionManager.installFromXpiFile(picked.filePaths[0], state.profileSession.extensions);
   sendToChrome(win, 'browser:extensions', list);
-  sendToChrome(win, 'browser:toast', 'Kompatible XPI-Erweiterung installiert.');
+  sendToChrome(win, 'browser:toast', 'Kompatible WebExtension installiert.');
   return list;
 });
 ipcMain.handle('extensions:toggle', async (event, id, enabled) => {
