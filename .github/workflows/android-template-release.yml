@@ -31,18 +31,18 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+          packages: 'platform-tools platforms;android-37 build-tools;36.0.0'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.13'
+          gradle-version: '9.3.1'
 
       - name: Generate and compile placeholder-only project
         shell: bash
         run: |
           set -euo pipefail
-          GECKOVIEW_VERSION="153.0.20260810162159"
+          GECKOVIEW_VERSION="$(sed -n 's/^geckoviewVersion=//p' Platforms/Android/gradle.properties | tail -n 1)"
           rm -rf dist/android-template dist/release dist/verify
           mkdir -p dist/release
 
@@ -59,7 +59,7 @@ jobs:
 
           gradle --no-daemon --stacktrace \
             -p "$TEMPLATE_PROJECT" \
-            wrapper --gradle-version 8.13 --distribution-type bin
+            wrapper --gradle-version 9.3.1 --distribution-type bin
 
           gradle --no-daemon --stacktrace \
             -p "$TEMPLATE_PROJECT" \
