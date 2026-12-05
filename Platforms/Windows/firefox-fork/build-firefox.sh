@@ -41,6 +41,36 @@ cp "$SOURCE_DIR/LICENSE" "$OUTPUT_DIR/MOZILLA-LICENSE.txt"
 mkdir -p "$OUTPUT_DIR/licenses"
 cp "$SOURCE_DIR/toolkit/content/license.html" "$OUTPUT_DIR/licenses/Firefox-third-party-license.html"
 
+# Package the Firefox-specific Schleim WebExtension into the distribution directory.
+ADDON_STAGE="$(mktemp -d)"
+trap 'rm -rf "$ADDON_STAGE"' EXIT
+cp -a "$REPO_ROOT/extension/." "$ADDON_STAGE/"
+cp "$REPO_ROOT/extension/firefox/manifest.json" "$ADDON_STAGE/manifest.json"
+mkdir -p "$OUTPUT_DIR/distribution/extensions"
+ADDON_XPI="$OUTPUT_DIR/distribution/extensions/schleim-browser@schnecke-schneck.xpi"
+python - "$ADDON_STAGE" "$ADDON_XPI" <<'PY'
+import json
+import pathlib
+import sys
+import zipfile
+
+source = pathlib.Path(sys.argv[1])
+target = pathlib.Path(sys.argv[2])
+manifest = json.loads((source / "manifest.json").read_text(encoding="utf-8"))
+addon_id = manifest.get("browser_specific_settings", {}).get("gecko", {}).get("id")
+if addon_id != "schleim-browser@schnecke-schneck":
+    raise SystemExit("Firefox extension ID does not match the Native Messaging host allowlist.")
+with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+    for item in sorted(source.rglob("*")):
+        if item.is_file() and ".git" not in item.parts:
+            archive.write(item, item.relative_to(source).as_posix())
+with zipfile.ZipFile(target, "r") as archive:
+    if "manifest.json" not in archive.namelist():
+        raise SystemExit("XPI archive is missing manifest.json.")
+print(f"Packaged Firefox XPI: {target}")
+PY
+
+
 VERSION="$(tr -d '\r\n' < "$SOURCE_DIR/browser/config/version.txt")"
 REVISION="$(git -C "$SOURCE_DIR" rev-parse HEAD)"
 cat > "$OUTPUT_DIR/firefox-runtime.json" <<EOF
@@ -49,6 +79,8 @@ cat > "$OUTPUT_DIR/firefox-runtime.json" <<EOF
   "engine": "Gecko",
   "version": "$VERSION",
   "architecture": "$ARCH",
+  "extensionId": "schleim-browser@schnecke-schneck",
+  "extensionVersion": "3.22.1",
   "sourceRepository": "https://github.com/mozilla-firefox/firefox",
   "sourceRevision": "$REVISION",
   "branding": "browser/branding/schleim",
