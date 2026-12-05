@@ -2,7 +2,7 @@
 
 **Das offizielle Browser-Betriebssystem von Schnecke Schneck** – deine persönliche, anpassbare Browser-Startseite mit App-Kacheln, Personalisierung und responsivem Design für Desktop, Tablet und Smartphone. 🌐✨
 
-![Version](https://img.shields.io/badge/version-3.22.4-806040) ![Manifest](https://img.shields.io/badge/Manifest-V3-blue) ![Browser](https://img.shields.io/badge/Browser-Firefox%20%2B%20GeckoView-green)
+![Version](https://img.shields.io/badge/version-3.23.0-806040) ![Manifest](https://img.shields.io/badge/Manifest-V3-blue) ![Browser](https://img.shields.io/badge/Browser-Firefox%20%2B%20GeckoView-green)
 
 [🌍 Offizielle Webseite](https://schnecke1.wixsite.com/schnecke-schneck) · [📦 Releases & Downloads](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) · [⬇️ Nur Extension herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-Extension.zip)
 
@@ -66,7 +66,7 @@ Schleim OS enthält eine private Foto-/Video-Mediathek mit Front-/Rückkamera, D
 
 ## 📦 Releases und Downloads
 
-Auf der [GitHub-Releases-Seite](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) findest du aktuelle Downloads und Versionshinweise für Extension und Android. Der neue Windows-Fork befindet sich noch in Entwicklung; die früheren Windows-0.2.3-Dateien sind Altbuilds und nicht Chromium-frei.
+Auf der [GitHub-Releases-Seite](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) findest du aktuelle Downloads und Versionshinweise für Extension und Android. Der neue Windows-Fork wird als eigenständiger Firefox-/Gecko-Browser gebaut. Die x64- und ARM64-Installer sowie Portable-ZIPs werden erst nach erfolgreichen vollständigen Quellbuilds und Paketprüfungen veröffentlicht. Frühere Windows-0.2.x-Dateien sind separate Legacy-Builds.
 
 - [**Schleim OS – Browser-Extension herunterladen (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-Extension.zip) – nur die fertige Original-Erweiterung.
 - [**Schleim OS – neutrales Extension-Template herunterladen (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Browser-OS-Extension-Template.zip) – Vorlage für eigene Browser-Betriebssysteme.
@@ -74,10 +74,10 @@ Auf der [GitHub-Releases-Seite](https://github.com/Schnecke2007/Schleim-OS-Das-o
 - [**Android-Studio-Projektvorlage herunterladen (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip) – neutrales, anpassbares Android-Projekt; das ZIP enthält den Ordner **Android-App Template**.
 - [**Gemeinsamer Update-Katalog (JSON)**](Updates/manifest.json) – Versions- und Downloadinformationen für Extension, Android und Windows.
 - [**Windows-Browser-Template (ZIP)**](Templates/Windows/README.md) – separates Template-Projekt, nicht der neue Firefox-Fork.
-- **Windows-Downloads:** Die früheren 0.2.3-Pakete sind Altbuilds. Für den neuen Firefox-Fork gibt es noch keinen Installer und keine portable Version.
+- **Windows-Downloads:** Die früheren 0.2.x-Pakete sind Legacy-Builds. Der neue Firefox-Fork erhält eigene x64- und ARM64-Installer sowie Portable-ZIPs nach erfolgreicher Build- und Paketprüfung.
 - [**SHA-256-Prüfsummen (TXT)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-SHA256SUMS.txt) – Prüfsummen zur Integritätskontrolle der Release-Dateien.
 
-Die Release-Beschreibung enthält Neuerungen, Verbesserungen, bekannte Grenzen und – sofern vorhanden – Fehlerbehebungen. Die Versionshistorie findest du in den [Release Notes](docs/Deutsch/RELEASE-NOTES-3.22.4.md).
+Die Release-Beschreibung enthält Neuerungen, Verbesserungen, bekannte Grenzen und – sofern vorhanden – Fehlerbehebungen. Die Versionshistorie findest du in den [Release Notes](docs/Deutsch/RELEASE-NOTES-3.23.0.md).
 
 **Android-App (Alpha 34):** Die App verwendet denselben Update-Katalog wie Extension und Windows. Sie prüft beim Start auf neue Android-Versionen und kontrolliert die APK-Prüfsumme vor dem Öffnen des Installationsdialogs. Details und VPN-Grenzen stehen in der [Android-Anleitung](docs/Deutsch/ANDROID-BROWSER.md).
 
@@ -252,9 +252,9 @@ Mit **Schleim Browser** gibt es eine eigenständige Android-App. Sie bündelt di
 
 ## Schleim Browser für Windows
 
-**Entwicklungsstand – neuer Firefox-Fork noch nicht als Download verfügbar**
+**Firefox-Quellbuild und Paketierung – Veröffentlichung nach erfolgreichen x64-/ARM64-Prüfungen**
 
-Der Windows-Browser wird auf einen eigenständig gebrandeten Firefox-Quellbuild umgestellt. Die frühere Windows-Version 0.2.3 ist ein Altbuild mit Electron/Chromium im Windows-Unterbau und entspricht nicht dem neuen Ziel.
+Der Windows-Browser wird auf einen eigenständig gebrandeten Firefox-Quellbuild umgestellt. Die früheren Windows-0.2.x-Versionen sind Legacy-Builds mit Electron/Chromium und entsprechen nicht dem neuen Firefox-Ziel.
 
 **Bereits angelegt**
 - Nativer .NET-Launcher mit lokaler Profilverwaltung und getrennten Firefox-Profilordnern.
@@ -268,9 +268,9 @@ Der Windows-Browser wird auf einen eigenständig gebrandeten Firefox-Quellbuild 
 - Ende-zu-Ende-Prüfung der gemeinsamen Android-/Windows-Cloud-Wiederherstellung, der Passwortübernahme und der WireGuard-Tunnelsteuerung; die Funktionen sind im Native Host angebunden.
 - Abschließende Kompatibilitätstests der Schleim-OS-Erweiterung mit Firefox Desktop und GeckoView.
 
-Android bleibt unverändert auf GeckoView. Der Windows-Release ist bis zum erfolgreichen Engine- und Pakettest deaktiviert. Die alten Windows-0.2.3-Dateien sind als Altversionen zu behandeln und nicht der neue Chromium-freie Browser.
+Android bleibt unverändert auf GeckoView. Der Windows-Release ist bis zum erfolgreichen Engine- und Pakettest deaktiviert. Die früheren Windows-0.2.x-Dateien sind als Altversionen zu behandeln und nicht der neue Gecko-Browser.
 
-[Windows-Anleitung](docs/Deutsch/WINDOWS-BROWSER.md) · [Windows-Quellcode](Platforms/Windows/)
+[Windows-Anleitung](Platforms/Windows/README.md) · [Firefox-Quellcode](Platforms/Windows/firefox-fork/) · [Firefox-Windows-Template](Templates/Windows-Firefox/)
 ## 🧩 Eigenes Browser OS erstellen
 
 Du möchtest eine eigene Variante entwickeln? Das vollständige, neutrale Template mit Demo-Seiten, Beispielgrafiken und Platzhaltern liegt separat im Ordner [Templates/Extension/](Templates/Extension/).
