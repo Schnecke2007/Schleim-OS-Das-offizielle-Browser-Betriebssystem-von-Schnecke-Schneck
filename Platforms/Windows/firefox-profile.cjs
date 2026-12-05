@@ -106,7 +106,7 @@ function createFirefoxUserJs(homepage = 'https://schnecke2007.github.io/Schleim-
 }
 
 function upsertUserPreference(source, key, value) {
-  const escapedKey = key.replace(/\./g, '\\.') ;
+  const escapedKey = key.replace(/\./g, '\\.');
   const matcher = new RegExp("^\\s*user_pref\\(\\s*[\"']" + escapedKey + "[\"']\\s*,.*?\\);\\s*$");
   const line = 'user_pref(' + JSON.stringify(key) + ', ' + JSON.stringify(value) + ');';
   const lines = String(source || '').split(/\r?\n/);
