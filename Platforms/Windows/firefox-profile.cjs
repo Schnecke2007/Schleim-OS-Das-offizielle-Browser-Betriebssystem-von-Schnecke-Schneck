@@ -139,6 +139,19 @@ function upsertUserPreference(source, key, value) {
   return output.join('\n').replace(/\n*$/, '') + '\n';
 }
 
+const SCHLEIM_CHROME_ICONS = Object.freeze({
+  'back.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M15 18 9 12l6-6" fill="none" stroke="#faf2e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  'forward.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" fill="none" stroke="#faf2e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  'reload.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5m-4-1a7 7 0 0 1 12-4l3 5M4 12l3 5a7 7 0 0 0 12-4" fill="none" stroke="#faf2e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  'stop.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17" fill="none" stroke="#faf2e8" stroke-width="2" stroke-linecap="round"/></svg>',
+  'home.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" fill="none" stroke="#faf2e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  'download.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 19h16" fill="none" stroke="#faf2e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  'bookmark.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z" fill="none" stroke="#faf2e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  'extensions.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9 4a2.5 2.5 0 1 1 5 0v2h4a2 2 0 0 1 2 2v4h-2a2.5 2.5 0 1 0 0 5h2v3a1 1 0 0 1-1 1h-5v-2a2.5 2.5 0 1 0-5 0v2H5a1 1 0 0 1-1-1v-5h2a2.5 2.5 0 1 0 0-5H4V8a2 2 0 0 1 2-2h3z" fill="none" stroke="#faf2e8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  'menu.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="#faf2e8" stroke-width="2" stroke-linecap="round"/></svg>',
+  'new-tab.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="#faf2e8" stroke-width="2" stroke-linecap="round"/></svg>'
+});
+
 function createFirefoxUserChromeCss() {
   return [
     '/* BEGIN SCHLEIM BROWSER MANAGED THEME */',
@@ -298,6 +311,17 @@ function createFirefoxUserChromeCss() {
     '  border-radius: 8px !important;',
     '  color: #faf2e8 !important;',
     '}',
+    '/* Schleim SVG toolbar icons: installed automatically into each profile. */',
+    '#back-button, #back-button .toolbarbutton-icon { list-style-image: url("icons/back.svg") !important; }',
+    '#forward-button, #forward-button .toolbarbutton-icon { list-style-image: url("icons/forward.svg") !important; }',
+    '#reload-button, #reload-button .toolbarbutton-icon { list-style-image: url("icons/reload.svg") !important; }',
+    '#stop-button, #stop-button .toolbarbutton-icon { list-style-image: url("icons/stop.svg") !important; }',
+    '#home-button, #home-button .toolbarbutton-icon { list-style-image: url("icons/home.svg") !important; }',
+    '#downloads-button, #downloads-button .toolbarbutton-icon { list-style-image: url("icons/download.svg") !important; }',
+    '#bookmarks-menu-button, #bookmarks-menu-button .toolbarbutton-icon { list-style-image: url("icons/bookmark.svg") !important; }',
+    '#unified-extensions-button, #unified-extensions-button .toolbarbutton-icon { list-style-image: url("icons/extensions.svg") !important; }',
+    '#PanelUI-menu-button, #PanelUI-menu-button .toolbarbutton-icon { list-style-image: url("icons/menu.svg") !important; }',
+    '#tabs-newtab-button, #tabs-newtab-button .toolbarbutton-icon { list-style-image: url("icons/new-tab.svg") !important; }',
     '/* Remove Firefox-specific toolbar shortcuts from the visible browser chrome. */',
     '#firefox-view-button, #fxa-toolbar-menu-button, #pocket-button { display: none !important; }',
     '/* END SCHLEIM BROWSER MANAGED THEME */',
@@ -350,6 +374,9 @@ function ensureFirefoxProfile(profileDirectory, homepage) {
   const brandIconSource = path.join(__dirname, 'assets', 'icon.png');
   if (fs.existsSync(brandIconSource)) {
     fs.copyFileSync(brandIconSource, path.join(iconsDirectory, 'schleim-browser.png'));
+  }
+  for (const [fileName, svg] of Object.entries(SCHLEIM_CHROME_ICONS)) {
+    fs.writeFileSync(path.join(iconsDirectory, fileName), svg, { encoding: 'utf8', mode: 0o600 });
   }
 
   const userChrome = path.join(chromeDirectory, 'userChrome.css');
