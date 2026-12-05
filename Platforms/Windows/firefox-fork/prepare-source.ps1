@@ -32,7 +32,7 @@ if ($sourcePath.Contains(' ')) {
 
 if (-not (Test-Path (Join-Path $sourcePath '.git'))) {
     New-Item -ItemType Directory -Force -Path (Split-Path $sourcePath -Parent) | Out-Null
-    git clone --filter=blob:none https://github.com/mozilla-firefox/firefox.git $sourcePath
+    git clone --depth 1 --filter=blob:none https://github.com/mozilla-firefox/firefox.git $sourcePath
     if ($LASTEXITCODE -ne 0) { throw 'Could not clone the upstream Firefox source repository.' }
 }
 
