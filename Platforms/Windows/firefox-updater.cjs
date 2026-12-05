@@ -14,7 +14,7 @@ function compareVersions(left, right) {
 }
 
 function isValidVersion(value) {
-  return /^\\d+(?:\\.\\d+){1,3}$/.test(String(value || '').trim());
+  return /^\d+(?:\.\d+){1,3}$/.test(String(value || '').trim());
 }
 
 function readFirefoxRuntimeVersion(metadataPath, fileSystem = fs) {
