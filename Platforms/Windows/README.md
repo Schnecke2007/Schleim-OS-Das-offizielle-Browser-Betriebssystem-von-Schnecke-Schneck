@@ -68,7 +68,7 @@ Danach die MozillaBuild-Shell öffnen, zum Repository wechseln und den Quellbuil
 ./Platforms/Windows/firefox-fork/build-firefox.sh arm64
 ```
 
-Das Skript führt `mach configure`, `mach build` und `mach package` aus und legt die erzeugte Firefox-Laufzeit anschließend unter `Platforms/Windows/vendor/firefox` ab. Die gepinnte Mozilla-Quellrevision steht in `firefox-fork/source-revision.txt`.
+Das Skript führt `mach configure`, `mach build` und `mach package` aus und legt die erzeugte Firefox-Laufzeit anschließend unter `Platforms/Windows/vendor/firefox/win-x64` bzw. `Platforms/Windows/vendor/firefox/win-arm64` ab. Die gepinnte Mozilla-Quellrevision steht in `firefox-fork/source-revision.txt`.
 
 ## Nativen Launcher kompilieren
 
@@ -79,7 +79,7 @@ dotnet publish .PlatformsWindowsNativeLauncherSchleimBrowser.Launcher.csproj -c 
 dotnet publish .PlatformsWindowsNativeLauncherSchleimBrowser.Launcher.csproj -c Release -r win-arm64 --self-contained true -o .PlatformsWindowsdistarm64
 ```
 
-Der Launcher erwartet die Firefox-Laufzeit im Unterordner `Firefox` neben `SchleimBrowser.exe`. Die Projektdatei übernimmt sie aus `Platforms/Windows/vendor/firefox`, wenn dort zuvor ein Quellbuild abgelegt wurde.
+Der Launcher erwartet die Firefox-Laufzeit im Unterordner `Firefox` neben `SchleimBrowser.exe`. Die Projektdatei übernimmt die zur Runtime-ID passende Laufzeit aus `Platforms/Windows/vendor/firefox/win-x64` oder `Platforms/Windows/vendor/firefox/win-arm64`.
 
 ## Status und Freigabe
 
