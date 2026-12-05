@@ -614,6 +614,17 @@ function getFirefoxExecutable() {
   return app.isPackaged ? null : findFirefoxExecutable();
 }
 
+function cleanupGuestProfile(state) {
+  if (!state?.guest || !state.firefoxProfileDirectory || !state.profileDirectory) return;
+  const removeIfUnlocked = () => {
+    if (!isFirefoxProfileLocked(state.firefoxProfileDirectory)) {
+      fs.rmSync(state.profileDirectory, { recursive: true, force: true });
+    }
+  };
+  removeIfUnlocked();
+  setTimeout(removeIfUnlocked, 1500).unref?.();
+}
+
 function writeUserRegistryValue(key, name, value) {
   const args = ['add', key];
   if (name === '') args.push('/ve');
@@ -814,6 +825,7 @@ async function startFirefoxForState(state, url = 'about:home') {
   });
   child.once('exit', () => {
     if (state.firefoxProcess === child) state.firefoxProcess = null;
+    cleanupGuestProfile(state);
     notifyProfileWindows(state);
   });
   notifyProfileWindows(state);
@@ -888,9 +900,7 @@ async function openProfile(profile, guest = false, openAccount = false, initialU
   win.once('ready-to-show', () => { if (!win.isDestroyed()) win.show(); });
   win.on('closed', () => {
     profileWindows.delete(guest ? 'guest:' + profile.id : profile.id);
-    if (guest && !isFirefoxProfileLocked(firefoxProfileDir)) {
-      fs.rmSync(profileDirectory, { recursive: true, force: true });
-    }
+    if (guest) cleanupGuestProfile(state);
   });
   await win.loadFile(path.join(__dirname, 'manager.html'));
   if (!guest && openAccount) {
