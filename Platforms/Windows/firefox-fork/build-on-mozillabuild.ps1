@@ -45,7 +45,7 @@ if ($LASTEXITCODE -ne 0 -or -not $repoPosix -or -not $sourcePosix) {
 # Firefox uses the host Rust toolchain for both native and cross-compiled targets.
 # MozillaBuild bootstrap does not install Rust standard libraries for cross targets.
 $rustTarget = if ($Architecture -eq 'arm64') { 'aarch64-pc-windows-msvc' } else { 'x86_64-pc-windows-msvc' }
-$rustup = Join-Path $env:USERPROFILE '.cargo\\bin\\rustup.exe'
+$rustup = Join-Path $env:USERPROFILE '.cargo\bin\rustup.exe'
 if (-not (Test-Path $rustup)) {
     $rustupCommand = Get-Command rustup.exe -ErrorAction SilentlyContinue
     if ($rustupCommand) { $rustup = $rustupCommand.Source }
