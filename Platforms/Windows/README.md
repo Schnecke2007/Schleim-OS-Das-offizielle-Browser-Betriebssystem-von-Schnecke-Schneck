@@ -1,6 +1,6 @@
 # Schleim Browser für Windows
 
-**Version 0.2.0 – Firefox-Ausgabe**
+**Version 0.2.1 – gemeinsames Android-/Windows-Backup**
 
 Schleim Browser für Windows verwaltet getrennte Browserprofile und startet für jedes Profil den installierten **Mozilla Firefox für Windows** mit einem eigenen Firefox-Profilordner. Webseiten werden vom nativen Firefox-Prozess dargestellt – nicht von Chromium oder einer Electron-WebView. Electron stellt nur die Profilverwaltung sowie die getrennten Schleim-Konto- und Sicherungsfenster bereit.
 
