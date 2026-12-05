@@ -57,6 +57,7 @@ const dataStores = new Map();
 const commandHandlers = new Map();
 const accountWindows = new Map();
 const accountWindowByWebContents = new Map();
+let defaultAppRegisteredCache = null;
 
 function compareVersions(left, right) {
   const a = String(left).split('.').map(Number);
@@ -619,12 +620,17 @@ function writeUserRegistryValue(key, name, value) {
 
 function isWindowsDefaultAppRegistered() {
   if (process.platform !== 'win32') return false;
+  if (defaultAppRegisteredCache !== null) return defaultAppRegisteredCache;
   try {
     execFileSync('reg.exe', [
       'query', 'HKCU\\Software\\RegisteredApplications', '/v', 'Schleim Browser'
     ], { windowsHide: true, stdio: 'ignore', timeout: 5000 });
+    defaultAppRegisteredCache = true;
     return true;
-  } catch { return false; }
+  } catch {
+    defaultAppRegisteredCache = false;
+    return false;
+  }
 }
 
 function registerWindowsDefaultBrowser() {
@@ -641,14 +647,15 @@ function registerWindowsDefaultBrowser() {
     const prog = classes + progId;
     writeUserRegistryValue(prog, '', 'Schleim Browser ' + scheme.toUpperCase());
     writeUserRegistryValue(prog, 'URL Protocol', '');
-    writeUserRegistryValue(prog + '\\\\DefaultIcon', '', icon);
-    writeUserRegistryValue(prog + '\\\\shell\\\\open\\\\command', '', command);
-    writeUserRegistryValue(capabilities + '\\\\URLAssociations', scheme, progId);
+    writeUserRegistryValue(prog + '\\DefaultIcon', '', icon);
+    writeUserRegistryValue(prog + '\\shell\\open\\command', '', command);
+    writeUserRegistryValue(capabilities + '\\URLAssociations', scheme, progId);
   }
   writeUserRegistryValue(capabilities, 'ApplicationName', 'Schleim Browser');
   writeUserRegistryValue(capabilities, 'ApplicationDescription', 'Schleim Browser öffnet Webseiten über das ausgewählte Schleim-Profil in Mozilla Firefox.');
   writeUserRegistryValue('HKCU\\Software\\RegisteredApplications', 'Schleim Browser',
     'Software\\SchneckeSchneck\\SchleimBrowser\\Capabilities');
+  defaultAppRegisteredCache = true;
 
   // Notify the Windows shell that this user now has a browser capable of handling HTTP(S).
   try {
