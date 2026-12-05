@@ -72,7 +72,7 @@ Die Android-Gerätesperre, GeckoView-Autofill und der appgebundene Android-`VpnS
 
 ## Lokal bauen
 
-1. Java 17, Android SDK Platform 37.1 und Gradle 9.5.0 installieren. Der Quellordner `Platforms/Android/` enthält keinen Gradle-Wrapper; das herunterladbare **Android-App Template** erhält beim ZIP-Build automatisch einen Wrapper.
+1. Java 17, Android SDK Platform 37.2 und Gradle 9.5.0 installieren. Der Quellordner `Platforms/Android/` enthält keinen Gradle-Wrapper; das herunterladbare **Android-App Template** erhält beim ZIP-Build automatisch einen Wrapper.
 2. Repository im Android Studio öffnen und den Ordner Platforms/Android/ als Projekt auswählen.
 3. Die Original-Extension nach app/src/main/assets/extension kopieren und das Android-Gecko-Manifest vorbereiten. Der GitHub-Workflow übernimmt diese Schritte automatisch.
 4. In der Projektwurzel den Build mit Gradle ausführen:
