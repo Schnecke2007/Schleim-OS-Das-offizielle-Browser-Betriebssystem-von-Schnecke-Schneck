@@ -3,20 +3,20 @@ const api = window.schleimManager;
 const $ = selector => document.querySelector(selector);
 const report = message => { $('#error').textContent = message || ''; };
 function render(status) {
-  $('#profile-name').textContent = status.profileName || 'Firefox-Profil';
+  $('#profile-name').textContent = status.profileName || 'Schleim-Profil';
   if (status.firefoxInstalled) {
-    $('#engine-state').textContent = status.firefoxRunning ? 'Firefox läuft' : 'Firefox ist bereit';
+    $('#engine-state').textContent = status.firefoxRunning ? 'Gecko läuft' : 'Gecko ist bereit';
     $('#engine-state').className = 'status';
     $('#firefox-message').textContent = status.guest
-    ? 'Gastmodus – Firefox verwendet ein temporäres Profil. Schleim-Konto und Cloud-Backup sind deaktiviert.'
+    ? 'Gastmodus – Schleim Browser verwendet ein temporäres, privates Profil. Schleim-Konto und Cloud-Backup sind deaktiviert.'
     : status.firefoxRunning
-      ? 'Dein Firefox-Profil ist geöffnet. Schließe Firefox vollständig, bevor du ein Cloud-Backup erstellst oder wiederherstellst.'
-      : 'Firefox verwendet den eigenen Profilordner von Schleim Browser.';
-    $('#open-firefox').textContent = status.firefoxRunning ? 'Firefox-Fenster öffnen' : 'Firefox starten';
+      ? 'Dein Schleim-Browser-Profil ist geöffnet. Schließe alle Browserfenster vollständig, bevor du ein Cloud-Backup erstellst oder wiederherstellst.'
+      : 'Die mitgelieferte Gecko-Engine verwendet den eigenen Profilordner von Schleim Browser.';
+    $('#open-firefox').textContent = status.firefoxRunning ? 'Schleim-Browser-Fenster öffnen' : 'Schleim Browser starten';
   } else {
-    $('#engine-state').textContent = 'Firefox nicht gefunden';
+    $('#engine-state').textContent = 'Gecko-Laufzeit fehlt';
     $('#engine-state').className = 'status warning';
-    $('#firefox-message').textContent = 'Installiere zuerst Mozilla Firefox. Schleim Browser verwendet anschließend die native Firefox-Engine.';
+    $('#firefox-message').textContent = 'Die mitgelieferte Gecko-Laufzeit fehlt. Verwende „Schleim Browser reparieren“, um das vollständige Paket erneut zu installieren.';
   }
   $('#account-state').textContent = status.guest
     ? 'Gastmodus – Schleim-Konto und Cloud-Backup sind deaktiviert'

@@ -9,7 +9,7 @@
     if (desktopId) return { profileId: desktopId, profileName: desktopName || (desktopGuest ? 'Gast' : 'Windows-Profil'), guest: desktopGuest, managed: true, desktop: true };
     try {
       if (globalThis.browser?.runtime?.sendNativeMessage) {
-        const response = await browser.runtime.sendNativeMessage('browser', { action: 'profile.current' });
+        const response = await browser.runtime.sendNativeMessage('schleim-browser', { action: 'profile.current' });
         if (response?.ok && response.profileId) return { profileId: response.profileId, profileName: response.profileName || 'Android-Profil', guest: !!response.guest, managed: true, desktop: false };
       }
     } catch {}

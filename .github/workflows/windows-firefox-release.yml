@@ -1,0 +1,273 @@
+name: Build and publish Schleim Firefox Browser for Windows
+
+on:
+  push:
+    branches: [fix/windows-profile-picker-account-dns]
+    paths:
+      - 'Platforms/Windows/NativeLauncher/**'
+      - 'Platforms/Windows/NativeHost/**'
+      - 'Platforms/Windows/firefox-fork/**'
+      - 'Platforms/Windows/packaging/**'
+      - 'Platforms/Windows/tests/**'
+      - 'Platforms/Windows/package.json'
+      - 'extension/firefox/**'
+      - 'extension/scripts/profile-bootstrap.js'
+      - 'extension/scripts/media-upload-worker.js'
+      - '.github/workflows/windows-firefox-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: schleim-firefox-windows-release
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Firefox source build and packages (${{ matrix.architecture }})
+    runs-on: windows-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        architecture: [x64, arm64]
+    env:
+      TARGET_ARCHITECTURE: ${{ matrix.architecture }}
+      APP_VERSION: 0.3.0-alpha.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Report available build disk space
+        shell: pwsh
+        run: |
+          $root = (Get-Item $env:GITHUB_WORKSPACE).PSDrive.Name
+          $drive = Get-PSDrive -Name $root
+          $freeGb = [math]::Round($drive.Free / 1GB, 1)
+          Write-Host "Workspace drive $root has $freeGb GB free before Firefox build."
+          if ($drive.Free -lt 45GB) { Write-Warning 'Mozilla documents 40 GB as a minimum. This runner may run out of disk space during a full Firefox source build.' }
+      - name: Install pinned MozillaBuild 4.2.1
+        shell: pwsh
+        run: |
+          $root = 'C:\mozilla-build'
+          if (!(Test-Path (Join-Path $root 'msys2\usr\bin\bash.exe'))) {
+            $installer = Join-Path $env:RUNNER_TEMP 'MozillaBuildSetup-4.2.1.exe'
+            Invoke-WebRequest -Uri 'https://ftp.mozilla.org/pub/mozilla/libraries/win32/MozillaBuildSetup-4.2.1.exe' -OutFile $installer
+            $process = Start-Process -FilePath $installer -ArgumentList '/S' -Wait -PassThru
+            if ($process.ExitCode -ne 0) { throw "MozillaBuild installer exited with $($process.ExitCode)." }
+          }
+          if (!(Test-Path (Join-Path $root 'msys2\usr\bin\bash.exe'))) { throw 'MozillaBuild Bash was not installed at C:\mozilla-build\msys2\usr\bin\bash.exe.' }
+      - name: Prepare pinned Firefox source and Schleim branding
+        shell: pwsh
+        run: |
+          .\Platforms\Windows\firefox-fork\prepare-source.ps1 -Architecture $env:TARGET_ARCHITECTURE
+      - name: Bootstrap and build the Firefox source fork
+        shell: pwsh
+        run: |
+          .\Platforms\Windows\firefox-fork\build-on-mozillabuild.ps1 -Architecture $env:TARGET_ARCHITECTURE
+      - name: Verify the source-built Firefox runtime and Gecko XPI
+        shell: pwsh
+        run: |
+          $runtime = "Platforms/Windows/vendor/firefox/win-$env:TARGET_ARCHITECTURE"
+          if (!(Test-Path (Join-Path $runtime 'firefox.exe'))) { throw 'The Firefox source build did not produce firefox.exe.' }
+          $xpi = Join-Path $runtime 'distribution/extensions/schleim-browser@schnecke-schneck.xpi'
+          if (!(Test-Path $xpi)) { throw 'The Schleim Firefox extension XPI was not staged.' }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $xpi).Path)
+          try {
+            $manifestEntry = $zip.GetEntry('manifest.json')
+            if ($null -eq $manifestEntry) { throw 'The XPI is missing manifest.json.' }
+            $reader = [System.IO.StreamReader]::new($manifestEntry.Open())
+            try { $manifest = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
+            if ($manifest.browser_specific_settings.gecko.id -ne 'schleim-browser@schnecke-schneck') { throw 'Unexpected Firefox extension ID in XPI.' }
+          } finally { $zip.Dispose() }
+      - name: Publish self-contained Windows Native Host
+        shell: pwsh
+        run: |
+          dotnet publish 'Platforms/Windows/NativeHost/SchleimBrowser.NativeHost.csproj' --configuration Release --runtime "win-$env:TARGET_ARCHITECTURE" --self-contained true --output "artifacts/nativehost/win-$env:TARGET_ARCHITECTURE"
+          if (!(Test-Path "artifacts/nativehost/win-$env:TARGET_ARCHITECTURE/SchleimBrowser.NativeHost.exe")) { throw 'Native Messaging host output is missing.' }
+      - name: Publish native Windows launcher with bundled Firefox
+        shell: pwsh
+        run: |
+          dotnet publish 'Platforms/Windows/NativeLauncher/SchleimBrowser.Launcher.csproj' --configuration Release --runtime "win-$env:TARGET_ARCHITECTURE" --self-contained true --output "artifacts/stage/win-$env:TARGET_ARCHITECTURE"
+          if (!(Test-Path "artifacts/stage/win-$env:TARGET_ARCHITECTURE/SchleimBrowser.exe")) { throw 'Native launcher output is missing.' }
+          if (!(Test-Path "artifacts/stage/win-$env:TARGET_ARCHITECTURE/Firefox/firefox.exe")) { throw 'Firefox runtime was not copied into the launcher package.' }
+      - name: Stage Native Host beside the launcher
+        shell: pwsh
+        run: |
+          $destination = "artifacts/stage/win-$env:TARGET_ARCHITECTURE/NativeHost"
+          New-Item -ItemType Directory -Force -Path $destination | Out-Null
+          Copy-Item "artifacts/nativehost/win-$env:TARGET_ARCHITECTURE/*" $destination -Recurse -Force
+          if (!(Test-Path (Join-Path $destination 'SchleimBrowser.NativeHost.exe'))) { throw 'Native Host executable was not staged.' }
+      - name: Prepare separate portable folder
+        shell: pwsh
+        run: |
+          $source = "artifacts/stage/win-$env:TARGET_ARCHITECTURE"
+          $portable = "artifacts/portable/win-$env:TARGET_ARCHITECTURE"
+          New-Item -ItemType Directory -Force -Path $portable | Out-Null
+          Copy-Item (Join-Path $source '*') $portable -Recurse -Force
+          New-Item -ItemType File -Force -Path (Join-Path $portable 'portable.flag') | Out-Null
+          Copy-Item 'Platforms/Windows/packaging/PORTABLE-README.txt' $portable -Force
+      - name: Smoke-test Native Messaging and Firefox extension loading
+        if: matrix.architecture == 'x64'
+        shell: pwsh
+        run: |
+          .\Platforms\Windows\tests\smoke-firefox-bundle.ps1 -BundleDirectory 'artifacts/stage/win-x64' -Architecture x64
+      - name: Install Inno Setup compiler
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $compiler = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          if (!(Test-Path $compiler)) { throw 'Inno Setup compiler was not installed.' }
+      - name: Create per-user installer and portable ZIP
+        shell: pwsh
+        run: |
+          $arch = $env:TARGET_ARCHITECTURE
+          $stage = "artifacts\stage\win-$arch"
+          New-Item -ItemType Directory -Force -Path 'artifacts\release' | Out-Null
+          $compiler = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          & $compiler "/DAppVersion=$env:APP_VERSION" "/DArchitecture=$arch" "/DStageDir=$stage" 'Platforms\Windows\packaging\SchleimBrowser.iss'
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed to create the Windows installer.' }
+          $portableStage = "artifacts\portable\win-$arch"
+          $portable = "artifacts\release\Schleim-Browser-Windows-$arch-Portable.zip"
+          Compress-Archive -Path "$portableStage\*" -DestinationPath $portable -CompressionLevel Optimal -Force
+          if (!(Test-Path "artifacts\release\Schleim-Browser-Windows-$arch-Installer.exe")) { throw 'The Windows installer EXE is missing.' }
+          if (!(Test-Path $portable)) { throw 'The portable ZIP is missing.' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SchleimBrowser-Windows-${{ matrix.architecture }}-Release
+          path: artifacts/release/*
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Publish Windows Firefox fork downloads
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: SchleimBrowser-Windows-*-Release
+          path: release-assets
+          merge-multiple: true
+      - name: Verify both architecture packages exist
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls -lah release-assets
+          for arch in x64 arm64; do
+            test -s "release-assets/Schleim-Browser-Windows-$arch-Installer.exe"
+            test -s "release-assets/Schleim-Browser-Windows-$arch-Portable.zip"
+          done
+      - name: Generate SHA-256 checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd release-assets && sha256sum Schleim-Browser-Windows-* > SHA256SUMS.txt)
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: schleim-browser-firefox-v0.3.0-alpha.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: Schleim Browser Firefox 0.3.0-alpha.${{ github.run_number }}
+          prerelease: true
+          make_latest: false
+          generate_release_notes: true
+          body: |
+            ## Schleim Browser – Firefox Fork Alpha
+
+            Diese Vorabversion 0.3.0-alpha.${{ github.run_number }} enthält einen eigenständig gebrandeten Firefox-Quellbuild mit Gecko-Engine. Der Windows-Browser verwendet keinen Electron-/Chromium-WebView-Unterbau.
+
+            - Windows x64 und ARM64
+            - Firefox Desktop und integrierte Schleim-WebExtension
+            - Native Windows-Profilverwaltung
+            - GitHub-Geräteanmeldung und verschlüsselte Android-/Windows-Cloud-Sicherung
+            - DPAPI-geschützter Passwortmanager und WireGuard-Verwaltung
+
+            Alpha-Status: Bitte vor produktiver Nutzung Sicherungen erstellen. Die alten Windows-0.2.x-Downloads sind separate Legacy-Versionen.
+          files: release-assets/*
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Update Windows and Firefox release manifest
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const repo = context.repo;
+            const branch = context.ref.replace('refs/heads/', '');
+            const head = await github.rest.repos.getBranch({ ...repo, branch });
+            if (head.data.commit.sha !== context.sha) {
+              core.warning('The source branch moved while this build was running. The release asset is retained, but the update manifest is not rewound.');
+              return;
+            }
+            const runVersion = '0.3.0-alpha.' + context.runNumber;
+            const tag = 'schleim-browser-firefox-v' + runVersion;
+            const assets = {
+              x64Installer: 'Schleim-Browser-Windows-x64-Installer.exe',
+              x64Portable: 'Schleim-Browser-Windows-x64-Portable.zip',
+              arm64Installer: 'Schleim-Browser-Windows-arm64-Installer.exe',
+              arm64Portable: 'Schleim-Browser-Windows-arm64-Portable.zip'
+            };
+            const hashes = {};
+            for (const line of fs.readFileSync('release-assets/SHA256SUMS.txt', 'utf8').trim().split(/\r?\n/)) {
+              const match = line.match(/^([a-f0-9]{64})\s+\*?(.+)$/);
+              if (match) hashes[match[2].trim()] = match[1];
+            }
+            const response = await github.rest.repos.getContent({
+              ...repo,
+              path: 'Updates/manifest.json',
+              ref: branch
+            });
+            const manifest = JSON.parse(Buffer.from(response.data.content, 'base64').toString('utf8'));
+            const download = (name) => 'https://github.com/' + repo.owner + '/' + repo.repo + '/releases/download/' + tag + '/' + name;
+            const firefoxVersion = fs.readFileSync('Platforms/Windows/firefox-fork/source-release.txt', 'utf8').trim();
+            const sourceRevision = fs.readFileSync('Platforms/Windows/firefox-fork/source-revision.txt', 'utf8').trim();
+            manifest.firefoxEngine = {
+              version: firefoxVersion,
+              sourceRevision,
+              sourceRepository: 'https://github.com/mozilla-firefox/firefox',
+              updateChannel: 'schleim-firefox-desktop'
+            };
+            manifest.windows = {
+              version: runVersion,
+              status: 'alpha',
+              newForkAvailable: true,
+              notice: 'Independent Firefox Gecko fork. The previous Windows 0.2.x packages remain legacy builds.',
+              releaseTag: tag,
+              firefoxVersion,
+              sourceRevision,
+              x64: {
+                installerUrl: download(assets.x64Installer),
+                portableUrl: download(assets.x64Portable),
+                installerSha256: hashes[assets.x64Installer],
+                portableSha256: hashes[assets.x64Portable]
+              },
+              arm64: {
+                installerUrl: download(assets.arm64Installer),
+                portableUrl: download(assets.arm64Portable),
+                installerSha256: hashes[assets.arm64Installer],
+                portableSha256: hashes[assets.arm64Portable]
+              }
+            };
+            const content = Buffer.from(JSON.stringify(manifest, null, 2) + '\n').toString('base64');
+            await github.rest.repos.createOrUpdateFileContents({
+              ...repo,
+              path: 'Updates/manifest.json',
+              message: 'release(windows): publish Firefox fork manifest ' + runVersion,
+              content,
+              sha: response.data.sha,
+              branch
+            });

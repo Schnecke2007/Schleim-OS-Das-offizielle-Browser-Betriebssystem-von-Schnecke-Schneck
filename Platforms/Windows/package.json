@@ -1,90 +1,10 @@
 {
-  "name": "schleim-browser-windows",
-  "version": "0.2.2",
+  "name": "schleim-browser-windows-native",
+  "version": "0.3.0",
   "private": true,
-  "description": "Schleim Browser für Windows – Firefox-basierter Desktop-Browser mit getrennten Firefox-Profilen, gemeinsamen Android-kompatiblen Cloud-Backups, Windows-Benachrichtigungen und Standardbrowser-Integration",
-  "main": "main.cjs",
+  "description": "Native Windows profile launcher for the source-built Schleim Firefox fork.",
   "scripts": {
-    "start": "electron .",
     "test": "node --test",
-    "dist:win": "electron-builder --win nsis portable",
-    "dist:win:installer": "electron-builder --win nsis",
-    "dist:dir": "electron-builder --dir",
-    "dist:win:portable": "electron-builder --win portable"
-  },
-  "devDependencies": {
-    "electron": "^45.5.0",
-    "electron-builder": "^26.0.12"
-  },
-  "build": {
-    "appId": "de.schneckeschneck.schleimbrowser",
-    "productName": "Schleim Browser",
-    "asar": true,
-    "directories": {
-      "output": "dist"
-    },
-    "files": [
-      "assets/**/*",
-      "main.cjs",
-      "preload.cjs",
-      "profile-picker.html",
-      "renderer.cjs",
-      "browser-utils.cjs",
-      "browser-data.cjs",
-      "password-vault.cjs",
-      "windows-vpn-manager.cjs",
-      "package.json",
-      "cloud-sync.cjs",
-      "extension-manager.cjs",
-      "manager.html",
-      "manager-renderer.cjs",
-      "manager-preload.cjs",
-      "account.html",
-      "account-renderer.cjs",
-      "account-preload.cjs",
-      "firefox-profile.cjs"
-    ],
-    "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64",
-            "arm64"
-          ]
-        },
-        {
-          "target": "portable",
-          "arch": [
-            "x64",
-            "arm64"
-          ]
-        }
-      ],
-      "artifactName": "Schleim-Browser-Windows-${version}-${arch}.${ext}",
-      "icon": "assets/icon.png"
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "selectPerMachineByDefault": true,
-      "allowElevation": true,
-      "allowToChangeInstallationDirectory": true,
-      "displayLanguageSelector": true,
-      "multiLanguageInstaller": true,
-      "installerLanguages": [
-        "de_DE",
-        "en_US",
-        "nl_NL"
-      ],
-      "license": "license.txt",
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "artifactName": "Schleim-Browser-Windows-${version}-${arch}-Installer.exe",
-      "include": "installer.nsh"
-    },
-    "portable": {
-      "artifactName": "Schleim-Browser-Windows-${version}-${arch}-Portable.${ext}"
-    }
+    "validate:architecture": "node --test tests/native-architecture.test.cjs"
   }
 }

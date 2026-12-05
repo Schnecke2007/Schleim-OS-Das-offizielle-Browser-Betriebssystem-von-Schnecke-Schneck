@@ -7,117 +7,56 @@ const os = require('node:os');
 const path = require('node:path');
 const {
   findFirefoxExecutable,
-  createFirefoxUserJs,
   ensureFirefoxProfile,
-  isFirefoxProfileLocked,
-  isSafeRelativeName,
-  collectFirefoxProfileFiles,
-  restoreFirefoxProfileFiles,
-  MAX_PROFILE_FILES
+  isFirefoxProfileLocked
 } = require('../firefox-profile.cjs');
 
-test('Firefox executable detection checks common install candidates', () => {
-  const found = findFirefoxExecutable({
-    candidates: ['C:\\Mozilla Firefox\\firefox.exe', 'C:\\Other\\firefox.exe'],
+test('discovers a separately installed Firefox executable', () => {
+  const system = path.join(os.tmpdir(), 'Mozilla Firefox', 'firefox.exe');
+  const result = findFirefoxExecutable({
+    candidates: [system],
     registryPaths: [],
-    existsSync: candidate => candidate === 'C:\\Other\\firefox.exe'
+    existsSync: candidate => candidate === system
   });
-  assert.equal(found, path.resolve('C:\\Other\\firefox.exe'));
+  assert.equal(result, path.resolve(system));
 });
 
-test('Firefox managed preferences accept only HTTP(S) homepage URLs', () => {
-  const prefs = createFirefoxUserJs('https://example.com/start');
-  assert.match(prefs, /browser\.startup\.homepage/);
-  assert.match(prefs, /https:\/\/example\.com\/start/);
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'schleim-firefox-prefs-'));
+test('creates an isolated profile directory without modifying Firefox defaults or UI', () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'schleim-firefox-profile-'));
   try {
-    const profile = ensureFirefoxProfile(path.join(root, 'profile'), 'javascript:alert(1)');
-    const written = fs.readFileSync(path.join(profile, 'user.js'), 'utf8');
-    assert.match(written, /https:\/\/schnecke2007\.github\.io\//);
-    assert.doesNotMatch(written, /javascript:/);
+    assert.equal(ensureFirefoxProfile(directory), path.resolve(directory));
+    assert.equal(fs.existsSync(path.join(directory, 'user.js')), false);
+    assert.equal(fs.existsSync(path.join(directory, 'chrome', 'userChrome.css')), false);
+    assert.equal(fs.readdirSync(directory).length, 0);
   } finally {
-    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(directory, { recursive: true, force: true });
   }
 });
 
-test('Firefox profile collector preserves settings, history, extensions and site data but skips caches', async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'schleim-firefox-'));
-  const profile = path.join(root, 'profile');
+test('leaves existing user preferences and custom themes untouched', () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'schleim-firefox-profile-'));
   try {
-    ensureFirefoxProfile(profile, 'https://example.com/');
-    fs.writeFileSync(path.join(profile, 'prefs.js'), 'user_pref("test", true);');
-    fs.writeFileSync(path.join(profile, 'places.sqlite'), 'places database');
-    fs.mkdirSync(path.join(profile, 'extensions'), { recursive: true });
-    fs.writeFileSync(path.join(profile, 'extensions', 'addon.xpi'), 'signed add-on');
-    fs.mkdirSync(path.join(profile, 'storage', 'default', 'https+++example.com'), { recursive: true });
-    fs.writeFileSync(path.join(profile, 'storage', 'default', 'https+++example.com', 'data.txt'), 'website data');
-    fs.mkdirSync(path.join(profile, 'cache2'), { recursive: true });
-    fs.writeFileSync(path.join(profile, 'cache2', 'cache.bin'), 'do not back up');
-    const files = await collectFirefoxProfileFiles(profile);
-    const names = new Set(files.map(item => item.name));
-    assert.ok(names.has('prefs.js'));
-    assert.ok(names.has('user.js'));
-    assert.ok(names.has('places.sqlite'));
-    assert.ok(names.has('extensions/addon.xpi'));
-    assert.ok(names.has('storage/default/https+++example.com/data.txt'));
-    assert.ok(![...names].some(name => name.startsWith('cache2/')));
+    const chrome = path.join(directory, 'chrome');
+    fs.mkdirSync(chrome, { recursive: true });
+    const prefs = 'user_pref("browser.startup.homepage", "https://example.test/");\n';
+    const theme = '/* user-owned theme */\n:root { --toolbar-bgcolor: #123456 !important; }\n';
+    fs.writeFileSync(path.join(directory, 'user.js'), prefs);
+    fs.writeFileSync(path.join(chrome, 'userChrome.css'), theme);
+    ensureFirefoxProfile(directory);
+    assert.equal(fs.readFileSync(path.join(directory, 'user.js'), 'utf8'), prefs);
+    assert.equal(fs.readFileSync(path.join(chrome, 'userChrome.css'), 'utf8'), theme);
   } finally {
-    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(directory, { recursive: true, force: true });
   }
 });
 
-test('Firefox profile backup refuses a running profile and rejects unsafe restore paths', async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'schleim-firefox-lock-'));
-  const profile = path.join(root, 'profile');
+test('detects active Firefox profile locks', () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'schleim-firefox-lock-'));
   try {
-    fs.mkdirSync(profile, { recursive: true });
-    fs.writeFileSync(path.join(profile, 'prefs.js'), '');
-    fs.writeFileSync(path.join(profile, 'parent.lock'), '');
-    assert.equal(isFirefoxProfileLocked(profile), true);
-    await assert.rejects(collectFirefoxProfileFiles(profile), /Firefox läuft noch/);
-    assert.equal(isSafeRelativeName('../escape'), false);
-    assert.equal(isSafeRelativeName('C:/Windows/win.ini'), false);
-    await assert.rejects(
-      restoreFirefoxProfileFiles(path.join(root, 'restore'), [{ name: '../escape', data: Buffer.from('x') }]),
-      /ungültigen Dateipfad/
-    );
+    assert.equal(isFirefoxProfileLocked(directory), false);
+    fs.writeFileSync(path.join(directory, 'parent.lock'), '');
+    assert.equal(isFirefoxProfileLocked(directory), true);
   } finally {
-    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(directory, { recursive: true, force: true });
   }
-});
-
-test('Firefox profile restore replaces the managed profile atomically', async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'schleim-firefox-restore-'));
-  const profile = path.join(root, 'profile');
-  try {
-    fs.mkdirSync(profile, { recursive: true });
-    fs.writeFileSync(path.join(profile, 'old.txt'), 'old local state');
-    const result = await restoreFirefoxProfileFiles(profile, [
-      { name: 'prefs.js', data: Buffer.from('restored preferences') },
-      { name: 'places.sqlite', data: Buffer.from('restored places') }
-    ]);
-    assert.equal(result.files, 2);
-    assert.equal(fs.readFileSync(path.join(profile, 'prefs.js'), 'utf8'), 'restored preferences');
-    assert.equal(fs.existsSync(path.join(profile, 'old.txt')), false);
-  } finally {
-    fs.rmSync(root, { recursive: true, force: true });
-  }
-});
-
-
-test('Firefox profile collector rejects missing prefs.js and excessive files', async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'schleim-firefox-invalid-'));
-  const empty = path.join(root, 'empty');
-  try {
-    fs.mkdirSync(empty, { recursive: true });
-    await assert.rejects(collectFirefoxProfileFiles(empty), /prefs\.js fehlt/);
-  } finally {
-    fs.rmSync(root, { recursive: true, force: true });
-  }
-});
-
-
-test('Firefox profile file count limit matches supported ZIP archive entries', () => {
-  assert.ok(MAX_PROFILE_FILES < 5000);
-  assert.equal(MAX_PROFILE_FILES, 4500);
 });

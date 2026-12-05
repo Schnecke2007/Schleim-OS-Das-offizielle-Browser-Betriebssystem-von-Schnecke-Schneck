@@ -1,0 +1,68 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ *
+ * Schleim Browser native Firefox chrome theme.
+ * Compiled into browser/themes/shared/browser-shared.css during source preparation.
+ * It is not installed into user profiles and does not rely on userChrome.css.
+ */
+:root {
+  color-scheme: dark;
+  --schleim-brown: #251205;
+  --schleim-brown-raised: #3a2110;
+  --schleim-brown-hover: #513018;
+  --schleim-cream: #f4e8d8;
+  --schleim-muted: #c9b9a7;
+  --toolbar-bgcolor: var(--schleim-brown) !important;
+  --toolbar-color: var(--schleim-cream) !important;
+  --lwt-accent-color: var(--schleim-brown) !important;
+  --lwt-text-color: var(--schleim-cream) !important;
+  --tab-selected-bgcolor: var(--schleim-brown-raised) !important;
+  --lwt-toolbar-field-background-color: var(--schleim-brown-raised) !important;
+  --lwt-toolbar-field-color: var(--schleim-cream) !important;
+  --lwt-toolbar-field-border-color: #59351d !important;
+}
+#navigator-toolbox,
+#TabsToolbar,
+#nav-bar,
+#PersonalToolbar,
+#toolbar-menubar,
+#sidebar-box,
+#sidebar-header {
+  background-color: var(--schleim-brown) !important;
+  color: var(--schleim-cream) !important;
+}
+#urlbar-background,
+#searchbar,
+.tabbrowser-tab .tab-background {
+  background-color: var(--schleim-brown-raised) !important;
+  border-radius: 12px !important;
+}
+.tabbrowser-tab[selected="true"] .tab-background {
+  background-color: var(--schleim-brown-hover) !important;
+}
+#urlbar,
+#searchbar,
+.tabbrowser-tab,
+toolbarbutton {
+  color: var(--schleim-cream) !important;
+}
+toolbarbutton:hover,
+#urlbar:hover,
+#searchbar:hover {
+  background-color: var(--schleim-brown-hover) !important;
+}
+#urlbar-input,
+#searchbar-input {
+  color: var(--schleim-cream) !important;
+}
+#urlbar-input::placeholder,
+#searchbar-input::placeholder {
+  color: var(--schleim-muted) !important;
+}
+#navigator-toolbox,
+#nav-bar,
+#TabsToolbar {
+  border-color: #59351d !important;
+}

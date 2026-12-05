@@ -14,6 +14,7 @@ const { PasswordVault } = require('./password-vault.cjs');
 const { WindowsVpnManager } = require('./windows-vpn-manager.cjs');
 const { SchleimCloudSync, collectExtensionFiles } = require('./cloud-sync.cjs');
 const { ExtensionManager } = require('./extension-manager.cjs');
+const { compareVersions, isValidVersion, readFirefoxRuntimeVersion } = require('./firefox-updater.cjs');
 const {
   findFirefoxExecutable,
   ensureFirefoxProfile,
@@ -59,15 +60,11 @@ const accountWindows = new Map();
 const accountWindowByWebContents = new Map();
 let defaultAppRegisteredCache = null;
 
-function compareVersions(left, right) {
-  const a = String(left).split('.').map(Number);
-  const b = String(right).split('.').map(Number);
-  if ([...a, ...b].some(part => !Number.isInteger(part) || part < 0)) return 0;
-  for (let index = 0; index < Math.max(a.length, b.length); index += 1) {
-    const difference = (a[index] || 0) - (b[index] || 0);
-    if (difference) return Math.sign(difference);
-  }
-  return 0;
+function getBundledFirefoxVersion() {
+  const runtimeDirectory = app.isPackaged
+    ? path.join(process.resourcesPath, 'firefox')
+    : path.join(__dirname, 'vendor', 'firefox');
+  return readFirefoxRuntimeVersion(path.join(runtimeDirectory, 'firefox-runtime.json'));
 }
 
 let updateCheckRunning = false;
@@ -86,31 +83,41 @@ async function checkForUpdates({ manual = false, repair = false } = {}) {
       throw new Error('Das Windows-Update-Manifest enthält keine gültige Versionsnummer.');
     }
     const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
-    const downloadUrl = update?.[arch]?.installerUrl;
+    const isPortable = Boolean(process.env.PORTABLE_EXECUTABLE_DIR);
+    const downloadUrl = isPortable ? update?.[arch]?.portableUrl : update?.[arch]?.installerUrl;
     let parsedDownloadUrl;
     try { parsedDownloadUrl = new URL(String(downloadUrl || '')); } catch {}
     if (parsedDownloadUrl?.protocol !== 'https:' || parsedDownloadUrl.hostname !== 'github.com' ||
         !parsedDownloadUrl.pathname.startsWith('/Schnecke2007/')) {
       throw new Error('Im Update-Manifest fehlt ein vertrauenswürdiger Windows-Installer für ' + arch + '.');
     }
-    const isNewer = compareVersions(latest, app.getVersion()) > 0;
-    if (!repair && !isNewer) {
+    const installedFirefox = getBundledFirefoxVersion();
+    const latestFirefox = String(update?.firefoxVersion || '');
+    const validFirefoxVersion = isValidVersion(latestFirefox);
+    const hasFirefoxUpdate = validFirefoxVersion && compareVersions(latestFirefox, installedFirefox) > 0;
+    const hasBrowserUpdate = compareVersions(latest, app.getVersion()) > 0;
+    if (!repair && !hasBrowserUpdate && !hasFirefoxUpdate) {
       if (manual) {
         await dialog.showMessageBox({
           type: 'info',
           title: 'Schleim Browser – Keine Updates',
-          message: 'Der Schleim Browser ist aktuell.',
-          detail: 'Installierte Version: ' + app.getVersion() + ' · Windows ' + arch + '.'
+          message: 'Schleim Browser und Mozilla Firefox sind aktuell.',
+          detail: 'Schleim Browser: ' + app.getVersion() + ' · Firefox: ' + installedFirefox + ' · Windows ' + arch + '.'
         });
       }
       return false;
     }
-    const title = repair ? 'Schleim Browser reparieren' : 'Schleim Browser – Update verfügbar';
+    const title = repair ? 'Schleim Browser reparieren' : hasFirefoxUpdate && !hasBrowserUpdate
+      ? 'Mozilla Firefox – Engine-Update verfügbar'
+      : 'Schleim Browser – Update verfügbar';
     const message = repair
       ? 'Die aktuelle Installationsdatei wird geöffnet.'
-      : 'Schleim Browser ' + latest + ' ist verfügbar.';
-    const detail = 'Installiert: ' + app.getVersion() + ' · Verfügbar: ' + latest + ' · Windows ' + arch +
-      '. Die Neuinstallation behält deine lokalen Browserprofile bei.';
+      : hasFirefoxUpdate && !hasBrowserUpdate
+        ? 'Mozilla Firefox ' + latestFirefox + ' ist verfügbar. Die Schleim-Browser-Version bleibt unverändert.'
+        : 'Schleim Browser ' + latest + (hasFirefoxUpdate ? ' mit Mozilla Firefox ' + latestFirefox : '') + ' ist verfügbar.';
+    const detail = 'Schleim Browser: ' + app.getVersion() + ' → ' + latest +
+      ' · Firefox: ' + installedFirefox + (validFirefoxVersion ? ' → ' + latestFirefox : ' · keine Mozilla-Version im Update-Katalog') +
+      ' · Windows ' + arch + '. Die lokalen Browserprofile bleiben bei einer normalen Installation erhalten.';
     const result = await dialog.showMessageBox({
       type: 'info',
       title,
@@ -605,6 +612,44 @@ function firefoxProfileDirectory(profileId, guest = false) {
   return path.join(base, 'firefox-profile');
 }
 
+function getFirefoxExecutable() {
+  const bundledPath = app.isPackaged
+    ? path.join(process.resourcesPath, 'firefox', 'firefox.exe')
+    : path.join(__dirname, 'vendor', 'firefox', 'firefox.exe');
+  if (fs.existsSync(bundledPath)) return bundledPath;
+  // Development fallback only. Packaged builds must never depend on a system Firefox install.
+  return app.isPackaged ? null : findFirefoxExecutable();
+}
+
+function cleanupGuestProfile(state) {
+  if (!state?.guest || !state.firefoxProfileDirectory || !state.profileDirectory || state.guestCleanupInterval) return;
+  const removeIfUnlocked = () => {
+    if (isFirefoxProfileLocked(state.firefoxProfileDirectory)) return;
+    clearInterval(state.guestCleanupInterval);
+    state.guestCleanupInterval = null;
+    fs.rmSync(state.profileDirectory, { recursive: true, force: true });
+  };
+  removeIfUnlocked();
+  if (!state.guestCleanupInterval && fs.existsSync(state.profileDirectory)) {
+    state.guestCleanupInterval = setInterval(removeIfUnlocked, 1500);
+    state.guestCleanupInterval.unref?.();
+  }
+}
+
+function cleanupStaleGuestProfiles() {
+  const tempDirectory = app.getPath('temp');
+  let entries = [];
+  try { entries = fs.readdirSync(tempDirectory, { withFileTypes: true }); } catch { return; }
+  for (const entry of entries) {
+    if (!entry.isDirectory() || !/^Schleim-Browser-Guest-[a-f0-9-]{36}$/i.test(entry.name)) continue;
+    const directory = path.join(tempDirectory, entry.name);
+    const firefoxProfile = path.join(directory, 'firefox-profile');
+    if (!isFirefoxProfileLocked(firefoxProfile)) {
+      fs.rmSync(directory, { recursive: true, force: true });
+    }
+  }
+}
+
 function writeUserRegistryValue(key, name, value) {
   const args = ['add', key];
   if (name === '') args.push('/ve');
@@ -672,7 +717,7 @@ function registerWindowsDefaultBrowser() {
 }
 
 function getManagerStatus(state) {
-  const firefoxExe = findFirefoxExecutable();
+  const firefoxExe = getFirefoxExecutable();
   const running = Boolean(
     (state.firefoxProcess && state.firefoxProcess.exitCode === null && !state.firefoxProcess.killed) ||
     isFirefoxProfileLocked(state.firefoxProfileDirectory)
@@ -776,9 +821,9 @@ async function startFirefoxForState(state, url = 'about:home') {
   if (state.guest === true && !state.firefoxProfileDirectory) {
     throw new Error('Das temporäre Firefox-Profil ist nicht verfügbar.');
   }
-  const executable = findFirefoxExecutable();
+  const executable = getFirefoxExecutable();
   if (!executable) {
-    throw new Error('Mozilla Firefox wurde nicht gefunden. Installiere Firefox über den offiziellen Mozilla-Download und starte Schleim Browser erneut.');
+    throw new Error(app.isPackaged ? 'Die mitgelieferte Gecko-Laufzeit fehlt. Installiere Schleim Browser erneut.' : 'Firefox wurde nicht gefunden. Für die Entwicklung kannst du Firefox installieren oder die Runtime unter Platforms/Windows/vendor/firefox ablegen.');
   }
   const targetUrl = String(url || 'about:home');
   if (targetUrl !== 'about:home') {
@@ -788,14 +833,15 @@ async function startFirefoxForState(state, url = 'about:home') {
   }
   ensureFirefoxProfile(state.firefoxProfileDirectory);
   const running = isFirefoxProfileLocked(state.firefoxProfileDirectory);
+  const windowMode = state.guest ? '-private-window' : '-new-window';
   const args = running
-    ? ['-profile', state.firefoxProfileDirectory, '-new-window', targetUrl]
-    : ['-no-remote', '-profile', state.firefoxProfileDirectory, '-new-window', targetUrl];
+    ? ['-profile', state.firefoxProfileDirectory, windowMode, targetUrl]
+    : ['-no-remote', '-profile', state.firefoxProfileDirectory, windowMode, targetUrl];
   const child = spawn(executable, args, { stdio: 'ignore', windowsHide: false });
   if (!running) state.firefoxProcess = child;
   child.once('error', error => {
     state.firefoxProcess = null;
-    const message = 'Firefox konnte nicht gestartet werden: ' + (error.message || error);
+    const message = 'Die Gecko-Engine konnte nicht gestartet werden: ' + (error.message || error);
     const manager = state.managerWindow;
     if (manager && !manager.isDestroyed() && !manager.webContents.isDestroyed()) {
       manager.webContents.send('manager:error', message);
@@ -804,6 +850,7 @@ async function startFirefoxForState(state, url = 'about:home') {
   });
   child.once('exit', () => {
     if (state.firefoxProcess === child) state.firefoxProcess = null;
+    cleanupGuestProfile(state);
     notifyProfileWindows(state);
   });
   notifyProfileWindows(state);
@@ -878,9 +925,7 @@ async function openProfile(profile, guest = false, openAccount = false, initialU
   win.once('ready-to-show', () => { if (!win.isDestroyed()) win.show(); });
   win.on('closed', () => {
     profileWindows.delete(guest ? 'guest:' + profile.id : profile.id);
-    if (guest && !isFirefoxProfileLocked(firefoxProfileDir)) {
-      fs.rmSync(profileDirectory, { recursive: true, force: true });
-    }
+    if (guest) cleanupGuestProfile(state);
   });
   await win.loadFile(path.join(__dirname, 'manager.html'));
   if (!guest && openAccount) {
@@ -943,7 +988,10 @@ ipcMain.handle('manager:open-profile-folder', async event => {
   return true;
 });
 ipcMain.handle('manager:profile-picker', () => { createPicker(); return true; });
-ipcMain.handle('manager:download-firefox', () => shell.openExternal('https://www.mozilla.org/firefox/new/'));
+ipcMain.handle('manager:download-firefox', async () => {
+  if (app.isPackaged) return checkForUpdates({ manual: true, repair: true });
+  return shell.openExternal('https://www.mozilla.org/firefox/new/');
+});
 
 ipcMain.handle('account:status', event => getAccountStatus(accountStateForSender(event).state));
 ipcMain.handle('account:begin-login', event => accountStateForSender(event).state.cloudSync.beginDeviceFlow());
@@ -1297,13 +1345,23 @@ ipcMain.handle('profiles:account', async () => {
   return true;
 });
 ipcMain.handle('profiles:guest', async () => {
-  await openProfile({ id: crypto.randomUUID(), name: 'Gast' }, true);
-  if (pickerWindow && !pickerWindow.isDestroyed()) pickerWindow.close();
-  return true;
+  const guestProfile = { id: crypto.randomUUID(), name: 'Gast' };
+  try {
+    await openProfile(guestProfile, true);
+    if (pickerWindow && !pickerWindow.isDestroyed()) pickerWindow.close();
+    return true;
+  } catch (error) {
+    const guestWindow = profileWindows.get('guest:' + guestProfile.id);
+    if (guestWindow && !guestWindow.isDestroyed()) guestWindow.close();
+    const guestDirectory = path.join(app.getPath('temp'), 'Schleim-Browser-Guest-' + guestProfile.id);
+    if (!isFirefoxProfileLocked(path.join(guestDirectory, 'firefox-profile'))) {
+      fs.rmSync(guestDirectory, { recursive: true, force: true });
+    }
+    throw error;
+  }
 });
 ipcMain.handle('profiles:delete', async (_event, id) => {
   const profiles = readProfiles();
-  if (profiles.length <= 1) throw new Error('Das letzte Profil kann nicht gelöscht werden.');
   const target = profiles.find(profile => profile.id === id);
   if (!target) throw new Error('Profil wurde nicht gefunden.');
   const targetFirefoxProfile = firefoxProfileDirectory(id);
@@ -1354,6 +1412,7 @@ ipcMain.on('browser:command', (event, command) => {
 
 app.whenReady().then(async () => {
   if (!hasSingleInstanceLock) return;
+  cleanupStaleGuestProfiles();
   const startupAction = process.argv.includes('--repair')
     ? 'repair'
     : process.argv.includes('--check-for-updates')

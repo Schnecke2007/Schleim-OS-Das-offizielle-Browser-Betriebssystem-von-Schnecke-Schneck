@@ -1,4 +1,4 @@
-# Schleim Browser – Android-App (0.1.0-alpha33)
+# Schleim Browser – Android-App (0.1.0-alpha35)
 
 Schleim Browser ist die eigenständige Android-App des Schleim-OS-Projekts. Sie basiert auf Mozilla GeckoView und bündelt die originale WebExtension aus ../../extension/.
 
@@ -20,13 +20,15 @@ Die Android-Gerätesperre, GeckoView-Autofill und der appgebundene Android-`VpnS
 
 - Native Android-Oberfläche mit Adressleiste, Suche, Tab-Verwaltung und Browser-Menü.
 - Mozilla GeckoView als Browser-Engine.
+- GeckoView wird über Mozillas Maven-Repository bezogen und ist in der APK enthalten. Ein GeckoView-Sicherheitsupdate erfordert daher einen neu gebauten und signierten Schleim-Browser-APK.
+- Die konfigurierte GeckoView-Version steht in `gradle.properties`; die App zeigt die eingebundene Version in den Einstellungen an.
 - Originale Schleim-OS-Extension als Android-Asset unter app/src/main/assets/extension (wird vom Release-Workflow aus extension/ gebündelt).
 - Native Android-Brücken für Dokument-Speicherung, XPI-Dateiauswahl, Downloads und Benachrichtigungen.
 - App-ID: de.schneckeschneck.schleimbrowser.
 - Mindestversion: Android 8.0 / API 26.
 - Ziel-SDK: API 35; Build-SDK: API 36.
 - Zielarchitektur: armeabi-v7a, arm64-v8a und x86_64 (universal APK; 32-bit x86 is not supported by the pinned GeckoView build).
-- JDK 17, Gradle 8.13, Android Gradle Plugin 8.13.2 und Kotlin Gradle Plugin 2.3.0.
+- JDK 17, Gradle 9.5.0, Android Gradle Plugin 9.3.1 und eingebautes Kotlin.
 
 ## Browserfunktionen
 
@@ -70,12 +72,12 @@ Die Android-Gerätesperre, GeckoView-Autofill und der appgebundene Android-`VpnS
 
 ## Lokal bauen
 
-1. Java 17, Android SDK Platform 36 und Gradle 8.13 installieren. Der Quellordner `Platforms/Android/` enthält keinen Gradle-Wrapper; das herunterladbare **Android-App Template** erhält beim ZIP-Build automatisch einen Wrapper.
+1. Java 17, Android SDK Platform 37.2 und Gradle 9.5.0 installieren. Der Quellordner `Platforms/Android/` enthält keinen Gradle-Wrapper; das herunterladbare **Android-App Template** erhält beim ZIP-Build automatisch einen Wrapper.
 2. Repository im Android Studio öffnen und den Ordner Platforms/Android/ als Projekt auswählen.
 3. Die Original-Extension nach app/src/main/assets/extension kopieren und das Android-Gecko-Manifest vorbereiten. Der GitHub-Workflow übernimmt diese Schritte automatisch.
 4. In der Projektwurzel den Build mit Gradle ausführen:
 
-   gradle --no-daemon -PgeckoviewVersion=153.0.20260810162159 :app:assembleDebug
+   gradle --no-daemon -PgeckoviewVersion=161.0.20261130185826 :app:assembleDebug
 
 5. Die APK liegt unter app/build/outputs/apk/debug/app-debug.apk.
 

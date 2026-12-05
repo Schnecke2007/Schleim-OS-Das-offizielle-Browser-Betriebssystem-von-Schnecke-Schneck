@@ -1,0 +1,166 @@
+name: Check Mozilla GeckoView stable updates
+
+on:
+  schedule:
+    - cron: '20 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: mozilla-geckoview-update-check
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    name: Check Mozilla Maven stable channel
+    runs-on: ubuntu-latest
+    outputs:
+      update_available: ${{ steps.version.outputs.update_available }}
+      version: ${{ steps.version.outputs.version }}
+      branch: ${{ steps.version.outputs.branch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Compare GeckoView Maven release metadata
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import re
+          import urllib.request
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          metadata_url = "https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview/maven-metadata.xml"
+          request = urllib.request.Request(metadata_url, headers={"User-Agent": "Schleim-Browser-GeckoView-Updater"})
+          with urllib.request.urlopen(request, timeout=30) as response:
+              root = ET.fromstring(response.read())
+
+          versioning = root.find("versioning")
+          latest = (versioning.findtext("release") if versioning is not None else None) or (
+              versioning.findtext("latest") if versioning is not None else None
+          )
+          if not latest or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]{14}", latest):
+              raise SystemExit(f"Mozilla Maven returned an unexpected GeckoView stable version: {latest!r}")
+
+          properties = Path("Platforms/Android/gradle.properties").read_text(encoding="utf-8")
+          match = re.search(r"^geckoviewVersion=(.+)$", properties, re.M)
+          if not match:
+              raise SystemExit("geckoviewVersion is missing from Platforms/Android/gradle.properties")
+          current = match.group(1).strip()
+
+          def parts(value):
+              return tuple(int(item) for item in value.split("."))
+
+          available = parts(latest) > parts(current)
+          branch = "automation/geckoview-" + latest
+          print("update_available=" + ("true" if available else "false"))
+          print("version=" + latest)
+          print("branch=" + branch)
+          print(f"Configured GeckoView: {current}; Mozilla stable: {latest}; update available: {available}")
+          PY
+
+  build-and-open-pr:
+    name: Compile and prepare GeckoView update PR
+    needs: discover
+    if: needs.discover.outputs.update_available == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply the new GeckoView version and increment the Android app version
+        env:
+          GECKOVIEW_VERSION: ${{ needs.discover.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          version = os.environ["GECKOVIEW_VERSION"]
+          properties = Path("Platforms/Android/gradle.properties")
+          content = properties.read_text(encoding="utf-8")
+          content, count = re.subn(r"^geckoviewVersion=.*$", "geckoviewVersion=" + version, content, count=1, flags=re.M)
+          if count != 1:
+              raise SystemExit("Could not update geckoviewVersion.")
+          properties.write_text(content, encoding="utf-8")
+
+          gradle_file = Path("Platforms/Android/app/build.gradle.kts")
+          gradle = gradle_file.read_text(encoding="utf-8")
+          code, code_count = re.subn(r"(^\s*versionCode\s*=\s*)(\d+)", lambda m: m.group(1) + str(int(m.group(2)) + 1), gradle, count=1, flags=re.M)
+          name, name_count = re.subn(r'(^\s*versionName\s*=\s*"\d+\.\d+\.\d+-alpha)(\d+)(")', lambda m: m.group(1) + str(int(m.group(2)) + 1) + m.group(3), code, count=1, flags=re.M)
+          if code_count != 1 or name_count != 1:
+              raise SystemExit("Could not increment Android versionCode/versionName.")
+          gradle_file.write_text(name, encoding="utf-8")
+          print(f"Prepared GeckoView {version} with Android versionCode/versionName incremented.")
+          PY
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-37.1 build-tools;37.0.0'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.5.0'
+      - name: Bundle Android-compatible Schleim OS extension
+        shell: bash
+        run: |
+          set -euo pipefail
+          ASSET_DIR="Platforms/Android/app/src/main/assets/extension"
+          rm -rf "$ASSET_DIR"
+          mkdir -p "$ASSET_DIR"
+          cp -a extension/. "$ASSET_DIR/"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("Platforms/Android/app/src/main/assets/extension/manifest.json")
+          manifest = json.loads(path.read_text(encoding="utf-8"))
+          manifest["browser_specific_settings"] = {"gecko": {"id": "schleim-os-android@schneckeschneck.de"}}
+          manifest["permissions"] = list(dict.fromkeys(manifest.get("permissions", []) + ["geckoViewAddons", "nativeMessaging"]))
+          background = manifest.get("background") or {}
+          service_worker = background.pop("service_worker", None)
+          if service_worker:
+              background["scripts"] = [service_worker]
+          if background:
+              manifest["background"] = background
+          manifest["permissions"] = [permission for permission in manifest.get("permissions", []) if permission != "offscreen"]
+          manifest.pop("minimum_chrome_version", None)
+          path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
+          PY
+      - name: Compile Android debug APK against new GeckoView
+        working-directory: Platforms/Android
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+      - name: Open or update the GeckoView update pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UPDATE_BRANCH: ${{ needs.discover.outputs.branch }}
+          GECKOVIEW_VERSION: ${{ needs.discover.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Platforms/Android/gradle.properties Platforms/Android/app/build.gradle.kts
+          git commit -m "build(android): update GeckoView to $GECKOVIEW_VERSION"
+          git push --force origin "HEAD:$UPDATE_BRANCH"
+          NUMBER="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$GITHUB_REPOSITORY_OWNER:$UPDATE_BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [[ -z "$NUMBER" ]]; then
+            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$UPDATE_BRANCH" \
+              --title "Update Android GeckoView to $GECKOVIEW_VERSION" \
+              --body "Mozilla has published GeckoView $GECKOVIEW_VERSION to its stable Maven repository. The Android Gradle pin and app version have been updated, and the Android debug APK compiled successfully in this workflow. Review the dependency update before merging; the release workflow publishes a newly signed APK when the persistent Android release signing configuration is enabled."
+          else
+            echo "Updated existing GeckoView PR #$NUMBER."
+          fi

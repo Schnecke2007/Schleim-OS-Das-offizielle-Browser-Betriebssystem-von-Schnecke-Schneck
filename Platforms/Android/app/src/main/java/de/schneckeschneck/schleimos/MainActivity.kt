@@ -147,7 +147,7 @@ class MainActivity : Activity() {
     private var pendingSaveBase64 = ""
 
     private data class DialogParts(val dialog: Dialog, val body: LinearLayout)
-    private data class AppUpdate(val versionCode: Int, val versionName: String, val apkUrl: String, val sha256: String)
+    private data class AppUpdate(val versionCode: Int, val versionName: String, val apkUrl: String, val sha256: String, val geckoviewVersion: String)
     private var pendingUpdateApk: File? = null
     private data class BrowserAction(
         val icon: String,
@@ -3352,6 +3352,12 @@ class MainActivity : Activity() {
         ), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             bottomMargin = dp(7)
         })
+        parts.body.addView(createInfoRow(
+            "Mozilla GeckoView",
+            "Installierte Engine-Version: ${BuildConfig.GECKOVIEW_VERSION}. GeckoView wird als Teil der Android-App aktualisiert und nicht separat im Hintergrund ersetzt."
+        ), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            bottomMargin = dp(7)
+        })
         parts.body.addView(createMenuTile("☁️", "Schleim-Konto", "GitHub-Anmeldung, Profil-Backup und Synchronisierung") {
             parts.dialog.dismiss()
             showAccountDialog()
@@ -4262,7 +4268,8 @@ class MainActivity : Activity() {
                     metadata.optInt("versionCode", 0),
                     metadata.optString("versionName"),
                     metadata.optString("downloadUrl"),
-                    metadata.optString("sha256")
+                    metadata.optString("sha256"),
+                    metadata.optString("geckoviewVersion", "nicht angegeben")
                 )
                 if (update.versionCode <= packageManager.getPackageInfo(packageName, 0).versionCode) {
                     if (showNoUpdate) runOnUiThread { if (!isFinishing && !isDestroyed) showToast("Schleim Browser ist bereits auf dem neuesten Stand.") }
@@ -4288,9 +4295,9 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this)
             .setTitle("Schleim Browser – Update verfügbar")
             .setMessage(
-                "Version ${update.versionName} ist verfügbar. Diese Ausgabe wird mit dem normalen Android-Debug-Schlüssel signiert. " +
-                    "Ein direktes Aktualisieren ist deshalb nicht möglich. Lade zuerst die APK herunter, deinstalliere danach die bisherige App " +
-                    "und installiere die neue APK aus deinem Download-Ordner. Bei der Deinstallation können lokale App-Daten verloren gehen."
+                "Version ${update.versionName} mit Mozilla GeckoView ${update.geckoviewVersion} ist verfügbar. " +
+                    "Eine ältere Installation mit einem früheren Debug-Schlüssel muss einmalig nach vorheriger Datensicherung neu installiert werden. " +
+                    "Danach können neue Versionen mit dem dauerhaft hinterlegten Release-Schlüssel als normales Android-Update installiert werden."
             )
             .setNegativeButton("Später", null)
             .setNeutralButton("Alte App deinstallieren") { _, _ -> requestAppUninstall() }

@@ -2,7 +2,6 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const os = require('node:os');
 const { execFileSync } = require('node:child_process');
 const MAX_PROFILE_BACKUP_BYTES = 44 * 1024 * 1024;
 const MAX_PROFILE_FILES = 4500;
@@ -67,6 +66,7 @@ function registryFirefoxPaths() {
 function findFirefoxExecutable(options = {}) {
   const existsSync = options.existsSync || fs.existsSync;
   const candidates = [
+    ...(options.preferredPath ? [options.preferredPath] : []),
     ...(options.candidates || candidateFirefoxPaths(options.env || process.env)),
     ...(options.registryPaths || registryFirefoxPaths())
   ];
@@ -78,42 +78,11 @@ function findFirefoxExecutable(options = {}) {
   return null;
 }
 
-function createFirefoxUserJs(homepage = 'https://schnecke2007.github.io/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/') {
-  let url;
-  try {
-    url = new URL(String(homepage));
-    if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error('protocol');
-  } catch {
-    url = new URL('https://schnecke2007.github.io/');
-  }
-  const quote = value => JSON.stringify(value);
-  return [
-    '// Managed by Schleim Browser. Edit preferences in Firefox if needed.',
-    'user_pref("browser.startup.homepage", ' + quote(url.href) + ');',
-    'user_pref("browser.startup.page", 1);',
-    'user_pref("browser.shell.checkDefaultBrowser", false);',
-    'user_pref("browser.aboutwelcome.enabled", false);',
-    'user_pref("browser.newtabpage.activity-stream.showSponsored", false);',
-    'user_pref("browser.newtabpage.activity-stream.showSponsoredTopSites", false);',
-    'user_pref("browser.download.useDownloadDir", true);',
-    'user_pref("browser.tabs.warnOnClose", false);',
-    ''
-  ].join('\n');
-}
-
-function ensureFirefoxProfile(profileDirectory, homepage) {
+// Schleim Browser owns its profile directory only. Firefox defaults, branding,
+ // home page, DNS preferences, themes and Mozilla-owned UI remain untouched.
+function ensureFirefoxProfile(profileDirectory) {
   const directory = path.resolve(profileDirectory);
   fs.mkdirSync(directory, { recursive: true });
-  const userJs = path.join(directory, 'user.js');
-  const generated = createFirefoxUserJs(homepage);
-  if (!fs.existsSync(userJs)) {
-    fs.writeFileSync(userJs, generated, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
-  } else {
-    const current = fs.readFileSync(userJs, 'utf8');
-    if (!current.includes('// Managed by Schleim Browser.')) {
-      fs.writeFileSync(userJs, current + '\n' + generated, { encoding: 'utf8', mode: 0o600 });
-    }
-  }
   return directory;
 }
 
@@ -228,7 +197,6 @@ module.exports = {
   MAX_PROFILE_FILES,
   candidateFirefoxPaths,
   findFirefoxExecutable,
-  createFirefoxUserJs,
   ensureFirefoxProfile,
   isFirefoxProfileLocked,
   isSafeRelativeName,

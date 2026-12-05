@@ -21,7 +21,8 @@ permissions:
 
 concurrency:
   group: unified-cloud-validation-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  # Let the current Android/extension validation finish; newer PR commits queue the next run.
+  cancel-in-progress: false
 
 jobs:
   extension:
@@ -72,11 +73,11 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+          packages: 'platform-tools platforms;android-37.2 build-tools;37.0.0'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.13'
+          gradle-version: '9.5.0'
       - name: Bundle the current extension into the Android app
         shell: bash
         run: |
@@ -97,4 +98,4 @@ jobs:
           test -f "/tmp/schleim-android-template/Android-App Template/app/build.gradle.kts"
       - name: Compile Android debug APK (validation only)
         working-directory: Platforms/Android
-        run: gradle --no-daemon --stacktrace -PgeckoviewVersion=153.0.20260810162159 :app:assembleDebug
+        run: gradle --no-daemon --stacktrace :app:assembleDebug

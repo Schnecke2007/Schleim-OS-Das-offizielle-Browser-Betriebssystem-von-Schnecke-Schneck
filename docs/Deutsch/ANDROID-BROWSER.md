@@ -11,9 +11,9 @@ Die Android-App ersetzt nicht Android. Sie ist ein Browser, der unter Android au
 
 ## Download
 
-Öffne die [GitHub-Releases-Seite](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) und lade **Schleim-Browser-Android-0.1.0-alpha34.apk** herunter.
+Öffne die [GitHub-Releases-Seite](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) und lade **Schleim-Browser-Android-0.1.0-alpha35.apk** herunter.
 
-Direktdownload: [Schleim Browser für Android – APK](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha34.apk)
+Direktdownload: [Schleim Browser für Android – APK](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha35.apk)
 
 ## Systemanforderungen
 
@@ -22,7 +22,7 @@ Direktdownload: [Schleim Browser für Android – APK](https://github.com/Schnec
 - Internetverbindung für Webseiten, Extension-Inhalte und Online-Funktionen
 - Rund 200 MB freier Speicher für die APK und zusätzlichen App-Speicher
 
-Die App wird mit Android SDK 36 gebaut. Der Mindestwert bleibt Android 8.0 (API 26). Die Universal-APK enthält ARMv7, ARM64 und x86_64. 32-Bit-x86 wird von der verwendeten GeckoView-Version nicht unterstützt. Android 7 wird nicht unterstützt.
+Die App wird mit Android SDK 37.1 gebaut. Der Mindestwert bleibt Android 8.0 (API 26). Die Universal-APK enthält ARMv7, ARM64 und x86_64. 32-Bit-x86 wird von der verwendeten GeckoView-Version nicht unterstützt. Android 7 wird nicht unterstützt.
 
 ## Installation
 
@@ -93,7 +93,7 @@ Das Browser-Profil-Backup umfasst lokale Einstellungen, Verlauf, gespeicherte Ta
 
 Die Android-App wird getrennt von der Browser-Extension aktualisiert. Öffne **Browser-Menü → Einstellungen → Nach Updates suchen**. Wenn ein Update verfügbar ist, kannst du im Update-Fenster zuerst die APK herunterladen. Danach kannst du die alte App über **Alte App deinstallieren** entfernen. Android zeigt dafür eine eigene Bestätigungsabfrage. Installiere anschließend die heruntergeladene APK aus deinem Download-Ordner.
 
-Die Release-APK nutzt den normalen Android-Debug-Schlüssel. Dieser Schlüssel kann sich zwischen Builds ändern. Deshalb ist eine direkte Aktualisierung nicht garantiert und die alte App muss vor der neuen Installation entfernt werden. Sichere vorher wichtige Daten. Eine Deinstallation kann Verlauf, gespeicherte Tabs und andere lokale App-Daten löschen.
+Die bisherige Alpha-34-Ausgabe wurde mit einem pro CI-Lauf erzeugten Debug-Schlüssel signiert. Der Wechsel auf den dauerhaft hinterlegten Release-Schlüssel kann deshalb einmalig eine Neuinstallation erfordern. Sichere vorher wichtige Daten; eine Deinstallation kann lokale App-Daten löschen. Sobald die neue Release-Signierung aktiv ist, können spätere APK-Versionen mit demselben Schlüssel als normales Android-Update installiert werden.
 
 ## Android-Studio-Vorlage
 
