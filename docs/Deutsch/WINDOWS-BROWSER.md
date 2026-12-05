@@ -31,11 +31,9 @@ Die Firefox-Laufzeit wird im Build von Mozilla geladen, auf Code-Signatur und Zi
 
 Firefox-Erweiterungen werden nativ über die Firefox-Add-on-Verwaltung installiert und verwaltet. Die vorhandene Schleim-OS-Chromium-Erweiterung ist nicht automatisch Firefox-kompatibel und benötigt gegebenenfalls eine eigene Firefox-Anpassung.
 
-Die integrierte Schleim-OS-Erweiterung wird aus dem mitgelieferten Ressourcenordner geladen. Falls sie auf einer Electron-Version nicht vollständig unterstützt wird, bleibt die normale Browseroberfläche verfügbar und verwendet die gehostete Schleim-OS-Startseite.
-
 ## Profile
 
-Jedes Schleim-Profil erhält eine eigene persistente Electron-Sitzung. Cookies, Website-Daten und lokale Browserdaten sind voneinander getrennt. Der Gastmodus verwendet eine nicht persistente Sitzung, die beim Schließen entfernt wird.
+Jedes Schleim-Profil erhält einen eigenen Firefox-Profilordner. Cookies, Website-Daten, Add-ons und Firefox-Einstellungen bleiben getrennt. Der Gastmodus verwendet ein temporäres privates Firefox-Profil; nicht benötigte Gastdaten werden nach Ende der Sitzung oder beim nächsten App-Start entfernt.
 
 Das letzte gespeicherte Profil kann gelöscht werden. Beim Löschen werden die mit diesem Profil verbundenen lokalen Daten entfernt.
 
