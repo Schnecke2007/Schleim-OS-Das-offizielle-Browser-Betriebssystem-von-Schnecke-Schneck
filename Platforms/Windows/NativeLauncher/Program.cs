@@ -1,5 +1,6 @@
 using System.Diagnostics;
-using System.Runtime.InteropServices;
+using System.Drawing;
+using System.Windows.Forms;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -439,7 +440,7 @@ internal sealed class ProfileManagerForm : Form
                 if (isGuest) TryDeleteDirectory(profileDirectory);
                 if (!IsDisposed && IsHandleCreated)
                 {
-                    BeginInvoke(UpdateStatus);
+                    BeginInvoke(new Action(UpdateStatus));
                 }
                 browser.Dispose();
             };
