@@ -23,10 +23,4 @@
     </Content>
   </ItemGroup>
 
-  <ItemGroup>
-    <Content Include="..\firefox-fork\branding\theme\userChrome.css" Condition="Exists('..\firefox-fork\branding\theme\userChrome.css')">
-      <Link>Firefox\BrowserTheme\userChrome.css</Link>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-  </ItemGroup>
 </Project>
