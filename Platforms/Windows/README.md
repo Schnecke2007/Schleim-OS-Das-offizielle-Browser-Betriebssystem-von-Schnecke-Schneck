@@ -23,7 +23,7 @@ Die Windows-Version verwendet einen nativen .NET-10-Launcher und einen eigenstä
 - Gemeinsame, plattformübergreifende Profilsicherung mit PBKDF2-HMAC-SHA256 und AES-256-GCM
 - Lesezeichen-, Verlauf- und Tab-Sicherung; Firefox-Lesezeichen werden in einem Android-kompatiblen Format exportiert
 - DPAPI-geschützter lokaler Passwortmanager mit bewusster Speichern-/Ausfüllen-Aktion auf Webseiten
-- WireGuard-Konfigurationen importieren, verschlüsselt speichern, verbinden, trennen, entfernen, sichern und wiederherstellen
+- WireGuard-Konfigurationen importieren, verschlüsselt speichern, verbinden, trennen, entfernen, sichern und wiederherstellen (setzt WireGuard for Windows voraus)
 - Registrierung als Windows-Standardbrowser-Option; die endgültige Auswahl erfolgt in den Windows-Einstellungen
 - Windows-Testbenachrichtigung über das Infobereichssymbol
 - Portable Datenablage im Ordner `Data`
