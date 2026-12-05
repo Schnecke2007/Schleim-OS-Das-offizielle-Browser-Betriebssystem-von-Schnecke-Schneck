@@ -5,11 +5,11 @@ using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
-using System.Security.Cryptography;
 
 namespace SchneckeSchneck.SchleimBrowser.NativeHost;
 
@@ -534,7 +534,7 @@ internal sealed class NativeHostService
             ["branch"] = string.IsNullOrWhiteSpace(session.DefaultBranch) ? "main" : session.DefaultBranch
         };
         if (!string.IsNullOrWhiteSpace(sha)) body["sha"] = sha;
-        using var response = await GitHubJsonAsync(session, ContentsPath(path), HttpMethod.Put, body);
+        using var response = await GitHubJsonAsync(session, ContentsPath(session, path), HttpMethod.Put, body);
         session.LastBackupAt = DateTimeOffset.UtcNow.ToString("O");
         SaveSession(session);
         return DateTimeOffset.Parse(session.LastBackupAt);
@@ -550,7 +550,7 @@ internal sealed class NativeHostService
                 throw new InvalidOperationException("Ungültiger Schleim-Cloud-Backup-Pfad.");
             try
             {
-                using var file = await GitHubJsonAsync(session, ContentsPath(path) + "?ref=" + Uri.EscapeDataString(session.DefaultBranch));
+                using var file = await GitHubJsonAsync(session, ContentsPath(session, path) + "?ref=" + Uri.EscapeDataString(session.DefaultBranch));
                 var encoded = JsonText(file.RootElement, "content").Replace(" ", "").Replace("\r", "").Replace("\n", "");
                 if (string.IsNullOrWhiteSpace(encoded)) continue;
                 var bytes = Convert.FromBase64String(encoded);
@@ -567,12 +567,10 @@ internal sealed class NativeHostService
         throw new FileNotFoundException("Keine verschlüsselte Browsersicherung im privaten Schleim-Cloud-Repository gefunden.");
     }
 
-    private static string ContentsPath(string path) =>
-        "/repos/" + Uri.EscapeDataString(RepositoryNamePlaceholder(path)) + "/contents/" +
+
+    private static string ContentsPath(Session session, string path) =>
+        "/repos/" + session.Repository + "/contents/" +
         string.Join("/", path.Split('/').Select(Uri.EscapeDataString));
-
-    private static string RepositoryNamePlaceholder(string path) => path;
-
 
     private static byte[] CreateZip(Dictionary<string, byte[]> files)
     {
@@ -1187,12 +1185,6 @@ internal sealed class NativeHostService
         }
         return names.OrderBy(x => x, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
-
-    private static string ContentsPath(string path) =>
-        "/repos/" + GitHubRepositoryPathHolder.Current + "/contents/" +
-        string.Join("/", path.Split('/').Select(Uri.EscapeDataString));
-
-    private static string GitHubRepositoryPathHolderCurrent(Session session) => session.Repository;
 
     private static JsonSerializerOptions ProgramJsonOptions() => new()
     {
