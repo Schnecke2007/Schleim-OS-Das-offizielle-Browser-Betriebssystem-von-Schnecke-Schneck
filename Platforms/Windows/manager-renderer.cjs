@@ -16,7 +16,7 @@ function render(status) {
   } else {
     $('#engine-state').textContent = 'Firefox-Runtime fehlt';
     $('#engine-state').className = 'status warning';
-    $('#firefox-message').textContent = 'Die mitgelieferte Firefox-Laufzeit fehlt. Installiere Schleim Browser erneut.';
+    $('#firefox-message').textContent = 'Die mitgelieferte Firefox-Laufzeit fehlt. Verwende „Schleim Browser reparieren“, um das vollständige Paket erneut zu installieren.';
   }
   $('#account-state').textContent = status.guest
     ? 'Gastmodus – Schleim-Konto und Cloud-Backup sind deaktiviert'
