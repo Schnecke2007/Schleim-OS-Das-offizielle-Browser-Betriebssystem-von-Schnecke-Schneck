@@ -20,6 +20,8 @@ Schleim Browser voor Windows gebruikt een zelfstandig gebrandmerkte Firefox-sour
 
 De GitHub-sessie, het cloudwachtwoord, de lokale wachtwoordkluis en WireGuard-configuraties worden door de Native Host met DPAPI beschermd. Back-ups tussen apparaten gebruiken daarnaast PBKDF2-HMAC-SHA256 en AES-256-GCM. Cookies en actieve websitesessies worden niet gesynchroniseerd.
 
+**Overstappen vanaf Windows 0.2.x:** Lokale Electron-profielen worden niet automatisch naar Firefox-profielen gekopieerd. Maak vóór de overstap een versleutelde cloudback-up in de oude versie en herstel deze daarna in de Firefox-fork. Cookies en actieve sessies worden niet meegenomen.
+
 Lokale DPAPI-versleuteling is gekoppeld aan het Windows-gebruikersaccount. Gebruik de versleutelde cloudback-up bij een overstap naar een ander apparaat.
 
 ## Build en downloads
