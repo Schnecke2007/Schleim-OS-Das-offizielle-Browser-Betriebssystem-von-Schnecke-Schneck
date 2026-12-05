@@ -3,13 +3,14 @@ param(
     [ValidateSet('x64','arm64')]
     [string]$Architecture = 'x64',
     [string]$RepositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path,
-    [string]$MozillaBuildRoot = 'C:\mozilla-build'
+    [string]$MozillaBuildRoot = 'C:\mozilla-build',
+    [string]$SourceDirectory = ''
 )
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$sourceDirectory = Join-Path $RepositoryRoot 'Platforms\Windows\firefox-fork\source\firefox'
+$sourceDirectory = if ([string]::IsNullOrWhiteSpace($SourceDirectory)) { Join-Path $RepositoryRoot 'Platforms\Windows\firefox-fork\source\firefox' } else { [System.IO.Path]::GetFullPath($SourceDirectory) }
 if (-not (Test-Path (Join-Path $sourceDirectory 'mach'))) {
     throw 'Firefox source tree is missing. Run prepare-source.ps1 before this script.'
 }
