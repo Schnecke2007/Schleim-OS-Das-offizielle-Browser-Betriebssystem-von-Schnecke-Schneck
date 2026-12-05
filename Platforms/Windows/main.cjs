@@ -825,16 +825,17 @@ ipcMain.handle('account:backup', async event => {
   };
   // Use the exact Android profile.json + ZIP + AES-256-GCM/PBKDF2 envelope
   // and the same profile-v1.enc repository path. Do not upload a Firefox-only archive.
+  const passwords = state.passwordVault.exportAll();
   const result = await state.cloudSync.createBackup({
     browserData,
-    passwords: state.passwordVault.exportAll(),
+    passwords,
     extensionEntries: []
   });
   const vpn = await state.cloudSync.backupVpnProfiles(state.vpnManager);
   notifyProfileWindows(state);
   return {
     ...result,
-    files: browserData.bookmarks.length + browserData.history.length + browserData.tabs.length + browserData.passwords?.length || 0,
+    files: browserData.bookmarks.length + browserData.history.length + browserData.tabs.length + passwords.length,
     vpnUploaded: vpn.uploaded
   };
 });
