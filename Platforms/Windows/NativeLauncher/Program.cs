@@ -166,8 +166,11 @@ internal sealed class ProfileStore
                 File.ReadAllText(_paths.ProfilesFile), JsonOptions);
             if (stored is { Count: > 0 })
             {
-                return stored.Where(x => x.Id != Guid.Empty && !string.IsNullOrWhiteSpace(x.Name))
-                    .Take(12).ToList();
+                var validProfiles = stored
+                    .Where(x => x.Id != Guid.Empty && !string.IsNullOrWhiteSpace(x.Name) && x.Name.Length <= 32)
+                    .Take(12)
+                    .ToList();
+                if (validProfiles.Count > 0) return validProfiles;
             }
         }
         catch
@@ -436,11 +439,18 @@ internal sealed class ProfileManagerForm : Form
             browser.EnableRaisingEvents = true;
             browser.Exited += (_, _) =>
             {
-                if (profileId.HasValue) _running.Remove(profileId.Value);
                 if (isGuest) TryDeleteDirectory(profileDirectory);
                 if (!IsDisposed && IsHandleCreated)
                 {
-                    BeginInvoke(new Action(UpdateStatus));
+                    try
+                    {
+                        BeginInvoke(new Action(() =>
+                        {
+                            if (profileId.HasValue) _running.Remove(profileId.Value);
+                            UpdateStatus();
+                        }));
+                    }
+                    catch (InvalidOperationException) { }
                 }
                 browser.Dispose();
             };
