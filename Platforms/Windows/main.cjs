@@ -14,6 +14,7 @@ const { PasswordVault } = require('./password-vault.cjs');
 const { WindowsVpnManager } = require('./windows-vpn-manager.cjs');
 const { SchleimCloudSync, collectExtensionFiles } = require('./cloud-sync.cjs');
 const { ExtensionManager } = require('./extension-manager.cjs');
+const { compareVersions, readFirefoxRuntimeVersion } = require('./firefox-updater.cjs');
 const {
   findFirefoxExecutable,
   ensureFirefoxProfile,
@@ -59,30 +60,11 @@ const accountWindows = new Map();
 const accountWindowByWebContents = new Map();
 let defaultAppRegisteredCache = null;
 
-function compareVersions(left, right) {
-  const a = String(left).split('.').map(Number);
-  const b = String(right).split('.').map(Number);
-  if ([...a, ...b].some(part => !Number.isInteger(part) || part < 0)) return 0;
-  for (let index = 0; index < Math.max(a.length, b.length); index += 1) {
-    const difference = (a[index] || 0) - (b[index] || 0);
-    if (difference) return Math.sign(difference);
-  }
-  return 0;
-}
-
 function getBundledFirefoxVersion() {
   const runtimeDirectory = app.isPackaged
     ? path.join(process.resourcesPath, 'firefox')
     : path.join(__dirname, 'vendor', 'firefox');
-  const metadataPath = path.join(runtimeDirectory, 'firefox-runtime.json');
-  try {
-    const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'));
-    const version = String(metadata.version || '').trim();
-    if (/^\\d+(?:\\.\\d+){1,3}$/.test(version)) return version;
-  } catch (error) {
-    console.warn('[Schleim Browser Firefox runtime metadata]', error);
-  }
-  return '0.0.0';
+  return readFirefoxRuntimeVersion(path.join(runtimeDirectory, 'firefox-runtime.json'));
 }
 
 let updateCheckRunning = false;
