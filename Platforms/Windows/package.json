@@ -2,7 +2,7 @@
   "name": "schleim-browser-windows-native",
   "version": "0.3.0",
   "private": true,
-  "description": "Native Windows profile launcher for the source-built Schleim Firefox fork. No Electron or Chromium runtime.",
+  "description": "Native Windows profile launcher for the source-built Schleim Firefox fork.",
   "scripts": {
     "test": "node --test",
     "validate:architecture": "node --test tests/native-architecture.test.cjs"
