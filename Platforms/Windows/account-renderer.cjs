@@ -30,7 +30,7 @@ function render(status) {
   $('#backup-vpn').disabled = !hasAccount || !hasPassphrase;
   $('#restore-vpn').disabled = !hasAccount || !hasPassphrase;
   $('#save-passphrase').disabled = !hasAccount;
-  $('#profile-state').textContent = 'Aktives Windows-Profil: ' + (status.profileName || 'Profil') + '. Gemeinsame Daten: Einstellungen, Lesezeichen, Verlauf, Tabs und gespeicherte Schleim-Passwörter. Firefox-interne Profildateien werden nicht als Android-Profil ausgegeben.';
+  $('#profile-state').textContent = 'Aktives Windows-Profil: ' + (status.profileName || 'Profil') + '. Gemeinsame Daten: Einstellungen, Lesezeichen, Verlauf, Tabs und gespeicherte Schleim-Passwörter. Native Chromium-Profil-Datenbanken und Cookies sind nicht Bestandteil des gemeinsamen Android-Backups.';
   $('#passphrase-status').textContent = hasPassphrase ? 'Ein Cloud-Passwort ist auf diesem Windows-Profil sicher gespeichert.' : 'Noch kein Cloud-Passwort gespeichert.';
   $('#vpn-state').textContent = status.vpnProfileCount + ' lokale WireGuard-Profile gefunden.';
   $('#signout').disabled = false;
