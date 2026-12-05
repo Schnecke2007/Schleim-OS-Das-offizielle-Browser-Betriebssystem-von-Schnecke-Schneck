@@ -14,7 +14,6 @@ const { PasswordVault } = require('./password-vault.cjs');
 const { WindowsVpnManager } = require('./windows-vpn-manager.cjs');
 const { SchleimCloudSync, collectExtensionFiles } = require('./cloud-sync.cjs');
 const { ExtensionManager } = require('./extension-manager.cjs');
-} = require('./firefox-profile.cjs');
 
 const APP_ID = 'de.schneckeschneck.schleimbrowser';
 const DEFAULT_HOME_URL = 'https://schnecke2007.github.io/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/';
@@ -1014,7 +1013,7 @@ ipcMain.handle('account:backup', async event => {
     desktopMode: readBrowserSettings(state.profileDirectory).desktopMode !== false
   };
   // Use the exact Android profile.json + ZIP + AES-256-GCM/PBKDF2 envelope
-  // and the same profile-v1.enc repository path. Do not upload a Firefox-only archive.
+  // and the same profile-v1.enc repository path. Do not mix platform-specific files into it.
   const passwords = state.passwordVault.exportAll();
   const result = await state.cloudSync.createBackup({
     browserData,
@@ -1362,8 +1361,7 @@ ipcMain.handle('profiles:guest', async () => {
     if (pickerWindow && !pickerWindow.isDestroyed()) pickerWindow.close();
     return true;
   } catch (error) {
-    // Do not leave an orphaned manager window or guest directory when Firefox
-    // is missing or the temporary profile cannot be started.
+    // Do not leave an orphaned browser window or guest directory if startup fails.
     const guestWindow = profileWindows.get('guest:' + guestProfile.id);
     if (guestWindow && !guestWindow.isDestroyed()) guestWindow.close();
     throw error;
