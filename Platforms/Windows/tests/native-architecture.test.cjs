@@ -46,10 +46,7 @@ test('the upstream Firefox source is pinned to a full commit SHA', () => {
   assert.match(revision, /^[0-9a-f]{40}$/);
 });
 
-const firefoxManifest = JSON.parse(fs.readFileSync(path.resolve(windowsRoot, '../../extension/firefox/manifest.json'), 'utf8'));
 const firefoxBackground = fs.readFileSync(path.resolve(windowsRoot, '../../extension/firefox/background.js'), 'utf8');
-const nativeHostProject = fs.readFileSync(path.join(windowsRoot, 'NativeHost', 'SchleimBrowser.NativeHost.csproj'), 'utf8');
-const nativeHostSource = fs.readFileSync(path.join(windowsRoot, 'NativeHost', 'Program.cs'), 'utf8');
 const bootstrap = fs.readFileSync(path.resolve(windowsRoot, '../../extension/scripts/profile-bootstrap.js'), 'utf8');
 
 test('Firefox WebExtension declares Gecko ID and Native Messaging capability', () => {
