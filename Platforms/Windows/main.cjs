@@ -614,6 +614,7 @@ function getManagerStatus(state) {
     profileId: state.profile.id,
     profileName: state.profile.name,
     guest: state.guest,
+    windows: process.platform === 'win32',
     firefoxInstalled: Boolean(firefoxExe),
     firefoxRunning: running,
     firefoxExecutable: firefoxExe || '',
