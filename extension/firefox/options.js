@@ -44,7 +44,7 @@ async function collectBrowserData() {
     browser.tabs.query({ currentWindow: true })
   ]);
   return {
-    bookmarks,
+    bookmarks: flattenBookmarks(bookmarks),
     history: history.map(item => ({
       url: item.url,
       title: item.title || item.url,
