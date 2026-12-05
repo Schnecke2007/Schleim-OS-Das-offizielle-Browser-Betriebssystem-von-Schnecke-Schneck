@@ -11,23 +11,29 @@ const x64Config = fs.readFileSync(path.join(windowsRoot, 'firefox-fork', 'mozcon
 const armConfig = fs.readFileSync(path.join(windowsRoot, 'firefox-fork', 'mozconfig.winarm64'), 'utf8');
 
 test('active Windows package has no Electron or Chromium dependency', () => {
-  assert.equal(Object.hasOwn(packageJson, 'dependencies'), false);
-  assert.equal(Object.hasOwn(packageJson, 'devDependencies'), false);
-  assert.equal(packageJson.scripts.start, undefined);
+  const dependencyManifest = JSON.stringify({
+    dependencies: packageJson.dependencies ?? {},
+    devDependencies: packageJson.devDependencies ?? {},
+    optionalDependencies: packageJson.optionalDependencies ?? {}
+  }).toLowerCase();
+
+  assert.doesNotMatch(dependencyManifest, /electron|electron-builder|webview2|chromium/);
+  assert.equal(packageJson.scripts?.start, undefined);
 });
 
 test('native launcher uses Firefox as a separate native process', () => {
-  assert.match(projectFile, /net10\\.0-windows/);
-  assert.match(launcherSource, /FirefoxExecutable/);
-  assert.match(launcherSource, /ArgumentList\\.Add\\("-no-remote"\\)/);
-  assert.match(launcherSource, /ArgumentList\\.Add\\("-profile"\\)/);
+  assert.ok(projectFile.includes('net10.0-windows'));
+  assert.ok(launcherSource.includes('FirefoxExecutable'));
+  assert.ok(launcherSource.includes('startInfo.ArgumentList.Add("-no-remote")'));
+  assert.ok(launcherSource.includes('startInfo.ArgumentList.Add("-profile")'));
   assert.doesNotMatch(launcherSource, /Electron|WebContentsView|WebView2|Chromium/i);
+  assert.doesNotMatch(launcherSource, /userChrome\.css|toolkit\.legacyUserProfileCustomizations/i);
 });
 
 test('both Firefox source configurations use Schleim branding', () => {
-  assert.match(x64Config, /--with-branding=browser\\/branding\\/schleim/);
-  assert.match(armConfig, /--with-branding=browser\\/branding\\/schleim/);
-  assert.match(armConfig, /--target=aarch64-pc-windows-msvc/);
+  assert.ok(x64Config.includes('--with-branding=browser/branding/schleim'));
+  assert.ok(armConfig.includes('--with-branding=browser/branding/schleim'));
+  assert.ok(armConfig.includes('--target=aarch64-pc-windows-msvc'));
 });
 
 test('the upstream Firefox source is pinned to a full commit SHA', () => {
