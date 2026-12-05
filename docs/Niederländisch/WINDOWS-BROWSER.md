@@ -1,58 +1,38 @@
 # Schleim Browser voor Windows
 
-**Ontwikkelstatus – nog geen nieuwe Windows-release**
+**Ontwikkelstatus – de nieuwe Firefox-fork en downloadpakketten worden gebouwd en gevalideerd.**
 
-Schleim Browser voor Windows wordt omgebouwd naar een zelfstandig gebrandmerkte Firefox-sourcebuild. De start- en profielinterface is een native .NET 10 Windows Forms-applicatie. Deze start Firefox als afzonderlijk programma. Firefox/Gecko rendert de webpagina's. Electron, Chromium en WebView2 maken geen deel uit van het nieuwe actieve Windows-pakket.
+Schleim Browser voor Windows gebruikt een zelfstandig gebrandmerkte Firefox-sourcebuild. De start- en profielinterface is een native .NET 10-applicatie. Firefox/Gecko rendert alle browserpagina's en de browserinterface. Electron, Chromium en WebView2 maken geen deel uit van de nieuwe actieve browserruntime.
 
-## Architectuur
+## Functies
 
-- Windows: native .NET-launcher plus Firefox-sourcebuild
-- Android: GeckoView blijft ongewijzigd
-- Productnaam, teksten en pictogrammen worden gebouwd vanuit de Schleim-brandingconfiguratie
-- Firefox-extensies worden via de native Firefox-add-onbeheerder beheerd. De bestaande Schleim OS Chromium-extensie moet eerst afzonderlijk worden aangepast en getest.
-- Firefox-broncode wordt gebruikt onder MPL 2.0; het distributiepakket documenteert de bronrevisie en licentievermeldingen.
+- Lokale profielen, privé-gaststart en toestemming bij de eerste start
+- Native Firefox WebExtensions en XPI-add-ons; de Schleim-extensie wordt in de Firefox-sourcebuild geïntegreerd
+- GitHub-apparaatverificatie en versleutelde SchleimCloud-profielback-up
+- Gedeeld back-upformaat met de Android-app op basis van GeckoView
+- Back-up van bladwijzers, geschiedenis, tabbladen en wachtwoorden
+- Lokale wachtwoordbeheerder met Windows-DPAPI-bescherming en expliciete acties voor opslaan/invullen
+- WireGuard-configuraties importeren, verbinden, verbreken, verwijderen, back-uppen en herstellen
+- Registratieoptie als Windows-standaardbrowser en testmelding
+- Afzonderlijke weergave van de Firefox-engineversie; Android blijft onafhankelijk GeckoView gebruiken
 
-## Aanwezige bouwstenen
+## Beveiliging
 
-- Lokale profielen aanmaken, selecteren en verwijderen
-- Afzonderlijke Firefox-profielmappen
-- Tijdelijke privé-gaststart
-- Toestemmingsdialoog bij de eerste start
-- Schleim-kleurenthema wordt tijdens de sourcebuild in de native Firefox-browserinterface geïntegreerd
+De GitHub-sessie, het cloudwachtwoord, de lokale wachtwoordkluis en WireGuard-configuraties worden door de Native Host met DPAPI beschermd. Back-ups tussen apparaten gebruiken daarnaast PBKDF2-HMAC-SHA256 en AES-256-GCM. Cookies en actieve websitesessies worden niet gesynchroniseerd.
 
-## Nog niet gereed
+Lokale DPAPI-versleuteling is gekoppeld aan het Windows-gebruikersaccount. Gebruik de versleutelde cloudback-up bij een overstap naar een ander apparaat.
 
-SchleimCloud-aanmelding en synchronisatie, gedeelde Android-/Windows-back-up, wachtwoordbeheerder, WireGuard, registratie als Windows-standaardbrowser, meldingen en installer-/portable-pakketten zijn nog niet naar de native launcher gemigreerd of volledig getest.
+## Build en downloads
 
-De oude Electron-bestanden blijven tijdelijk als inactieve legacy-broncode in de repository staan. De actieve pakketdefinitie gebruikt ze niet meer. De vorige automatische releaseworkflow is uitgeschakeld.
+De Firefox-broncode is vastgepind op versie **161.0.1**. GitHub Actions bouwt Windows x64- en ARM64-pakketten uit dezelfde bronrevisie. Per architectuur worden een installer (EXE) en een portable ZIP gemaakt.
 
-## Build
+De release wordt pas gepubliceerd nadat de enginebuilds en de Native Host- en XPI-smoke-tests succesvol zijn. De eerdere Windows-editie 0.2.x blijft een afzonderlijke Electron/Chromium-legacybuild en is niet de nieuwe Firefox-fork.
 
-Mozilla noemt Windows x64 als Tier-1-buildhost en Windows ARM64 als Firefox-doelplatform. Dit project gebruikt daarom een Windows-x64-host. De ARM64-cross-targetconfiguratie is aanwezig, maar moet vóór release met een volledige sourcebuild worden gevalideerd. Vereist zijn Windows 10/11 x64, MozillaBuild, Git, Python, de .NET 10 SDK en minimaal 40 GB vrije schijfruimte.
+## Nog open
 
-Voer vanuit de repository-root in PowerShell uit:
+- volledige sourcebuild en installatie-/portable-validatie op echte x64- en ARM64-apparaten
+- end-to-end cloudherstel met de Android-app
+- echte WireGuard-tunneltests
+- automatische in-app-updates van de Firefox-engine; nieuwe enginebuilds worden voorlopig afzonderlijk gepubliceerd
 
-```powershell
-./Platforms/Windows/firefox-fork/prepare-source.ps1 -Architecture x64
-# of:
-./Platforms/Windows/firefox-fork/prepare-source.ps1 -Architecture arm64
-```
-
-Ga in de MozillaBuild-shell naar de voorbereide Firefox-sourcemap en voer eerst `./mach bootstrap` uit. Kies Firefox voor Desktop in de interactieve setup en bekijk de licentievoorwaarden. Ga daarna terug naar de repository-root en voer uit:
-
-```bash
-./Platforms/Windows/firefox-fork/build-firefox.sh x64
-# of:
-./Platforms/Windows/firefox-fork/build-firefox.sh arm64
-```
-
-Compileer de native launcher nadat Firefox is klaargezet:
-
-```powershell
-dotnet publish ./Platforms/Windows/NativeLauncher/SchleimBrowser.Launcher.csproj -c Release -r win-x64 --self-contained true -o ./Platforms/Windows/dist/x64
-dotnet publish ./Platforms/Windows/NativeLauncher/SchleimBrowser.Launcher.csproj -c Release -r win-arm64 --self-contained true -o ./Platforms/Windows/dist/arm64
-```
-
-## Release-status
-
-CI compileert momenteel de native launcher voor x64 en ARM64. De volledige Firefox-engine wordt nog niet gebouwd en er worden geen goedgekeurde installers gemaakt. De Windows-release blijft uitgeschakeld totdat sourcebuilds, extensies, profielen, installatie, portable modus en MPL-compliance succesvol zijn getest.
+Android blijft GeckoView gebruiken. De oude Electron-implementatie blijft alleen als inactieve legacycode in de repository staan.
