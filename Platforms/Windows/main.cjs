@@ -7,7 +7,7 @@ const {
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { spawn } = require('node:child_process');
+const { spawn, execFileSync } = require('node:child_process');
 const { safeHttpUrl, normalizeAddressInput, cleanProfileName, findHttpUrlInArgs } = require('./browser-utils.cjs');
 const { BrowserDataStore } = require('./browser-data.cjs');
 const { PasswordVault } = require('./password-vault.cjs');
@@ -604,6 +604,63 @@ function firefoxProfileDirectory(profileId, guest = false) {
   return path.join(base, 'firefox-profile');
 }
 
+function writeUserRegistryValue(key, name, value) {
+  const args = ['add', key];
+  if (name === '') args.push('/ve');
+  else args.push('/v', name);
+  args.push('/t', 'REG_SZ', '/d', String(value), '/f');
+  execFileSync('reg.exe', args, {
+    encoding: 'utf8',
+    windowsHide: true,
+    stdio: ['ignore', 'ignore', 'pipe'],
+    timeout: 10000
+  });
+}
+
+function isWindowsDefaultAppRegistered() {
+  if (process.platform !== 'win32') return false;
+  try {
+    execFileSync('reg.exe', [
+      'query', 'HKCU\\Software\\RegisteredApplications', '/v', 'Schleim Browser'
+    ], { windowsHide: true, stdio: 'ignore', timeout: 5000 });
+    return true;
+  } catch { return false; }
+}
+
+function registerWindowsDefaultBrowser() {
+  if (process.platform !== 'win32') {
+    throw new Error('Die Standardbrowser-Registrierung ist nur unter Windows verfügbar.');
+  }
+  const executable = process.execPath;
+  const command = '"' + executable + '" "%1"';
+  const icon = '"' + executable + '",0';
+  const classes = 'HKCU\\Software\\Classes\\';
+  const capabilities = 'HKCU\\Software\\SchneckeSchneck\\SchleimBrowser\\Capabilities';
+
+  for (const [scheme, progId] of [['http', 'SchleimBrowserHTTP'], ['https', 'SchleimBrowserHTTPS']]) {
+    const prog = classes + progId;
+    writeUserRegistryValue(prog, '', 'Schleim Browser ' + scheme.toUpperCase());
+    writeUserRegistryValue(prog, 'URL Protocol', '');
+    writeUserRegistryValue(prog + '\\\\DefaultIcon', '', icon);
+    writeUserRegistryValue(prog + '\\\\shell\\\\open\\\\command', '', command);
+    writeUserRegistryValue(capabilities + '\\\\URLAssociations', scheme, progId);
+  }
+  writeUserRegistryValue(capabilities, 'ApplicationName', 'Schleim Browser');
+  writeUserRegistryValue(capabilities, 'ApplicationDescription', 'Schleim Browser öffnet Webseiten über das ausgewählte Schleim-Profil in Mozilla Firefox.');
+  writeUserRegistryValue('HKCU\\Software\\RegisteredApplications', 'Schleim Browser',
+    'Software\\SchneckeSchneck\\SchleimBrowser\\Capabilities');
+
+  // Notify the Windows shell that this user now has a browser capable of handling HTTP(S).
+  try {
+    execFileSync('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command',
+      'Add-Type -Namespace Win32 -Name ShellNotify -MemberDefinition \'[System.Runtime.InteropServices.DllImport("shell32.dll")] public static extern void SHChangeNotify(int eventId, uint flags, System.IntPtr item1, System.IntPtr item2);\'; [Win32.ShellNotify]::SHChangeNotify(0x08000000, 0, [System.IntPtr]::Zero, [System.IntPtr]::Zero)'
+    ], { windowsHide: true, stdio: 'ignore', timeout: 10000 });
+  } catch (error) {
+    console.warn('[Schleim Browser] Windows shell refresh notification failed:', error.message || error);
+  }
+  return true;
+}
+
 function getManagerStatus(state) {
   const firefoxExe = findFirefoxExecutable();
   const running = Boolean(
@@ -615,6 +672,7 @@ function getManagerStatus(state) {
     profileName: state.profile.name,
     guest: state.guest,
     windows: process.platform === 'win32',
+    defaultAppRegistered: isWindowsDefaultAppRegistered(),
     firefoxInstalled: Boolean(firefoxExe),
     firefoxRunning: running,
     firefoxExecutable: firefoxExe || '',
@@ -843,16 +901,17 @@ ipcMain.handle('manager:set-default-browser', async event => {
   if (process.platform !== 'win32') {
     throw new Error('Die Standardbrowser-Einstellung ist nur unter Windows verfügbar.');
   }
+  registerWindowsDefaultBrowser();
   const executable = process.execPath;
   const args = app.isPackaged ? [] : [path.resolve(process.argv[1] || __filename)];
-  const httpRegistered = app.setAsDefaultProtocolClient('http', executable, args);
-  const httpsRegistered = app.setAsDefaultProtocolClient('https', executable, args);
-  if ((!httpRegistered && !app.isDefaultProtocolClient('http')) ||
-      (!httpsRegistered && !app.isDefaultProtocolClient('https'))) {
-    throw new Error('Windows konnte den Schleim Browser nicht als HTTP-/HTTPS-Anwendung registrieren.');
-  }
-  await shell.openExternal('ms-settings:defaultapps');
-  return { registered: true, http: app.isDefaultProtocolClient('http'), https: app.isDefaultProtocolClient('https') };
+  app.setAsDefaultProtocolClient('http', executable, args);
+  app.setAsDefaultProtocolClient('https', executable, args);
+  await shell.openExternal('ms-settings:defaultapps?registeredAppUser=Schleim%20Browser');
+  return {
+    registered: isWindowsDefaultAppRegistered(),
+    http: app.isDefaultProtocolClient('http'),
+    https: app.isDefaultProtocolClient('https')
+  };
 });
 ipcMain.handle('manager:open-firefox', async event => {
   const { state } = getManagerState(event);
