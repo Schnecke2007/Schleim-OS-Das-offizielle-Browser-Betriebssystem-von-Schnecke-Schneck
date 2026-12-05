@@ -37,6 +37,19 @@ function extensionSettingsSnapshot() {
   return result;
 }
 
+const SENSITIVE_STORAGE_KEY = /(token|password|secret|session|auth|oauth|private.?key)/i;
+
+function collectSafeExtensionLocalStorage() {
+  const values = {};
+  for (let index = 0; index < localStorage.length; index += 1) {
+    const key = localStorage.key(index);
+    if (!key || SENSITIVE_STORAGE_KEY.test(key)) continue;
+    const value = localStorage.getItem(key);
+    if (value !== null) values[key] = value;
+  }
+  return values;
+}
+
 async function collectBrowserData() {
   const [bookmarks, history, tabs] = await Promise.all([
     browser.bookmarks.getTree(),
