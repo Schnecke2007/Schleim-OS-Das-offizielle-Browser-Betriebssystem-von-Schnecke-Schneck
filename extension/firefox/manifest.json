@@ -8,16 +8,11 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "schleim-browser@schnecke-schneck",
-      "strict_min_version": "121.0"
+      "strict_min_version": "128.0"
     }
   },
   "chrome_url_overrides": {
     "newtab": "pages/newtab.html"
-  },
-  "icons": {
-    "16": "assets/icons/icon-16.png",
-    "48": "assets/icons/icon-48.png",
-    "128": "assets/icons/icon-128.png"
   },
   "permissions": [
     "storage",
@@ -48,12 +43,7 @@
   },
   "action": {
     "default_title": "Schleim Browser verwalten",
-    "default_popup": "firefox/popup.html",
-    "default_icon": {
-      "16": "assets/icons/icon-16.png",
-      "48": "assets/icons/icon-48.png",
-      "128": "assets/icons/icon-128.png"
-    }
+    "default_popup": "firefox/popup.html"
   },
   "options_ui": {
     "page": "firefox/options.html",
