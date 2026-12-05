@@ -1057,7 +1057,27 @@ internal sealed class NativeHostService
                     passwords.Add(new VaultEntry { Id = id, Origin = uri.GetLeftPart(UriPartial.Authority), Username = username, Password = password });
             }
         }
-        WriteVault(passwords);
+        var mergedPasswords = ReadVault();
+        var importedPasswords = 0;
+        foreach (var restored in passwords)
+        {
+            var existing = mergedPasswords.FirstOrDefault(item =>
+                item.Origin.Equals(restored.Origin, StringComparison.OrdinalIgnoreCase) &&
+                item.Username.Equals(restored.Username, StringComparison.Ordinal));
+            if (existing is null)
+            {
+                if (mergedPasswords.Count >= MaxVaultEntries) continue;
+                mergedPasswords.Add(restored);
+                importedPasswords++;
+            }
+            else
+            {
+                existing.Password = restored.Password;
+                existing.UpdatedAt = DateTimeOffset.UtcNow.ToString("O");
+                importedPasswords++;
+            }
+        }
+        WriteVault(mergedPasswords);
         var vpn = await RestoreVpnProfilesCoreAsync(session, passphrase);
         var activeTabIndex = preferences.ValueKind == JsonValueKind.Object && preferences.TryGetProperty("saved_active_tab", out var activeTabNode) && activeTabNode.TryGetInt32(out var activeIndex)
             ? Math.Max(0, activeIndex)
@@ -1074,7 +1094,8 @@ internal sealed class NativeHostService
             extensionData,
             activeTabIndex,
             desktopMode,
-            passwords = passwords.Count,
+            passwordsImported = importedPasswords,
+            passwordsTotal = mergedPasswords.Count,
             vpnImported = vpn.Imported,
             vpnReplaced = vpn.Replaced,
             exportedAt = JsonText(profile, "exportedAt")
