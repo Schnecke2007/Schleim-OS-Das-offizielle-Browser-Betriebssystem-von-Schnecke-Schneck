@@ -113,7 +113,7 @@ jobs:
 
   publish:
     name: Attach Windows packages to Schleim OS 3.22.5
-    if: vars.MOZILLA_DISTRIBUTION_APPROVED == 'true' && vars.ANDROID_RELEASE_SIGNING_CONFIGURED == 'true'
+    if: vars.MOZILLA_DISTRIBUTION_APPROVED == 'true'
     needs: build
     runs-on: ubuntu-latest
     steps:
