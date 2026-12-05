@@ -45,21 +45,18 @@ Der lokale DPAPI-Speicher ist an das Windows-Benutzerkonto gebunden. Für einen 
 - MozillaBuild: 4.2.1
 - Windows x64 und ARM64 werden als separate Ziele auf einem Windows-x64-Buildhost gebaut
 
-Lokale Vorbereitung auf Windows 10/11 x64:
+Lokaler Build auf Windows 10/11 x64:
 
 ```powershell
-.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture x64
-# oder:
-.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture arm64
+# Quellcode auschecken, Schleim-Branding anwenden und mozconfig setzen:
+.\Platforms\Windows\firefox-fork\prepare-source.ps1 -Architecture x64
+
+# MozillaBuild-Bootstrap, passende Rust-/Windows-App-SDK-Toolchain,
+# Firefox-Quellbuild und Paket-Staging ausführen:
+.\Platforms\Windows\firefox-fork\build-on-mozillabuild.ps1 -Architecture x64
 ```
 
-Danach MozillaBuild installieren und den Quellbuild starten:
-
-```powershell
-.PlatformsWindowsirefox-forkuild-on-mozillabuild.ps1 -Architecture x64
-# oder:
-.PlatformsWindowsirefox-forkuild-on-mozillabuild.ps1 -Architecture arm64
-```
+Für ARM64 beide Befehle mit `-Architecture arm64` ausführen. Das Build-Skript startet MozillaBuild selbst, führt das nicht-interaktive Firefox-Bootstrap aus und lädt die zur Zielarchitektur passende Windows-App-SDK-Toolchain. Ein separater interaktiver Bootstrap-Schritt ist nicht erforderlich.
 
 Die GitHub-Actions-Pipeline erstellt pro Architektur:
 - einen per-user Windows-Installer (EXE)
