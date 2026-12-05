@@ -1,0 +1,66 @@
+[CmdletBinding()]
+param(
+    [ValidateSet('x64','arm64')]
+    [string]$Architecture = 'x64',
+    [string]$RepositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path,
+    [string]$MozillaBuildRoot = 'C:\mozilla-build'
+)
+
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
+
+$sourceDirectory = Join-Path $RepositoryRoot 'Platforms\Windows\firefox-fork\source\firefox'
+if (-not (Test-Path (Join-Path $sourceDirectory 'mach'))) {
+    throw 'Firefox source tree is missing. Run prepare-source.ps1 before this script.'
+}
+if ($sourceDirectory.Contains(' ')) {
+    throw "Firefox source path must not contain spaces: $sourceDirectory"
+}
+
+$bashCandidates = @(
+    (Join-Path $MozillaBuildRoot 'msys2\usr\bin\bash.exe'),
+    (Join-Path $MozillaBuildRoot 'msys\bin\bash.exe')
+)
+$bash = $bashCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $bash) {
+    throw "MozillaBuild Bash was not found under $MozillaBuildRoot."
+}
+
+$cygpathCandidates = @(
+    (Join-Path $MozillaBuildRoot 'msys2\usr\bin\cygpath.exe'),
+    (Join-Path $MozillaBuildRoot 'msys\bin\cygpath.exe')
+)
+$cygpath = $cygpathCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $cygpath) {
+    throw 'MozillaBuild cygpath.exe was not found.'
+}
+
+$repoPosix = (& $cygpath -u $RepositoryRoot).Trim()
+$sourcePosix = (& $cygpath -u $sourceDirectory).Trim()
+if ($LASTEXITCODE -ne 0 -or -not $repoPosix -or -not $sourcePosix) {
+    throw 'Could not convert repository paths to MozillaBuild paths.'
+}
+
+$env:MOZILLABUILD = $MozillaBuildRoot
+$env:PATH = (Join-Path $MozillaBuildRoot 'bin') + ';' +
+            (Join-Path $MozillaBuildRoot 'msys2\usr\bin') + ';' + $env:PATH
+
+$scriptPath = Join-Path $env:RUNNER_TEMP ("schleim-firefox-build-" + $Architecture + ".sh")
+$script = @"
+set -euo pipefail
+export MOZILLABUILD="$(cygpath -u '$MozillaBuildRoot')"
+cd "$sourcePosix"
+./mach --no-interactive bootstrap --application-choice browser --no-system-changes
+cd "$repoPosix"
+./Platforms/Windows/firefox-fork/build-firefox.sh $Architecture
+"@
+$script = $script.Replace([char]13 + [char]10, [char]10)
+[System.IO.File]::WriteAllText($scriptPath, $script, [System.Text.UTF8Encoding]::new($false))
+$scriptPosix = (& $cygpath -u $scriptPath).Trim()
+
+Write-Host "Bootstrapping the pinned Firefox source with MozillaBuild for Windows $Architecture."
+$command = 'bash "' + $scriptPosix + '"'
+& $bash --login -c $command
+if ($LASTEXITCODE -ne 0) {
+    throw "Mozilla Firefox source build failed for Windows $Architecture (exit $LASTEXITCODE)."
+}
