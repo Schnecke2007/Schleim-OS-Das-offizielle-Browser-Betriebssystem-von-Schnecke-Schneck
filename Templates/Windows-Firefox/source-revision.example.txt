@@ -1,0 +1,3 @@
+# Replace this with the exact 40-character upstream Firefox commit SHA.
+# Do not use a moving branch or tag for a reproducible release.
+0000000000000000000000000000000000000000
