@@ -217,8 +217,8 @@ jobs:
               arm64Portable: 'Schleim-Browser-Windows-arm64-Portable.zip'
             };
             const hashes = {};
-            for (const line of fs.readFileSync('release-assets/SHA256SUMS.txt', 'utf8').trim().split(/\\r?\\n/)) {
-              const match = line.match(/^([a-f0-9]{64})\\s+\\*?(.+)$/);
+            for (const line of fs.readFileSync('release-assets/SHA256SUMS.txt', 'utf8').trim().split(/\r?\n/)) {
+              const match = line.match(/^([a-f0-9]{64})\s+\*?(.+)$/);
               if (match) hashes[match[2].trim()] = match[1];
             }
             const response = await github.rest.repos.getContent({
@@ -257,7 +257,7 @@ jobs:
                 portableSha256: hashes[assets.arm64Portable]
               }
             };
-            const content = Buffer.from(JSON.stringify(manifest, null, 2) + '\\n').toString('base64');
+            const content = Buffer.from(JSON.stringify(manifest, null, 2) + '\n').toString('base64');
             await github.rest.repos.createOrUpdateFileContents({
               ...repo,
               path: 'Updates/manifest.json',
