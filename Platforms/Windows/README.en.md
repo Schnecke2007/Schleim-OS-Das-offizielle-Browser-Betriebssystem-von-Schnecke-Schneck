@@ -43,21 +43,18 @@ The local DPAPI store is bound to the Windows user account. Use the encrypted cl
 - MozillaBuild: 4.2.1
 - Windows x64 and ARM64 are separate targets built from a Windows x64 host
 
-Local preparation on Windows 10/11 x64:
+Local build on Windows 10/11 x64:
 
 ```powershell
-.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture x64
-# or:
-.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture arm64
+# Check out the source, apply Schleim branding and configure mozconfig:
+.\Platforms\Windows\firefox-fork\prepare-source.ps1 -Architecture x64
+
+# Run MozillaBuild bootstrap, the matching Rust/Windows App SDK toolchain,
+# the Firefox source build and package staging:
+.\Platforms\Windows\firefox-fork\build-on-mozillabuild.ps1 -Architecture x64
 ```
 
-Install MozillaBuild, then run the source build:
-
-```powershell
-.PlatformsWindowsirefox-forkuild-on-mozillabuild.ps1 -Architecture x64
-# or:
-.PlatformsWindowsirefox-forkuild-on-mozillabuild.ps1 -Architecture arm64
-```
+For ARM64, run both commands with `-Architecture arm64`. The build script starts MozillaBuild itself, runs the non-interactive Firefox bootstrap and downloads the Windows App SDK toolchain matching the target architecture. No separate interactive bootstrap step is required.
 
 The GitHub Actions pipeline creates for each architecture:
 - a per-user Windows installer (EXE)
