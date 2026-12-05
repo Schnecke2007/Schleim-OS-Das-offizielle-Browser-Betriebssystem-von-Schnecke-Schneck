@@ -31,12 +31,12 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: 'platform-tools platforms;android-37 build-tools;36.0.0'
+          packages: 'platform-tools platforms;android-37.1 build-tools;37.0.0'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.3.1'
+          gradle-version: '9.5.0'
 
       - name: Generate and compile placeholder-only project
         shell: bash
@@ -59,7 +59,7 @@ jobs:
 
           gradle --no-daemon --stacktrace \
             -p "$TEMPLATE_PROJECT" \
-            wrapper --gradle-version 9.3.1 --distribution-type bin
+            wrapper --gradle-version 9.5.0 --distribution-type bin
 
           gradle --no-daemon --stacktrace \
             -p "$TEMPLATE_PROJECT" \
