@@ -1,14 +1,11 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
 }
 
 android {
     namespace = "de.schneckeschneck.schleimos"
     compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
+        version = release(37)
     }
 
     buildFeatures {
@@ -23,7 +20,7 @@ android {
         versionName = "0.1.0-alpha35"
         buildConfigField("String", "GECKOVIEW_VERSION", "\"${providers.gradleProperty("geckoviewVersion").get()}\"")
         // One universal APK bundles the ABIs available in the pinned GeckoView AAR.
-        // GeckoView 153 provides ARMv7, ARM64 and x86_64; 32-bit x86 is absent.
+        // GeckoView 161 provides ARMv7, ARM64 and x86_64; 32-bit x86 is absent.
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86_64")
         }
@@ -98,7 +95,7 @@ tasks.named("preBuild").configure {
 }
 
 dependencies {
-    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.core:core-ktx:1.19.1")
     implementation("org.mozilla.geckoview:geckoview:${providers.gradleProperty("geckoviewVersion").get()}")
     implementation("com.wireguard.android:tunnel:1.0.20260102")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
