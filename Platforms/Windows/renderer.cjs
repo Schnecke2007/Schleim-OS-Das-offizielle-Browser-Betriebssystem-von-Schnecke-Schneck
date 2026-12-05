@@ -162,7 +162,7 @@ if ($('#profiles')) {
     const actions = document.createElement('div');
     actions.className = 'panel-actions';
     actions.append(
-      createActionButton('Mozilla Add-ons Store öffnen', () => command('open-url', { url: 'https://addons.mozilla.org/firefox/' }), 'small-button'),
+      createActionButton('Chromium Web Store öffnen', () => command('open-url', { url: 'https://chromewebstore.google.com/' }), 'small-button'),
       createActionButton('XPI-Datei installieren', async () => {
         try {
           const updated = await api.installExtensionXpi();
@@ -178,7 +178,7 @@ if ($('#profiles')) {
     );
     const note = document.createElement('p');
     note.className = 'muted';
-    note.textContent = 'Der Mozilla Add-ons Store wird direkt geöffnet. XPI-Dateien können importiert werden, wenn sie das Chromium-WebExtension-Format und die von Electron unterstützten APIs verwenden. Firefox-exklusive APIs und GeckoView-spezifische Add-ons sind mit der Chromium-Engine nicht kompatibel.';
+    note.textContent = 'Der Chromium Web Store wird in einem neuen Tab geöffnet. Installiere nur Erweiterungen, die mit Chromium und Electron kompatibel sind. Firefox-exklusive Add-ons und GeckoView-spezifische APIs werden nicht unterstützt.';
     host.append(actions, note);
     const entries = Array.isArray(items) ? items : [];
     if (!entries.length) {
