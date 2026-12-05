@@ -414,6 +414,8 @@ internal sealed class ProfileManagerForm : Form
             profiles.Add(new BrowserProfile(Guid.NewGuid(), "Standard", DateTimeOffset.UtcNow));
         _store.Save(profiles);
         TryDeleteDirectory(_store.GetProfileDirectory(profile));
+        TryDeleteDirectory(Path.Combine(_paths.DataDirectory, "NativeHost", profile.Id.ToString("N")));
+        TryDeleteDirectory(Path.Combine(_paths.DataDirectory, "NativeHost", "Profiles", profile.Id.ToString("N")));
         RefreshProfiles();
     }
 
@@ -481,7 +483,12 @@ internal sealed class ProfileManagerForm : Form
             browser.EnableRaisingEvents = true;
             browser.Exited += (_, _) =>
             {
-                if (isGuest) TryDeleteDirectory(profileDirectory);
+                if (isGuest)
+                {
+                    TryDeleteDirectory(profileDirectory);
+                    TryDeleteDirectory(Path.Combine(_paths.DataDirectory, "NativeHost", "guest"));
+                    TryDeleteDirectory(Path.Combine(_paths.DataDirectory, "NativeHost", "Profiles", "guest"));
+                }
                 if (!IsDisposed && IsHandleCreated)
                 {
                     try
