@@ -13,6 +13,12 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        if (args.Any(x => string.Equals(x, "--unregister-native-host", StringComparison.OrdinalIgnoreCase)))
+        {
+            UnregisterNativeMessagingHost();
+            return;
+        }
+
         ApplicationConfiguration.Initialize();
 
         if (!OperatingSystem.IsWindows())
@@ -29,6 +35,30 @@ internal static class Program
         }
 
         Application.Run(new ProfileManagerForm(paths, FindRequestedUrl(args)));
+    }
+
+    private static void UnregisterNativeMessagingHost()
+    {
+        const string registryPath = @"Software\Mozilla\NativeMessagingHosts\schleim-browser";
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(registryPath, writable: false);
+            var manifestPath = key?.GetValue(string.Empty) as string;
+            Registry.CurrentUser.DeleteSubKeyTree(registryPath, throwOnMissingSubKey: false);
+            if (!string.IsNullOrWhiteSpace(manifestPath) && File.Exists(manifestPath))
+            {
+                try { File.Delete(manifestPath); } catch { }
+                var directory = Path.GetDirectoryName(manifestPath);
+                if (!string.IsNullOrWhiteSpace(directory))
+                {
+                    try { if (Directory.Exists(directory) && !Directory.EnumerateFileSystemEntries(directory).Any()) Directory.Delete(directory); } catch { }
+                }
+            }
+        }
+        catch
+        {
+            // Uninstallation must continue even if a stale native-host key cannot be removed.
+        }
     }
 
     private static string FindRequestedUrl(IEnumerable<string> args)
