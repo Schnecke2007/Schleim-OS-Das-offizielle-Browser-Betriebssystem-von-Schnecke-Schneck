@@ -97,4 +97,4 @@ jobs:
           test -f "/tmp/schleim-android-template/Android-App Template/app/build.gradle.kts"
       - name: Compile Android debug APK (validation only)
         working-directory: Platforms/Android
-        run: gradle --no-daemon --stacktrace -PgeckoviewVersion=153.0.20260810162159 :app:assembleDebug
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
