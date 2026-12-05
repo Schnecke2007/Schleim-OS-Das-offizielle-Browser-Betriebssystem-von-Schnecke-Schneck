@@ -197,8 +197,18 @@ async function startUpload(jobId) {
 chrome.runtime.onMessage.addListener((message,sender,sendResponse)=>{
   if (message?.type==='SSOS_SAVE_FILE') {
     if (!hasGeckoNativeBridge) {
-      sendResponse({ok:false,error:'Der native Android-Speicherdialog ist hier nicht verfügbar.'});
-      return false;
+      (async () => {
+        try {
+          const filename = String(message.fileName || 'schleim-browser-datei.json').replace(/[\\\\/:*?"<>|\\x00-\\x1f]/g, '_').slice(0, 180);
+          const mime = String(message.mimeType || 'application/octet-stream').replace(/[\\r\\n"]/g, '');
+          const url = 'data:' + mime + ';base64,' + String(message.contentBase64 || '');
+          const downloadId = await browser.downloads.download({ url, filename, saveAs: true, conflictAction: 'uniquify' });
+          sendResponse({ ok: true, downloadId });
+        } catch (error) {
+          sendResponse({ ok: false, error: String(error?.message || error) });
+        }
+      })();
+      return true;
     }
     sendAndroidMessage({
       action:'file.save',
