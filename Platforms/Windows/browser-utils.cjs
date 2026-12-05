@@ -35,4 +35,13 @@ function cleanProfileName(value) {
   return name;
 }
 
-module.exports = { safeHttpUrl, normalizeAddressInput, cleanProfileName };
+function findHttpUrlInArgs(args) {
+  if (!Array.isArray(args)) return null;
+  for (const value of args) {
+    const url = safeHttpUrl(value);
+    if (url) return url;
+  }
+  return null;
+}
+
+module.exports = { safeHttpUrl, normalizeAddressInput, cleanProfileName, findHttpUrlInArgs };
