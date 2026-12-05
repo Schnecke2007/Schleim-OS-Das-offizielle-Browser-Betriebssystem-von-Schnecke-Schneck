@@ -1,14 +1,14 @@
 # Schleim Browser voor Windows
 
-**Schleim Browser voor Windows 0.2.2** gebruikt de geïnstalleerde **Mozilla Firefox** als daadwerkelijke browserengine. Electron wordt alleen gebruikt voor profielbeheer en de afzonderlijke Schleim-accountvensters. Webpagina's worden weergegeven door een native Firefox-proces, niet door Chromium of een Electron-WebView.
+**Schleim Browser voor Windows 0.2.3** toont websites in het eigen Schleim Browser-venster. De webweergave gebruikt de Chromium-engine die met Electron wordt gebundeld. Firefox of Chrome hoeft niet apart te worden geïnstalleerd.
+
+GeckoView is een inbedding van Gecko voor Android-apps en wordt niet als Windows-engine gebruikt. Firefox-exclusieve extensies zijn niet automatisch compatibel met Chromium/Electron.
 
 ## Vereisten
 
 - Windows x64 of Windows ARM64
-- Mozilla Firefox voor Windows moet apart zijn geïnstalleerd. Firefox wordt niet meegeleverd met het Schleim Browser-installatiepakket.
-- Optioneel: WireGuard voor Windows voor VPN-functies.
-
-Firefox downloaden: https://www.mozilla.org/firefox/new/
+- Geen aparte browserinstallatie vereist
+- Optioneel: WireGuard voor Windows voor VPN-functies
 
 ## Windows-pakketten
 
@@ -16,61 +16,48 @@ De GitHub Release-workflow bouwt een installer en portable EXE voor beide archit
 
 | Architectuur | Installer | Portable versie |
 |---|---|---|
-| Windows x64 | Installer 0.2.2 | Portable EXE 0.2.2 |
-| Windows ARM64 | Installer 0.2.2 | Portable EXE 0.2.2 |
+| Windows x64 | Installer 0.2.3 | Portable EXE 0.2.3 |
+| Windows ARM64 | Installer 0.2.3 | Portable EXE 0.2.3 |
 
-Na een geslaagde build worden de pakketten toegevoegd aan [GitHub Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest). Firefox moet al geïnstalleerd zijn.
+Na een geslaagde build worden de pakketten toegevoegd aan [GitHub Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest).
 
 ## Installeren en starten
 
-Installeer Firefox via Mozilla en start daarna Schleim Browser. De manager zoekt Firefox en maakt een eigen profielmap voor het geselecteerde Schleim-profiel. Kies **Firefox openen** om het native Firefox-proces te starten.
+Installeer Schleim Browser of start de portable EXE. Bij de eerste start verschijnt de profielkeuze. Na het selecteren van een profiel opent het eigen Schleim Browser-venster. Er wordt geen extern Firefox-venster gestart.
 
-Als Firefox niet wordt gevonden, opent de knop **Firefox installeren** de officiële downloadpagina van Mozilla.
+De Chromium-engine wordt met het Electron-pakket meegeleverd. Een extra browserinstallatie is niet nodig.
 
-## Firefox en add-ons
+## Engine en extensies
 
-Schleim Browser start de echte Firefox-desktopbrowser. De gebruikersinterface, webtechnologie en ondersteunde WebExtensions worden dus door Firefox zelf geleverd.
+De Windows-editie gebruikt Electron met de meegeleverde Chromium-webengine. Mozilla GeckoView is Android-specifiek en wordt hier niet gebruikt. Firefox-exclusieve XPI-add-ons kunnen niet ongewijzigd worden geladen. De app ondersteunt Chromium-compatibele extensies met Manifest V2/V3 voor zover de API's door Electron worden ondersteund.
 
-De knop **Mozilla Add-ons** opent https://addons.mozilla.org/firefox/ in Firefox. Installeer en beheer add-ons daar via de native Firefox-functies. Er is geen Chromium-XPI-loader.
-
-De bestaande Chromium-extensie van Schleim OS wordt niet automatisch in Firefox geïnstalleerd. Deze gebruikt Manifest V3-serviceworkers en Chromium-specifieke API's; een Firefox-versie moet afzonderlijk worden aangepast, getest en gepubliceerd.
+De ingebouwde Schleim OS-extensie wordt geladen uit de meegeleverde resources-map. Als een Electron-versie de extensie niet volledig ondersteunt, blijft het normale browservenster beschikbaar en gebruikt het de gehoste Schleim OS-startpagina.
 
 ## Profielen
 
-Elk Schleim-profiel krijgt een eigen Firefox-profielmap in de lokale toepassingsgegevens. Firefox bewaart daar cookies, websitegegevens, bladwijzers, geschiedenis, opgeslagen aanmeldingen, add-ons en instellingen. Schleim-profielen blijven van elkaar gescheiden.
+Elk Schleim-profiel krijgt een eigen persistente Electron-sessie. Cookies, websitegegevens en lokale browsergegevens zijn gescheiden. De gastmodus gebruikt een niet-persistente sessie die wordt verwijderd wanneer het venster wordt gesloten.
 
-De gastmodus gebruikt een tijdelijk Firefox-profiel. Dit wordt verwijderd nadat het Firefox-proces is beëindigd en de profielvergrendeling is opgeheven.
+Ook het laatste opgeslagen profiel kan worden verwijderd. Het verwijderen van een profiel verwijdert de bijbehorende lokale gegevens.
 
-## Afzonderlijk Schleim-accountvenster
+## Schleim-account en cloud
 
-Kies **Schleim-account en back-up** in de manager. Dit is een afzonderlijk desktopvenster en niet de Cloud-pagina die in de Schleim OS-extensie is ingebouwd.
+Open **Schleim-account** via het browsermenu. Het afzonderlijke accountvenster ondersteunt GitHub Device Flow voor de privérepository `schleim-os-cloud`, een lokaal via Windows DPAPI beschermd cloudwachtwoord en gedeelde Android-/Windows-back-ups.
 
-Meld je via GitHub Device Flow aan bij de privérepository schleim-os-cloud. Stel daarna een Schleim Cloud-wachtwoord van minimaal 12 tekens in. Het wachtwoord wordt lokaal beschermd met Windows DPAPI en wordt niet naar GitHub verzonden.
+De gedeelde back-up staat op `schleim-browser/profile-v1.enc`. Deze bevat `profile.json` met browserinstellingen, bladwijzers, geschiedenis, geopende tabbladen en opgeslagen Schleim-wachtwoorden. De versleuteling gebruikt AES-256-GCM en PBKDF2-HMAC-SHA256 met 180.000 iteraties. Native Firefox-profieldatabases, cookies en Firefox-exclusieve add-ongegevens maken geen deel uit van dit formaat. WireGuard-profielen worden afzonderlijk versleuteld.
 
-### Gedeelde Android-/Windows-browserback-up
+## DNS-opmerking
 
-Windows gebruikt nu hetzelfde back-upbestand en dezelfde gegevensindeling als Android: `schleim-browser/profile-v1.enc`. Het ZIP-bestand bevat `profile.json` met gedeelde browserinstellingen, bladwijzers, geschiedenis, geopende tabbladen en opgeslagen Schleim-wachtwoorden. De versleuteling is identiek: AES-256-GCM met PBKDF2-HMAC-SHA256, 180.000 iteraties, 16 bytes salt en 12 bytes IV. Native Firefox-profieldatabases, cookies en interne Firefox-add-ongegevens maken geen deel uit van het Android-gegevensmodel. VPN-profielen blijven afzonderlijk onder `schleim-browser/VPN/Server/*.conf.enc`. De oude Firefox-specifieke back-up `schleim-browser/firefox-profile-v1.enc` wordt niet meer bijgewerkt; bestaande bestanden blijven ongewijzigd.
-
-
-### VPN-back-up
-
-WireGuard-profielen worden afzonderlijk opgeslagen als versleutelde bestanden onder schleim-browser/VPN/Server/*.conf.enc. Bij het herstellen worden nieuwe profielen geïmporteerd en bestaande profielen met dezelfde naam vervangen door de cloudversie. Actieve tunnels worden eerst verbroken.
-
-### Andere afzonderlijke back-ups
-
-- `schleim-browser/firefox-profile-v1.enc` – een eventueel bestaand oud Windows-Firefox-archief blijft onaangeroerd.
-- `schleim-os-backup.json` – instellingen van de Schleim OS-startpagina/extensie blijven apart.
+De eerdere Firefox-specifieke DNS-instellingen worden niet door de Chromium-engine gebruikt. De Windows-editie stelt geen systeembreed DNS-beleid in en gebruikt momenteel de DNS-resolver die door Windows is geconfigureerd. Een geïsoleerde NextDNS DoH-integratie voor de Chromium-engine moet afzonderlijk worden ontwikkeld en getest.
 
 ## Windows-instellingen
 
-De actie **Testmelding weergeven** stuurt een Windows-melding via Electron. **Als standaardbrowser instellen** registreert Schleim Browser voor HTTP en HTTPS en opent Windows Standaard-apps. Kies Schleim Browser daar zelf voor beide protocollen. Windows 10/11 vereist deze expliciete bevestiging; de toepassing kan de beveiligde standaardapp-keuze niet stilzwijgend wijzigen. Binnenkomende weblinks worden daarna in Firefox met het eerste/standaard Schleim-profiel geopend.
+Een testmelding kan via het browsermenu worden geactiveerd. De standaardbrowserregistratie opent Windows Standaard-apps; selecteer daar Schleim Browser voor HTTP en HTTPS. Windows vereist deze expliciete bevestiging.
 
 ## Beveiliging
 
 - Gebruik alleen een privérepository van het aangemelde GitHub-account.
-- Bewaar het Schleim Cloud-wachtwoord veilig. Zonder dit wachtwoord kunnen versleutelde back-ups niet worden ontsleuteld.
-- Firefox hoeft niet te worden afgesloten voor deze gedeelde databack-up. Native Firefox-profielbestanden zijn geen onderdeel van het Android-compatibele archief.
-- Windows-pakketten zijn niet ondertekend met een openbaar codeondertekeningscertificaat; SmartScreen kan een waarschuwing tonen.
+- Bewaar het Schleim Cloud-wachtwoord veilig.
+- Windows-pakketten zijn mogelijk niet ondertekend met een openbaar codeondertekeningscertificaat en kunnen een SmartScreen-waarschuwing tonen.
 
 ## Bouwen vanuit de broncode
 
