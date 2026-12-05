@@ -816,27 +816,42 @@ ipcMain.handle('account:set-passphrase', (event, value) => {
 });
 ipcMain.handle('account:backup', async event => {
   const { state } = accountStateForSender(event);
-  if (isFirefoxProfileLocked(state.firefoxProfileDirectory)) {
-    throw new Error('Firefox läuft noch. Schließe alle Firefox-Fenster vollständig, bevor du das Backup startest.');
-  }
-  const files = await collectFirefoxProfileFiles(state.firefoxProfileDirectory);
-  const result = await state.cloudSync.createFirefoxBackup(files);
+  const browserData = {
+    bookmarks: state.dataStore.getBookmarks(),
+    history: state.dataStore.getHistory(),
+    tabs: state.dataStore.getTabs(),
+    activeTabIndex: Math.max(0, state.dataStore.getTabs().findIndex(item => item.active)),
+    desktopMode: true
+  };
+  // Use the exact Android profile.json + ZIP + AES-256-GCM/PBKDF2 envelope
+  // and the same profile-v1.enc repository path. Do not upload a Firefox-only archive.
+  const result = await state.cloudSync.createBackup({
+    browserData,
+    passwords: state.passwordVault.exportAll(),
+    extensionEntries: []
+  });
   const vpn = await state.cloudSync.backupVpnProfiles(state.vpnManager);
   notifyProfileWindows(state);
-  return { ...result, vpnUploaded: vpn.uploaded };
+  return {
+    ...result,
+    files: browserData.bookmarks.length + browserData.history.length + browserData.tabs.length + browserData.passwords?.length || 0,
+    vpnUploaded: vpn.uploaded
+  };
 });
 ipcMain.handle('account:restore', async event => {
   const { state } = accountStateForSender(event);
-  if (isFirefoxProfileLocked(state.firefoxProfileDirectory)) {
-    throw new Error('Firefox läuft noch. Schließe alle Firefox-Fenster vollständig, bevor du die Wiederherstellung startest.');
-  }
-  const backup = await state.cloudSync.restoreFirefoxBackup();
-  const restored = await restoreFirefoxProfileFiles(state.firefoxProfileDirectory, backup.profileFiles);
+  // Android-compatible profile-v1.enc is parsed by the same restoreBackup path
+  // used by the Windows browser cloud panel.
+  const restored = await state.cloudSync.restoreBackup();
+  state.dataStore.replaceData(restored.browserData);
+  state.passwordVault.replaceAll(restored.passwords);
   const vpn = await state.cloudSync.restoreVpnProfiles(state.vpnManager);
   notifyProfileWindows(state);
   return {
-    files: restored.files,
-    bytes: restored.bytes,
+    bookmarks: restored.browserData.bookmarks.length,
+    history: restored.browserData.history.length,
+    tabs: restored.browserData.tabs.length,
+    passwords: restored.passwords.length,
     vpnImported: vpn.imported,
     vpnReplaced: vpn.replaced
   };
