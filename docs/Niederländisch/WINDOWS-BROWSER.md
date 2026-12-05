@@ -47,28 +47,25 @@ Kies **Schleim-account en back-up** in de manager. Dit is een afzonderlijk deskt
 
 Meld je via GitHub Device Flow aan bij de privérepository schleim-os-cloud. Stel daarna een Schleim Cloud-wachtwoord van minimaal 12 tekens in. Het wachtwoord wordt lokaal beschermd met Windows DPAPI en wordt niet naar GitHub verzonden.
 
-### Firefox-back-up
+### Gedeelde Android-/Windows-browserback-up
 
-De back-up bevat het volledige Firefox-profiel: instellingen, bladwijzers, geschiedenis, cookies, websitegegevens, opgeslagen aanmeldingen en add-ons voor zover Firefox deze in de profielmap opslaat. Cache-, crash- en tijdelijke bestanden worden overgeslagen.
-
-Windows gebruikt nu hetzelfde back-upbestand en dezelfde gegevensindeling als Android: `schleim-browser/profile-v1.enc`. Het ZIP-bestand bevat `profile.json` met gedeelde browserinstellingen, bladwijzers, geschiedenis, geopende tabbladen en opgeslagen Schleim-wachtwoorden. De versleuteling is identiek: AES-256-GCM met PBKDF2-HMAC-SHA256, 180.000 iteraties, 16 bytes salt en 12 bytes IV. Native Firefox-profieldatabases, cookies en interne Firefox-add-ongegevens maken geen deel uit van het Android-gegevensmodel. VPN-profielen blijven afzonderlijk onder `schleim-browser/VPN/Server/*.conf.enc`. De oude Firefox-specifieke back-up `schleim-browser/profile-v1.enc` wordt niet meer bijgewerkt; bestaande bestanden blijven ongewijzigd.
+Windows gebruikt nu hetzelfde back-upbestand en dezelfde gegevensindeling als Android: `schleim-browser/profile-v1.enc`. Het ZIP-bestand bevat `profile.json` met gedeelde browserinstellingen, bladwijzers, geschiedenis, geopende tabbladen en opgeslagen Schleim-wachtwoorden. De versleuteling is identiek: AES-256-GCM met PBKDF2-HMAC-SHA256, 180.000 iteraties, 16 bytes salt en 12 bytes IV. Native Firefox-profieldatabases, cookies en interne Firefox-add-ongegevens maken geen deel uit van het Android-gegevensmodel. VPN-profielen blijven afzonderlijk onder `schleim-browser/VPN/Server/*.conf.enc`. De oude Firefox-specifieke back-up `schleim-browser/firefox-profile-v1.enc` wordt niet meer bijgewerkt; bestaande bestanden blijven ongewijzigd.
 
 
 ### VPN-back-up
 
 WireGuard-profielen worden afzonderlijk opgeslagen als versleutelde bestanden onder schleim-browser/VPN/Server/*.conf.enc. Bij het herstellen worden nieuwe profielen geïmporteerd en bestaande profielen met dezelfde naam vervangen door de cloudversie. Actieve tunnels worden eerst verbroken.
 
-### Bestaande back-ups blijven gescheiden
+### Andere afzonderlijke back-ups
 
-De Firefox-back-up overschrijft niet:
-- schleim-browser/profile-v1.enc – de bestaande Android-/legacybrowserprofielback-up.
-- schleim-os-backup.json – instellingen van de Schleim OS-startpagina/extensie.
+- `schleim-browser/firefox-profile-v1.enc` – een eventueel bestaand oud Windows-Firefox-archief blijft onaangeroerd.
+- `schleim-os-backup.json` – instellingen van de Schleim OS-startpagina/extensie blijven apart.
 
 ## Beveiliging
 
 - Gebruik alleen een privérepository van het aangemelde GitHub-account.
 - Bewaar het Schleim Cloud-wachtwoord veilig. Zonder dit wachtwoord kunnen versleutelde back-ups niet worden ontsleuteld.
-- Sluit Firefox volledig af voordat je het profiel back-upt of herstelt.
+- Firefox hoeft niet te worden afgesloten voor deze gedeelde databack-up. Native Firefox-profielbestanden zijn geen onderdeel van het Android-compatibele archief.
 - Windows-pakketten zijn niet ondertekend met een openbaar codeondertekeningscertificaat; SmartScreen kan een waarschuwing tonen.
 
 ## Bouwen vanuit de broncode
