@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 
 const windowsRoot = path.resolve(__dirname, '..');
 const packageJson = JSON.parse(fs.readFileSync(path.join(windowsRoot, 'package.json'), 'utf8'));
@@ -70,4 +71,19 @@ test('native host implements the Firefox stdio protocol and Windows DPAPI storag
   assert.ok(nativeHostSource.includes('"cloud.backup"'));
   assert.ok(nativeHostSource.includes('"passwords.save"'));
   assert.ok(nativeHostSource.includes('"vpn.connect"'));
+});
+
+test('Firefox extension JavaScript files pass Node syntax validation', () => {
+  const firefoxRoot = path.resolve(windowsRoot, '../../extension/firefox');
+  const files = [
+    path.join(firefoxRoot, 'background.js'),
+    path.join(firefoxRoot, 'popup.js'),
+    path.join(firefoxRoot, 'options.js'),
+    path.join(firefoxRoot, 'password-manager.js'),
+    path.resolve(windowsRoot, '../../extension/scripts/profile-bootstrap.js')
+  ];
+  for (const file of files) {
+    const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+    assert.equal(result.status, 0, file + ': ' + (result.stderr || result.stdout || 'syntax check failed'));
+  }
 });
