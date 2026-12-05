@@ -8,7 +8,7 @@ const repo = args.repository || 'Schnecke2007/Schleim-OS-Das-offizielle-Browser-
 const tag = args.tag;
 const assetsDir = path.resolve(args['assets-dir'] || '.');
 const output = path.resolve(args.output || path.join(assetsDir, 'Schleim-OS-Update-Manifest.json'));
-if (!tag) throw new Error('Usage: node Tools/Updates/generate-manifest.mjs --tag vX.Y.Z --assets-dir DIR [--output FILE]');
+if (!tag) throw new Error('Usage: node Tools/Updates/generate-manifest.mjs --tag vX.Y.Z --assets-dir DIR [--firefox-version X.Y.Z] [--output FILE]');
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const checksumsPath = path.join(assetsDir, 'Schleim-OS-SHA256SUMS.txt');
@@ -44,11 +44,13 @@ const manifest = {
     packageName: android.packageName,
     versionCode: android.versionCode,
     versionName: android.versionName,
+    geckoviewVersion: android.geckoviewVersion || null,
     downloadUrl: latestAsset(androidName),
     sha256: requiredSum(androidName)
   },
   windows: {
     version,
+    firefoxVersion: args['firefox-version'] || null,
     x64: {},
     arm64: {}
   }
