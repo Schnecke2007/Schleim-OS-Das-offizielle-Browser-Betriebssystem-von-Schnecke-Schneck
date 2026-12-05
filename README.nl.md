@@ -74,9 +74,9 @@ Op de [GitHub-Releases-pagina](https://github.com/Schnecke2007/Schleim-OS-Das-of
 - [**Android Studio-projecttemplate downloaden (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip) – het ZIP-bestand bevat de projectmap **Android-App Template**.
 - [**Gedeelde updatecatalogus (JSON)**](Updates/manifest.json) – versie- en downloadinformatie voor de Extension, Android en Windows.
 - [**Windows x64-installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.3-x64-Installer.exe) – Windows x64; Mozilla Firefox moet apart zijn geïnstalleerd.
-- [**Windows ARM64-installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.3-arm64-Installer.exe) – Windows ARM64; Mozilla Firefox moet apart zijn geïnstalleerd.
-- [**Windows x64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.3-x64-Portable.exe) – starten zonder installatie; Firefox is afzonderlijk vereist.
-- [**Windows ARM64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.3-arm64-Portable.exe) – starten zonder installatie.
+- [**Windows ARM64-installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.3-arm64-Installer.exe) – Windows ARM64; de Firefox-runtime is inbegrepen.
+- [**Windows x64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.3-x64-Portable.exe) – starten zonder installatie; de Firefox-runtime is inbegrepen.
+- [**Windows ARM64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.3-arm64-Portable.exe) – starten zonder installatie; de Firefox-runtime is inbegrepen.
 - [**Windows-browsertemplate (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip) – afzonderlijke Electron-starttemplate voor eigen browsermanagers.
 - [**SHA-256-controlesommen (TXT)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-SHA256SUMS.txt) – controlesommen om de integriteit van releasebestanden te controleren.
 
@@ -251,7 +251,7 @@ Wil je korte zinnen en eenvoudige uitleg? Bekijk de [Nederlandse documentatie in
 
 [**Android-APK downloaden**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha34.apk) · [Android-handleiding](docs/Niederländisch/ANDROID-BROWSER.md) · [Android Studio-sjabloon](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip)
 
-**Schleim Browser voor Windows 0.2.3** opent websites in het eigen Schleim Browser-venster. De officiële Firefox-desktopruntime wordt meegeleverd. Firefox start met een eigen Schleim-profiel en krijgt via `userChrome.css` het bruine Schleim-thema; een afzonderlijke Firefox-installatie is niet vereist.
+**Schleim Browser voor Windows 0.2.3** bevat de officiële Firefox-desktopruntime. Het programma opent een native Firefox-browservenster met een eigen Schleim-profiel en het bruine Schleim-thema via `userChrome.css`; een afzonderlijke Firefox-installatie is niet vereist.
 
 **Functies**
 - Maximaal twaalf gescheiden profielen en een tijdelijk gastprofiel.
