@@ -21,7 +21,8 @@ permissions:
 
 concurrency:
   group: unified-cloud-validation-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  # Let the current Android/extension validation finish; newer PR commits queue the next run.
+  cancel-in-progress: false
 
 jobs:
   extension:
