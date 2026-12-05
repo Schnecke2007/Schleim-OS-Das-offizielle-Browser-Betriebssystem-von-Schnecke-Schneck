@@ -61,6 +61,7 @@ Eine Testbenachrichtigung kann über das Browsermenü ausgelöst werden. Die Sta
 
 ~~~powershell
 cd Platforms/Windows
+.\scripts\prepare-firefox.ps1 -Architecture x64
 npm install
 npm test
 npm run dist:win
