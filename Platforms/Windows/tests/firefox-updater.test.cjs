@@ -2,13 +2,20 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { compareVersions, readFirefoxRuntimeVersion } = require('../firefox-updater.cjs');
+const { compareVersions, isValidVersion, readFirefoxRuntimeVersion } = require('../firefox-updater.cjs');
 
 test('compares Mozilla runtime versions including patch releases', () => {
   assert.equal(compareVersions('161.0.1', '161.0.0'), 1);
   assert.equal(compareVersions('161.0.0', '161.0.1'), -1);
   assert.equal(compareVersions('161.0.1.0', '161.0.1'), 0);
   assert.equal(compareVersions('161.0.1', '161.0.1'), 0);
+});
+
+test('accepts stable Mozilla Firefox version strings and rejects prerelease strings', () => {
+  assert.equal(isValidVersion('161.0.1'), true);
+  assert.equal(isValidVersion('161.0.1.0'), true);
+  assert.equal(isValidVersion('161.0-beta'), false);
+  assert.equal(isValidVersion(''), false);
 });
 
 test('reads the packaged Mozilla runtime metadata version', () => {
