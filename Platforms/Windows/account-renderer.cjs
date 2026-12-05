@@ -118,7 +118,9 @@ $('#save-passphrase').addEventListener('click', async () => {
     await api.setPassphrase($('#passphrase').value);
     $('#passphrase').value = '';
     report('#passphrase-status', 'Cloud-Passwort wurde lokal verschlüsselt gespeichert.');
-    await refresh();
+    const status = await api.getStatus();
+    render(status);
+    await restoreCloudProfileAfterLogin(status);
   } catch (error) { report('#passphrase-status', error.message, true); }
 });
 $('#backup').addEventListener('click', async () => {
