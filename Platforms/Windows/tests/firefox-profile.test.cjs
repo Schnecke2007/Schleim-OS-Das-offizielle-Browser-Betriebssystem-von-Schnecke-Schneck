@@ -25,18 +25,17 @@ test('Firefox executable detection checks common install candidates', () => {
   assert.equal(found, path.resolve('C:\\Other\\firefox.exe'));
 });
 
-test('Firefox managed preferences accept only HTTP(S) homepage URLs and use the shared encrypted resolver', () => {
+test('Firefox managed preferences use the shared encrypted resolver and preserve safe homepage URLs', () => {
   const prefs = createFirefoxUserJs('https://example.com/start');
-  assert.match(prefs, /browser\\.startup\\.homepage/);
-  assert.match(prefs, /https:\\/\\/example\\.com\\/start/);
-  assert.match(prefs, /network\\.trr\\.mode\", 3/);
-  assert.match(prefs, /network\\.trr\\.uri\", \"https:\\/\\/dns\\.nextdns\\.io\\/36e7f3\\/Schleim-Browser/);
+  assert.ok(prefs.includes('user_pref("browser.startup.homepage", "https://example.com/start");'));
+  assert.ok(prefs.includes('user_pref("network.trr.mode", 3);'));
+  assert.ok(prefs.includes('user_pref("network.trr.uri", "https://dns.nextdns.io/36e7f3/Schleim-Browser");'));
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'schleim-firefox-prefs-'));
   try {
     const profile = ensureFirefoxProfile(path.join(root, 'profile'), 'javascript:alert(1)');
     const written = fs.readFileSync(path.join(profile, 'user.js'), 'utf8');
-    assert.match(written, /https:\\/\\/schnecke2007\\.github\\.io\\//);
-    assert.doesNotMatch(written, /javascript:/);
+    assert.ok(written.includes('https://schnecke2007.github.io/'));
+    assert.ok(!written.includes('javascript:'));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -55,11 +54,11 @@ test('existing managed Firefox profiles receive and retain the shared encrypted 
     ].join('\\n'));
     ensureFirefoxProfile(profile, 'https://example.com/');
     const written = fs.readFileSync(path.join(profile, 'user.js'), 'utf8');
-    assert.match(written, /network\\.trr\\.mode\", 3/);
-    assert.match(written, /network\\.trr\\.uri\", \"https:\\/\\/dns\\.nextdns\\.io\\/36e7f3\\/Schleim-Browser/);
-    assert.match(written, /custom\\.preference\", true/);
-    assert.equal((written.match(/network\\.trr\\.mode/g) || []).length, 1);
-    assert.equal((written.match(/network\\.trr\\.uri/g) || []).length, 1);
+    assert.ok(written.includes('user_pref("network.trr.mode", 3);'));
+    assert.ok(written.includes('user_pref("network.trr.uri", "https://dns.nextdns.io/36e7f3/Schleim-Browser");'));
+    assert.ok(written.includes('user_pref("custom.preference", true);'));
+    assert.equal(written.split('network.trr.mode').length - 1, 1);
+    assert.equal(written.split('network.trr.uri').length - 1, 1);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
