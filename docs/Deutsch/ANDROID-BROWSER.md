@@ -22,7 +22,7 @@ Direktdownload: [Schleim Browser für Android – APK](https://github.com/Schnec
 - Internetverbindung für Webseiten, Extension-Inhalte und Online-Funktionen
 - Rund 200 MB freier Speicher für die APK und zusätzlichen App-Speicher
 
-Die App wird mit Android SDK 37 gebaut. Der Mindestwert bleibt Android 8.0 (API 26). Die Universal-APK enthält ARMv7, ARM64 und x86_64. 32-Bit-x86 wird von der verwendeten GeckoView-Version nicht unterstützt. Android 7 wird nicht unterstützt.
+Die App wird mit Android SDK 37.1 gebaut. Der Mindestwert bleibt Android 8.0 (API 26). Die Universal-APK enthält ARMv7, ARM64 und x86_64. 32-Bit-x86 wird von der verwendeten GeckoView-Version nicht unterstützt. Android 7 wird nicht unterstützt.
 
 ## Installation
 
