@@ -3,7 +3,7 @@ const api = window.schleimManager;
 const $ = selector => document.querySelector(selector);
 const report = message => { $('#error').textContent = message || ''; };
 function render(status) {
-  $('#profile-name').textContent = status.profileName || 'Firefox-Profil';
+  $('#profile-name').textContent = status.profileName || 'Schleim-Profil';
   if (status.firefoxInstalled) {
     $('#engine-state').textContent = status.firefoxRunning ? 'Firefox läuft' : 'Firefox ist bereit';
     $('#engine-state').className = 'status';
@@ -11,12 +11,12 @@ function render(status) {
     ? 'Gastmodus – Firefox verwendet ein temporäres Profil. Schleim-Konto und Cloud-Backup sind deaktiviert.'
     : status.firefoxRunning
       ? 'Dein Firefox-Profil ist geöffnet. Schließe Firefox vollständig, bevor du ein Cloud-Backup erstellst oder wiederherstellst.'
-      : 'Firefox verwendet den eigenen Profilordner von Schleim Browser.';
+      : 'Die mitgelieferte Firefox-Laufzeit verwendet den eigenen Profilordner von Schleim Browser.';
     $('#open-firefox').textContent = status.firefoxRunning ? 'Firefox-Fenster öffnen' : 'Firefox starten';
   } else {
-    $('#engine-state').textContent = 'Firefox nicht gefunden';
+    $('#engine-state').textContent = 'Firefox-Runtime fehlt';
     $('#engine-state').className = 'status warning';
-    $('#firefox-message').textContent = 'Installiere zuerst Mozilla Firefox. Schleim Browser verwendet anschließend die native Firefox-Engine.';
+    $('#firefox-message').textContent = 'Die mitgelieferte Firefox-Laufzeit fehlt. Installiere Schleim Browser erneut.';
   }
   $('#account-state').textContent = status.guest
     ? 'Gastmodus – Schleim-Konto und Cloud-Backup sind deaktiviert'
