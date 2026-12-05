@@ -907,7 +907,7 @@ async function openProfile(profile, guest = false, openAccount = false, initialU
     menuOpen: false,
     downloads: [],
     home: DEFAULT_HOME_URL,
-    managerWindow: null
+    browserWindow: null
   };
 
   const win = new BrowserWindow({
@@ -927,7 +927,7 @@ async function openProfile(profile, guest = false, openAccount = false, initialU
       sandbox: true
     }
   });
-  state.managerWindow = win;
+  state.browserWindow = win;
   win.__schleimState = state;
   profileWindows.set(guest ? 'guest:' + profile.id : profile.id, win);
   installSessionHandlers(profileSession, { window: win });
@@ -994,6 +994,64 @@ async function openProfile(profile, guest = false, openAccount = false, initialU
   return win;
 }
 
+async function applyRestoredBrowserProfile(win, state, restored) {
+  if (!win || win.isDestroyed()) throw new Error('Das Browserfenster ist nicht mehr verfügbar.');
+
+  // Detach and close live tabs before replacing their backing profile data.
+  for (const tab of [...state.tabs]) {
+    if (tab.attached) {
+      try { win.contentView.removeChildView(tab.view); } catch {}
+    }
+    if (!tab.view.webContents.isDestroyed()) tab.view.webContents.close();
+  }
+  state.tabs = [];
+  state.activeTabId = null;
+
+  state.dataStore.replaceData(restored.browserData);
+  state.desktopMode = restored.desktopMode !== false;
+  persistBrowserSettings(state);
+  state.passwordVault.replaceAll(restored.passwords);
+
+  if (restored.hasWindowsExtensions) {
+    for (const item of state.extensionManager.list(state.profileSession.extensions)) {
+      if (state.profileSession.extensions.getExtension(item.id)) {
+        state.profileSession.extensions.removeExtension(item.id);
+      }
+    }
+    await state.extensionManager.restoreFromBackup(
+      restored.windowsExtensions,
+      restored.extensionFiles,
+      state.profileSession.extensions
+    );
+  }
+
+  const restoredTabs = restored.browserData.tabs
+    .map(item => ({ url: safeHttpUrl(item?.url), title: safeDisplayName(item?.title) }))
+    .filter(item => item.url)
+    .slice(0, 20);
+  for (const item of restoredTabs) {
+    const created = await createTab(win, null, item.url);
+    if (item.title) created.title = item.title;
+  }
+  if (!state.tabs.length) await createTab(win, null, state.home);
+  const requestedIndex = Number(restored.activeTabIndex);
+  const activeIndex = Math.max(0, Math.min(Number.isInteger(requestedIndex) ? requestedIndex : 0, state.tabs.length - 1));
+  switchTab(win, state.tabs[activeIndex].id);
+  persistOpenTabs(win);
+  notifyBrowserData(win, state.dataStore);
+  sendTabSnapshot(win);
+  sendToChrome(win, 'browser:extensions', state.extensionManager.list(state.profileSession.extensions));
+
+  return {
+    bookmarks: restored.browserData.bookmarks.length,
+    history: restored.browserData.history.length,
+    tabs: restored.browserData.tabs.length,
+    passwords: restored.passwords.length,
+    extensions: state.extensionManager.list(state.profileSession.extensions).length,
+    hasWindowsExtensions: restored.hasWindowsExtensions
+  };
+}
+
 ipcMain.handle('account:status', event => getAccountStatus(accountStateForSender(event).state));
 ipcMain.handle('account:begin-login', event => accountStateForSender(event).state.cloudSync.beginDeviceFlow());
 ipcMain.handle('account:poll-login', event => accountStateForSender(event).state.cloudSync.pollDeviceFlow());
@@ -1010,15 +1068,22 @@ ipcMain.handle('account:backup', async event => {
     history: state.dataStore.getHistory(),
     tabs: state.dataStore.getTabs(),
     activeTabIndex: Math.max(0, state.dataStore.getTabs().findIndex(item => item.active)),
-    desktopMode: readBrowserSettings(state.profileDirectory).desktopMode !== false
+    desktopMode: state.desktopMode !== false
   };
   // Use the exact Android profile.json + ZIP + AES-256-GCM/PBKDF2 envelope
-  // and the same profile-v1.enc repository path. Do not mix platform-specific files into it.
+  // and the same profile-v1.enc repository path.
   const passwords = state.passwordVault.exportAll();
+  const extensionEntries = [];
+  const extensionList = state.extensionManager.list(state.profileSession.extensions);
+  for (const item of extensionList) {
+    const directory = path.join(state.extensionManager.baseDirectory, item.folder);
+    const files = await collectExtensionFiles(directory, 'windows/extensions/' + item.folder);
+    extensionEntries.push(...files.map(file => ({ ...file, archiveName: file.name })));
+  }
   const result = await state.cloudSync.createBackup({
     browserData,
     passwords,
-    extensionEntries: []
+    extensionEntries
   });
   const vpn = await state.cloudSync.backupVpnProfiles(state.vpnManager);
   notifyProfileWindows(state);
@@ -1033,15 +1098,12 @@ ipcMain.handle('account:restore', async event => {
   // Android-compatible profile-v1.enc is parsed by the same restoreBackup path
   // used by the Windows browser cloud panel.
   const restored = await state.cloudSync.restoreBackup();
-  state.dataStore.replaceData(restored.browserData);
-  state.passwordVault.replaceAll(restored.passwords);
+  const browserWindow = state.browserWindow;
+  const applied = await applyRestoredBrowserProfile(browserWindow, state, restored);
   const vpn = await state.cloudSync.restoreVpnProfiles(state.vpnManager);
   notifyProfileWindows(state);
   return {
-    bookmarks: restored.browserData.bookmarks.length,
-    history: restored.browserData.history.length,
-    tabs: restored.browserData.tabs.length,
-    passwords: restored.passwords.length,
+    ...applied,
     vpnImported: vpn.imported,
     vpnReplaced: vpn.replaced
   };
@@ -1193,56 +1255,9 @@ ipcMain.handle('cloud:backup', async event => {
 ipcMain.handle('cloud:restore', async event => {
   const { win, state } = getCloudWindowState(event);
   const restored = await state.cloudSync.restoreBackup();
-
-  // Close the live views before replacing their backing profile data.
-  for (const tab of [...state.tabs]) {
-    if (tab.attached && !win.isDestroyed()) {
-      try { win.contentView.removeChildView(tab.view); } catch {}
-    }
-    if (!tab.view.webContents.isDestroyed()) tab.view.webContents.close();
-  }
-  state.tabs = [];
-  state.activeTabId = null;
-
-  state.dataStore.replaceData(restored.browserData);
-  state.desktopMode = restored.desktopMode !== false;
-  persistBrowserSettings(state);
-  state.passwordVault.replaceAll(restored.passwords);
-  if (restored.hasWindowsExtensions) {
-    for (const item of state.extensionManager.list(state.profileSession.extensions)) {
-      if (state.profileSession.extensions.getExtension(item.id)) state.profileSession.extensions.removeExtension(item.id);
-    }
-    await state.extensionManager.restoreFromBackup(
-      restored.windowsExtensions,
-      restored.extensionFiles,
-      state.profileSession.extensions
-    );
-  }
-
-  const restoredTabs = restored.browserData.tabs
-    .map(item => ({ url: safeHttpUrl(item?.url), title: safeDisplayName(item?.title) }))
-    .filter(item => item.url)
-    .slice(0, 20);
-  for (const item of restoredTabs) {
-    const created = await createTab(win, null, item.url);
-    if (item.title) created.title = item.title;
-  }
-  if (!state.tabs.length) await createTab(win, null, state.home);
-  const activeIndex = Math.max(0, Math.min(Number(restored.activeTabIndex) || 0, state.tabs.length - 1));
-  switchTab(win, state.tabs[activeIndex].id);
-  persistOpenTabs(win);
-  notifyBrowserData(win, state.dataStore);
-  sendTabSnapshot(win);
-  sendToChrome(win, 'browser:extensions', state.extensionManager.list(state.profileSession.extensions));
+  const result = await applyRestoredBrowserProfile(win, state, restored);
   sendToChrome(win, 'browser:toast', 'Cloud-Backup wurde wiederhergestellt.');
-  return {
-    bookmarks: restored.browserData.bookmarks.length,
-    history: restored.browserData.history.length,
-    tabs: restored.browserData.tabs.length,
-    passwords: restored.passwords.length,
-    extensions: state.extensionManager.list(state.profileSession.extensions).length,
-    hasWindowsExtensions: restored.hasWindowsExtensions
-  };
+  return result;
 });
 ipcMain.handle('passwords:list', event => getWindowStateForSender(event).state.passwordVault.list());
 ipcMain.handle('passwords:save', (event, item) => {
