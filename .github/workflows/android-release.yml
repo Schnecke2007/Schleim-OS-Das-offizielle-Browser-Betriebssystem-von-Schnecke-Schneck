@@ -22,7 +22,7 @@ concurrency:
 jobs:
   build-android:
     name: Build and validate Android APK
-    if: vars.ANDROID_RELEASE_SIGNING_CONFIGURED == 'true'
+    if: vars.ANDROID_RELEASE_SIGNING_CONFIGURED == 'true' && vars.MOZILLA_DISTRIBUTION_APPROVED == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -706,4 +706,4 @@ jobs:
             git push origin main
           fi
 
-          echo "Release v3.22.5 published; templates, checksums and APK signature verified. Windows Browser 0.1.4 packages and the Windows update manifest are attached by the Windows release workflow after this Android release step."
+          echo "Release v3.22.5 published; templates, checksums and APK signature verified. Windows Browser 0.2.3 packages and the Windows update manifest are attached by the Windows release workflow after this Android release step."
