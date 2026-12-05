@@ -94,6 +94,7 @@ jobs:
           if (!(Test-Path $installer)) { throw "Installer missing: $installer" }
           if (!(Test-Path $portable)) { throw "Portable executable missing: $portable" }
           $bundledFirefox = Get-ChildItem 'Platforms/Windows/dist' -Filter 'firefox.exe' -File -Recurse | Where-Object { $_.FullName -like '*\resources\firefox\firefox.exe' } | Select-Object -First 1
+          if (!$bundledFirefox) { throw 'Bundled Firefox runtime is missing from the app package.' }
           Get-FileHash $installer -Algorithm SHA256 | Format-List
           Get-FileHash $portable -Algorithm SHA256 | Format-List
       - uses: actions/upload-artifact@v4
