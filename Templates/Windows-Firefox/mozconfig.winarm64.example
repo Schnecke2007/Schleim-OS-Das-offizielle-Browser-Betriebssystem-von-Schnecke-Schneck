@@ -1,0 +1,4 @@
+# Example only. Adapt to the pinned Firefox source revision and MozillaBuild toolchain.
+. "$topsrcdir/build/mozconfig.win64"
+ac_add_options --target=aarch64-windows-msvc
+ac_add_options --with-branding=browser/branding/your-brand
