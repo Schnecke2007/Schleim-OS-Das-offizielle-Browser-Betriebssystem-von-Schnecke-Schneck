@@ -147,10 +147,12 @@ jobs:
                 --pattern "Schleim-Browser-Android-update.json" \
                 --dir "$RELEASE_ASSETS" >/dev/null 2>&1; then
               CHECKSUM_FILE="$RELEASE_ASSETS/Schleim-OS-SHA256SUMS.txt"
+              ANDROID_APK_NAME="$(python3 -c 'import json,sys; print("Schleim-Browser-Android-" + json.load(open(sys.argv[1], encoding="utf-8"))["versionName"] + ".apk")' "$RELEASE_ASSETS/Schleim-Browser-Android-update.json" 2>/dev/null || true)"
               if test -s "$CHECKSUM_FILE" \
                 && test -s "$RELEASE_ASSETS/Schleim-Browser-Android-update.json" \
                 && grep -q "Schleim-OS-Extension.zip" "$CHECKSUM_FILE" \
-                && grep -q "Schleim-Browser-Android-0.1.0-alpha35.apk" "$CHECKSUM_FILE"; then
+                && [[ -n "$ANDROID_APK_NAME" ]] \
+                && grep -Fq "$ANDROID_APK_NAME" "$CHECKSUM_FILE"; then
                 READY=1
                 break
               fi
