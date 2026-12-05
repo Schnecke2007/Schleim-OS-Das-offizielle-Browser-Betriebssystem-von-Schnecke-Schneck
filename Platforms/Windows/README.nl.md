@@ -1,6 +1,6 @@
 # Schleim Browser voor Windows
 
-**Versie 0.2.0 – Firefox-uitgave**
+**Versie 0.2.1 – gedeelde Android-/Windows-back-up**
 
 Schleim Browser voor Windows beheert gescheiden profielen en start de geïnstalleerde Mozilla Firefox-desktopbrowser met een eigen Firefox-profiel. Webpagina's worden door het native Firefox-proces weergegeven; Electron wordt alleen gebruikt voor profielbeheer en het afzonderlijke Schleim-accountvenster. Firefox moet apart worden geïnstalleerd via https://www.mozilla.org/firefox/new/.
 
@@ -11,7 +11,7 @@ Schleim Browser voor Windows beheert gescheiden profielen en start de geïnstall
 - Wachtwoordbeheer per profiel, versleuteld met Windows DPAPI via Electron `safeStorage`
 - Downloads, Windows-bestandsvensters, contextmenu's, afdrukken, PDF-export, zoeken op pagina, zoom en volledig scherm
 - Native Firefox-WebExtensions en add-ons installeren via de Mozilla Add-ons-catalogus
-- Afzonderlijk Schleim-accountvenster voor GitHub Device Flow, Firefox-profielback-up/-herstel en WireGuard-VPN-back-up/-herstel
+- Afzonderlijk Schleim-accountvenster voor GitHub Device Flow, Android-compatibele gedeelde browserback-up/-herstel en WireGuard-VPN-back-up/-herstel
 - Actieve tabselectie wordt bij tabwissel en direct vóór cloudback-ups opgeslagen
 - Afzonderlijke versleutelde synchronisatie van WireGuard-profielen
 - Instellingen voor desktop-/mobiele websiteweergave, Windows-appinstellingen, testmelding en updatecontrole
@@ -19,11 +19,9 @@ Schleim Browser voor Windows beheert gescheiden profielen en start de geïnstall
 - Het Android-browserpictogram wordt gebruikt voor venster, installer en portable versie
 
 ## Cloudback-up en herstel
-De Windows Firefox-versie bewaart het volledige versleutelde Firefox-profiel apart in `schleim-browser/firefox-profile-v1.enc`. Het bestaande Android-/legacybestand `schleim-browser/profile-v1.enc` wordt niet overschreven.
+Het Windows-accountvenster gebruikt nu exact hetzelfde Android-cloudformaat en hetzelfde pad: `schleim-browser/profile-v1.enc` (voor afzonderlijke profielen wordt dezelfde padconventie als op Android gebruikt). Het ZIP-bestand bevat Android-compatibele `profile.json`-gegevens en wordt versleuteld met AES-256-GCM en PBKDF2-HMAC-SHA256 (180.000 iteraties, salt van 16 bytes en IV van 12 bytes). Gedeelde gegevens zijn browserinstellingen, bladwijzers, geschiedenis, geopende tabbladen en opgeslagen Schleim-wachtwoorden.
 
-Firefox-profielback-ups bevatten Firefox-instellingen, bladwijzers, geschiedenis, cookies, websiteopslag, opgeslagen aanmeldingen en geïnstalleerde add-ons, met uitzondering van caches en tijdelijke gegevens. Firefox moet volledig zijn afgesloten voordat je een back-up maakt of herstelt. WireGuard-profielen worden afzonderlijk versleuteld opgeslagen onder `schleim-browser/VPN/Server/*.conf.enc`.
-
-De nieuwe Firefox-back-up overschrijft niet de bestaande Android-browserback-up of het afzonderlijke Schleim OS-startpagina-/extensiebestand `schleim-os-backup.json`. Het Firefox-profielarchief is beperkt tot 44 MiB profielgegevens.
+Native Firefox-profieldatabases, cookies en interne Firefox-add-ondatabestanden maken geen deel uit van het Android-profielmodel en worden daarom niet in dit gedeelde archief geplaatst. WireGuard-profielen blijven afzonderlijke versleutelde bestanden onder `schleim-browser/VPN/Server/*.conf.enc`. Het oude Firefox-specifieke bestand `schleim-browser/firefox-profile-v1.enc` wordt niet meer bijgewerkt; bestaande bestanden blijven onaangeroerd. `schleim-os-backup.json` blijft eveneens apart.
 
 ## Firefox-add-ons
 Open **Mozilla Add-ons** in de manager om https://addons.mozilla.org/firefox/ in Firefox te openen. Installeer en beheer add-ons via de native Firefox-interface. De bestaande Chromium-extensie van Schleim OS wordt niet automatisch in Firefox geïnstalleerd; daarvoor is een afzonderlijke Firefox-port nodig.
