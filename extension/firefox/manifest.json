@@ -25,6 +25,7 @@
     "history",
     "tabs",
     "notifications",
+    "downloads",
     "nativeMessaging"
   ],
   "host_permissions": [
