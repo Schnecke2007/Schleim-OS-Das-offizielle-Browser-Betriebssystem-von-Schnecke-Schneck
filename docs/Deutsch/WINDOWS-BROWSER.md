@@ -38,7 +38,7 @@ PowerShell im Repository-Root:
 ./Platforms/Windows/firefox-fork/prepare-source.ps1 -Architecture arm64
 ```
 
-Anschließend in der MozillaBuild-Shell:
+Anschließend in der MozillaBuild-Shell in den vorbereiteten Firefox-Quellordner wechseln und zuerst `./mach bootstrap` ausführen. Im interaktiven Setup Firefox für Desktop auswählen und die Lizenzbedingungen prüfen. Danach zum Repository-Root zurückkehren:
 
 ```bash
 ./Platforms/Windows/firefox-fork/build-firefox.sh x64
