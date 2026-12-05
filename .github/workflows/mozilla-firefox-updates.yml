@@ -16,7 +16,7 @@ concurrency:
 jobs:
   check-and-dispatch:
     name: Compare Mozilla stable Firefox with published runtime
-    if: vars.MOZILLA_DISTRIBUTION_APPROVED == 'true' && vars.ANDROID_RELEASE_SIGNING_CONFIGURED == 'true'
+    if: vars.MOZILLA_DISTRIBUTION_APPROVED == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
