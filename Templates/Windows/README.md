@@ -1,36 +1,48 @@
 # Windows Browser Template
 
-Neutrale Electron-Vorlage zum Erstellen eines eigenen Windows-Browsers. Dieses Projekt ist unabhängig von Schleim OS und enthält keine Schleim-OS-Extension, Kontodaten oder Cloud-Anbindung.
+**Legacy template:** This folder is a neutral Electron/Chromium starter project. It is not the implementation used by the current Schleim Browser for Windows.
 
-## Voraussetzungen
-- Windows 10 oder neuer
-- Node.js 24 und npm
+The current Schleim Browser Windows fork uses a native .NET launcher and a separately built, branded Firefox/Gecko runtime. Android continues to use GeckoView. For the Firefox-based architecture and build requirements, see [Windows Firefox template](../Windows-Firefox/README.md) and [the production Windows implementation](../../Platforms/Windows/README.md).
 
-## Starten
+## Legacy Electron template
+
+This starter project remains available for developers who explicitly want to build an Electron browser. It is independent of Schleim OS and contains no Schleim-OS Extension, account data or cloud integration.
+
+## Requirements
+
+- Windows 10 or later
+- Node.js 24 and npm
+
+## Run
+
 ```powershell
 cd "Templates/Windows"
 npm install
 npm start
 ```
 
-## Eigenen Browser anpassen
-1. Bearbeite `app-config.json`: Produktname, App-ID, Versionsnummer, Startseite und Browserfarbe.
-2. Passe `browser.html` und `renderer.cjs` an die gewünschte Oberfläche an.
-3. Passe bei Bedarf Fenstergröße, Sicherheitsregeln und Navigation in `main.cjs` an.
-4. Ändere in `package.json` den Produktnamen und die App-ID passend zu deiner Anwendung.
+## Customize
 
-## Installer bauen
+1. Edit `app-config.json`: product name, app ID, version, start page and browser color.
+2. Customize `browser.html` and `renderer.cjs`.
+3. Adjust window size, security rules and navigation in `main.cjs`.
+4. Update the product name and app ID in `package.json`.
+
+## Build
+
 ```powershell
 npm test
 npm run dist:win
 ```
-Die x64- und ARM64-Installer liegen danach in `dist/`.
 
-## Sicherheit
-- Node-Integration ist deaktiviert; Context Isolation und Sandbox sind aktiviert.
-- Webseiten werden in einer separaten `WebContentsView` geöffnet.
-- Die Navigation akzeptiert nur HTTP- und HTTPS-Adressen.
-- Neue Fenster werden nicht in die Browseroberfläche eingebettet; externe Links werden an den Standardbrowser übergeben.
-- Füge keine Zugangsdaten oder privaten Schlüssel in dieses Template ein.
+The x64 and ARM64 installers are written to `dist/`.
 
-Die Vorlage ist ein technischer Startpunkt. Vor einer öffentlichen Veröffentlichung müssen Updates, Datenschutz, Berechtigungen, Signierung und Tests für das eigene Produkt ergänzt werden.
+## Security
+
+- Node integration is disabled; context isolation and sandboxing are enabled.
+- Web pages run in a separate `WebContentsView`.
+- Navigation accepts HTTP and HTTPS URLs only.
+- New windows are not embedded; external links are passed to the default browser.
+- Do not add credentials or private keys to this template.
+
+This is a technical starter only. Before publishing a product, add update handling, privacy disclosures, permission review, signing and product-specific tests.
