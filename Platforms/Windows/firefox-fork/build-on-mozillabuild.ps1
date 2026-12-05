@@ -48,7 +48,6 @@ $env:PATH = (Join-Path $MozillaBuildRoot 'bin') + ';' +
 $scriptPath = Join-Path $env:RUNNER_TEMP ("schleim-firefox-build-" + $Architecture + ".sh")
 $script = @"
 set -euo pipefail
-export MOZILLABUILD="$(cygpath -u '$MozillaBuildRoot')"
 cd "$sourcePosix"
 ./mach --no-interactive bootstrap --application-choice browser --no-system-changes
 cd "$repoPosix"
