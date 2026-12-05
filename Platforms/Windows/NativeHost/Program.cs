@@ -261,7 +261,7 @@ internal sealed class NativeHostService
     private static T? ReadProtectedJson<T>(string path)
     {
         var bytes = ReadProtected(path);
-        return bytes is null ? default : JsonSerializer.Deserialize<T>(bytes);
+        return bytes is null ? default : JsonSerializer.Deserialize<T>(bytes, SerializerOptions());
     }
 
     private static void WriteProtectedJson<T>(string path, T value) =>
