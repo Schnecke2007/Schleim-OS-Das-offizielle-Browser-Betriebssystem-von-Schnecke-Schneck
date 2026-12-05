@@ -329,7 +329,7 @@ internal sealed class NativeHostService
         var response = await OAuthPostAsync(DeviceCodeUrl, new Dictionary<string, string>
         {
             ["client_id"] = GitHubAppClientId,
-            ["scope"] = "offline_access"
+            ["scope"] = "repo read:user user:email offline_access"
         });
         var flow = new DeviceFlow
         {
