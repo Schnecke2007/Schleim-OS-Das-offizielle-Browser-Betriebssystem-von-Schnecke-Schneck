@@ -1,6 +1,6 @@
 # Schleim Browser for Windows
 
-**Schleim Browser for Windows 0.2.0** uses the installed **Mozilla Firefox** as its actual browser engine. Electron is used only for profile management and the separate Schleim Account windows. Web pages are rendered by a native Firefox process, not Chromium or an Electron WebView.
+**Schleim Browser for Windows 0.2.1** uses the installed **Mozilla Firefox** as its actual browser engine. Electron is used only for profile management and the separate Schleim Account windows. Web pages are rendered by a native Firefox process, not Chromium or an Electron WebView.
 
 ## Requirements
 
@@ -16,8 +16,8 @@ The GitHub Release workflow builds an installer and portable EXE for both archit
 
 | Architecture | Installer | Portable edition |
 |---|---|---|
-| Windows x64 | Installer 0.2.0 | Portable EXE 0.2.0 |
-| Windows ARM64 | Installer 0.2.0 | Portable EXE 0.2.0 |
+| Windows x64 | Installer 0.2.1 | Portable EXE 0.2.1 |
+| Windows ARM64 | Installer 0.2.1 | Portable EXE 0.2.1 |
 
 After a successful build, packages are attached to [GitHub Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest). Firefox must already be installed.
 
@@ -53,7 +53,7 @@ The backup includes the complete Firefox profile: settings, bookmarks, history, 
 
 The encrypted backup is stored at:
 
-schleim-browser/firefox-profile-v1.enc
+schleim-browser/profile-v1.enc
 
 Encryption uses AES-256-GCM with PBKDF2-HMAC-SHA256. Firefox must be fully closed before backup or restore. The operation is blocked while Firefox holds the profile lock. The archive is limited to 44 MiB of profile data.
 
