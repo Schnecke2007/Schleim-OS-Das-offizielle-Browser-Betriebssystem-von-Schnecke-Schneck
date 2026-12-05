@@ -1,6 +1,6 @@
 # Schleim Browser voor Windows
 
-**Versie 0.2.3 – zelfstandig browservenster met ingebouwde webengine**
+**Versie 0.2.3 – meegeleverde Mozilla Firefox-runtime**
 
 Schleim Browser voor Windows gebruikt de officiële Mozilla Firefox-desktopruntime die rechtstreeks wordt meegeleverd in de installer en portable EXE. Firefox start met een eigen Schleim-profiel in een native browservenster. De Firefox-interface krijgt het Schleim-kleurenschema en de eigen merkstijl via `userChrome.css`. **Firefox hoeft niet afzonderlijk te worden geïnstalleerd.**
 
@@ -34,7 +34,7 @@ De Windows-editie gebruikt Firefox Desktop en ondersteunt de native add-onbeheer
 
 ## Profielen en gastmodus
 
-Elk profiel gebruikt een eigen persistente Electron-sessie en lokale gegevensmap. Cookies, websitegegevens en browsergegevens zijn per profiel gescheiden. De gastmodus gebruikt een niet-persistente sessie en wordt verwijderd wanneer het venster wordt gesloten.
+Elk profiel gebruikt een eigen Firefox-profielmap. Cookies, websitegegevens, add-ons en Firefox-instellingen blijven gescheiden. De gastmodus start een tijdelijk privé Firefox-profiel; de tijdelijke gegevens worden verwijderd na afloop van de sessie of bij de volgende start van de app.
 
 Ook het laatste opgeslagen profiel kan worden verwijderd. Een bevestiging legt uit dat de bijbehorende lokale profielgegevens worden verwijderd.
 
@@ -59,7 +59,7 @@ Onder **Instellingen** kun je een Windows-testmelding sturen. **Als standaardbro
 
 ## Windows-pakketten
 
-De release-workflow maakt installer- en portable-EXE-pakketten voor x64 en ARM64. De webengine wordt met de Electron-app meegeleverd; een extra browserinstallatie is niet nodig.
+De release-workflow maakt installer- en portable-EXE-pakketten voor x64 en ARM64. De volledige Firefox-desktopruntime is als applicatiebron in beide pakketten ingebed. Electron wordt gebruikt voor profielkeuze, instellingen en het Schleim-accountvenster; webpagina's worden door Firefox weergegeven.
 
 Na een geslaagde build worden de pakketten toegevoegd aan [GitHub Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest).
 
