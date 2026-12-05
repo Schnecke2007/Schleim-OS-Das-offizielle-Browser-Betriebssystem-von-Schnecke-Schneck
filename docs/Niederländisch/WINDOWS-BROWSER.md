@@ -1,6 +1,6 @@
 # Schleim Browser voor Windows
 
-**Schleim Browser voor Windows 0.2.1** gebruikt de geïnstalleerde **Mozilla Firefox** als daadwerkelijke browserengine. Electron wordt alleen gebruikt voor profielbeheer en de afzonderlijke Schleim-accountvensters. Webpagina's worden weergegeven door een native Firefox-proces, niet door Chromium of een Electron-WebView.
+**Schleim Browser voor Windows 0.2.2** gebruikt de geïnstalleerde **Mozilla Firefox** als daadwerkelijke browserengine. Electron wordt alleen gebruikt voor profielbeheer en de afzonderlijke Schleim-accountvensters. Webpagina's worden weergegeven door een native Firefox-proces, niet door Chromium of een Electron-WebView.
 
 ## Vereisten
 
@@ -16,8 +16,8 @@ De GitHub Release-workflow bouwt een installer en portable EXE voor beide archit
 
 | Architectuur | Installer | Portable versie |
 |---|---|---|
-| Windows x64 | Installer 0.2.1 | Portable EXE 0.2.1 |
-| Windows ARM64 | Installer 0.2.1 | Portable EXE 0.2.1 |
+| Windows x64 | Installer 0.2.2 | Portable EXE 0.2.2 |
+| Windows ARM64 | Installer 0.2.2 | Portable EXE 0.2.2 |
 
 Na een geslaagde build worden de pakketten toegevoegd aan [GitHub Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest). Firefox moet al geïnstalleerd zijn.
 
@@ -60,6 +60,10 @@ WireGuard-profielen worden afzonderlijk opgeslagen als versleutelde bestanden on
 
 - `schleim-browser/firefox-profile-v1.enc` – een eventueel bestaand oud Windows-Firefox-archief blijft onaangeroerd.
 - `schleim-os-backup.json` – instellingen van de Schleim OS-startpagina/extensie blijven apart.
+
+## Windows-instellingen
+
+De actie **Testmelding weergeven** stuurt een Windows-melding via Electron. **Als standaardbrowser instellen** registreert Schleim Browser voor HTTP en HTTPS en opent Windows Standaard-apps. Kies Schleim Browser daar zelf voor beide protocollen. Windows 10/11 vereist deze expliciete bevestiging; de toepassing kan de beveiligde standaardapp-keuze niet stilzwijgend wijzigen. Binnenkomende weblinks worden daarna in Firefox met het eerste/standaard Schleim-profiel geopend.
 
 ## Beveiliging
 
