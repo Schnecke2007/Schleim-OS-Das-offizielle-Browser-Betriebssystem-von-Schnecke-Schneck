@@ -77,8 +77,11 @@ $metadata | ConvertTo-Json -Depth 4 | Set-Content -Path (Join-Path $runtimeDirec
 Schleim Browser includes an unmodified Mozilla Firefox runtime downloaded from Mozilla.
 Firefox is a trademark of the Mozilla Foundation. Schleim Browser is an independent project
 and is not affiliated with, sponsored by, or endorsed by Mozilla.
+The Firefox runtime binaries are shipped unmodified. Schleim Browser applies a separate,
+profile-local userChrome.css theme and copies its own logo into that profile.
+The profile theme does not replace Mozilla's internal product and license information.
 Firefox component licenses and notices remain with the distributed Firefox files.
-See about:license inside Firefox for the license information.
+See about:license inside the browser runtime for the license information.
 '@ | Set-Content -Path (Join-Path $runtimeDirectory 'THIRD-PARTY-NOTICES.txt') -Encoding UTF8
 
 Write-Host "Bundled Firefox $firefoxVersion ($Architecture) ready at $runtimeDirectory"
