@@ -788,9 +788,10 @@ async function startFirefoxForState(state, url = 'about:home') {
   }
   ensureFirefoxProfile(state.firefoxProfileDirectory);
   const running = isFirefoxProfileLocked(state.firefoxProfileDirectory);
+  const windowMode = state.guest ? '-private-window' : '-new-window';
   const args = running
-    ? ['-profile', state.firefoxProfileDirectory, '-new-window', targetUrl]
-    : ['-no-remote', '-profile', state.firefoxProfileDirectory, '-new-window', targetUrl];
+    ? ['-profile', state.firefoxProfileDirectory, windowMode, targetUrl]
+    : ['-no-remote', '-profile', state.firefoxProfileDirectory, windowMode, targetUrl];
   const child = spawn(executable, args, { stdio: 'ignore', windowsHide: false });
   if (!running) state.firefoxProcess = child;
   child.once('error', error => {
@@ -1292,18 +1293,35 @@ ipcMain.handle('profiles:account', async () => {
     profiles = [{ id: crypto.randomUUID(), name: 'Standard', createdAt: new Date().toISOString() }];
     writeProfiles(profiles);
   }
-  await openProfile(profiles[0], false, true);
+  const profile = profiles[0];
+  const existing = profileWindows.get(profile.id);
+  if (existing && !existing.isDestroyed()) {
+    // Reuse the active profile window so the picker opens exactly the same
+    // account window as "Schleim-Konto öffnen" in the browser menu.
+    existing.focus();
+    openAccountWindow(existing);
+  } else {
+    await openProfile(profile, false, true);
+  }
   if (pickerWindow && !pickerWindow.isDestroyed()) pickerWindow.close();
   return true;
 });
 ipcMain.handle('profiles:guest', async () => {
-  await openProfile({ id: crypto.randomUUID(), name: 'Gast' }, true);
-  if (pickerWindow && !pickerWindow.isDestroyed()) pickerWindow.close();
-  return true;
+  const guestProfile = { id: crypto.randomUUID(), name: 'Gast' };
+  try {
+    await openProfile(guestProfile, true);
+    if (pickerWindow && !pickerWindow.isDestroyed()) pickerWindow.close();
+    return true;
+  } catch (error) {
+    // Do not leave an orphaned manager window or guest directory when Firefox
+    // is missing or the temporary profile cannot be started.
+    const guestWindow = profileWindows.get('guest:' + guestProfile.id);
+    if (guestWindow && !guestWindow.isDestroyed()) guestWindow.close();
+    throw error;
+  }
 });
 ipcMain.handle('profiles:delete', async (_event, id) => {
   const profiles = readProfiles();
-  if (profiles.length <= 1) throw new Error('Das letzte Profil kann nicht gelöscht werden.');
   const target = profiles.find(profile => profile.id === id);
   if (!target) throw new Error('Profil wurde nicht gefunden.');
   const targetFirefoxProfile = firefoxProfileDirectory(id);
