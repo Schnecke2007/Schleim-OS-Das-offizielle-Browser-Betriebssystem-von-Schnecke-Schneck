@@ -45,7 +45,8 @@ $env:MOZILLABUILD = $MozillaBuildRoot
 $env:PATH = (Join-Path $MozillaBuildRoot 'bin') + ';' +
             (Join-Path $MozillaBuildRoot 'msys2\usr\bin') + ';' + $env:PATH
 
-$scriptPath = Join-Path $env:RUNNER_TEMP ("schleim-firefox-build-" + $Architecture + ".sh")
+$tempRoot = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { $env:TEMP }
+$scriptPath = Join-Path $tempRoot ("schleim-firefox-build-" + $Architecture + ".sh")
 $script = @"
 set -euo pipefail
 cd "$sourcePosix"
@@ -53,7 +54,9 @@ cd "$sourcePosix"
 cd "$repoPosix"
 ./Platforms/Windows/firefox-fork/build-firefox.sh $Architecture
 "@
-$script = $script.Replace([char]13 + [char]10, [char]10)
+$crlf = [string]([char]13) + [string]([char]10)
+$lf = [string]([char]10)
+$script = $script.Replace($crlf, $lf)
 [System.IO.File]::WriteAllText($scriptPath, $script, [System.Text.UTF8Encoding]::new($false))
 $scriptPosix = (& $cygpath -u $scriptPath).Trim()
 
