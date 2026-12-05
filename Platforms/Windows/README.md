@@ -21,7 +21,7 @@ Firefox für Windows: https://www.mozilla.org/firefox/new/
 - Schleim OS als Startseite des verwalteten Firefox-Profils
 - Separates Schleim-Konto-Fenster – unabhängig von der in der Schleim-OS-Erweiterung eingebetteten Schleim Cloud
 - GitHub Device Flow und Speicherung der Zugangsdaten über Windows DPAPI / Electron safeStorage
-- Verschlüsselte Sicherung und Wiederherstellung des vollständigen Firefox-Profils
+- Plattformübergreifende Android-kompatible Sicherung und Wiederherstellung des gemeinsamen Browserprofils
 - Separate verschlüsselte Sicherung und Wiederherstellung lokaler WireGuard-Profile
 - Lokale Lesezeichen-/Verlaufsspeicherung des bisherigen Windows-Browser-Managers bleibt im Profilverzeichnis erhalten
 
@@ -31,16 +31,15 @@ Firefox für Windows: https://www.mozilla.org/firefox/new/
 
 1. Anmeldung am privaten GitHub-Repository schleim-os-cloud über den offiziellen GitHub Device Flow.
 2. Festlegen des Schleim-Cloud-Passworts (mindestens 12 Zeichen). Das Passwort wird lokal über Windows DPAPI geschützt und nicht an GitHub übertragen.
-3. Vollständige Firefox-Profilsicherung und -Wiederherstellung.
+3. Gemeinsames Android-/Windows-Browserprofil mit dem identischen Android-Backupformat sichern und wiederherstellen.
 4. WireGuard-VPN-Profile separat sichern und wiederherstellen. Gleichnamige lokale Profile werden beim Wiederherstellen mit der Cloud-Version aktualisiert.
 
-Die Sicherungsdateien sind getrennt:
-- schleim-browser/firefox-profile-v1.enc – Firefox-Profil, verschlüsselt mit AES-256-GCM und PBKDF2-HMAC-SHA256.
-- schleim-browser/VPN/Server/*.conf.enc – einzelne verschlüsselte WireGuard-Profile.
-- schleim-browser/profile-v1.enc – bestehende Android-/Legacy-Browserprofilsicherung; sie wird durch das neue Firefox-Backup nicht überschrieben.
-- schleim-os-backup.json – Schleim-OS-Startseiten-/Erweiterungseinstellungen; sie bleibt ebenfalls unverändert.
+Windows verwendet jetzt exakt dieselbe Cloud-Sicherungsdatei wie Android:
+- `schleim-browser/profile-v1.enc` – gemeinsames Browserprofil mit `profile.json` im ZIP-Archiv und dem identischen AES-256-GCM-/PBKDF2-HMAC-SHA256-Envelope.
+- `schleim-browser/VPN/Server/*.conf.enc` – einzelne verschlüsselte WireGuard-Profile.
+- `schleim-os-backup.json` – Schleim-OS-Startseiten-/Erweiterungseinstellungen bleiben separat.
 
-Firefox muss vor einer Profil-Sicherung oder -Wiederherstellung vollständig geschlossen sein. Der Dialog prüft die Firefox-Profil-Sperre und verhindert die Aktion, solange Firefox das Profil verwendet. Das Backup enthält Firefox-Einstellungen, Lesezeichen, Verlauf, Cookies, Website-Speicher, gespeicherte Anmeldungen und installierte Add-ons, soweit diese im Firefox-Profil abgelegt sind. Cache-, Absturz- und temporäre Dateien werden ausgelassen. Das Archiv ist auf 44 MiB Profilnutzdaten begrenzt.
+Die gemeinsamen Daten umfassen Browser-Einstellungen, Lesezeichen, Verlauf, offene Tabs und gespeicherte Schleim-Passwörter. Firefox-interne Profildateien, Cookies und Firefox-spezifische Add-on-Daten sind kein Bestandteil des Android-Datenformats und werden daher nicht in `profile-v1.enc` hineingemischt. Das frühere Firefox-Backup `firefox-profile-v1.enc` wird nicht mehr beschrieben; vorhandene Dateien bleiben unangetastet.
 
 ## Add-ons und Schleim OS
 
