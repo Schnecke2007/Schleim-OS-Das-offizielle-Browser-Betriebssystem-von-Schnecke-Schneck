@@ -51,7 +51,7 @@ test('existing managed Firefox profiles receive and retain the shared encrypted 
       'user_pref("network.trr.mode", 2);',
       'user_pref("network.trr.uri", "https://old.example/dns-query");',
       'user_pref("custom.preference", true);'
-    ].join('\\n'));
+    ].join('\n'));
     ensureFirefoxProfile(profile, 'https://example.com/');
     const written = fs.readFileSync(path.join(profile, 'user.js'), 'utf8');
     assert.ok(written.includes('user_pref("network.trr.mode", 3);'));
