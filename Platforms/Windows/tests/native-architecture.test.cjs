@@ -41,3 +41,33 @@ test('the upstream Firefox source is pinned to a full commit SHA', () => {
   const revision = fs.readFileSync(path.join(windowsRoot, 'firefox-fork', 'source-revision.txt'), 'utf8').trim();
   assert.match(revision, /^[0-9a-f]{40}$/);
 });
+
+const firefoxManifest = JSON.parse(fs.readFileSync(path.resolve(windowsRoot, '../../extension/firefox/manifest.json'), 'utf8'));
+const firefoxBackground = fs.readFileSync(path.resolve(windowsRoot, '../../extension/firefox/background.js'), 'utf8');
+const nativeHostProject = fs.readFileSync(path.join(windowsRoot, 'NativeHost', 'SchleimBrowser.NativeHost.csproj'), 'utf8');
+const nativeHostSource = fs.readFileSync(path.join(windowsRoot, 'NativeHost', 'Program.cs'), 'utf8');
+const bootstrap = fs.readFileSync(path.resolve(windowsRoot, '../../extension/scripts/profile-bootstrap.js'), 'utf8');
+
+test('Firefox WebExtension declares Gecko ID and Native Messaging capability', () => {
+  assert.equal(firefoxManifest.browser_specific_settings.gecko.id, 'schleim-browser@schnecke-schneck');
+  assert.ok(firefoxManifest.permissions.includes('nativeMessaging'));
+  assert.ok(firefoxManifest.background.scripts.includes('firefox/background.js'));
+  assert.equal(firefoxManifest.chrome_url_overrides.newtab, 'pages/newtab.html');
+  assert.ok(firefoxManifest.options_ui.page.includes('firefox/options.html'));
+});
+
+test('Firefox profile bootstrap uses the installed native host name', () => {
+  assert.ok(bootstrap.includes("sendNativeMessage('schleim-browser'"));
+  assert.ok(firefoxBackground.includes("const NATIVE_HOST = 'schleim-browser'"));
+});
+
+test('native host implements the Firefox stdio protocol and Windows DPAPI storage', () => {
+  assert.ok(nativeHostProject.includes('System.Security.Cryptography.ProtectedData'));
+  assert.ok(nativeHostSource.includes('BinaryPrimitives.ReadInt32LittleEndian'));
+  assert.ok(nativeHostSource.includes('ProtectedData.Protect'));
+  assert.ok(nativeHostSource.includes('ProtectedData.Unprotect'));
+  assert.ok(nativeHostSource.includes('"account.begin-login"'));
+  assert.ok(nativeHostSource.includes('"cloud.backup"'));
+  assert.ok(nativeHostSource.includes('"passwords.save"'));
+  assert.ok(nativeHostSource.includes('"vpn.connect"'));
+});
