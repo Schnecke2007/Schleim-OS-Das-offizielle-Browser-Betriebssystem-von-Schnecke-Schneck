@@ -8,10 +8,10 @@ Dieser Ordner enthält die Build-Konfiguration für einen eigenständig gebrande
 - Gepinnter Upstream-Commit: siehe `source-revision.txt`
 - Lizenz des Firefox-Quellcodes: Mozilla Public License 2.0
 - Produktname und Markenressourcen: `branding/`
-- Browser-Chrome-Farbschema: `branding/theme/userChrome.css`
+- Native Browser-Chrome-Farbschema: `branding/theme/browser-chrome.css`; wird beim Vorbereiten direkt in `browser/themes/shared/browser-shared.css` eingebettet.
 - Build-Konfiguration: `mozconfig.win64` und `mozconfig.winarm64`
 
-Der Vorbereitungsprozess übernimmt zunächst die vollständige `unofficial`-Branding-Vorlage aus genau diesem Firefox-Quellstand. Danach werden Produkttexte und Schleim-Markenressourcen darübergelegt. Die Verteilung verwendet damit nicht die Mozilla-Firefox-Markenressourcen als Produktbranding.
+Der Vorbereitungsprozess übernimmt zunächst die vollständige `unofficial`-Branding-Vorlage aus genau diesem Firefox-Quellstand. Danach werden Produkttexte und Schleim-Markenressourcen darübergelegt. Die Verteilung verwendet damit nicht die Mozilla-Firefox-Markenressourcen als Produktbranding. Das Schleim-Farbschema wird direkt in die Firefox-Quellressourcen eingebettet und nicht erst beim Start in Benutzerprofile kopiert.
 
 ## Host- und Zielarchitektur
 
