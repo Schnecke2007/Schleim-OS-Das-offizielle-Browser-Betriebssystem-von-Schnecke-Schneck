@@ -20,6 +20,8 @@ Die Android-Gerätesperre, GeckoView-Autofill und der appgebundene Android-`VpnS
 
 - Native Android-Oberfläche mit Adressleiste, Suche, Tab-Verwaltung und Browser-Menü.
 - Mozilla GeckoView als Browser-Engine.
+- GeckoView wird über Mozillas Maven-Repository bezogen und ist in der APK enthalten. Ein GeckoView-Sicherheitsupdate erfordert daher einen neu gebauten und signierten Schleim-Browser-APK.
+- Die konfigurierte GeckoView-Version steht in `gradle.properties`; die App zeigt die eingebundene Version in den Einstellungen an.
 - Originale Schleim-OS-Extension als Android-Asset unter app/src/main/assets/extension (wird vom Release-Workflow aus extension/ gebündelt).
 - Native Android-Brücken für Dokument-Speicherung, XPI-Dateiauswahl, Downloads und Benachrichtigungen.
 - App-ID: de.schneckeschneck.schleimbrowser.
