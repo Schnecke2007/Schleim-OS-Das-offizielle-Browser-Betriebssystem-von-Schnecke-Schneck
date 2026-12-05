@@ -70,6 +70,21 @@ function compareVersions(left, right) {
   return 0;
 }
 
+function getBundledFirefoxVersion() {
+  const runtimeDirectory = app.isPackaged
+    ? path.join(process.resourcesPath, 'firefox')
+    : path.join(__dirname, 'vendor', 'firefox');
+  const metadataPath = path.join(runtimeDirectory, 'firefox-runtime.json');
+  try {
+    const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'));
+    const version = String(metadata.version || '').trim();
+    if (/^\\d+(?:\\.\\d+){1,3}$/.test(version)) return version;
+  } catch (error) {
+    console.warn('[Schleim Browser Firefox runtime metadata]', error);
+  }
+  return '0.0.0';
+}
+
 let updateCheckRunning = false;
 async function checkForUpdates({ manual = false, repair = false } = {}) {
   if (!app.isPackaged || updateCheckRunning) return false;
@@ -86,31 +101,41 @@ async function checkForUpdates({ manual = false, repair = false } = {}) {
       throw new Error('Das Windows-Update-Manifest enthält keine gültige Versionsnummer.');
     }
     const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
-    const downloadUrl = update?.[arch]?.installerUrl;
+    const isPortable = Boolean(process.env.PORTABLE_EXECUTABLE_DIR);
+    const downloadUrl = isPortable ? update?.[arch]?.portableUrl : update?.[arch]?.installerUrl;
     let parsedDownloadUrl;
     try { parsedDownloadUrl = new URL(String(downloadUrl || '')); } catch {}
     if (parsedDownloadUrl?.protocol !== 'https:' || parsedDownloadUrl.hostname !== 'github.com' ||
         !parsedDownloadUrl.pathname.startsWith('/Schnecke2007/')) {
       throw new Error('Im Update-Manifest fehlt ein vertrauenswürdiger Windows-Installer für ' + arch + '.');
     }
-    const isNewer = compareVersions(latest, app.getVersion()) > 0;
-    if (!repair && !isNewer) {
+    const installedFirefox = getBundledFirefoxVersion();
+    const latestFirefox = String(update?.firefoxVersion || '');
+    const validFirefoxVersion = /^\\d+(?:\\.\\d+){1,3}$/.test(latestFirefox);
+    const hasFirefoxUpdate = validFirefoxVersion && compareVersions(latestFirefox, installedFirefox) > 0;
+    const hasBrowserUpdate = compareVersions(latest, app.getVersion()) > 0;
+    if (!repair && !hasBrowserUpdate && !hasFirefoxUpdate) {
       if (manual) {
         await dialog.showMessageBox({
           type: 'info',
           title: 'Schleim Browser – Keine Updates',
-          message: 'Der Schleim Browser ist aktuell.',
-          detail: 'Installierte Version: ' + app.getVersion() + ' · Windows ' + arch + '.'
+          message: 'Schleim Browser und Mozilla Firefox sind aktuell.',
+          detail: 'Schleim Browser: ' + app.getVersion() + ' · Firefox: ' + installedFirefox + ' · Windows ' + arch + '.'
         });
       }
       return false;
     }
-    const title = repair ? 'Schleim Browser reparieren' : 'Schleim Browser – Update verfügbar';
+    const title = repair ? 'Schleim Browser reparieren' : hasFirefoxUpdate && !hasBrowserUpdate
+      ? 'Mozilla Firefox – Engine-Update verfügbar'
+      : 'Schleim Browser – Update verfügbar';
     const message = repair
       ? 'Die aktuelle Installationsdatei wird geöffnet.'
-      : 'Schleim Browser ' + latest + ' ist verfügbar.';
-    const detail = 'Installiert: ' + app.getVersion() + ' · Verfügbar: ' + latest + ' · Windows ' + arch +
-      '. Die Neuinstallation behält deine lokalen Browserprofile bei.';
+      : hasFirefoxUpdate && !hasBrowserUpdate
+        ? 'Mozilla Firefox ' + latestFirefox + ' ist verfügbar. Die Schleim-Browser-Version bleibt unverändert.'
+        : 'Schleim Browser ' + latest + (hasFirefoxUpdate ? ' mit Mozilla Firefox ' + latestFirefox : '') + ' ist verfügbar.';
+    const detail = 'Schleim Browser: ' + app.getVersion() + ' → ' + latest +
+      ' · Firefox: ' + installedFirefox + (validFirefoxVersion ? ' → ' + latestFirefox : ' · keine Mozilla-Version im Update-Katalog') +
+      ' · Windows ' + arch + '. Die lokalen Browserprofile bleiben bei einer normalen Installation erhalten.';
     const result = await dialog.showMessageBox({
       type: 'info',
       title,
