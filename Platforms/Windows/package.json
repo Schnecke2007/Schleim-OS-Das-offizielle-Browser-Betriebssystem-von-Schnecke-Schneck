@@ -2,7 +2,7 @@
   "name": "schleim-browser-windows",
   "version": "0.2.3",
   "private": true,
-  "description": "Schleim Browser für Windows – eigenständiger Desktop-Browser mit integrierter Chromium-WebEngine, getrennten Profilen, gemeinsamer Cloud-Sicherung und Windows-Integration",
+  "description": "Schleim Browser für Windows – eigener Profileinstieg mit mitgelieferter Mozilla-Firefox-Laufzeit, Firefox-WebExtensions und SchleimCloud",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
@@ -28,7 +28,6 @@
       "main.cjs",
       "preload.cjs",
       "profile-picker.html",
-      "browser.html",
       "renderer.cjs",
       "browser-utils.cjs",
       "browser-data.cjs",
@@ -37,9 +36,13 @@
       "package.json",
       "cloud-sync.cjs",
       "extension-manager.cjs",
+      "manager.html",
+      "manager-renderer.cjs",
+      "manager-preload.cjs",
       "account.html",
       "account-renderer.cjs",
-      "account-preload.cjs"
+      "account-preload.cjs",
+      "firefox-profile.cjs"
     ],
     "win": {
       "target": [
@@ -85,8 +88,8 @@
     },
     "extraResources": [
       {
-        "from": "../../extension",
-        "to": "extension",
+        "from": "vendor/firefox",
+        "to": "firefox",
         "filter": [
           "**/*"
         ]
