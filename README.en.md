@@ -2,7 +2,7 @@
 
 **The official browser operating system by Schnecke Schneck** – your personal, customizable browser start page with app tiles, personalization and a responsive design for desktop, tablet and smartphone. 🌐✨
 
-![Version](https://img.shields.io/badge/version-3.22.4-806040) ![Manifest](https://img.shields.io/badge/Manifest-V3-blue) ![Browser](https://img.shields.io/badge/Browser-Chromium%20%2B%20GeckoView-green)
+![Version](https://img.shields.io/badge/version-3.22.4-806040) ![Manifest](https://img.shields.io/badge/Manifest-V3-blue) ![Browser](https://img.shields.io/badge/Browser-Firefox%20%2B%20GeckoView-green)
 
 [🌍 Official website](https://schnecke1.wixsite.com/schnecke-schneck) · [📦 Releases & downloads](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) · [⬇️ Download Extension only](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-Extension.zip)
 
@@ -26,7 +26,7 @@ What excites me most is turning an idea into something that actually works! I lo
 
 Schleim OS is a browser extension that replaces the browser's regular new-tab page with its own interface. Instead of an empty or default tab page, a personal home screen with apps and shortcuts opens.
 
-Schleim OS is available in three variants: the browser extension for compatible Chromium browsers, the standalone Android app **Schleim Browser** based on Mozilla GeckoView, and **Schleim Browser for Windows 0.2.3**. The Windows edition uses the Chromium web engine bundled with Electron and displays web pages in its own Schleim Browser window. No separate Firefox or Chrome installation is required.
+Schleim OS is available in three variants: the browser extension for compatible Chromium browsers, the standalone Android app **Schleim Browser** based on Mozilla GeckoView, and **Schleim Browser for Windows 0.2.3**. The Windows edition bundles the official Mozilla Firefox desktop runtime in its installer and portable EXE. Firefox starts with a dedicated Schleim profile and receives the brown Schleim theme through `userChrome.css`. No separate Firefox installation is required.
 
 ## ⭐ Features
 
@@ -73,7 +73,7 @@ The [GitHub Releases page](https://github.com/Schnecke2007/Schleim-OS-Das-offizi
 - [**Download Schleim Browser for Android (APK)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha34.apk) – the standalone Android browser.
 - [**Download the Android Studio project template (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip) – the ZIP contains the **Android-App Template** project folder.
 - [**Shared update catalog (JSON)**](Updates/manifest.json) – version and download information for the Extension, Android and Windows.
-- [**Windows x64 installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.3-x64-Installer.exe) – Windows x64; Mozilla Firefox must be installed separately.
+- [**Windows x64 installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.3-x64-Installer.exe) – Windows x64; the Firefox runtime is bundled.
 - [**Windows ARM64 installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.3-arm64-Installer.exe) – Windows ARM64; Mozilla Firefox must be installed separately.
 - [**Windows x64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.3-x64-Portable.exe) – run without installation; Firefox is a separate prerequisite.
 - [**Windows ARM64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.3-arm64-Portable.exe) – run without installation.
@@ -251,18 +251,18 @@ Would you prefer short sentences and simple explanations? Read the [English plai
 
 [**Download Android APK**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha34.apk) · [Android guide](docs/Englisch/ANDROID-BROWSER.md) · [Android Studio template](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip)
 
-**Schleim Browser for Windows 0.2.3** opens websites in its own branded browser window. The Chromium engine is included with Electron; Firefox or Chrome does not need to be installed separately.
+**Schleim Browser for Windows 0.2.3** opens websites in its own branded browser window. The official Firefox desktop runtime is bundled. Firefox starts with a dedicated Schleim profile and receives the brown Schleim theme through `userChrome.css`; no separate Firefox installation is required.
 
 **Features**
 - Up to twelve isolated profiles and a temporary guest session.
 - Custom browser UI with tabs, address bar, bookmarks bar and an embedded web view.
 - Profile-isolated cookies, website data and browser data.
-- Chromium-compatible extensions (Manifest V2/V3) where supported by Electron.
+- Native Firefox WebExtensions and XPI add-ons through Firefox's extension manager.
 - Separate Schleim Account window with GitHub sign-in.
 - Shared encrypted Android/Windows profile backup and separate WireGuard VPN backup.
 - Test notifications and HTTP/HTTPS default-browser registration.
 
-GeckoView remains the Android engine. The Windows edition uses Electron/Chromium. Firefox-only XPI extensions are therefore not automatically compatible.
+GeckoView remains the Android engine. Windows uses the full Firefox desktop runtime and its native add-on support. The existing Schleim OS Chromium extension is not automatically Firefox-compatible.
 
 **Windows downloads**
 - [Download Windows x64 installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.3-x64-Installer.exe)
