@@ -57,7 +57,7 @@ async function collectBrowserData() {
       active: Boolean(tab.active)
     })),
     extensionData: extensionSettingsSnapshot(),
-    activeTabIndex: Math.max(0, tabs.findIndex(tab => tab.active)),
+    activeTabIndex: Math.max(0, tabs.filter(tab => isHttpUrl(tab.url)).findIndex(tab => tab.active)),
     desktopMode: true
   };
 }
@@ -294,7 +294,14 @@ $('#restore').addEventListener('click', async () => {
     const history = await importHistory(result.history);
     const settings = await restoreExtensionSettings(result.extensionData);
     const tabs = (result.tabs || []).filter(item => isHttpUrl(item.url)).slice(0, 25);
-    for (const tab of tabs) await browser.tabs.create({ url: tab.url, active: false });
+    let restoredActiveTab = null;
+    for (let index = 0; index < tabs.length; index += 1) {
+      const created = await browser.tabs.create({
+        url: tabs[index].url,
+        active: index === Math.min(result.activeTabIndex || 0, Math.max(0, tabs.length - 1))
+      });
+      if (created.active) restoredActiveTab = created.id;
+    }
     status('#cloud-state', 'Wiederhergestellt: ' + bookmarks + ' neue Lesezeichen, ' + history + ' Verlaufseinträge, ' + tabs.length + ' Tabs, ' + result.passwords + ' Passwörter, ' + settings + ' Schleim-Einstellungen. VPN: ' + result.vpnImported + ' neu, ' + result.vpnReplaced + ' aktualisiert.');
     await refreshAccount();
     await refreshVault();
