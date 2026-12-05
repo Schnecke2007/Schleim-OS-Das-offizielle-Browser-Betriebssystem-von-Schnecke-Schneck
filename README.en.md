@@ -74,9 +74,9 @@ The [GitHub Releases page](https://github.com/Schnecke2007/Schleim-OS-Das-offizi
 - [**Download the Android Studio project template (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip) – the ZIP contains the **Android-App Template** project folder.
 - [**Shared update catalog (JSON)**](Updates/manifest.json) – version and download information for the Extension, Android and Windows.
 - [**Windows x64 installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.3-x64-Installer.exe) – Windows x64; the Firefox runtime is bundled.
-- [**Windows ARM64 installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.3-arm64-Installer.exe) – Windows ARM64; Mozilla Firefox must be installed separately.
-- [**Windows x64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.3-x64-Portable.exe) – run without installation; Firefox is a separate prerequisite.
-- [**Windows ARM64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.3-arm64-Portable.exe) – run without installation.
+- [**Windows ARM64 installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.3-arm64-Installer.exe) – Windows ARM64; the Firefox runtime is bundled.
+- [**Windows x64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.3-x64-Portable.exe) – run without installation; the Firefox runtime is bundled.
+- [**Windows ARM64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.3-arm64-Portable.exe) – run without installation; the Firefox runtime is bundled.
 - [**Windows browser template (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip) – separate Electron starter template for custom browser managers.
 - [**SHA-256 checksums (TXT)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-SHA256SUMS.txt) – checksums to verify the integrity of release files.
 
@@ -251,7 +251,7 @@ Would you prefer short sentences and simple explanations? Read the [English plai
 
 [**Download Android APK**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha34.apk) · [Android guide](docs/Englisch/ANDROID-BROWSER.md) · [Android Studio template](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip)
 
-**Schleim Browser for Windows 0.2.3** opens websites in its own branded browser window. The official Firefox desktop runtime is bundled. Firefox starts with a dedicated Schleim profile and receives the brown Schleim theme through `userChrome.css`; no separate Firefox installation is required.
+**Schleim Browser for Windows 0.2.3** bundles the official Firefox desktop runtime. It opens a native Firefox browser window with a dedicated Schleim profile and the brown Schleim theme applied through `userChrome.css`; no separate Firefox installation is required.
 
 **Features**
 - Up to twelve isolated profiles and a temporary guest session.
