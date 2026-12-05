@@ -45,6 +45,7 @@ cp "$SOURCE_DIR/toolkit/content/license.html" "$OUTPUT_DIR/licenses/Firefox-thir
 ADDON_STAGE="$(mktemp -d)"
 trap 'rm -rf "$ADDON_STAGE"' EXIT
 cp -a "$REPO_ROOT/extension/." "$ADDON_STAGE/"
+cp "$REPO_ROOT/Platforms/Windows/assets/icon.png" "$ADDON_STAGE/firefox-icon.png"
 cp "$REPO_ROOT/extension/firefox/manifest.json" "$ADDON_STAGE/manifest.json"
 mkdir -p "$OUTPUT_DIR/distribution/extensions"
 ADDON_XPI="$OUTPUT_DIR/distribution/extensions/schleim-browser@schnecke-schneck.xpi"
