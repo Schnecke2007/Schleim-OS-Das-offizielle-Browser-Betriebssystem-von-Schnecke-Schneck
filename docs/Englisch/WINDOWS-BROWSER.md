@@ -1,8 +1,8 @@
 # Schleim Browser for Windows
 
-**Schleim Browser for Windows 0.2.3** displays websites in its own Schleim Browser window. The web view uses the Chromium engine bundled with Electron. Firefox or Chrome does not need to be installed separately.
+**Schleim Browser for Windows 0.2.3** bundles the official Mozilla Firefox desktop runtime in the installer and portable EXE. Firefox starts with a dedicated Schleim profile in a native browser window, styled with the Schleim color scheme through `userChrome.css`. No separate Firefox installation is required.
 
-GeckoView is an embedding of Gecko for Android apps and is not used as the Windows engine. Firefox-only extensions are not automatically compatible with Chromium/Electron.
+Windows uses Firefox Desktop, including native Firefox WebExtensions and XPI add-ons. GeckoView remains the Android app's engine.
 
 ## Requirements
 
@@ -23,13 +23,13 @@ After a successful build, packages are attached to [GitHub Releases](https://git
 
 ## Install and launch
 
-Install Schleim Browser or run the portable EXE. On first launch, the profile picker appears. Selecting a profile opens the Schleim Browser window. No external Firefox window is launched.
+Install Schleim Browser or run the portable EXE. On first launch, the profile picker appears. Selecting a profile opens a separate Firefox window with the selected Schleim profile. Firefox's UI receives the Schleim color scheme; a separately installed copy of Firefox is not required.
 
-The Chromium engine is included in the Electron package. No additional browser installation is required.
+The build downloads Firefox from Mozilla, verifies the code signature and target architecture, then bundles the runtime into the installer and portable EXE.
 
 ## Engine and extensions
 
-The Windows edition uses Electron with its bundled Chromium web engine. Mozilla GeckoView is Android-specific and is not used here. Firefox-only XPI add-ons cannot be loaded unchanged. The app supports Chromium-compatible extensions using Manifest V2/V3 to the extent their APIs are supported by Electron.
+Firefox extensions are installed and managed through Firefox's native add-on manager. The existing Schleim OS Chromium extension is not automatically Firefox-compatible and may need a separate Firefox-specific adaptation.
 
 The built-in Schleim OS extension is loaded from the packaged resources folder. If an Electron version does not fully support the extension, the regular browser window remains available and uses the hosted Schleim OS start page.
 
@@ -47,7 +47,7 @@ The shared backup is stored at `schleim-browser/profile-v1.enc`. It contains `pr
 
 ## DNS note
 
-The previous Firefox-specific DNS preferences are not used by the Chromium engine. The Windows edition does not set a system-wide DNS policy and currently uses the DNS resolver configured by Windows. An isolated NextDNS DoH integration for the Chromium engine needs to be built and tested separately.
+Each Firefox profile receives the same DNS-over-HTTPS configuration as the Android app (`network.trr.mode = 3`). The fixed resolver endpoint is not displayed in the browser UI. This setting applies to Firefox only and does not change Windows system DNS.
 
 ## Windows settings
 
