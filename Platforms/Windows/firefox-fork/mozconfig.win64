@@ -1,7 +1,13 @@
 # Schleim Browser: Windows x64 Firefox source build.
-# Run from the MozillaBuild shell on a Windows x64 build host.
+# Build host: supported Windows x64 with MozillaBuild.
+
+. "$topsrcdir/build/mozconfig.win-common"
+. "$topsrcdir/browser/config/mozconfigs/common"
+. "$topsrcdir/browser/config/mozconfigs/win64/common-win64"
+
 ac_add_options --enable-project=browser
 ac_add_options --with-branding=browser/branding/schleim
 ac_add_options --disable-debug
 ac_add_options --enable-optimize
+
 mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-schleim-win64
