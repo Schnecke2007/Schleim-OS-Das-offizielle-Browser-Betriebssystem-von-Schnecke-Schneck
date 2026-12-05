@@ -69,12 +69,12 @@ In jedem Sprachordner gibt es eine eigene Anleitung für den Schleim-Store:
 
 ## 🖥️ Windows-Desktopbrowser
 
-Der **Schleim Browser für Windows 0.2.0** startet Mozilla Firefox mit eigenen Profilen und einem separaten Schleim-Konto-Fenster. Firefox muss separat installiert sein. Installer und portable Ausgaben werden für x64 und ARM64 gebaut.
+Der neue Windows-Schleim-Browser wird als eigenständig gebrandeter Firefox-Quellfork mit Gecko-Engine entwickelt. Er soll Firefox vollständig mitliefern und keine separate Firefox-Installation voraussetzen. Android bleibt bei GeckoView. Der vollständige Windows-Quellbuild und die Paketprüfungen laufen noch; bis zum erfolgreichen Abschluss gibt es keinen neuen Download. Windows 0.2.x bleibt als Legacy-Version verfügbar.
 
-- [Windows Browser – Deutsch](Deutsch/WINDOWS-BROWSER.md) · [Release Notes 0.2.0](Deutsch/RELEASE-NOTES-WINDOWS-0.2.0.md) · [Archiv 0.1.5](Deutsch/RELEASE-NOTES-WINDOWS-0.1.5.md)
-- [Windows Browser – English](Englisch/WINDOWS-BROWSER.md) · [Release Notes 0.1.6](Englisch/RELEASE-NOTES-WINDOWS-0.2.0.md) · [Archive 0.1.5](Englisch/RELEASE-NOTES-WINDOWS-0.1.5.md)
-- [Windows Browser – Nederlands](Niederländisch/WINDOWS-BROWSER.md) · [Release-opmerkingen 0.2.0](Niederländisch/RELEASE-NOTES-WINDOWS-0.2.0.md) · [Archief 0.1.5](Niederländisch/RELEASE-NOTES-WINDOWS-0.1.5.md)
-- [Windows-Quellcode](../Platforms/Windows/) · [Windows-Template für eigene Browserprojekte](../Templates/Windows/README.md)
+- [Windows Browser – Deutsch](Deutsch/WINDOWS-BROWSER.md) · [Release Notes 3.23.0](Deutsch/RELEASE-NOTES-3.23.0.md) · [Legacy 0.2.0](Deutsch/RELEASE-NOTES-WINDOWS-0.2.0.md)
+- [Windows Browser – English](Englisch/WINDOWS-BROWSER.md) · [Release notes 3.23.0](Englisch/RELEASE-NOTES-3.23.0.md) · [Legacy 0.2.0](Englisch/RELEASE-NOTES-WINDOWS-0.2.0.md)
+- [Windows Browser – Nederlands](Niederländisch/WINDOWS-BROWSER.md) · [Release-opmerkingen 3.23.0](Niederländisch/RELEASE-NOTES-3.23.0.md) · [Legacy 0.2.0](Niederländisch/RELEASE-NOTES-WINDOWS-0.2.0.md)
+- [Windows-Quellcode](../Platforms/Windows/) · [Firefox-Windows-Template](../Templates/Windows-Firefox/README.md) · [Legacy-Electron-Template](../Templates/Windows/README.md)
 
 ## Android-Entwicklerdokumentation
 
