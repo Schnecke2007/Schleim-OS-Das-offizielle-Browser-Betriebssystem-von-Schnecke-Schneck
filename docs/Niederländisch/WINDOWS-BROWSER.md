@@ -31,11 +31,9 @@ De build downloadt Firefox van Mozilla, controleert de codehandtekening en doela
 
 Firefox-extensies worden via de native Firefox-add-onbeheerder geïnstalleerd en beheerd. De bestaande Schleim OS Chromium-extensie is niet automatisch compatibel met Firefox en kan een afzonderlijke Firefox-aanpassing vereisen.
 
-De ingebouwde Schleim OS-extensie wordt geladen uit de meegeleverde resources-map. Als een Electron-versie de extensie niet volledig ondersteunt, blijft het normale browservenster beschikbaar en gebruikt het de gehoste Schleim OS-startpagina.
-
 ## Profielen
 
-Elk Schleim-profiel krijgt een eigen persistente Electron-sessie. Cookies, websitegegevens en lokale browsergegevens zijn gescheiden. De gastmodus gebruikt een niet-persistente sessie die wordt verwijderd wanneer het venster wordt gesloten.
+Elk Schleim-profiel krijgt een eigen Firefox-profielmap. Cookies, websitegegevens, add-ons en Firefox-instellingen blijven gescheiden. De gastmodus gebruikt een tijdelijk privé Firefox-profiel; de tijdelijke gegevens worden verwijderd na afloop van de sessie of bij de volgende start van de app.
 
 Ook het laatste opgeslagen profiel kan worden verwijderd. Het verwijderen van een profiel verwijdert de bijbehorende lokale gegevens.
 
