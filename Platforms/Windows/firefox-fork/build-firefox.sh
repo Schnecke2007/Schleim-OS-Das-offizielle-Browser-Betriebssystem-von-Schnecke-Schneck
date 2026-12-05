@@ -4,7 +4,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../../.." && pwd)"
-SOURCE_DIR="$SCRIPT_DIR/source/firefox"
+SOURCE_DIR="${SCHLEIM_FIREFOX_SOURCE_DIR:-$SCRIPT_DIR/source/firefox}"
 ARCH="${1:-x64}"
 
 case "$ARCH" in
