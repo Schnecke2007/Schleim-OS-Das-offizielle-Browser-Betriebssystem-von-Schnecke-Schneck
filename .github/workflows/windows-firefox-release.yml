@@ -81,11 +81,13 @@ jobs:
       - name: Prepare pinned Firefox source and Schleim branding
         shell: pwsh
         run: |
-          .\Platforms\Windows\firefox-fork\prepare-source.ps1 -Architecture $env:TARGET_ARCHITECTURE
+          $firefoxSource = Join-Path $env:RUNNER_TEMP 'fxsrc'
+          .\Platforms\Windows\firefox-fork\prepare-source.ps1 -Architecture $env:TARGET_ARCHITECTURE -SourceDirectory $firefoxSource
       - name: Bootstrap and build the Firefox source fork
         shell: pwsh
         run: |
-          .\Platforms\Windows\firefox-fork\build-on-mozillabuild.ps1 -Architecture $env:TARGET_ARCHITECTURE
+          $firefoxSource = Join-Path $env:RUNNER_TEMP 'fxsrc'
+          .\Platforms\Windows\firefox-fork\build-on-mozillabuild.ps1 -Architecture $env:TARGET_ARCHITECTURE -SourceDirectory $firefoxSource
       - name: Verify the source-built Firefox runtime and Gecko XPI
         shell: pwsh
         run: |
