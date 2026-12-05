@@ -55,9 +55,9 @@ Mozilla documenteert Windows x64 als ondersteunde Windows-buildhost. Windows x64
 Voer vanuit de repository-root in PowerShell uit:
 
 ```powershell
-.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture x64
+./Platforms/Windows/firefox-fork/prepare-source.ps1 -Architecture x64
 # Voor ARM64:
-.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture arm64
+./Platforms/Windows/firefox-fork/prepare-source.ps1 -Architecture arm64
 ```
 
 Open daarna de MozillaBuild-shell, ga naar de voorbereide Firefox-sourcemap en stel eerst de Mozilla-buildtoolchain in:
@@ -81,8 +81,8 @@ Het script voert `mach configure`, `mach build` en `mach package` uit en plaatst
 Na het klaarzetten van de Firefox-runtime:
 
 ```powershell
-dotnet publish .PlatformsWindowsNativeLauncherSchleimBrowser.Launcher.csproj -c Release -r win-x64 --self-contained true -o .PlatformsWindowsdistd
-dotnet publish .PlatformsWindowsNativeLauncherSchleimBrowser.Launcher.csproj -c Release -r win-arm64 --self-contained true -o .PlatformsWindowsdistarm64
+dotnet publish ./Platforms/Windows/NativeLauncher/SchleimBrowser.Launcher.csproj -c Release -r win-x64 --self-contained true -o ./Platforms/Windows/dist/x64
+dotnet publish ./Platforms/Windows/NativeLauncher/SchleimBrowser.Launcher.csproj -c Release -r win-arm64 --self-contained true -o ./Platforms/Windows/dist/arm64
 ```
 
 De launcher verwacht de Firefox-runtime in een submap `Firefox` naast `SchleimBrowser.exe`. Het project kopieert de runtime die bij de Runtime Identifier hoort uit `Platforms/Windows/vendor/firefox/win-x64` of `Platforms/Windows/vendor/firefox/win-arm64`.
