@@ -100,6 +100,9 @@ function getFirefoxPreferences(homepage = SCHLEIM_HOME_URL) {
     'browser.download.useDownloadDir': true,
     'browser.tabs.warnOnClose': false,
     'toolkit.legacyUserProfileCustomizations.stylesheets': true,
+    'browser.toolbars.bookmarks.visibility': 'always',
+    'browser.tabs.inTitlebar': 1,
+    'browser.uidensity': 0,
     'network.trr.mode': 3,
     'network.trr.uri': NEXTDNS_RESOLVER_URL
   };
@@ -138,40 +141,186 @@ function upsertUserPreference(source, key, value) {
 
 function createFirefoxUserChromeCss() {
   return [
-    '/* Managed by Schleim Browser. UI colors and branding. */',
+    '/* BEGIN SCHLEIM BROWSER MANAGED THEME */',
+    '/* Automatically generated for the Schleim Browser profile. */',
     ':root {',
+    '  color-scheme: dark !important;',
+    '  font-family: "Segoe UI Variable", "Segoe UI", Arial, sans-serif !important;',
     '  --toolbar-bgcolor: #251205 !important;',
     '  --toolbar-color: #faf2e8 !important;',
     '  --tab-selected-bgcolor: #59351d !important;',
     '  --chrome-content-separator-color: #694c34 !important;',
+    '  --toolbarbutton-icon-fill: #faf2e8 !important;',
+    '  --toolbarbutton-icon-fill-attention: #d5a66d !important;',
+    '  --arrowpanel-background: #352217 !important;',
+    '  --arrowpanel-color: #faf2e8 !important;',
+    '  --arrowpanel-border-color: #694c34 !important;',
+    '  --panel-background: #352217 !important;',
+    '  --panel-color: #faf2e8 !important;',
     '}',
-    '#navigator-toolbox, #titlebar, #TabsToolbar, #nav-bar, #PersonalToolbar {',
+    '/* Main window frame and toolbar surfaces */',
+    '#navigator-toolbox, #titlebar, #toolbar-menubar, #TabsToolbar, #nav-bar, #PersonalToolbar {',
     '  background-color: #251205 !important;',
     '  color: #faf2e8 !important;',
+    '  font-family: "Segoe UI Variable", "Segoe UI", Arial, sans-serif !important;',
     '}',
-    '#nav-bar::before {',
-    '  content: "🐌 Schleim Browser";',
-    '  display: block;',
-    '  align-self: center;',
+    '#navigator-toolbox {',
+    '  border-bottom: 1px solid #694c34 !important;',
+    '  box-shadow: 0 3px 14px #0005 !important;',
+    '}',
+    '/* Schleim identity and logo in the tab strip */',
+    '#TabsToolbar {',
+    '  min-height: 42px !important;',
+    '  padding: 4px 8px 0 !important;',
+    '  border: 0 !important;',
+    '}',
+    '#TabsToolbar::before {',
+    '  content: "Schleim Browser";',
+    '  display: flex;',
     '  flex: 0 0 auto;',
-    '  margin: 0 10px 0 6px;',
-    '  padding: 6px 10px;',
-    '  border: 1px solid #694c34;',
-    '  border-radius: 8px;',
-    '  background: #59351d;',
+    '  align-items: center;',
+    '  min-height: 34px;',
+    '  margin: 0 12px 0 4px;',
+    '  padding: 0 2px 0 31px;',
+    '  background-image: url("icons/schleim-browser.png");',
+    '  background-repeat: no-repeat;',
+    '  background-position: left center;',
+    '  background-size: 24px 24px;',
     '  color: #faf2e8;',
+    '  font-family: "Segoe UI Variable", "Segoe UI", Arial, sans-serif;',
+    '  font-size: 12px;',
     '  font-weight: 700;',
     '  white-space: nowrap;',
     '}',
-    '#urlbar-background, #searchbar {',
-    '  background: #1d120b !important;',
-    '  border: 1px solid #694c34 !important;',
+    '/* Rounded tabs using the Schleim brown palette */',
+    '#tabbrowser-tabs, .tabbrowser-tab {',
+    '  font-family: "Segoe UI Variable", "Segoe UI", Arial, sans-serif !important;',
+    '}',
+    '.tabbrowser-tab { padding-inline: 3px !important; }',
+    '.tabbrowser-tab .tab-background {',
+    '  margin-block: 2px 0 !important;',
+    '  border: 1px solid transparent !important;',
+    '  border-radius: 10px 10px 0 0 !important;',
+    '  background: #352217 !important;',
+    '  transition: background-color 120ms ease, border-color 120ms ease !important;',
+    '}',
+    '.tabbrowser-tab:not([selected]):hover .tab-background {',
+    '  background: #54361f !important;',
+    '  border-color: #694c34 !important;',
     '}',
     '.tabbrowser-tab[selected] .tab-background {',
     '  background: #59351d !important;',
+    '  border-color: #8a6746 !important;',
+    '  box-shadow: inset 0 2px 0 #d5a66d !important;',
     '}',
+    '.tabbrowser-tab .tab-label {',
+    '  color: #c6ad94 !important;',
+    '  font-size: 12px !important;',
+    '  font-weight: 500 !important;',
+    '}',
+    '.tabbrowser-tab[selected] .tab-label {',
+    '  color: #faf2e8 !important;',
+    '  font-weight: 650 !important;',
+    '}',
+    '.tabbrowser-tab .tab-icon-image { border-radius: 4px !important; }',
+    '.tab-close-button { border-radius: 50% !important; }',
+    '/* Chrome-like navigation toolbar and rounded address field */',
+    '#nav-bar {',
+    '  min-height: 48px !important;',
+    '  padding: 4px 10px !important;',
+    '  border: 0 !important;',
+    '  background: #251205 !important;',
+    '}',
+    '#nav-bar toolbarbutton, #TabsToolbar toolbarbutton, #PersonalToolbar toolbarbutton {',
+    '  border-radius: 9px !important;',
+    '  transition: background-color 120ms ease !important;',
+    '}',
+    '#nav-bar toolbarbutton:hover, #TabsToolbar toolbarbutton:hover, #PersonalToolbar toolbarbutton:hover {',
+    '  background: #54361f !important;',
+    '}',
+    '#nav-bar toolbarbutton:active, #nav-bar toolbarbutton[open="true"], #nav-bar toolbarbutton[checked="true"] {',
+    '  background: #59351d !important;',
+    '}',
+    '#nav-bar .toolbarbutton-icon {',
+    '  color: #faf2e8 !important;',
+    '  fill: #faf2e8 !important;',
+    '}',
+    '#urlbar, #searchbar {',
+    '  font-family: "Segoe UI Variable", "Segoe UI", Arial, sans-serif !important;',
+    '  font-size: 13px !important;',
+    '}',
+    '#urlbar-background, #searchbar .searchbar-textbox {',
+    '  background: #1d120b !important;',
+    '  border: 1px solid #694c34 !important;',
+    '  border-radius: 12px !important;',
+    '  box-shadow: none !important;',
+    '}',
+    '#urlbar[focused="true"] > #urlbar-background {',
+    '  background: #302014 !important;',
+    '  border-color: #d5a66d !important;',
+    '  box-shadow: 0 0 0 2px #d5a66d33 !important;',
+    '}',
+    '#urlbar-input, #searchbar .searchbar-textbox { color: #faf2e8 !important; }',
+    '#identity-box, #tracking-protection-icon-container { border-radius: 8px !important; }',
+    '/* Bookmarks bar */',
+    '#PersonalToolbar {',
+    '  min-height: 34px !important;',
+    '  padding: 2px 8px !important;',
+    '  border-top: 1px solid #694c34 !important;',
+    '}',
+    '#PersonalToolbar .toolbarbutton-text {',
+    '  color: #e4c8a9 !important;',
+    '  font-family: "Segoe UI Variable", "Segoe UI", Arial, sans-serif !important;',
+    '  font-size: 12px !important;',
+    '}',
+    '/* Menus, panels and sidebar */',
+    'menupopup, panel, #sidebar-box, #sidebar, #sidebar-header {',
+    '  color: #faf2e8 !important;',
+    '  font-family: "Segoe UI Variable", "Segoe UI", Arial, sans-serif !important;',
+    '}',
+    'menupopup > menu, menupopup > menuitem {',
+    '  min-height: 30px !important;',
+    '  margin: 2px 4px !important;',
+    '  border-radius: 7px !important;',
+    '}',
+    'menupopup > menu:hover, menupopup > menuitem:hover, menupopup > menu[_moz-menuactive="true"], menupopup > menuitem[_moz-menuactive="true"] {',
+    '  background: #59351d !important;',
+    '  color: #ffffff !important;',
+    '}',
+    '#sidebar-box, #sidebar, #sidebar-header {',
+    '  background: #251205 !important;',
+    '  color: #faf2e8 !important;',
+    '  border-color: #694c34 !important;',
+    '}',
+    '#statuspanel-label {',
+    '  background: #352217 !important;',
+    '  border: 1px solid #694c34 !important;',
+    '  border-radius: 8px !important;',
+    '  color: #faf2e8 !important;',
+    '}',
+    '/* Remove Firefox-specific toolbar shortcuts from the visible browser chrome. */',
+    '#firefox-view-button, #fxa-toolbar-menu-button, #pocket-button { display: none !important; }',
+    '/* END SCHLEIM BROWSER MANAGED THEME */',
     ''
   ].join('\n');
+}
+
+function mergeManagedFirefoxUserChromeCss(currentCss) {
+  const startMarker = '/* BEGIN SCHLEIM BROWSER MANAGED THEME */';
+  const endMarker = '/* END SCHLEIM BROWSER MANAGED THEME */';
+  const managedCss = createFirefoxUserChromeCss();
+  const source = String(currentCss || '');
+  const start = source.indexOf(startMarker);
+  const end = source.indexOf(endMarker, start + startMarker.length);
+  if (start >= 0 && end >= start) {
+    return source.slice(0, start) + managedCss + source.slice(end + endMarker.length);
+  }
+
+  // Upgrade the previous one-piece theme generated by version 0.2.3.
+  const legacyMarker = '/* Managed by Schleim Browser. UI colors and branding. */';
+  const legacyStart = source.indexOf(legacyMarker);
+  const preserved = legacyStart >= 0 ? source.slice(0, legacyStart) : source;
+  return [preserved.trimEnd(), managedCss].filter(Boolean).join('\n\n') + '\n';
 }
 
 function ensureFirefoxProfile(profileDirectory, homepage) {
@@ -193,12 +342,23 @@ function ensureFirefoxProfile(profileDirectory, homepage) {
   fs.renameSync(temporary, userJs);
 
   const chromeDirectory = path.join(directory, 'chrome');
-  fs.mkdirSync(chromeDirectory, { recursive: true });
+  const iconsDirectory = path.join(chromeDirectory, 'icons');
+  fs.mkdirSync(iconsDirectory, { recursive: true });
+
+  // Use the existing Schleim Browser application icon inside the Firefox chrome.
+  // This changes only profile theme assets, never the signed Firefox binaries.
+  const brandIconSource = path.join(__dirname, 'assets', 'icon.png');
+  if (fs.existsSync(brandIconSource)) {
+    fs.copyFileSync(brandIconSource, path.join(iconsDirectory, 'schleim-browser.png'));
+  }
+
   const userChrome = path.join(chromeDirectory, 'userChrome.css');
-  let currentCss = fs.existsSync(userChrome) ? fs.readFileSync(userChrome, 'utf8') : '';
-  if (!currentCss.includes('/* Managed by Schleim Browser. UI colors and branding. */')) {
-    currentCss = (currentCss.trim() ? currentCss.trimEnd() + '\n\n' : '') + createFirefoxUserChromeCss();
-    fs.writeFileSync(userChrome, currentCss, { encoding: 'utf8', mode: 0o600 });
+  const currentCss = fs.existsSync(userChrome) ? fs.readFileSync(userChrome, 'utf8') : '';
+  const nextCss = mergeManagedFirefoxUserChromeCss(currentCss);
+  if (nextCss !== currentCss) {
+    const temporaryCss = userChrome + '.tmp';
+    fs.writeFileSync(temporaryCss, nextCss, { encoding: 'utf8', mode: 0o600 });
+    fs.renameSync(temporaryCss, userChrome);
   }
   return directory;
 }
