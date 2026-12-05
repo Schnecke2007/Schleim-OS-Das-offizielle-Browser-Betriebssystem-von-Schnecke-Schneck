@@ -49,9 +49,7 @@ Du kannst dich über GitHub Device Flow am privaten Repository schleim-os-cloud 
 
 ### Firefox-Backup
 
-Die Sicherung umfasst das vollständige Firefox-Profil, einschließlich Einstellungen, Lesezeichen, Verlauf, Cookies, Website-Daten, gespeicherten Anmeldungen und Add-ons, soweit Firefox diese Daten im Profilordner speichert. Cache-, Absturz- und temporäre Dateien werden übersprungen.
-
-Windows verwendet jetzt dieselbe Sicherungsdatei und dasselbe Datenformat wie Android: `schleim-browser/profile-v1.enc`. Das ZIP enthält `profile.json` mit gemeinsamen Browser-Einstellungen, Lesezeichen, Verlauf, offenen Tabs und gespeicherten Schleim-Passwörtern. Die Verschlüsselung ist identisch: AES-256-GCM mit PBKDF2-HMAC-SHA256, 180.000 Iterationen, 16 Byte Salt und 12 Byte IV. Native Firefox-Profil-Datenbanken, Cookies und Firefox-interne Add-on-Daten sind nicht Bestandteil des Android-Datenmodells. VPN-Profile bleiben separat unter `schleim-browser/VPN/Server/*.conf.enc`. Das bisherige Firefox-spezifische Backup `schleim-browser/profile-v1.enc` wird nicht mehr beschrieben; vorhandene Dateien bleiben unverändert.
+Windows verwendet jetzt dieselbe Sicherungsdatei und dasselbe Datenformat wie Android: `schleim-browser/profile-v1.enc`. Das ZIP enthält `profile.json` mit gemeinsamen Browser-Einstellungen, Lesezeichen, Verlauf, offenen Tabs und gespeicherten Schleim-Passwörtern. Die Verschlüsselung ist identisch: AES-256-GCM mit PBKDF2-HMAC-SHA256, 180.000 Iterationen, 16 Byte Salt und 12 Byte IV. Native Firefox-Profil-Datenbanken, Cookies und Firefox-interne Add-on-Daten sind nicht Bestandteil des Android-Datenmodells. VPN-Profile bleiben separat unter `schleim-browser/VPN/Server/*.conf.enc`. Das bisherige Firefox-spezifische Backup `schleim-browser/firefox-profile-v1.enc` wird nicht mehr beschrieben; vorhandene Dateien bleiben unverändert.
 
 
 ### VPN-Backup
@@ -68,7 +66,7 @@ Die neue Firefox-Datei überschreibt weder:
 
 - Verwende nur ein privates GitHub-Repository, das deinem angemeldeten Konto gehört.
 - Bewahre dein Schleim-Cloud-Passwort sicher auf. Ohne dieses Passwort können verschlüsselte Backups nicht entschlüsselt werden.
-- Firefox muss vor Profilbackup und Profilrestore vollständig beendet sein.
+- Für die gemeinsame Android-/Windows-Sicherung muss Firefox nicht beendet werden. Native Firefox-Profil-Dateien werden nicht in dieses gemeinsame Datenformat aufgenommen.
 - Die Windows-Pakete sind nicht mit einem öffentlichen Code-Signaturzertifikat signiert; Windows SmartScreen kann daher eine Warnung anzeigen.
 
 ## Aus dem Repository bauen
