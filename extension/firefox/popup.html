@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Schleim Browser</title>
+  <style>
+    :root{color-scheme:dark;font:14px "Segoe UI",sans-serif;background:#251205;color:#f4e8d8}
+    body{width:260px;margin:0;padding:16px;box-sizing:border-box}
+    h1{font-size:17px;margin:0 0 8px}
+    p{font-size:12px;line-height:1.45;color:#c9b9a7;margin:0 0 13px}
+    button{display:block;width:100%;margin:7px 0;padding:10px 12px;border:1px solid #795638;border-radius:9px;background:#3a2110;color:#f4e8d8;font-weight:650;text-align:left;cursor:pointer}
+    button.primary{background:#d5a66d;color:#251205;border-color:#d5a66d}
+    button:hover{filter:brightness(1.12)}
+  </style>
+</head>
+<body>
+  <h1>Schleim Browser</h1>
+  <p>Firefox mit der Schleim-Oberfläche und Gecko-Engine.</p>
+  <button class="primary" id="manage">Browser verwalten</button>
+  <button id="account">Schleim-Konto und Cloud</button>
+  <button id="addons">Firefox-Add-ons</button>
+  <script src="popup.js"></script>
+</body>
+</html>
