@@ -15,3 +15,7 @@ De gedeelde back-up bevat bladwijzers, geschiedenis, tabbladen, instellingen en 
 - Android Alpha 34 wordt opnieuw gepubliceerd.
 - Extension 3.22.1 en de template zijn opgenomen.
 - Het gedeelde updatebestand vermeldt nu Schleim OS 3.22.4 en Windows 0.2.2.
+
+## Nieuwe extensiedetails
+
+De release bevat de gepubliceerde oorspronkelijke Extension en de onderhouden projecttemplate.
