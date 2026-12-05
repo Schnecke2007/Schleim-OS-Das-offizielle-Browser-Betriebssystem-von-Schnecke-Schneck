@@ -550,10 +550,10 @@ internal sealed class ProfileManagerForm : Form
             }
 
             using (var openCommand = startMenu.CreateSubKey(@"shell\open\command", writable: true))
-                openCommand?.SetValue(string.Empty, $"\\"{executable}\\"", RegistryValueKind.String);
+                openCommand?.SetValue(string.Empty, $"\"{executable}\"", RegistryValueKind.String);
 
             using (var protocolCommand = Registry.CurrentUser.CreateSubKey(@"Software\Classes\SchleimBrowserURL\shell\open\command", writable: true))
-                protocolCommand?.SetValue(string.Empty, $"\\"{executable}\\" --url=\\"%1\\"", RegistryValueKind.String);
+                protocolCommand?.SetValue(string.Empty, $"\"{executable}\" --url=\"%1\"", RegistryValueKind.String);
 
             using (var registered = Registry.CurrentUser.CreateSubKey(@"Software\RegisteredApplications", writable: true))
                 registered?.SetValue("Schleim Browser", @"Software\Clients\StartMenuInternet\SchleimBrowser\Capabilities", RegistryValueKind.String);
