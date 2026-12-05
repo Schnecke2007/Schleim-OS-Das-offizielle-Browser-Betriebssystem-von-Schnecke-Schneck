@@ -62,6 +62,15 @@ test('updates managed DNS preferences without removing unrelated profile prefere
     const deployedIcon = fs.readFileSync(path.join(directory, 'chrome', 'icons', 'schleim-browser.png'));
     const sourceIcon = fs.readFileSync(path.join(__dirname, '..', 'assets', 'icon.png'));
     assert.deepEqual(deployedIcon, sourceIcon);
+    for (const iconName of [
+      'back.svg', 'forward.svg', 'reload.svg', 'stop.svg', 'home.svg',
+      'download.svg', 'bookmark.svg', 'extensions.svg', 'menu.svg', 'new-tab.svg'
+    ]) {
+      const iconPath = path.join(directory, 'chrome', 'icons', iconName);
+      const iconContent = fs.readFileSync(iconPath, 'utf8');
+      assert.match(iconContent, /^<svg /);
+      assert.ok(chrome.includes('icons/' + iconName), 'Theme must reference ' + iconName);
+    }
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
