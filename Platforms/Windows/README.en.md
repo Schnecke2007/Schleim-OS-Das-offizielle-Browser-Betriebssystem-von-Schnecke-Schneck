@@ -55,12 +55,18 @@ Mozilla documents Windows x64 as a supported Windows build host. Windows x64 and
 From the repository root in PowerShell:
 
 ```powershell
-.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture x64
+./Platforms/Windows/firefox-fork/prepare-source.ps1 -Architecture x64
 # For ARM64:
-.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture arm64
+./Platforms/Windows/firefox-fork/prepare-source.ps1 -Architecture arm64
 ```
 
-Then open the MozillaBuild shell, change to the repository root and run:
+Then open the MozillaBuild shell, change into the prepared Firefox source directory and configure the build environment first:
+
+```bash
+./mach bootstrap
+```
+
+Choose Firefox for Desktop in the interactive setup and review the license terms. Return to the repository root and run:
 
 ```bash
 ./Platforms/Windows/firefox-fork/build-firefox.sh x64
@@ -75,8 +81,8 @@ The script runs `mach configure`, `mach build` and `mach package`, then stages t
 After staging the Firefox runtime:
 
 ```powershell
-dotnet publish .PlatformsWindowsNativeLauncherSchleimBrowser.Launcher.csproj -c Release -r win-x64 --self-contained true -o .PlatformsWindowsdistd
-dotnet publish .PlatformsWindowsNativeLauncherSchleimBrowser.Launcher.csproj -c Release -r win-arm64 --self-contained true -o .PlatformsWindowsdistarm64
+dotnet publish ./Platforms/Windows/NativeLauncher/SchleimBrowser.Launcher.csproj -c Release -r win-x64 --self-contained true -o ./Platforms/Windows/dist/x64
+dotnet publish ./Platforms/Windows/NativeLauncher/SchleimBrowser.Launcher.csproj -c Release -r win-arm64 --self-contained true -o ./Platforms/Windows/dist/arm64
 ```
 
 The launcher expects the Firefox runtime in a `Firefox` subfolder beside `SchleimBrowser.exe`. The project copies it from `Platforms/Windows/vendor/firefox` when a source build has been staged there.
