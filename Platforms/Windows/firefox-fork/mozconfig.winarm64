@@ -1,8 +1,13 @@
 # Schleim Browser: Windows ARM64 Firefox source build.
 # Build this target from a supported Windows x64 host, not Windows on ARM.
+
+. "$topsrcdir/build/mozconfig.win-common"
+. "$topsrcdir/browser/config/mozconfigs/common"
+. "$topsrcdir/browser/config/mozconfigs/win64-aarch64/common-win64"
+
 ac_add_options --enable-project=browser
-ac_add_options --target=aarch64-pc-windows-msvc
 ac_add_options --with-branding=browser/branding/schleim
 ac_add_options --disable-debug
 ac_add_options --enable-optimize
+
 mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-schleim-winarm64
