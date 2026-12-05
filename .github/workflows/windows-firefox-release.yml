@@ -33,7 +33,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: schleim-firefox-windows-release
+  group: schleim-firefox-windows-release-mozbootstrap-v2
   cancel-in-progress: false
 
 jobs:
