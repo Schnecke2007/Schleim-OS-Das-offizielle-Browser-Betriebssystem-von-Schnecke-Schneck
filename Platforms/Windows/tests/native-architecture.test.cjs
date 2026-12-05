@@ -10,6 +10,9 @@ const projectFile = fs.readFileSync(path.join(windowsRoot, 'NativeLauncher', 'Sc
 const launcherSource = fs.readFileSync(path.join(windowsRoot, 'NativeLauncher', 'Program.cs'), 'utf8');
 const x64Config = fs.readFileSync(path.join(windowsRoot, 'firefox-fork', 'mozconfig.win64'), 'utf8');
 const armConfig = fs.readFileSync(path.join(windowsRoot, 'firefox-fork', 'mozconfig.winarm64'), 'utf8');
+const firefoxManifest = JSON.parse(fs.readFileSync(path.resolve(windowsRoot, '../../extension/firefox/manifest.json'), 'utf8'));
+const nativeHostProject = fs.readFileSync(path.join(windowsRoot, 'NativeHost', 'SchleimBrowser.NativeHost.csproj'), 'utf8');
+const nativeHostSource = fs.readFileSync(path.join(windowsRoot, 'NativeHost', 'Program.cs'), 'utf8');
 
 test('active Windows package has no Electron or Chromium dependency', () => {
   const dependencyManifest = JSON.stringify({
@@ -95,4 +98,20 @@ test('native launcher exposes Windows default-browser registration and notificat
   assert.match(launcherSource, /ms-settings:defaultapps/);
   assert.match(launcherSource, /ShowBalloonTip/);
   assert.match(launcherSource, /--unregister-native-host/);
+});
+
+test('Firefox WebExtension manifest declares the native host and media worker', () => {
+  assert.equal(firefoxManifest.manifest_version, 3);
+  assert.equal(firefoxManifest.browser_specific_settings.gecko.id, 'schleim-browser@schnecke-schneck');
+  assert.ok(firefoxManifest.permissions.includes('nativeMessaging'));
+  assert.ok(firefoxManifest.permissions.includes('downloads'));
+  assert.ok(firefoxManifest.background.scripts.includes('scripts/media-upload-worker.js'));
+});
+
+test('native host is a self-contained Windows executable and uses DPAPI', () => {
+  assert.match(nativeHostProject, /net10\\.0-windows/);
+  assert.match(nativeHostProject, /System\.Security\.Cryptography\.ProtectedData/);
+  assert.match(nativeHostSource, /ProtectedData\.Protect/);
+  assert.match(nativeHostSource, /ProtectedData\.Unprotect/);
+  assert.match(nativeHostSource, /AES-256-GCM|AesGcm/);
 });
