@@ -97,17 +97,23 @@ jobs:
           if (!$bundledFirefox) { throw 'Bundled Firefox runtime is missing from the app package.' }
           Get-FileHash $installer -Algorithm SHA256 | Format-List
           Get-FileHash $portable -Algorithm SHA256 | Format-List
+      - name: Copy verified Mozilla runtime metadata
+        shell: pwsh
+        run: |
+          Copy-Item 'Platforms/Windows/vendor/firefox/firefox-runtime.json' 'Platforms/Windows/dist/firefox-runtime-${{ matrix.arch }}.json' -Force
       - uses: actions/upload-artifact@v4
         with:
           name: windows-packages-${{ matrix.arch }}
           path: |
             Platforms/Windows/dist/*-${{ matrix.arch }}-Installer.exe
             Platforms/Windows/dist/*-${{ matrix.arch }}-Portable.exe
+            Platforms/Windows/dist/firefox-runtime-${{ matrix.arch }}.json
           if-no-files-found: error
           retention-days: 7
 
   publish:
-    name: Attach Windows packages to the consolidated GitHub Release
+    name: Attach Windows packages to Schleim OS 3.22.5
+    if: vars.MOZILLA_DISTRIBUTION_APPROVED == 'true' && vars.ANDROID_RELEASE_SIGNING_CONFIGURED == 'true'
     needs: build
     runs-on: ubuntu-latest
     steps:
@@ -123,7 +129,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="$(node -e "const m=require('./Updates/manifest.json'); process.stdout.write(String(m.release?.tag || ''))")"
+          CURRENT_TAG="$(node -e "const m=require('./Updates/manifest.json'); process.stdout.write(String(m.release?.tag || ''))")"
+          TAG="$CURRENT_TAG"
+          if [[ "$TAG" == "v3.22.4" ]]; then TAG="v3.22.5"; fi
           if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "Invalid shared release tag in Updates/manifest.json: $TAG" >&2
             exit 1
@@ -142,7 +150,7 @@ jobs:
               if test -s "$CHECKSUM_FILE" \
                 && test -s "$RELEASE_ASSETS/Schleim-Browser-Android-update.json" \
                 && grep -q "Schleim-OS-Extension.zip" "$CHECKSUM_FILE" \
-                && grep -q "Schleim-Browser-Android-0.1.0-alpha34.apk" "$CHECKSUM_FILE"; then
+                && grep -q "Schleim-Browser-Android-0.1.0-alpha35.apk" "$CHECKSUM_FILE"; then
                 READY=1
                 break
               fi
@@ -155,6 +163,13 @@ jobs:
           fi
           cp "$RELEASE_ASSETS/Schleim-OS-SHA256SUMS.txt" dist/windows/Schleim-OS-SHA256SUMS.txt
           cp "$RELEASE_ASSETS/Schleim-Browser-Android-update.json" dist/windows/Schleim-Browser-Android-update.json
+          X64_FIREFOX_VERSION="$(node -p "require('./dist/windows/firefox-runtime-x64.json').version")"
+          ARM64_FIREFOX_VERSION="$(node -p "require('./dist/windows/firefox-runtime-arm64.json').version")"
+          if [[ "$X64_FIREFOX_VERSION" != "$ARM64_FIREFOX_VERSION" ]]; then
+            echo "x64 and ARM64 Firefox runtime versions differ: $X64_FIREFOX_VERSION vs $ARM64_FIREFOX_VERSION" >&2
+            exit 1
+          fi
+          FIREFOX_VERSION="$X64_FIREFOX_VERSION"
           VERSION="$(node -p "require('./Platforms/Windows/package.json').version")"
           X64_INSTALLER="Schleim-Browser-Windows-${VERSION}-x64-Installer.exe"
           ARM64_INSTALLER="Schleim-Browser-Windows-${VERSION}-arm64-Installer.exe"
@@ -204,6 +219,7 @@ jobs:
             --tag "$TAG" \
             --repository "$GITHUB_REPOSITORY" \
             --assets-dir dist/windows \
+            --firefox-version "$FIREFOX_VERSION" \
             --output dist/windows/Schleim-OS-Update-Manifest.json
           gh release upload "$TAG" dist/windows/Schleim-OS-Update-Manifest.json --repo "$GITHUB_REPOSITORY" --clobber
           gh release upload "$TAG" "$CHECKSUM_FILE" --repo "$GITHUB_REPOSITORY" --clobber
