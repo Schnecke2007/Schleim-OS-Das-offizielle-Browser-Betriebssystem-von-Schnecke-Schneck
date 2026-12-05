@@ -26,7 +26,7 @@ Was mich daran begeistert? Aus einer Idee Schritt für Schritt etwas Funktionier
 
 Schleim OS ist eine Browser-Erweiterung, die den normalen neuen Tab durch eine eigene Oberfläche ersetzt. Statt einer leeren oder standardmäßigen Tab-Seite öffnet sich ein persönlicher Startbildschirm mit Apps und Verknüpfungen.
 
-Schleim OS besteht aus drei Varianten: der Browser-Extension für kompatible Chromium-Browser, der eigenständigen Android-App **Schleim Browser** auf Basis von Mozilla GeckoView und dem Windows-Projekt **Schleim Browser**. Die Windows-Version befindet sich im Umbau auf einen eigenständig gebrandeten Firefox-Quellfork ohne Electron/Chromium im aktiven Browser-Unterbau. Die früheren Windows-0.2.3-Pakete sind Altversionen und nicht dieser neue Fork.
+Schleim OS besteht aus drei Varianten: der Browser-Extension für kompatible Chromium-Browser, der eigenständigen Android-App **Schleim Browser** auf Basis von Mozilla GeckoView und dem Windows-Projekt **Schleim Browser**. Die Windows-Version befindet sich im Umbau auf einen eigenständig gebrandeten Firefox-Quellfork ohne Electron/Chromium im aktiven Browser-Unterbau. Die früheren Windows-0.2.x-Pakete sind Legacy-Versionen und nicht dieser neue Firefox-Fork.
 
 ## ⭐ Funktionen
 
@@ -145,7 +145,7 @@ Wenn das Problem weiterhin besteht, melde es bitte über [GitHub Issues](https:/
 - [Schleim Browser für Android](docs/Deutsch/ANDROID-BROWSER.md)
 - [Schleim Browser für Windows](docs/Deutsch/WINDOWS-BROWSER.md)
 - [Windows Browser 0.1.6 – Release Notes](docs/Deutsch/RELEASE-NOTES-WINDOWS-0.1.6.md)
-- [Release Notes 3.22.4](docs/Deutsch/RELEASE-NOTES-3.22.4.md)
+- [Release Notes 3.23.0](docs/Deutsch/RELEASE-NOTES-3.23.0.md)
 - [Fehlerbehebung](docs/Deutsch/FEHLERBEHEBUNG.md)
 - [Technische Hinweise](docs/Deutsch/TECHNISCHE-HINWEISE.md)
 - [Schleim-Konto und Cloud-Sicherung](extension/docs/SCHLEIM-KONTO.md)
