@@ -2,9 +2,9 @@
 
 **Version 0.2.3 – standalone browser window with bundled web engine**
 
-Schleim Browser for Windows opens websites in its own branded window, with the brown browser UI, tabs, address bar, bookmarks bar and profile management. Web content uses the Chromium engine shipped with Electron in the Windows packages. **You do not need to install Firefox or Chrome separately.**
+Schleim Browser for Windows uses the official Mozilla Firefox desktop runtime bundled directly in the installer and portable EXE. Firefox starts in a dedicated Schleim profile and opens its native browser window. The Firefox interface receives the Schleim color scheme and branding through `userChrome.css`. **You do not need to install Firefox separately.**
 
-GeckoView is the Android embedding of Gecko and is not used as the Windows engine. Firefox extensions that depend on Firefox-only APIs are therefore not automatically compatible.
+Windows uses the full Firefox desktop runtime. GeckoView remains the engine used by the Android app. The Windows edition supports Firefox WebExtensions and XPI add-ons through Firefox's native extension manager.
 
 ## Requirements
 
@@ -14,12 +14,12 @@ GeckoView is the Android embedding of Gecko and is not used as the Windows engin
 
 ## Features
 
-- Standalone Schleim Browser window with the bundled Chromium web engine
+- Dedicated Schleim profiles using the bundled Mozilla Firefox desktop runtime
 - Up to twelve isolated user profiles and a temporary guest session
 - Tabs, navigation, address/search bar, saved tabs, bookmarks, history and downloads
-- Separate Chromium sessions per profile, including cookies and website data
+- Separate Firefox profile directories per user profile, including cookies and website data
 - Password manager encrypted locally through Windows DPAPI / Electron safeStorage
-- Chromium-compatible extensions (Manifest V2/V3), imported as an extension folder or compatible package
+- Native Firefox WebExtensions and XPI add-ons through Firefox's extension manager
 - Separate Schleim Account window with GitHub Device Flow and private cloud backup
 - Shared Android/Windows backup for preferences, bookmarks, history, tabs and saved Schleim passwords
 - Encrypted WireGuard profile backup
@@ -28,9 +28,9 @@ GeckoView is the Android embedding of Gecko and is not used as the Windows engin
 
 ## Engine and extensions
 
-The Windows app uses the Chromium web engine bundled with Electron. Web pages are rendered directly inside the Schleim Browser window; the app no longer launches an external Firefox process.
+The Windows build downloads Firefox directly from Mozilla. The download is checked for a valid Mozilla code signature, installed to a temporary build directory and verified against the target architecture. The unmodified Firefox runtime is then shipped with Schleim Browser. At runtime, the bundled `firefox.exe` starts with a dedicated Firefox profile.
 
-The Windows edition does not use GeckoView. Mozilla GeckoView is designed for Android apps. Firefox-only XPI extensions cannot be used unchanged as Windows browser extensions. Install only extensions compatible with Chromium and Electron. The existing Schleim OS Chromium extension can be loaded as a bundled extension where its APIs are supported by the Electron version.
+The Windows edition uses Firefox Desktop and supports its native add-on manager. Install and manage Firefox extensions through the official [Mozilla Add-ons catalog](https://addons.mozilla.org/firefox/). GeckoView remains exclusive to the Android app. The existing Schleim OS Chromium extension is not automatically compatible with Firefox; its APIs and manifest must be reviewed and adapted separately.
 
 ## Profiles and guest mode
 
@@ -51,7 +51,7 @@ Windows uses the shared Android backup format at `schleim-browser/profile-v1.enc
 
 ## DNS note
 
-The former Firefox-specific DNS preferences are not used by the Chromium engine. This Windows edition does not apply a system-wide DNS policy. The web engine currently uses the DNS resolution provided by Windows. An app-isolated NextDNS DoH integration needs to be implemented and tested separately.
+Each Firefox profile receives the same encrypted DNS configuration as the Android app. Firefox uses `network.trr.mode = 3` and the fixed DNS-over-HTTPS endpoint. The provider name is not displayed in the browser UI. This setting applies only to Firefox and does not change Windows system DNS settings.
 
 ## Windows settings
 
