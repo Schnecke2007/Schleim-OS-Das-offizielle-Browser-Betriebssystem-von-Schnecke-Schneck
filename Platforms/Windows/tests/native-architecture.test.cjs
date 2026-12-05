@@ -88,3 +88,11 @@ test('Firefox extension JavaScript files pass Node syntax validation', () => {
     assert.equal(result.status, 0, file + ': ' + (result.stderr || result.stdout || 'syntax check failed'));
   }
 });
+
+test('native launcher exposes Windows default-browser registration and notification test', () => {
+  assert.match(launcherSource, /Software\\Clients\\StartMenuInternet\\SchleimBrowser/);
+  assert.match(launcherSource, /Software\\RegisteredApplications/);
+  assert.match(launcherSource, /ms-settings:defaultapps/);
+  assert.match(launcherSource, /ShowBalloonTip/);
+  assert.match(launcherSource, /--unregister-native-host/);
+});
