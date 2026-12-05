@@ -99,6 +99,7 @@ internal sealed class NativeHostService
     private const int MaxVpnProfiles = 100;
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(60) };
     private static readonly byte[] DpapiEntropy = Encoding.UTF8.GetBytes("SchleimBrowser.NativeHost.v1");
+    private readonly string _baseDirectory;
     private readonly string _profileDirectory;
     private readonly string _profileId;
     private readonly string _profileName;
@@ -114,6 +115,7 @@ internal sealed class NativeHostService
     public NativeHostService()
     {
         _guest = string.Equals(Environment.GetEnvironmentVariable("SCHLEIM_GUEST"), "1", StringComparison.Ordinal);
+        _baseDirectory = Environment.GetEnvironmentVariable("SCHLEIM_BASE_DIR") ?? AppContext.BaseDirectory;
         _profileId = Environment.GetEnvironmentVariable("SCHLEIM_PROFILE_ID") ?? "default";
         _profileName = Environment.GetEnvironmentVariable("SCHLEIM_PROFILE_NAME") ?? "Standard";
         _profileDirectory = _guest
@@ -161,6 +163,7 @@ internal sealed class NativeHostService
             };
         }
         if (action == "ping") return new { ok = true, engine = "Gecko", host = AppName };
+        if (action == "engine.status") return EngineStatus();
 
         EnsureNotGuest();
         return action switch
@@ -184,6 +187,26 @@ internal sealed class NativeHostService
             "vpn.disconnect" => await DisconnectVpnAsync(StringValue(request, "id")),
             "vpn.remove" => await RemoveVpnProfileAsync(StringValue(request, "id")),
             _ => throw new InvalidOperationException("Unbekannte Native-Messaging-Aktion: " + action)
+        };
+    }
+
+    private object EngineStatus()
+    {
+        var path = Path.Combine(_baseDirectory, "Firefox", "firefox-runtime.json");
+        if (!File.Exists(path))
+            return new { ok = false, error = "Die Firefox-Laufzeit-Metadaten fehlen. Das Browserpaket ist unvollständig." };
+        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        var root = document.RootElement;
+        return new
+        {
+            ok = true,
+            product = JsonText(root, "product", AppName),
+            engine = JsonText(root, "engine", "Gecko"),
+            version = JsonText(root, "version", "unbekannt"),
+            architecture = JsonText(root, "architecture", "unbekannt"),
+            sourceRevision = JsonText(root, "sourceRevision"),
+            sourceRepository = JsonText(root, "sourceRepository"),
+            releasePage = "https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases"
         };
     }
 
