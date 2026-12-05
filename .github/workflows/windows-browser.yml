@@ -91,18 +91,6 @@ jobs:
           if (!(Test-Path $installer)) { throw "Installer EXE missing: $installer" }
           if (!(Test-Path $portable)) { throw "Portable EXE missing: $portable" }
           $bundledFirefox = Get-ChildItem 'Platforms/Windows/dist' -Filter 'firefox.exe' -File -Recurse | Where-Object { $_.FullName -like '*\resources\firefox\firefox.exe' } | Select-Object -First 1
-          Get-FileHash $installer -Algorithm SHA256 | Format-List
-          Get-FileHash $portable -Algorithm SHA256 | Format-List
-      - name: Upload Windows packages
-        uses: actions/upload-artifact@v4
-        with:
-          name: Schleim-Browser-Windows-${{ matrix.arch }}
-          path: |
-            Platforms/Windows/dist/*-${{ matrix.arch }}-Installer.exe
-            Platforms/Windows/dist/*-${{ matrix.arch }}-Portable.exe
-          if-no-files-found: error
-          retention-days: 30
- } | Select-Object -First 1
           if (!$bundledFirefox) { throw 'Bundled Firefox runtime was not copied into the packaged application.' }
           Get-FileHash $installer -Algorithm SHA256 | Format-List
           Get-FileHash $portable -Algorithm SHA256 | Format-List
