@@ -52,7 +52,45 @@ test('updates managed DNS preferences without removing unrelated profile prefere
 
     const chrome = fs.readFileSync(path.join(directory, 'chrome', 'userChrome.css'), 'utf8');
     assert.match(chrome, /#251205/);
+    assert.match(chrome, /#59351d/);
+    assert.match(chrome, /#d5a66d/);
+    assert.match(chrome, /Segoe UI Variable/);
+    assert.match(chrome, /icons\\/schleim-browser\\.png/);
+    assert.match(chrome, /BEGIN SCHLEIM BROWSER MANAGED THEME/);
+    assert.match(chrome, /END SCHLEIM BROWSER MANAGED THEME/);
     assert.match(chrome, /Schleim Browser/);
+    const deployedIcon = fs.readFileSync(path.join(directory, 'chrome', 'icons', 'schleim-browser.png'));
+    const sourceIcon = fs.readFileSync(path.join(__dirname, '..', 'assets', 'icon.png'));
+    assert.deepEqual(deployedIcon, sourceIcon);
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('refreshes the managed theme on every launch without duplicating it or removing custom CSS', () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'schleim-firefox-theme-'));
+  try {
+    const chromeDirectory = path.join(directory, 'chrome');
+    fs.mkdirSync(chromeDirectory, { recursive: true });
+    const themePath = path.join(chromeDirectory, 'userChrome.css');
+    fs.writeFileSync(themePath, [
+      '/* My custom rule outside the Schleim-managed section. */',
+      '.my-custom-rule { color: red; }',
+      '/* Managed by Schleim Browser. UI colors and branding. */',
+      ':root { --toolbar-bgcolor: #000000 !important; }'
+    ].join('\n'));
+    ensureFirefoxProfile(directory);
+    const first = fs.readFileSync(themePath, 'utf8');
+    assert.match(first, /\.my-custom-rule \{ color: red; \}/);
+    assert.match(first, /BEGIN SCHLEIM BROWSER MANAGED THEME/);
+    assert.match(first, /#251205/);
+    assert.doesNotMatch(first, /Managed by Schleim Browser\. UI colors and branding/);
+
+    ensureFirefoxProfile(directory);
+    const second = fs.readFileSync(themePath, 'utf8');
+    assert.equal((second.match(/BEGIN SCHLEIM BROWSER MANAGED THEME/g) || []).length, 1);
+    assert.equal((second.match(/Schleim Browser";/g) || []).length, 1);
+    assert.match(second, /\.my-custom-rule \{ color: red; \}/);
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
