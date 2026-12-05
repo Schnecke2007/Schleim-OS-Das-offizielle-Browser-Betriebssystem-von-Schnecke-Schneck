@@ -17,7 +17,7 @@ function readFirefoxRuntimeVersion(metadataPath, fileSystem = fs) {
   try {
     const metadata = JSON.parse(fileSystem.readFileSync(metadataPath, 'utf8'));
     const version = String(metadata.version || '').trim();
-    return /^\\d+(?:\\.\\d+){1,3}$/.test(version) ? version : '0.0.0';
+    return /^\d+(?:\.\d+){1,3}$/.test(version) ? version : '0.0.0';
   } catch {
     return '0.0.0';
   }
