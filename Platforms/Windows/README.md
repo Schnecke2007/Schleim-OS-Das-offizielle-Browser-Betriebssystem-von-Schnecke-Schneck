@@ -1,92 +1,86 @@
 # Schleim Browser für Windows
 
-**Version 0.2.3 – mitgelieferte Mozilla-Firefox-Laufzeit**
+<badge>Entwicklungsstand – noch kein Release</badge>
 
-Schleim Browser für Windows verwendet die offizielle Mozilla-Firefox-Laufzeit, die direkt im Installer und in der portablen EXE enthalten ist. Firefox wird mit einem eigenen Schleim-Profil in einem nativen Browserfenster gestartet. Die Firefox-Oberfläche erhält das Schleim-Farbschema und eine eigene Markenkennzeichnung über `userChrome.css`. **Firefox muss nicht separat installiert werden.**
+Die Windows-Version wird auf einen eigenständig gebrandeten Firefox-Quellbuild umgestellt. Die aktive Startoberfläche ist eine native .NET-10-Windows-Forms-Anwendung. Sie startet die mitgelieferte Firefox-Desktop-Laufzeit als eigenen Prozess. Webseiten und Browseroberfläche laufen damit in Firefox selbst – nicht in Electron, Chromium oder WebView2.
 
-Windows verwendet die vollständige Firefox-Desktop-Laufzeit. GeckoView bleibt die Engine der Android-App. Die Windows-Version unterstützt Firefox-WebExtensions und XPI-Add-ons über die native Firefox-Erweiterungsverwaltung.
+**Wichtig:** Der native Launcher und die Firefox-Quellbuild-Konfiguration sind angelegt. Der vollständige Firefox-Build für x64 und ARM64, die Paketintegration und die Ende-zu-Ende-Tests sind noch nicht erfolgreich nachgewiesen. Es gibt deshalb noch keine freigegebene neue Windows-Installer- oder Portable-Version.
 
-## Voraussetzungen
+## Aktueller Aufbau
 
-- Windows x64 oder Windows ARM64
-- Für den Browser selbst ist keine weitere Browserinstallation erforderlich.
-- Optional: WireGuard für Windows für die VPN-Tunnelfunktionen.
+- **Windows:** nativer .NET-Launcher plus eigenständig gebrandeter Firefox-Quellbuild (Gecko)
+- **Android:** bestehende Android-App mit GeckoView bleibt erhalten
+- **Branding:** eigener Produktname „Schleim Browser“, eigene Markenressourcen und das Schleim-Farbschema
+- **Erweiterungen:** Firefox Desktop stellt seinen nativen WebExtension-/Add-on-Manager bereit. Die vorhandene Chromium-Erweiterung von Schleim OS ist nicht automatisch Firefox-kompatibel und benötigt eine gesonderte Prüfung und Anpassung.
+- **Lizenz:** Firefox-Quellcode unter MPL 2.0; die Distributionspakete müssen die Lizenzhinweise und den korrespondierenden Quellstand dokumentieren.
 
-## Funktionen
+## Bereits angelegt
 
-- Eigene Schleim-Profile in der mitgelieferten Mozilla-Firefox-Desktop-Laufzeit
-- Bis zu zwölf getrennte Benutzerprofile und ein temporärer Gastmodus
-- Tabs, Navigation, Adress-/Suchleiste, gespeicherte Tabs, Lesezeichen, Verlauf und Downloads
-- Eigene Firefox-Profilordner pro Benutzerprofil mit getrennten Cookies und Website-Daten
-- Passwortmanager mit lokaler Verschlüsselung über Windows DPAPI / Electron safeStorage
-- Native Firefox-WebExtensions und XPI-Add-ons über die Firefox-Erweiterungsverwaltung
-- Separate Schleim-Konto-Oberfläche mit GitHub Device Flow und privater Cloud-Sicherung
-- Gemeinsames Android-/Windows-Backup für Einstellungen, Lesezeichen, Verlauf, Tabs und gespeicherte Schleim-Passwörter
-- Verschlüsselte WireGuard-Profil-Sicherung
-- Windows-Testbenachrichtigung und Registrierung als HTTP-/HTTPS-Standardbrowser
-- Installer und portable EXE für x64 und ARM64
+- Native Profilverwaltung mit lokal getrennten Firefox-Profilordnern
+- Profile erstellen und löschen, einschließlich des letzten Profils
+- Temporärer privater Gaststart mit anschließender Bereinigung
+- Zustimmung zum Schleim-Design beim ersten Start; bei Ablehnung wird der Launcher geschlossen. Es findet keine automatische Selbstdeinstallation statt.
+- Quellrevision von Mozilla Firefox fest gepinnt
+- Eigene Firefox-Branding-Konfiguration, Markenstrings und Icon-Generator
+- Schleim-Farbschema für die native Firefox-Browseroberfläche
+- Getrennte Build-Konfigurationen für Windows x64 und Windows ARM64
+- Windows-CI kompiliert den nativen Launcher für beide Zielarchitekturen. Sie baut derzeit noch nicht die komplette Firefox-Engine.
 
-## Schleim-Design der Browseroberfläche
+## Noch nicht portiert oder nachgewiesen
 
-Beim ersten Start wird das bestehende Schleim-Browser-Profil automatisch gestaltet. Die verwaltete `userChrome.css` übernimmt die Windows-Farbpalette (`#251205`, `#59351d`, `#d5a66d`), die Segoe-UI-Schriftfamilie, abgerundete Tabs und Adressleiste, passende Menüfarben sowie das vorhandene Schleim-Browser-Logo. Die Logo-Datei wird automatisch in den Chrome-Ordner des Profils kopiert. Bereits außerhalb des verwalteten CSS-Abschnitts gespeicherte eigene Regeln bleiben erhalten.
+Die bisherigen Windows-Electron-Funktionen sind nicht automatisch in den neuen nativen Launcher übernommen worden. Noch offen sind insbesondere:
 
-Die Firefox-Programmdateien werden nicht gepatcht. Deshalb können interne Mozilla-Seiten wie `about:about` weiterhin Mozilla-/Firefox-Kennzeichnungen zeigen; das Windows-Prozess- und Taskleisten-Symbol stammt ebenfalls weiterhin aus der unveränderten Firefox-Datei. Mozilla weist darauf hin, dass `userChrome.css` eine fortgeschrittene, nicht offiziell unterstützte Anpassung ist und nach Engine-Updates nachjustiert werden kann.
+- Schleim-Konto, GitHub Device Flow und SchleimCloud-Synchronisierung bzw. -Wiederherstellung
+- gemeinsames Android-/Windows-Backup
+- lokaler Passwortmanager und DPAPI-Integration
+- WireGuard-Profilverwaltung und VPN-Steuerung
+- Registrierung als HTTP-/HTTPS-Standardbrowser und Windows-Benachrichtigungen
+- vollständige Installations- und Portable-Pakete
+- Integration und Kompatibilität der Schleim-OS-Erweiterung mit Firefox Desktop und GeckoView
 
-## Engine und Erweiterungen
+Die alten Electron-Quellcodedateien sind im Repository vorerst noch als nicht aktiver Altbestand vorhanden. Das aktive Windows-Paket und die neue Windows-CI verwenden sie nicht mehr. Die alte automatische Windows-Veröffentlichung ist deaktiviert, damit kein Chromium-basiertes Paket versehentlich als neue Fork-Version veröffentlicht wird.
 
-Der Windows-Installer lädt Firefox direkt von Mozilla. Die Download-Datei wird auf eine gültige Mozilla-Code-Signatur geprüft, in ein temporäres Build-Verzeichnis installiert und auf die Zielarchitektur geprüft. Nur die unveränderte Firefox-Laufzeit wird anschließend mit dem Schleim Browser ausgeliefert. Im Betrieb wird diese mitgelieferte `firefox.exe` mit einem eigenen Firefox-Profil gestartet.
+## Build-Voraussetzungen
 
-Die Windows-Version verwendet Firefox Desktop und unterstützt dessen native Add-on-Verwaltung. Firefox-Erweiterungen können über die offizielle [Mozilla Add-ons-Seite](https://addons.mozilla.org/firefox/) installiert und verwaltet werden. GeckoView wird weiterhin nur in der Android-App eingesetzt. Die Schleim-OS-Chromium-Extension ist nicht automatisch mit Firefox kompatibel; ihre APIs und Manifest-Einstellungen müssen für Firefox separat geprüft werden.
+Mozilla dokumentiert Windows x64 als unterstützten Windows-Buildhost. Windows x64 und Windows ARM64 sind Firefox-Zielarchitekturen; der Build beider Ziele muss auf einem geeigneten x64-Host erfolgen. Mozilla nennt mindestens 40 GB freien Speicherplatz und empfiehlt 8 GB RAM oder mehr.
 
-## Unabhängige Mozilla-Firefox-Updates
+- Windows 10/11 x64
+- MozillaBuild gemäß der [offiziellen Firefox-Windows-Buildanleitung](https://firefox-source-docs.mozilla.org/setup/windows_build.html)
+- Git und Python
+- .NET 10 SDK
+- ausreichend freier Speicherplatz für den vollständigen Firefox-Quellbuild
 
-Der Browser prüft zusätzlich zur Schleim-Browser-App-Version die Version der gebündelten Mozilla-Firefox-Laufzeit. Der Versionsstand stammt aus der beim Paketbau signaturgeprüften Datei `firefox-runtime.json`.
+## Firefox-Quellbuild vorbereiten
 
-Ein täglicher CI-Prüflauf vergleicht die bereitgestellte Firefox-Stable-Version von Mozilla mit der im gemeinsamen Update-Katalog veröffentlichten Laufzeit. Bei einer neueren Firefox-Version wird nach Freigabe ein neuer Windows-Paketbuild für x64 und ARM64 erstellt. Die laufende Anwendung erkennt das Engine-Update auch dann, wenn die Schleim-Browser-Version gleich bleibt.
-
-Da Firefox hier als mitgelieferte Laufzeit in einer Schleim-Browser-Installation liegt, wird nicht der Mozilla Maintenance Service der separaten Firefox-Installation verwendet. Stattdessen wird die neue, signaturgeprüfte Mozilla-Laufzeit als Teil eines aktualisierten Installer- oder Portable-Pakets bereitgestellt. Die Installation wird vom Nutzer bestätigt.
-
-Die automatische Veröffentlichung der angepassten Firefox-Distribution bleibt bis zur dokumentierten Distributionsfreigabe durch Mozilla gesperrt.
-
-## Profile und Gastmodus
-
-Jedes Profil verwendet einen eigenen Firefox-Profilordner. Cookies, Website-Daten, Add-ons und Firefox-Einstellungen bleiben dadurch getrennt. Der Gastmodus startet mit einem temporären privaten Firefox-Profil; nicht benötigte Gastdaten werden nach Ende der Sitzung oder beim nächsten App-Start entfernt.
-
-Ein Profil kann auch dann gelöscht werden, wenn es das letzte gespeicherte Profil ist. Vor dem Löschen wird bestätigt, dass die zugehörigen lokalen Daten entfernt werden.
-
-## Schleim-Konto und Cloud
-
-Öffne **Schleim-Konto** im Browsermenü. Die separate Konto-Oberfläche unterstützt:
-
-1. Anmeldung am privaten GitHub-Repository `schleim-os-cloud` über den offiziellen GitHub Device Flow.
-2. Festlegen des Schleim-Cloud-Passworts (mindestens 12 Zeichen). Das Passwort wird lokal über Windows DPAPI geschützt und nicht an GitHub übertragen.
-3. Sichern und Wiederherstellen des gemeinsamen Android-/Windows-Browserprofils.
-4. Separate verschlüsselte Sicherung und Wiederherstellung lokaler WireGuard-Profile.
-
-Windows verwendet das gemeinsame Android-Backupformat in `schleim-browser/profile-v1.enc`. Es enthält `profile.json` im ZIP-Archiv und wird mit AES-256-GCM sowie PBKDF2-HMAC-SHA256 (180.000 Iterationen) verschlüsselt. Native Firefox-Profil-Datenbanken und Firefox-Cookies sind kein Bestandteil dieses gemeinsamen Datenformats.
-
-## DNS-Hinweis
-
-Jedes Firefox-Profil erhält die gleiche verschlüsselte DNS-Konfiguration wie die Android-App. Firefox verwendet `network.trr.mode = 3` und den fest hinterlegten DNS-over-HTTPS-Endpunkt. Die Anbieterbezeichnung wird in der Browseroberfläche nicht angezeigt. Die Einstellung gilt nur für Firefox und ändert nicht die systemweite Windows-DNS-Konfiguration.
-
-## Windows-Einstellungen
-
-Unter **Einstellungen** kannst du eine Testbenachrichtigung auslösen. Über **Als Standardbrowser festlegen** registriert sich Schleim Browser für HTTP und HTTPS und öffnet die Windows-Standardeinstellungen. Wähle dort Schleim Browser selbst für beide Protokolle aus. Windows 10/11 verlangt diese Bestätigung ausdrücklich.
-
-## Windows-Pakete
-
-Der Release-Workflow erzeugt Installer und portable EXE für x64 und ARM64. Die vollständige Firefox-Desktop-Laufzeit wird als Ressource in beide Pakete eingebettet. Electron wird für Profilwahl, Einstellungen und Schleim-Konto verwendet; Webseiten werden in Firefox gerendert.
-
-Die Pakete werden nach erfolgreichem Build an die [GitHub Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) angehängt.
-
-## Aus dem Repository bauen
+Im Repository-Root in PowerShell:
 
 ```powershell
-cd Platforms/Windows
-.\scripts\prepare-firefox.ps1 -Architecture x64
-npm install
-npm test
-npm run dist:win
+.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture x64
+# Für ARM64:
+.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture arm64
 ```
 
-Die Installer- und Portable-EXE-Dateien werden im Ordner `dist/` erzeugt. GitHub Actions baut x64 und ARM64 separat.
+Danach die MozillaBuild-Shell öffnen, zum Repository wechseln und den Quellbuild starten:
+
+```bash
+./Platforms/Windows/firefox-fork/build-firefox.sh x64
+# oder:
+./Platforms/Windows/firefox-fork/build-firefox.sh arm64
+```
+
+Das Skript führt `mach configure`, `mach build` und `mach package` aus und legt die erzeugte Firefox-Laufzeit anschließend unter `Platforms/Windows/vendor/firefox` ab. Die gepinnte Mozilla-Quellrevision steht in `firefox-fork/source-revision.txt`.
+
+## Nativen Launcher kompilieren
+
+Nach erfolgreichem Firefox-Staging:
+
+```powershell
+dotnet publish .PlatformsWindowsNativeLauncherSchleimBrowser.Launcher.csproj -c Release -r win-x64 --self-contained true -o .PlatformsWindowsdistd
+dotnet publish .PlatformsWindowsNativeLauncherSchleimBrowser.Launcher.csproj -c Release -r win-arm64 --self-contained true -o .PlatformsWindowsdistarm64
+```
+
+Der Launcher erwartet die Firefox-Laufzeit im Unterordner `Firefox` neben `SchleimBrowser.exe`. Die Projektdatei übernimmt sie aus `Platforms/Windows/vendor/firefox`, wenn dort zuvor ein Quellbuild abgelegt wurde.
+
+## Status und Freigabe
+
+Der aktuelle CI-Lauf prüft den nativen Launcher für x64 und ARM64 sowie die vorhandenen Node-Hilfstests. Er beweist noch keinen erfolgreichen Firefox-Quellbuild und keine vollständige Browserdistribution. Der Windows-Releaseworkflow bleibt deshalb absichtlich gesperrt, bis beide Engine-Ziele, Erweiterungen, Profile, Installation, Portable-Modus und MPL-Hinweise getestet sind.
