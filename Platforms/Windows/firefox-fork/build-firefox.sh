@@ -39,6 +39,8 @@ mkdir -p "$OUTPUT_DIR/BrowserTheme"
 cp -a "$BIN_DIR/." "$OUTPUT_DIR/"
 cp "$SOURCE_DIR/browser/branding/schleim/theme/userChrome.css" "$OUTPUT_DIR/BrowserTheme/userChrome.css"
 cp "$SOURCE_DIR/LICENSE" "$OUTPUT_DIR/MOZILLA-LICENSE.txt"
+mkdir -p "$OUTPUT_DIR/licenses"
+cp "$SOURCE_DIR/toolkit/content/license.html" "$OUTPUT_DIR/licenses/Firefox-third-party-license.html"
 
 VERSION="$(tr -d '\r\n' < "$SOURCE_DIR/browser/config/version.txt")"
 REVISION="$(git -C "$SOURCE_DIR" rev-parse HEAD)"
@@ -63,10 +65,12 @@ https://github.com/mozilla-firefox/firefox
 
 Source revision: $REVISION
 
-The source is licensed under the Mozilla Public License 2.0. The build uses the
-Schleim Browser branding files and profile chrome theme stored in this repository.
-The complete corresponding source revision and our build configuration are
-identified above and in the Schleim Browser source repository.
+The Firefox source tree contains files under multiple licenses. Consult
+MOZILLA-LICENSE.txt and licenses/Firefox-third-party-license.html for the
+upstream license notices. The modified branding files and build configuration
+are stored in the Schleim Browser source repository. The exact upstream source
+revision is recorded above. MPL-covered source code remains available from the
+upstream revision and the Schleim Browser repository.
 
 Mozilla and Firefox are not product names or trademarks used to brand this
 distribution. The product distributed by this repository is Schleim Browser.
