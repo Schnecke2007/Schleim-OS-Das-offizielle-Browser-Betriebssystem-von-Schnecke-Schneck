@@ -963,7 +963,10 @@ ipcMain.handle('manager:open-profile-folder', async event => {
   return true;
 });
 ipcMain.handle('manager:profile-picker', () => { createPicker(); return true; });
-ipcMain.handle('manager:download-firefox', () => shell.openExternal('https://www.mozilla.org/firefox/new/'));
+ipcMain.handle('manager:download-firefox', async () => {
+  if (app.isPackaged) return checkForUpdates({ manual: true, repair: true });
+  return shell.openExternal('https://www.mozilla.org/firefox/new/');
+});
 
 ipcMain.handle('account:status', event => getAccountStatus(accountStateForSender(event).state));
 ipcMain.handle('account:begin-login', event => accountStateForSender(event).state.cloudSync.beginDeviceFlow());
