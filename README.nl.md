@@ -2,7 +2,7 @@
 
 **Het officiële browserbesturingssysteem van Schnecke Schneck** – jouw persoonlijke, aanpasbare startpagina voor de browser, met app-tegels, personalisatie en een responsief ontwerp voor desktop, tablet en smartphone. 🌐✨
 
-![Version](https://img.shields.io/badge/version-3.22.3-806040) ![Manifest](https://img.shields.io/badge/Manifest-V3-blue) ![Browser](https://img.shields.io/badge/Browser-Firefox%20%2B%20GeckoView-green)
+![Version](https://img.shields.io/badge/version-3.23.0-806040) ![Manifest](https://img.shields.io/badge/Manifest-V3-blue) ![Browser](https://img.shields.io/badge/Browser-Firefox%20%2B%20GeckoView-green)
 
 [🌍 Officiële website](https://schnecke1.wixsite.com/schnecke-schneck) · [📦 Releases en downloads](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) · [⬇️ Alleen de extensie downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-Extension.zip)
 
@@ -26,7 +26,7 @@ Wat mij hierin zo aanspreekt? Het is geweldig om een idee stap voor stap om te z
 
 Schleim OS is een browserextensie die de gewone nieuw-tabbladpagina van de browser vervangt door een eigen interface. In plaats van een lege of standaard tabbladpagina opent een persoonlijk startscherm met apps en snelkoppelingen.
 
-Schleim OS is beschikbaar in drie varianten: de browserextensie voor compatibele Chromium-browsers, de zelfstandige Android-app **Schleim Browser** op basis van Mozilla GeckoView en het Windows-project **Schleim Browser**. De Windows-editie wordt omgebouwd naar een zelfstandig gebrandmerkte Firefox-sourcefork zonder Electron/Chromium in de actieve browserruntime. De eerdere Windows-0.2.3-pakketten zijn oude builds en niet de nieuwe fork.
+Schleim OS is beschikbaar in drie varianten: de browserextensie voor compatibele Chromium-browsers, de zelfstandige Android-app **Schleim Browser** op basis van Mozilla GeckoView en het Windows-project **Schleim Browser**. De Windows-editie wordt omgebouwd naar een zelfstandig gebrandmerkte Firefox-sourcefork zonder Electron/Chromium in de actieve browserruntime. De eerdere Windows-0.2.x-pakketten zijn legacybuilds en niet de nieuwe Firefox-fork.
 
 ## ⭐ Functies
 
@@ -66,7 +66,7 @@ Schleim OS bevat een privébibliotheek voor foto’s en video’s, een camera me
 
 ## 📦 Releases en downloads
 
-Op de [GitHub-Releases-pagina](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) staan actuele downloads en release-opmerkingen voor de Extension en Android. De nieuwe Windows-fork is nog in ontwikkeling; de eerdere Windows-0.2.3-bestanden zijn oude builds en niet Chromium-vrij.
+Op de [GitHub-Releases-pagina](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) staan actuele downloads en release-opmerkingen voor de Extension en Android. De nieuwe Windows-fork wordt gebouwd als zelfstandige Firefox-/Gecko-browser. x64- en ARM64-pakketten worden na succesvolle bronbuilds en pakketcontroles gepubliceerd. Eerdere Windows 0.2.x-bestanden zijn legacybuilds.
 
 - [**Download Schleim OS – browserextensie (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-Extension.zip) – alleen de kant-en-klare oorspronkelijke extensie.
 - [**Download Schleim OS – neutrale extensietemplate (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Browser-OS-Extension-Template.zip) – een starttemplate voor je eigen browserbesturingssysteem.
@@ -74,10 +74,10 @@ Op de [GitHub-Releases-pagina](https://github.com/Schnecke2007/Schleim-OS-Das-of
 - [**Android Studio-projecttemplate downloaden (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip) – het ZIP-bestand bevat de projectmap **Android-App Template**.
 - [**Gedeelde updatecatalogus (JSON)**](Updates/manifest.json) – versie- en downloadinformatie voor de Extension, Android en Windows.
 - [**Windows-browsertemplate (ZIP)**](Templates/Windows/README.md) – een afzonderlijk templateproject, niet de nieuwe Firefox-fork.
-- **Windows-downloads:** De eerdere 0.2.3-pakketten zijn oude builds. De nieuwe Firefox-fork heeft nog geen installer of portable pakket.
+- **Windows-downloads:** De eerdere 0.2.x-pakketten zijn legacybuilds. De nieuwe Firefox-fork krijgt x64- en ARM64-installers en portable ZIP-bestanden na succesvolle builds en pakketvalidatie.
 - [**SHA-256-controlesommen (TXT)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-SHA256SUMS.txt) – controlesommen om de integriteit van releasebestanden te controleren.
 
-Elke release beschrijft nieuwe functies, verbeteringen, bekende beperkingen en waar van toepassing foutoplossingen. Bekijk de [release-opmerkingen](docs/Niederländisch/RELEASE-NOTES-3.22.3.md) voor de versiegeschiedenis.
+Elke release beschrijft nieuwe functies, verbeteringen, bekende beperkingen en waar van toepassing foutoplossingen. Bekijk de [release-opmerkingen](docs/Niederländisch/RELEASE-NOTES-3.23.0.md) voor de versiegeschiedenis.
 
 **Android-app (Alpha 34):** De app gebruikt dezelfde updatecatalogus als de Extension en Windows. Bij het starten controleert de app op nieuwe Android-versies en verifieert de APK-controlesom voordat de installer wordt geopend. Lees de [Android-handleiding](docs/Niederländisch/ANDROID-BROWSER.md) voor details en VPN-beperkingen.
 
@@ -145,7 +145,7 @@ Blijft het probleem bestaan, meld het dan via [GitHub Issues](https://github.com
 - [Schleim Browser voor Android](docs/Niederländisch/ANDROID-BROWSER.md)
 - [Schleim Browser voor Windows](docs/Niederländisch/WINDOWS-BROWSER.md)
 - [Windows Browser 0.1.6 – release-opmerkingen](docs/Niederländisch/RELEASE-NOTES-WINDOWS-0.1.6.md)
-- [Release-opmerkingen 3.22.3](docs/Niederländisch/RELEASE-NOTES-3.22.3.md)
+- [Release-opmerkingen 3.22.3](docs/Niederländisch/RELEASE-NOTES-3.23.0.md)
 - [Problemen oplossen](docs/Niederländisch/PROBLEMEN-OPLOSSEN.md)
 - [Technische opmerkingen](docs/Niederländisch/TECHNISCHE-OPMERKINGEN.md)
 - [Schleim-account en cloudback-up](docs/Niederländisch/SCHLEIM-ACCOUNT.md)
@@ -250,9 +250,9 @@ Wil je korte zinnen en eenvoudige uitleg? Bekijk de [Nederlandse documentatie in
 
 ## Schleim Browser voor Windows
 
-**Ontwikkelstatus – de nieuwe Firefox-fork is nog niet te downloaden**
+**Firefox-sourcebuilds en pakketverwerking – publicatie na succesvolle x64-/ARM64-validatie**
 
-De Windows-browser wordt omgebouwd naar een zelfstandig gebrandmerkte Firefox-sourcebuild. De eerdere Windows-editie 0.2.3 is een oude build met Electron/Chromium in de Windows-runtime en is niet het nieuwe doel.
+De Windows-browser wordt omgebouwd naar een zelfstandig gebrandmerkte Firefox-sourcebuild. De eerdere Windows 0.2.x-edities zijn legacybuilds met Electron/Chromium in de Windows-runtime en zijn niet het nieuwe Firefox-doel.
 
 **Al toegevoegd**
 - Native .NET-launcher met lokaal profielbeheer en afzonderlijke Firefox-profielmappen.
@@ -266,7 +266,7 @@ De Windows-browser wordt omgebouwd naar een zelfstandig gebrandmerkte Firefox-so
 - End-to-endvalidatie van Android-/Windows-cloudherstel, wachtwoordmigratie en WireGuard-tunnelbesturing; de functies zijn via de Native Host gekoppeld.
 - Laatste compatibiliteitstests van de Schleim OS-extensie met Firefox Desktop en GeckoView.
 
-Android blijft GeckoView gebruiken. Windows-releases zijn uitgeschakeld totdat de engine en pakketten succesvol zijn gevalideerd. Beschouw de eerdere Windows-0.2.3-bestanden als oude builds, niet als de nieuwe Chromium-vrije browser.
+Android blijft GeckoView gebruiken. Windows-releases zijn uitgeschakeld totdat de engine en pakketten succesvol zijn gevalideerd. Beschouw eerdere Windows 0.2.x-bestanden als legacybuilds, niet als de nieuwe Gecko-browser.
 
 [Windows-handleiding](docs/Niederländisch/WINDOWS-BROWSER.md) · [Windows-broncode](Platforms/Windows/)
 ## 🧩 Bouw je eigen Browser OS
