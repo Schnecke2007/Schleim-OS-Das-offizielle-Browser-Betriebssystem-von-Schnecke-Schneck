@@ -25,21 +25,45 @@ test('Firefox executable detection checks common install candidates', () => {
   assert.equal(found, path.resolve('C:\\Other\\firefox.exe'));
 });
 
-test('Firefox managed preferences accept only HTTP(S) homepage URLs', () => {
+test('Firefox managed preferences accept only HTTP(S) homepage URLs and use the shared encrypted resolver', () => {
   const prefs = createFirefoxUserJs('https://example.com/start');
-  assert.match(prefs, /browser\.startup\.homepage/);
-  assert.match(prefs, /https:\/\/example\.com\/start/);
+  assert.match(prefs, /browser\\.startup\\.homepage/);
+  assert.match(prefs, /https:\\/\\/example\\.com\\/start/);
+  assert.match(prefs, /network\\.trr\\.mode\", 3/);
+  assert.match(prefs, /network\\.trr\\.uri\", \"https:\\/\\/dns\\.nextdns\\.io\\/36e7f3\\/Schleim-Browser/);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'schleim-firefox-prefs-'));
   try {
     const profile = ensureFirefoxProfile(path.join(root, 'profile'), 'javascript:alert(1)');
     const written = fs.readFileSync(path.join(profile, 'user.js'), 'utf8');
-    assert.match(written, /https:\/\/schnecke2007\.github\.io\//);
+    assert.match(written, /https:\\/\\/schnecke2007\\.github\\.io\\//);
     assert.doesNotMatch(written, /javascript:/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
 
+test('existing managed Firefox profiles receive and retain the shared encrypted DNS preferences', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'schleim-firefox-dns-'));
+  const profile = path.join(root, 'profile');
+  try {
+    fs.mkdirSync(profile, { recursive: true });
+    fs.writeFileSync(path.join(profile, 'user.js'), [
+      '// Managed by Schleim Browser.',
+      'user_pref("network.trr.mode", 2);',
+      'user_pref("network.trr.uri", "https://old.example/dns-query");',
+      'user_pref("custom.preference", true);'
+    ].join('\\n'));
+    ensureFirefoxProfile(profile, 'https://example.com/');
+    const written = fs.readFileSync(path.join(profile, 'user.js'), 'utf8');
+    assert.match(written, /network\\.trr\\.mode\", 3/);
+    assert.match(written, /network\\.trr\\.uri\", \"https:\\/\\/dns\\.nextdns\\.io\\/36e7f3\\/Schleim-Browser/);
+    assert.match(written, /custom\\.preference\", true/);
+    assert.equal((written.match(/network\\.trr\\.mode/g) || []).length, 1);
+    assert.equal((written.match(/network\\.trr\\.uri/g) || []).length, 1);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
 test('Firefox profile collector preserves settings, history, extensions and site data but skips caches', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'schleim-firefox-'));
   const profile = path.join(root, 'profile');
