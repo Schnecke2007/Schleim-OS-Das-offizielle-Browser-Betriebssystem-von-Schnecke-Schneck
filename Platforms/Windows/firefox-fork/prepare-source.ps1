@@ -30,6 +30,11 @@ if ($sourcePath.Contains(' ')) {
     throw "Firefox source paths must not contain spaces. Current path: $sourcePath"
 }
 
+git config --global core.longpaths true
+if ($LASTEXITCODE -ne 0) { throw 'Could not enable Git long-path support.' }
+git config --global core.protectNTFS false
+if ($LASTEXITCODE -ne 0) { throw 'Could not configure Git for the Mozilla source checkout.' }
+
 if (-not (Test-Path (Join-Path $sourcePath '.git'))) {
     New-Item -ItemType Directory -Force -Path (Split-Path $sourcePath -Parent) | Out-Null
     git clone --depth 1 --filter=blob:none https://github.com/mozilla-firefox/firefox.git $sourcePath
