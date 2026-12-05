@@ -145,7 +145,7 @@ Blijft het probleem bestaan, meld het dan via [GitHub Issues](https://github.com
 - [Schleim Browser voor Android](docs/Niederländisch/ANDROID-BROWSER.md)
 - [Schleim Browser voor Windows](docs/Niederländisch/WINDOWS-BROWSER.md)
 - [Windows Browser 0.1.6 – release-opmerkingen](docs/Niederländisch/RELEASE-NOTES-WINDOWS-0.1.6.md)
-- [Release-opmerkingen 3.22.3](docs/Niederländisch/RELEASE-NOTES-3.23.0.md)
+- [Release-opmerkingen 3.23.0](docs/Niederländisch/RELEASE-NOTES-3.23.0.md)
 - [Problemen oplossen](docs/Niederländisch/PROBLEMEN-OPLOSSEN.md)
 - [Technische opmerkingen](docs/Niederländisch/TECHNISCHE-OPMERKINGEN.md)
 - [Schleim-account en cloudback-up](docs/Niederländisch/SCHLEIM-ACCOUNT.md)
