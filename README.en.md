@@ -26,7 +26,7 @@ What excites me most is turning an idea into something that actually works! I lo
 
 Schleim OS is a browser extension that replaces the browser's regular new-tab page with its own interface. Instead of an empty or default tab page, a personal home screen with apps and shortcuts opens.
 
-Schleim OS is available in three variants: the browser extension for compatible Chromium browsers, the standalone Android app **Schleim Browser** based on Mozilla GeckoView, and the Windows **Schleim Browser** project. The Windows edition is being migrated to an independently branded Firefox source fork without Electron/Chromium in its active browser runtime. The previous Windows 0.2.3 packages are legacy builds, not the new fork.
+Schleim OS is available in three variants: the browser extension for compatible Chromium browsers, the standalone Android app **Schleim Browser** based on Mozilla GeckoView, and the Windows **Schleim Browser** project. The Windows edition is being migrated to an independently branded Firefox source fork without Electron/Chromium in its active browser runtime. The previous Windows 0.2.x packages are legacy builds, not the new Firefox fork.
 
 ## ⭐ Features
 
@@ -145,7 +145,7 @@ If the problem continues, report it through [GitHub Issues](https://github.com/S
 - [Schleim Browser for Android](docs/Englisch/ANDROID-BROWSER.md)
 - [Schleim Browser for Windows](docs/Englisch/WINDOWS-BROWSER.md)
 - [Windows Browser 0.1.6 – release notes](docs/Englisch/RELEASE-NOTES-WINDOWS-0.1.6.md)
-- [Release Notes 3.22.4](docs/Englisch/RELEASE-NOTES-3.22.4.md)
+- [Release Notes 3.23.0](docs/Englisch/RELEASE-NOTES-3.23.0.md)
 - [Troubleshooting](docs/Englisch/TROUBLESHOOTING.md)
 - [Technical notes](docs/Englisch/TECHNICAL-NOTES.md)
 - [Schleim account and cloud backup](docs/Englisch/SCHLEIM-ACCOUNT.md)
