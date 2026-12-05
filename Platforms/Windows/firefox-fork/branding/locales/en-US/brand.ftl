@@ -10,4 +10,4 @@
 -brand-full-name = Schleim Browser
 -brand-product-name = Schleim Browser
 -vendor-short-name = Schnecke Schneck
-trademarkInfo = { " " }
+trademarkInfo = Schleim Browser is a product of Schnecke Schneck.
