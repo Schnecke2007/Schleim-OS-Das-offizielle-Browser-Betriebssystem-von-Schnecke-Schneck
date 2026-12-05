@@ -1,92 +1,80 @@
 # Schleim Browser voor Windows
 
-**Ontwikkelstatus – nog geen releasebuild**
+**Ontwikkelstatus – de Firefox-fork, installer en portable pakketten worden via GitHub Actions gebouwd.**
 
-De Windows-editie wordt omgebouwd naar een zelfstandig gebrandmerkte Firefox-sourcebuild. De actieve startinterface is een native .NET 10 Windows Forms-applicatie. Deze start de meegeleverde Firefox-desktopruntime als afzonderlijk proces. Webpagina's en de browserinterface draaien dus in Firefox zelf, niet in Electron, Chromium of WebView2.
+De Windows-editie gebruikt een native .NET 10-launcher en een zelfstandig gebrandmerkte Firefox-sourcebuild. Webpagina's, tabbladen, add-ons en browserinterface draaien in Firefox/Gecko. De actieve Windows-runtime gebruikt geen Electron, Chromium of WebView2.
 
-**Belangrijk:** De native launcher en de configuratie voor de Firefox-sourcebuild staan in de repository. Een volledige Firefox-sourcebuild voor x64 en ARM64, de pakketintegratie en end-to-endtests zijn nog niet aangetoond. Er is daarom nog geen nieuwe Windows-installer of portable release beschikbaar.
+## Architectuur
 
-## Huidige architectuur
+- **Windows:** Firefox Desktop gebouwd uit Mozilla-broncode met eigen Schleim-branding en Gecko-engine
+- **Native interface:** .NET-profielbeheer; Firefox levert tabbladen, adresbalk, add-onbeheer en browserinterface
+- **Native Messaging:** afzonderlijk Windows-proces voor GitHub-account, cloud, wachtwoordbeheer en WireGuard
+- **Android:** de bestaande Android-app blijft GeckoView gebruiken en wordt afzonderlijk gebouwd/bijgewerkt
+- **Engineversie:** wordt uit `firefox-runtime.json` gelezen en afzonderlijk van de Schleim Extension-versie getoond
 
-- **Windows:** native .NET-launcher plus zelfstandig gebrandmerkte Firefox-sourcebuild (Gecko)
-- **Android:** de bestaande Android-app blijft GeckoView gebruiken
-- **Branding:** de productnaam “Schleim Browser”, eigen merkbestanden en het Schleim-kleurenschema
-- **Extensies:** Firefox Desktop levert de eigen WebExtension/add-onbeheerder. De bestaande Schleim OS Chromium-extensie is niet automatisch compatibel met Firefox en moet afzonderlijk worden gecontroleerd en aangepast.
-- **Licentie:** Firefox-broncode valt onder MPL 2.0; distributiepakketten moeten licentievermeldingen en de overeenkomstige bronrevisie documenteren.
+## Geïmplementeerde functies
 
-## Reeds aanwezige bouwstenen
+- Maximaal twaalf lokale browserprofielen met afzonderlijke Firefox-profielmappen
+- Tijdelijke privé-gaststart
+- Toestemming bij de eerste start; bij weigering wordt de browser gesloten. Er vindt geen automatische zelfde-installatie plaats.
+- Eigen productbranding en een Schleim-thema dat in Firefox wordt ingebouwd
+- Native Firefox WebExtensions/XPI-add-ons; de Schleim WebExtension wordt onder `distribution/extensions` meegeleverd
+- GitHub-apparaatverificatie en toegang tot de privé-Schleim-Cloudrepository
+- Gedeelde platformonafhankelijke profielback-up met PBKDF2-HMAC-SHA256 en AES-256-GCM
+- Back-up van bladwijzers, geschiedenis en tabbladen; Firefox-bladwijzers worden in een Android-compatibel formaat geëxporteerd
+- Lokaal wachtwoordbeheer met DPAPI-versleuteling en expliciete acties voor opslaan/invullen op websites
+- WireGuard-configuraties importeren, versleuteld opslaan, verbinden, verbreken, verwijderen, back-uppen en herstellen
+- Registratie als Windows-standaardbrowseroptie; de definitieve keuze gebeurt in Windows-instellingen
+- Testmelding via het Windows-systeemvak
+- Portable gegevensmap onder `Data`
 
-- Native profielbeheer met afzonderlijke lokale Firefox-profielmappen
-- Profielen aanmaken en verwijderen, ook het laatste profiel
-- Tijdelijke privé-gaststart met opruiming achteraf
-- Eerste-starttoestemming voor het Schleim-ontwerp; bij weigering wordt de launcher gesloten. Er vindt geen automatische zelfde-installatie plaats.
-- Vastgepinde Mozilla Firefox-bronrevisie
-- Eigen Firefox-brandingconfiguratie, productteksten en pictogramgenerator
-- Schleim-kleurenthema voor de native Firefox-browserinterface
-- Afzonderlijke buildconfiguraties voor Windows x64 en Windows ARM64
-- Windows-CI compileert de native launcher voor beide doelarchitecturen. De volledige Firefox-engine wordt nog niet gebouwd.
+## Beveiliging en privacy
 
-## Nog niet gemigreerd of getest
+GitHub-toegangstokens, het cloudwachtwoord, lokale wachtwoorden en WireGuard-configuraties worden door de Windows Native Host met DPAPI versleuteld. Back-ups tussen apparaten worden bovendien met het gedeelde cloudwachtwoord versleuteld. Gebruik op alle apparaten hetzelfde wachtwoord.
 
-De voormalige Windows-Electron-functies zijn niet automatisch overgezet naar de native launcher. Onder meer deze onderdelen moeten nog worden gemigreerd:
+De lokale DPAPI-opslag is gekoppeld aan het Windows-gebruikersaccount. Gebruik de versleutelde cloudback-up bij een overstap naar een ander apparaat. Cookies, actieve websitesessies en geheimen van het besturingssysteem worden niet gesynchroniseerd.
 
-- Schleim-account, GitHub Device Flow en SchleimCloud-synchronisatie/herstel
-- Gedeelde Android-/Windows-back-up
-- Lokale wachtwoordbeheerder en Windows DPAPI-integratie
-- WireGuard-profielbeheer en VPN-besturing
-- Registratie als HTTP-/HTTPS-standaardbrowser en Windows-meldingen
-- Volledige installer- en portable-pakketten
-- Compatibiliteit van de Schleim OS-extensie met Firefox Desktop en GeckoView
+## Firefox-broncode en build
 
-Oude Electron-bronbestanden blijven tijdelijk als niet-actieve code in de repository staan. Het actieve Windows-pakket en de nieuwe Windows-CI gebruiken ze niet. De oude automatische Windows-releaseworkflow is uitgeschakeld, zodat niet per ongeluk een Chromium-pakket als nieuwe fork wordt gepubliceerd.
+- Upstream: https://github.com/mozilla-firefox/firefox
+- Vastgepinde Firefox-versie: **161.0.1**
+- Bronrevisie: zie `firefox-fork/source-revision.txt`
+- Licentie- en third-partyvermeldingen worden aan de runtime toegevoegd
+- MozillaBuild: 4.2.1
+- Windows x64 en ARM64 worden als aparte doelen vanaf een Windows-x64-buildhost gebouwd
 
-## Buildvereisten
-
-Mozilla documenteert Windows x64 als ondersteunde Windows-buildhost. Windows x64 en Windows ARM64 zijn Firefox-doelarchitecturen; beide doelen moeten vanaf een geschikte x64-host worden gebouwd. Mozilla noemt minimaal 40 GB vrije schijfruimte en adviseert 8 GB RAM of meer.
-
-- Windows 10/11 x64
-- MozillaBuild volgens de [officiële Firefox Windows-buildhandleiding](https://firefox-source-docs.mozilla.org/setup/windows_build.html)
-- Git en Python
-- .NET 10 SDK
-- Voldoende vrije schijfruimte voor de volledige Firefox-sourcebuild
-
-## Firefox-sourcebuild voorbereiden
-
-Voer vanuit de repository-root in PowerShell uit:
+Lokale voorbereiding op Windows 10/11 x64:
 
 ```powershell
-./Platforms/Windows/firefox-fork/prepare-source.ps1 -Architecture x64
-# Voor ARM64:
-./Platforms/Windows/firefox-fork/prepare-source.ps1 -Architecture arm64
-```
-
-Open daarna de MozillaBuild-shell, ga naar de voorbereide Firefox-sourcemap en stel eerst de Mozilla-buildtoolchain in:
-
-```bash
-./mach bootstrap
-```
-
-Kies Firefox voor Desktop in de interactieve setup en bekijk de licentievoorwaarden. Ga terug naar de repository-root en start daarna:
-
-```bash
-./Platforms/Windows/firefox-fork/build-firefox.sh x64
+.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture x64
 # of:
-./Platforms/Windows/firefox-fork/build-firefox.sh arm64
+.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture arm64
 ```
 
-Het script voert `mach configure`, `mach build` en `mach package` uit en plaatst de Firefox-runtime daarna onder `Platforms/Windows/vendor/firefox`. De vastgepinde Mozilla-bronrevisie staat in `firefox-fork/source-revision.txt`.
-
-## Native launcher compileren
-
-Na het klaarzetten van de Firefox-runtime:
+Installeer MozillaBuild en voer daarna de sourcebuild uit:
 
 ```powershell
-dotnet publish ./Platforms/Windows/NativeLauncher/SchleimBrowser.Launcher.csproj -c Release -r win-x64 --self-contained true -o ./Platforms/Windows/dist/x64
-dotnet publish ./Platforms/Windows/NativeLauncher/SchleimBrowser.Launcher.csproj -c Release -r win-arm64 --self-contained true -o ./Platforms/Windows/dist/arm64
+.PlatformsWindowsirefox-forkuild-on-mozillabuild.ps1 -Architecture x64
+# of:
+.PlatformsWindowsirefox-forkuild-on-mozillabuild.ps1 -Architecture arm64
 ```
 
-De launcher verwacht de Firefox-runtime in een submap `Firefox` naast `SchleimBrowser.exe`. Het project kopieert de runtime die bij de Runtime Identifier hoort uit `Platforms/Windows/vendor/firefox/win-x64` of `Platforms/Windows/vendor/firefox/win-arm64`.
+De GitHub Actions-pipeline maakt per architectuur:
+- een Windows-installer voor één gebruiker (EXE)
+- een portable ZIP met Firefox-runtime, Schleim-XPI, Native Host en launcher
 
-## Validatie en release
+Een volledige Firefox-sourcebuild vereist veel meer schijfruimte en bouwtijd dan een gewone .NET-compile. De release wordt pas gepubliceerd nadat beide builds en smoke-tests succesvol zijn.
 
-De huidige CI controleert de native launcher voor x64 en ARM64 en voert de bestaande Node-helpertests uit. Deze bewijst nog geen succesvolle Firefox-sourcebuild of volledige browserdistributie. De Windows-releaseworkflow blijft daarom bewust uitgeschakeld totdat beide engine-doelen, extensies, profielen, installatie, portable modus en MPL-vermeldingen zijn getest.
+## CI-validatie
+
+De snelle Windows-CI compileert Native Host en launcher voor x64 en ARM64 en controleert de JavaScript-syntaxis van de Firefox-extensie. De volledige releasepipeline bouwt ook Firefox zelf, controleert het laden van de XPI in een headless test en test het Native Messaging-protocol.
+
+## Nog niet als release bewezen
+
+- volledige Firefox-sourcebuilds voor beide architecturen
+- installatie en start van installer en portable pakket op echte x64- en ARM64-apparaten
+- end-to-end profielherstel tussen de echte Android-app en de Windows-fork
+- WireGuard-tunnelwerking met een echte Windows WireGuard-installatie
+- Firefox-add-onwerking op gangbare websites en alle bestaande Schleim OS-webapps
+
+Automatische in-app-updates voor de Firefox-engine zijn nog niet actief. De engineversie wordt afzonderlijk getoond; nieuwe enginebuilds worden als aparte Firefox-fork-releases gepubliceerd. De oude Electron-implementatie blijft als inactieve legacycode in de repository staan en wordt niet in de nieuwe Windows-distributie opgenomen.
