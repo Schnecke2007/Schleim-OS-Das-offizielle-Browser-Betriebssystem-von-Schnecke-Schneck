@@ -34,6 +34,8 @@ GitHub-Zugangsdaten, das Cloud-Passwort, lokale Passwörter und WireGuard-Konfig
 
 Der lokale DPAPI-Speicher ist an das Windows-Benutzerkonto gebunden. Für einen Gerätewechsel muss die verschlüsselte Cloud-Sicherung verwendet werden. Cookies, aktive Website-Sitzungen und Betriebssystem-Geheimnisse werden nicht synchronisiert.
 
+**Wichtig für den Wechsel von Windows 0.2.x:** Lokale Electron-Profile werden nicht automatisch in Firefox-Profile kopiert. Erstelle vor dem Wechsel in der alten Version eine verschlüsselte Cloud-Sicherung und stelle sie anschließend im Firefox-Fork wieder her. Cookies und aktive Sitzungen sind nicht Bestandteil dieser Sicherung.
+
 ## Firefox-Quellstand und Build
 
 - Upstream: https://github.com/mozilla-firefox/firefox
