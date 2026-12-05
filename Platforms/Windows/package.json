@@ -42,7 +42,8 @@
       "account.html",
       "account-renderer.cjs",
       "account-preload.cjs",
-      "firefox-profile.cjs"
+      "firefox-profile.cjs",
+      "firefox-updater.cjs"
     ],
     "win": {
       "target": [
