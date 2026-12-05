@@ -1,8 +1,8 @@
 # Schleim Browser voor Windows
 
-**Schleim Browser voor Windows 0.2.3** toont websites in het eigen Schleim Browser-venster. De webweergave gebruikt de Chromium-engine die met Electron wordt gebundeld. Firefox of Chrome hoeft niet apart te worden geïnstalleerd.
+**Schleim Browser voor Windows 0.2.3** bevat de officiële Mozilla Firefox-desktopruntime in de installer en portable EXE. Firefox start met een eigen Schleim-profiel in een native browservenster en krijgt via `userChrome.css` het Schleim-kleurenschema. Firefox hoeft niet afzonderlijk te worden geïnstalleerd.
 
-GeckoView is een inbedding van Gecko voor Android-apps en wordt niet als Windows-engine gebruikt. Firefox-exclusieve extensies zijn niet automatisch compatibel met Chromium/Electron.
+Windows gebruikt Firefox Desktop, inclusief native Firefox-WebExtensions en XPI-add-ons. GeckoView blijft de engine van de Android-app.
 
 ## Vereisten
 
@@ -23,13 +23,13 @@ Na een geslaagde build worden de pakketten toegevoegd aan [GitHub Releases](http
 
 ## Installeren en starten
 
-Installeer Schleim Browser of start de portable EXE. Bij de eerste start verschijnt de profielkeuze. Na het selecteren van een profiel opent het eigen Schleim Browser-venster. Er wordt geen extern Firefox-venster gestart.
+Installeer Schleim Browser of start de portable EXE. Bij de eerste start verschijnt de profielkeuze. Na het selecteren van een profiel opent een afzonderlijk Firefox-venster met het gekozen Schleim-profiel. De Firefox-interface krijgt het Schleim-kleurenschema; een afzonderlijke Firefox-installatie is niet vereist.
 
-De Chromium-engine wordt met het Electron-pakket meegeleverd. Een extra browserinstallatie is niet nodig.
+De build downloadt Firefox van Mozilla, controleert de codehandtekening en doelarchitectuur en voegt de runtime toe aan de installer en portable EXE.
 
 ## Engine en extensies
 
-De Windows-editie gebruikt Electron met de meegeleverde Chromium-webengine. Mozilla GeckoView is Android-specifiek en wordt hier niet gebruikt. Firefox-exclusieve XPI-add-ons kunnen niet ongewijzigd worden geladen. De app ondersteunt Chromium-compatibele extensies met Manifest V2/V3 voor zover de API's door Electron worden ondersteund.
+Firefox-extensies worden via de native Firefox-add-onbeheerder geïnstalleerd en beheerd. De bestaande Schleim OS Chromium-extensie is niet automatisch compatibel met Firefox en kan een afzonderlijke Firefox-aanpassing vereisen.
 
 De ingebouwde Schleim OS-extensie wordt geladen uit de meegeleverde resources-map. Als een Electron-versie de extensie niet volledig ondersteunt, blijft het normale browservenster beschikbaar en gebruikt het de gehoste Schleim OS-startpagina.
 
@@ -47,7 +47,7 @@ De gedeelde back-up staat op `schleim-browser/profile-v1.enc`. Deze bevat `profi
 
 ## DNS-opmerking
 
-De eerdere Firefox-specifieke DNS-instellingen worden niet door de Chromium-engine gebruikt. De Windows-editie stelt geen systeembreed DNS-beleid in en gebruikt momenteel de DNS-resolver die door Windows is geconfigureerd. Een geïsoleerde NextDNS DoH-integratie voor de Chromium-engine moet afzonderlijk worden ontwikkeld en getest.
+Elk Firefox-profiel krijgt dezelfde DNS-over-HTTPS-configuratie als de Android-app (`network.trr.mode = 3`). Het vaste resolver-eindpunt wordt niet in de browserinterface getoond. Deze instelling geldt alleen voor Firefox en wijzigt de Windows-systeem-DNS niet.
 
 ## Windows-instellingen
 
