@@ -54,6 +54,11 @@ internal static class Program
                     try { if (Directory.Exists(directory) && !Directory.EnumerateFileSystemEntries(directory).Any()) Directory.Delete(directory); } catch { }
                 }
             }
+
+            Registry.CurrentUser.DeleteSubKeyTree(@"Software\Clients\StartMenuInternet\SchleimBrowser", throwOnMissingSubKey: false);
+            Registry.CurrentUser.DeleteSubKeyTree(@"Software\Classes\SchleimBrowserURL", throwOnMissingSubKey: false);
+            using var registeredApps = Registry.CurrentUser.OpenSubKey(@"Software\RegisteredApplications", writable: true);
+            registeredApps?.DeleteValue("Schleim Browser", throwOnMissingValue: false);
         }
         catch
         {
@@ -248,6 +253,7 @@ internal sealed class ProfileManagerForm : Form
     private readonly ListBox _profiles = new();
     private readonly Label _status = new();
     private readonly Dictionary<Guid, Process> _running = new();
+    private readonly NotifyIcon _notificationIcon = new() { Icon = SystemIcons.Information, Visible = false };
 
     public ProfileManagerForm(LauncherPaths paths, string requestedUrl)
     {
@@ -312,6 +318,8 @@ internal sealed class ProfileManagerForm : Form
         actions.Controls.Add(CreateButton("Neues Profil", CreateProfile));
         actions.Controls.Add(CreateButton("Profil löschen", DeleteSelected));
         actions.Controls.Add(CreateButton("Gastmodus", LaunchGuest));
+        actions.Controls.Add(CreateButton("Standardbrowser", RegisterAsDefaultBrowser));
+        actions.Controls.Add(CreateButton("Testbenachrichtigung", ShowTestNotification));
         root.Controls.Add(actions, 0, 2);
 
         _status.Dock = DockStyle.Fill;
@@ -522,6 +530,66 @@ internal sealed class ProfileManagerForm : Form
         using var key = Registry.CurrentUser.CreateSubKey(@"Software\Mozilla\NativeMessagingHosts\schleim-browser", writable: true);
         if (key is null) throw new InvalidOperationException("Der Firefox-Native-Host konnte nicht in der Windows-Benutzerregistrierung eingetragen werden.");
         key.SetValue(string.Empty, manifestPath, RegistryValueKind.String);
+    }
+
+    private void RegisterAsDefaultBrowser()
+    {
+        try
+        {
+            var executable = Application.ExecutablePath;
+            using var startMenu = Registry.CurrentUser.CreateSubKey(@"Software\Clients\StartMenuInternet\SchleimBrowser", writable: true)
+                ?? throw new InvalidOperationException("Windows konnte den Standardbrowser-Eintrag nicht anlegen.");
+            startMenu.SetValue(string.Empty, "Schleim Browser", RegistryValueKind.String);
+            using (var capabilities = startMenu.CreateSubKey("Capabilities", writable: true))
+            {
+                capabilities?.SetValue("ApplicationName", "Schleim Browser", RegistryValueKind.String);
+                capabilities?.SetValue("ApplicationDescription", "Eigenständig gebrandeter Firefox-Browser mit Gecko-Engine von Schnecke Schneck.", RegistryValueKind.String);
+                using var urls = capabilities?.CreateSubKey("URLAssociations", writable: true);
+                urls?.SetValue("http", "SchleimBrowserURL", RegistryValueKind.String);
+                urls?.SetValue("https", "SchleimBrowserURL", RegistryValueKind.String);
+            }
+
+            using (var openCommand = startMenu.CreateSubKey(@"shell\open\command", writable: true))
+                openCommand?.SetValue(string.Empty, $"\\"{executable}\\"", RegistryValueKind.String);
+
+            using (var protocolCommand = Registry.CurrentUser.CreateSubKey(@"Software\Classes\SchleimBrowserURL\shell\open\command", writable: true))
+                protocolCommand?.SetValue(string.Empty, $"\\"{executable}\\" --url=\\"%1\\"", RegistryValueKind.String);
+
+            using (var registered = Registry.CurrentUser.CreateSubKey(@"Software\RegisteredApplications", writable: true))
+                registered?.SetValue("Schleim Browser", @"Software\Clients\StartMenuInternet\SchleimBrowser\Capabilities", RegistryValueKind.String);
+
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = "ms-settings:defaultapps",
+                UseShellExecute = true
+            });
+            MessageBox.Show(this,
+                "Schleim Browser wurde als Browseroption registriert. Wähle ihn in den Windows-Einstellungen unter „Webbrowser“ als Standard aus.",
+                "Standardbrowser",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
+        catch (Exception exception)
+        {
+            MessageBox.Show(this, exception.Message, "Standardbrowser konnte nicht registriert werden",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private void ShowTestNotification()
+    {
+        _notificationIcon.Visible = true;
+        _notificationIcon.BalloonTipTitle = "Schleim Browser";
+        _notificationIcon.BalloonTipText = "Die Windows-Benachrichtigungsintegration funktioniert.";
+        _notificationIcon.BalloonTipIcon = ToolTipIcon.Info;
+        _notificationIcon.ShowBalloonTip(4000);
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        _notificationIcon.Visible = false;
+        _notificationIcon.Dispose();
+        base.OnFormClosed(e);
     }
 
     private void UpdateStatus()
