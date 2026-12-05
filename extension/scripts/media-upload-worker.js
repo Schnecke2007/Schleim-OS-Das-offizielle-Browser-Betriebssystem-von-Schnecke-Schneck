@@ -5,7 +5,8 @@ const NOTIFICATION_PREFIX = 'ssos-media-upload-';
 let creatingOffscreen = null;
 let activeUploadJob = null;
 
-const hasGeckoNativeBridge = typeof browser !== 'undefined' &&
+const isAndroidGecko = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent || '');
+const hasGeckoNativeBridge = isAndroidGecko && typeof browser !== 'undefined' &&
   typeof browser.runtime?.sendNativeMessage === 'function';
 
 async function sendAndroidMessage(payload) {
@@ -53,20 +54,43 @@ async function ensureOffscreen() {
     return;
   }
   const url=chrome.runtime.getURL(OFFSCREEN_PATH);
-  if (chrome.runtime.getContexts) {
-    const contexts=await chrome.runtime.getContexts({contextTypes:['OFFSCREEN_DOCUMENT'],documentUrls:[url]});
-    if (contexts.length) return;
-  } else {
-    const clients=await self.clients.matchAll();
-    if (clients.some(client=>client.url===url)) return;
+  if (chrome.offscreen?.createDocument) {
+    if (chrome.runtime.getContexts) {
+      const contexts=await chrome.runtime.getContexts({contextTypes:['OFFSCREEN_DOCUMENT'],documentUrls:[url]});
+      if (contexts.length) return;
+    } else if (typeof self !== 'undefined' && self.clients?.matchAll) {
+      const clients=await self.clients.matchAll();
+      if (clients.some(client=>client.url===url)) return;
+    }
+    if (creatingOffscreen) { await creatingOffscreen; return; }
+    creatingOffscreen=chrome.offscreen.createDocument({
+      url:OFFSCREEN_PATH,
+      reasons:['BLOBS'],
+      justification:'Medien aus einer dauerhaft gespeicherten Upload-Warteschlange komprimieren und hochladen, auch wenn der Fotos-Tab geschlossen wird.'
+    });
+    try { await creatingOffscreen; } finally { creatingOffscreen=null; }
+    return;
   }
-  if (creatingOffscreen) { await creatingOffscreen; return; }
-  creatingOffscreen=chrome.offscreen.createDocument({
-    url:OFFSCREEN_PATH,
-    reasons:['BLOBS'],
-    justification:'Medien aus einer dauerhaft gespeicherten Upload-Warteschlange komprimieren und hochladen, auch wenn der Fotos-Tab geschlossen wird.'
-  });
-  try { await creatingOffscreen; } finally { creatingOffscreen=null; }
+
+  // Firefox Desktop has no chrome.offscreen API. Keep the document in an inactive
+  // extension tab while the upload is active; it is closed again on completion.
+  if (typeof browser !== 'undefined' && browser.tabs?.query && browser.tabs?.create) {
+    const existing = await browser.tabs.query({ url });
+    if (!existing.length) await browser.tabs.create({ url, active: false, pinned: true });
+    return;
+  }
+  throw new Error('Der Hintergrund-Mediendienst ist in diesem Browser nicht verfügbar.');
+}
+async function closeFirefoxUploadTab() {
+  if (chrome.offscreen?.closeDocument) return;
+  if (typeof browser === 'undefined' || !browser.tabs?.query) return;
+  const url = chrome.runtime.getURL(OFFSCREEN_PATH);
+  const tabs = await browser.tabs.query({ url });
+  for (const tab of tabs) {
+    if (Number.isInteger(tab.id)) {
+      try { await browser.tabs.remove(tab.id); } catch {}
+    }
+  }
 }
 async function showProgress(jobId,progress,message) {
   if (hasGeckoNativeBridge) {
@@ -225,14 +249,16 @@ chrome.runtime.onMessage.addListener((message,sender,sendResponse)=>{
   if (message?.type==='SSOS_MEDIA_UPLOAD_FINISHED') {
     Promise.all([
       storeStatus({jobId:message.jobId,phase:'complete',progress:100,completed:message.total||0,total:message.total||0,message:'Upload abgeschlossen.'}),
-      showFinished(message.jobId,message.total||0)
+      showFinished(message.jobId,message.total||0),
+      closeFirefoxUploadTab()
     ]).then(()=>sendResponse({ok:true})).catch(()=>sendResponse({ok:false}));
     return true;
   }
   if (message?.type==='SSOS_MEDIA_UPLOAD_FAILED') {
     Promise.all([
       storeStatus({jobId:message.jobId,phase:'failed',progress:0,message:message.error||'Upload fehlgeschlagen.'}),
-      showFailed(message.jobId,message.error)
+      showFailed(message.jobId,message.error),
+      closeFirefoxUploadTab()
     ]).then(()=>sendResponse({ok:true})).catch(()=>sendResponse({ok:false}));
     return true;
   }
