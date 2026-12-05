@@ -4296,8 +4296,8 @@ class MainActivity : Activity() {
             .setTitle("Schleim Browser – Update verfügbar")
             .setMessage(
                 "Version ${update.versionName} mit Mozilla GeckoView ${update.geckoviewVersion} ist verfügbar. " +
-                    "Die APK muss mit demselben dauerhaft hinterlegten Release-Schlüssel signiert sein. Lade die APK herunter und starte das Android-Installationsprogramm. " +
-                    "und installiere die neue APK aus deinem Download-Ordner. Bei der Deinstallation können lokale App-Daten verloren gehen."
+                    "Eine ältere Installation mit einem früheren Debug-Schlüssel muss einmalig nach vorheriger Datensicherung neu installiert werden. " +
+                    "Danach können neue Versionen mit dem dauerhaft hinterlegten Release-Schlüssel als normales Android-Update installiert werden."
             )
             .setNegativeButton("Später", null)
             .setNeutralButton("Alte App deinstallieren") { _, _ -> requestAppUninstall() }
