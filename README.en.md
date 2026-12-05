@@ -263,8 +263,8 @@ The Windows browser is being migrated to an independently branded Firefox source
 **Still open**
 - Successful full Firefox source builds and runtime integration.
 - Installer and portable packages for both architectures.
-- Migration of the previous SchleimCloud, password-manager and WireGuard features.
-- Compatibility review and adaptation of the Schleim OS extension for Firefox and GeckoView.
+- End-to-end validation of Android/Windows cloud restore, password migration and WireGuard tunnel control; the features are wired through the Native Host.
+- Final compatibility testing of the Schleim OS extension with Firefox Desktop and GeckoView.
 
 Android remains on GeckoView. Windows releases are disabled until engine and package validation succeeds. Treat the previous Windows 0.2.3 files as legacy builds, not as the new Chromium-free browser.
 
