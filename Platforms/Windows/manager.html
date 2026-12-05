@@ -27,21 +27,21 @@
 <body>
   <header>
     <div class="snail" aria-hidden="true">🐌</div>
-    <div><h1>Schleim Browser</h1><p class="muted">Schleim Browser · Mitgelieferte Firefox-Laufzeit</p></div>
+    <div><h1>Schleim Browser</h1><p class="muted">Schleim Browser · Gecko-Engine mit Schleim-Design</p></div>
   </header>
   <section class="card">
-    <div class="row"><div><h2 class="section-title" id="profile-name">Profil</h2><p class="muted">Dieses Profil verwendet einen eigenen Firefox-Datenspeicher mit Cookies, Website-Daten, Lesezeichen, Verlauf, Passwörtern und Erweiterungen.</p></div><div id="engine-state" class="status">Firefox wird geprüft …</div></div>
+    <div class="row"><div><h2 class="section-title" id="profile-name">Profil</h2><p class="muted">Dieses Profil besitzt einen eigenen Browserdatenspeicher mit getrennten Cookies, Website-Daten, Lesezeichen, Verlauf, Passwörtern und Erweiterungen.</p></div><div id="engine-state" class="status">Gecko-Engine wird geprüft …</div></div>
     <div class="actions">
-      <button id="open-firefox" type="button">Firefox öffnen</button>
-      <button id="open-addons" class="secondary" type="button">Mozilla Add-ons</button>
+      <button id="open-firefox" type="button">Schleim Browser öffnen</button>
+      <button id="open-addons" class="secondary" type="button">Erweiterungen verwalten</button>
       <button id="install-firefox" class="secondary" type="button" hidden>Schleim Browser reparieren</button>
       <button id="account" class="secondary" type="button">Schleim-Konto & Sicherung</button>
     </div>
     <p id="firefox-message" class="status" role="status" aria-live="polite"></p>
   </section>
   <section class="card">
-    <h2 class="section-title">Firefox-Profil</h2>
-    <p class="muted">Firefox wird aus dem Schleim-Browser-Paket gestartet. Die native Firefox-Oberfläche erhält das Schleim-Farbschema. Add-ons werden wie gewohnt über Firefox installiert und verwaltet.</p>
+    <h2 class="section-title">Browserprofil</h2>
+    <p class="muted">Die mitgelieferte Gecko-Engine startet automatisch mit deinem Schleim-Profil. Die Browseroberfläche erhält Farben, Schrift, Tabs und Markenlogo von Schleim Browser. Erweiterungen werden über die Erweiterungsverwaltung installiert.</p>
     <div class="actions">
       <button id="profile-folder" class="secondary" type="button">Profilordner öffnen</button>
       <button id="profile-picker" class="secondary" type="button">Profil wechseln</button>
@@ -64,7 +64,7 @@
     <p id="account-state" class="status">Konto wird geprüft …</p>
   </section>
   <p id="error" class="status warning" role="alert"></p>
-  <footer>Schleim Browser für Windows 0.2.3 · Mozilla Firefox Runtime · Entwickelt von Schnecke Schneck</footer>
+  <footer>Schleim Browser für Windows 0.2.3 · Gecko-Engine von Mozilla · Eigenständiges Projekt, nicht mit Mozilla verbunden</footer>
   <script src="manager-renderer.cjs"></script>
 </body>
 </html>
