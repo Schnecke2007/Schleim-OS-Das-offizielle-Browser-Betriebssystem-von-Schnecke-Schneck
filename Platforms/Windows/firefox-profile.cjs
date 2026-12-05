@@ -6,6 +6,8 @@ const os = require('node:os');
 const { execFileSync } = require('node:child_process');
 const MAX_PROFILE_BACKUP_BYTES = 44 * 1024 * 1024;
 const MAX_PROFILE_FILES = 4500;
+// Same encrypted resolver endpoint used by the Android GeckoView runtime.
+const SECURE_DNS_URL = 'https://dns.nextdns.io/36e7f3/Schleim-Browser';
 const SKIP_DIRECTORIES = new Set([
   'cache', 'cache2', 'startupCache', 'crashes', 'datareporting',
   'saved-telemetry-pings', 'pending-pings', 'minidumps',
@@ -92,7 +94,9 @@ function createFirefoxUserJs(homepage = 'https://schnecke2007.github.io/Schleim-
     'user_pref("browser.startup.homepage", ' + quote(url.href) + ');',
     'user_pref("browser.startup.page", 1);',
     'user_pref("browser.shell.checkDefaultBrowser", false);',
-    'user_pref("browser.aboutwelcome.enabled", false);',
+    'user_pref("network.trr.mode", 3);',
+    'user_pref("network.trr.uri", ' + quote(SECURE_DNS_URL) + ');',
+    'user_pref("browser.aboutwelcome.enabled", false);'
     'user_pref("browser.newtabpage.activity-stream.showSponsored", false);',
     'user_pref("browser.newtabpage.activity-stream.showSponsoredTopSites", false);',
     'user_pref("browser.download.useDownloadDir", true);',
@@ -101,18 +105,37 @@ function createFirefoxUserJs(homepage = 'https://schnecke2007.github.io/Schleim-
   ].join('\n');
 }
 
+function upsertUserPreference(source, key, value) {
+  const escapedKey = key.replace(/\./g, '\\.') ;
+  const matcher = new RegExp("^\\s*user_pref\\(\\s*[\"']" + escapedKey + "[\"']\\s*,.*?\\);\\s*$");
+  const line = 'user_pref(' + JSON.stringify(key) + ', ' + JSON.stringify(value) + ');';
+  const lines = String(source || '').split(/\r?\n/);
+  const index = lines.findIndex(existing => matcher.test(existing));
+  if (index >= 0) lines[index] = line;
+  else lines.push(line);
+  return lines.join('\n').replace(/\n*$/, '') + '\n';
+}
+
 function ensureFirefoxProfile(profileDirectory, homepage) {
   const directory = path.resolve(profileDirectory);
   fs.mkdirSync(directory, { recursive: true });
   const userJs = path.join(directory, 'user.js');
   const generated = createFirefoxUserJs(homepage);
-  if (!fs.existsSync(userJs)) {
-    fs.writeFileSync(userJs, generated, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
-  } else {
-    const current = fs.readFileSync(userJs, 'utf8');
-    if (!current.includes('// Managed by Schleim Browser.')) {
-      fs.writeFileSync(userJs, current + '\n' + generated, { encoding: 'utf8', mode: 0o600 });
-    }
+  const existing = fs.existsSync(userJs) ? fs.readFileSync(userJs, 'utf8') : null;
+  let current = existing;
+  if (!current) {
+    current = generated;
+  } else if (!current.includes('// Managed by Schleim Browser.')) {
+    current = current.trimEnd() + '\n' + generated;
+  }
+  // Existing managed profiles also receive the encrypted-DNS settings. These
+  // preferences are upserted so a stale user.js cannot override them.
+  current = upsertUserPreference(current, 'network.trr.mode', 3);
+  current = upsertUserPreference(current, 'network.trr.uri', SECURE_DNS_URL);
+  if (current !== existing) {
+    const temporary = userJs + '.tmp-' + process.pid;
+    fs.writeFileSync(temporary, current, { encoding: 'utf8', mode: 0o600 });
+    fs.renameSync(temporary, userJs);
   }
   return directory;
 }
