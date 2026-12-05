@@ -559,7 +559,7 @@ jobs:
             echo "Unexpected old Android-App ZIP root folder found." >&2
             exit 1
           fi
-          echo "All project archives and the Alpha 34 APK are ready; the Android Studio ZIP root is Android-App Template."
+          echo "All project archives and the Android APK are ready; the Android Studio ZIP root is Android-App Template."
 
       - name: Publish the complete 3.22.5 release
         env:
@@ -638,6 +638,68 @@ jobs:
             "dist/verify/Schleim-Browser-Android-${{ steps.android_version.outputs.version_name }}.apk"
 
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null
+      - name: Update the shared update catalog after Android release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          release_tag = "v3.22.5"
+          assets_dir = Path("dist/release")
+          metadata = json.loads((assets_dir / "Schleim-Browser-Android-update.json").read_text(encoding="utf-8"))
+          checksum_text = (assets_dir / "Schleim-OS-SHA256SUMS.txt").read_text(encoding="utf-8")
+          checksums = {}
+          for line in checksum_text.splitlines():
+              match = re.match(r"^([a-f0-9]{64})\s+\*?(.+)$", line, re.I)
+              if match:
+                  checksums[Path(match.group(2)).name] = match.group(1).lower()
+
+          apk_name = "Schleim-Browser-Android-" + metadata["versionName"] + ".apk"
+          if apk_name not in checksums:
+              raise SystemExit(f"APK checksum missing from release checksum list: {apk_name}")
+
+          extension_manifest = json.loads(Path("extension/manifest.json").read_text(encoding="utf-8"))
+          extension_hash = checksums.get("Schleim-OS-Extension.zip")
+          if not extension_hash:
+              raise SystemExit("Extension checksum is missing.")
+
+          path = Path("Updates/manifest.json")
+          manifest = json.loads(path.read_text(encoding="utf-8"))
+          repository = __import__("os").environ["GITHUB_REPOSITORY"]
+          manifest["release"] = {
+              "version": release_tag.removeprefix("v"),
+              "tag": release_tag,
+              "url": f"https://github.com/{repository}/releases/tag/{release_tag}"
+          }
+          manifest["extension"]["version"] = extension_manifest["version"]
+          manifest["extension"]["downloadUrl"] = f"https://github.com/{repository}/releases/latest/download/Schleim-OS-Extension.zip"
+          manifest["extension"]["sha256"] = extension_hash
+          manifest["android"] = {
+              "packageName": metadata["packageName"],
+              "versionCode": metadata["versionCode"],
+              "versionName": metadata["versionName"],
+              "geckoviewVersion": metadata.get("geckoviewVersion"),
+              "downloadUrl": f"https://github.com/{repository}/releases/latest/download/{apk_name}",
+              "sha256": checksums[apk_name]
+          }
+          path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
+          print(f"Shared update catalog now points to {release_tag}, {metadata['versionName']} and GeckoView {metadata.get('geckoviewVersion')}.")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout -B main origin/main
+          git add Updates/manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: publish Android GeckoView update metadata"
+            git push origin main
+          fi
+
           echo "Release v3.22.5 published; templates, checksums and APK signature verified. Windows Browser 0.1.4 packages and the Windows update manifest are attached by the Windows release workflow after this Android release step."
 , gradle, re.M)
           if not code or not name or not re.fullmatch(r"[0-9]+\\.[0-9]+\\.[0-9]+-alpha[0-9]+", name.group(1)):
