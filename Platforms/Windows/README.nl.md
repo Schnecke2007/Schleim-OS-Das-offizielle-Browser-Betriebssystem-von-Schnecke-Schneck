@@ -1,47 +1,69 @@
 # Schleim Browser voor Windows
 
-**Versie 0.2.2 – gedeelde back-up en Windows-integratie**
+**Versie 0.2.3 – zelfstandig browservenster met ingebouwde webengine**
 
-Schleim Browser voor Windows beheert gescheiden profielen en start de geïnstalleerde Mozilla Firefox-desktopbrowser met een eigen Firefox-profiel. Webpagina's worden door het native Firefox-proces weergegeven; Electron wordt alleen gebruikt voor profielbeheer en het afzonderlijke Schleim-accountvenster. Firefox moet apart worden geïnstalleerd via https://www.mozilla.org/firefox/new/.
+Schleim Browser voor Windows opent websites in zijn eigen browservenster met de bruine Schleim-interface, tabbladen, adresbalk, bladwijzerbalk en profielbeheer. Webpagina's gebruiken de Chromium-engine die met Electron in de Windows-pakketten wordt meegeleverd. **Firefox of Chrome hoeft niet apart te worden geïnstalleerd.**
+
+GeckoView is de Android-inbedding van Gecko en wordt niet als Windows-engine gebruikt. Firefox-add-ons die afhankelijk zijn van exclusieve Firefox-API's zijn daarom niet automatisch compatibel.
+
+## Vereisten
+
+- Windows x64 of Windows ARM64
+- Er is geen aparte browserinstallatie nodig.
+- Optioneel: WireGuard voor Windows voor VPN-tunnelfuncties.
 
 ## Functies
-- Maximaal twaalf gescheiden Firefox-profielen en een tijdelijk gastprofiel
-- Tabbladen, navigatie, adres-/zoekbalk, opgeslagen tabbladen, bladwijzers en geschiedenis
-- Bladwijzerbalk onder de navigatie; browserhulpmiddelen staan gegroepeerd in het menu naast de profielknop
-- Wachtwoordbeheer per profiel, versleuteld met Windows DPAPI via Electron `safeStorage`
-- Downloads, Windows-bestandsvensters, contextmenu's, afdrukken, PDF-export, zoeken op pagina, zoom en volledig scherm
-- Native Firefox-WebExtensions en add-ons installeren via de Mozilla Add-ons-catalogus
-- Afzonderlijk Schleim-accountvenster voor GitHub Device Flow, Android-compatibele gedeelde browserback-up/-herstel en WireGuard-VPN-back-up/-herstel
-- Actieve tabselectie wordt bij tabwissel en direct vóór cloudback-ups opgeslagen
-- Afzonderlijke versleutelde synchronisatie van WireGuard-profielen
-- Instellingen bevatten een Windows-testmelding en registratie als kandidaat voor de HTTP-/HTTPS-standaardbrowser
-- Binnenkomende weblinks worden in Firefox in het standaard Schleim-profiel geopend
-- Windows 10/11 vereist dat de gebruiker de definitieve standaardapp-keuze in Instellingen bevestigt
-- Onderhoudsvenster bij deïnstallatie: reparatie-installer openen, updates controleren of verwijderen
-- Het Android-browserpictogram wordt gebruikt voor venster, installer en portable versie
 
-## Cloudback-up en herstel
-Het Windows-accountvenster gebruikt nu exact hetzelfde Android-cloudformaat en hetzelfde pad: `schleim-browser/profile-v1.enc` (voor afzonderlijke profielen wordt dezelfde padconventie als op Android gebruikt). Het ZIP-bestand bevat Android-compatibele `profile.json`-gegevens en wordt versleuteld met AES-256-GCM en PBKDF2-HMAC-SHA256 (180.000 iteraties, salt van 16 bytes en IV van 12 bytes). Gedeelde gegevens zijn browserinstellingen, bladwijzers, geschiedenis, geopende tabbladen en opgeslagen Schleim-wachtwoorden.
+- Zelfstandig Schleim Browser-venster met de meegeleverde Chromium-webengine
+- Maximaal twaalf gescheiden gebruikersprofielen en een tijdelijk gastprofiel
+- Tabbladen, navigatie, adres-/zoekbalk, opgeslagen tabbladen, bladwijzers, geschiedenis en downloads
+- Afzonderlijke Chromium-sessies per profiel, inclusief cookies en websitegegevens
+- Wachtwoordbeheer lokaal versleuteld via Windows DPAPI / Electron safeStorage
+- Chromium-compatibele extensies (Manifest V2/V3), geïmporteerd als extensiemap of compatibel pakket
+- Afzonderlijk Schleim-accountvenster met GitHub Device Flow en privécloudback-up
+- Gedeelde Android-/Windows-back-up voor instellingen, bladwijzers, geschiedenis, tabbladen en opgeslagen Schleim-wachtwoorden
+- Versleutelde WireGuard-profielback-up
+- Windows-testmelding en registratie als HTTP-/HTTPS-standaardbrowser
+- Installer en portable EXE voor x64 en ARM64
 
-Native Firefox-profieldatabases, cookies en interne Firefox-add-ondatabestanden maken geen deel uit van het Android-profielmodel en worden daarom niet in dit gedeelde archief geplaatst. WireGuard-profielen blijven afzonderlijke versleutelde bestanden onder `schleim-browser/VPN/Server/*.conf.enc`. Het oude Firefox-specifieke bestand `schleim-browser/firefox-profile-v1.enc` wordt niet meer bijgewerkt; bestaande bestanden blijven onaangeroerd. `schleim-os-backup.json` blijft eveneens apart.
+## Engine en extensies
+
+De Windows-app gebruikt de Chromium-webengine die met Electron wordt gebundeld. Webpagina's worden direct in het Schleim Browser-venster weergegeven; de app start niet langer een extern Firefox-proces.
+
+De Windows-editie gebruikt geen GeckoView. Mozilla GeckoView is bedoeld voor Android-apps. Firefox-exclusieve XPI-add-ons kunnen niet ongewijzigd als Windows-browserextensies worden gebruikt. Installeer alleen extensies die compatibel zijn met Chromium en Electron. De bestaande Schleim OS Chromium-extensie kan als ingebouwde extensie worden geladen voor zover de API's door de Electron-versie worden ondersteund.
+
+## Profielen en gastmodus
+
+Elk profiel gebruikt een eigen persistente Electron-sessie en lokale gegevensmap. Cookies, websitegegevens en browsergegevens zijn per profiel gescheiden. De gastmodus gebruikt een niet-persistente sessie en wordt verwijderd wanneer het venster wordt gesloten.
+
+Ook het laatste opgeslagen profiel kan worden verwijderd. Een bevestiging legt uit dat de bijbehorende lokale profielgegevens worden verwijderd.
+
+## Schleim-account en cloud
+
+Open **Schleim-account** via het browsermenu. Het afzonderlijke accountvenster ondersteunt:
+
+1. Aanmelden bij de privérepository `schleim-os-cloud` via de officiële GitHub Device Flow.
+2. Instellen van een Schleim Cloud-wachtwoord (minimaal 12 tekens). Het wachtwoord wordt lokaal beschermd via Windows DPAPI en niet naar GitHub verzonden.
+3. Back-up en herstel van het gedeelde Android-/Windows-browserprofiel.
+4. Afzonderlijke versleutelde back-up en herstel van lokale WireGuard-profielen.
+
+Windows gebruikt het gedeelde Android-back-upformaat op `schleim-browser/profile-v1.enc`. Het ZIP-archief bevat `profile.json` en is versleuteld met AES-256-GCM en PBKDF2-HMAC-SHA256 (180.000 iteraties). Native Firefox-profieldatabases en Firefox-cookies maken geen deel uit van dit gedeelde gegevensformaat.
+
+## DNS-opmerking
+
+De vroegere Firefox-specifieke DNS-instellingen worden niet door de Chromium-engine gebruikt. Deze Windows-editie past geen systeembreed DNS-beleid toe. De webengine gebruikt momenteel de DNS-resolutie van Windows. Een app-geïsoleerde NextDNS DoH-integratie moet afzonderlijk worden gebouwd en getest.
 
 ## Windows-instellingen
 
-De actie **Testmelding weergeven** stuurt een Windows-melding via Electron. **Als standaardbrowser instellen** registreert Schleim Browser voor de HTTP- en HTTPS-protocollen en opent Windows Standaard-apps. Kies Schleim Browser daar voor beide protocollen; Windows beheert deze definitieve keuze en de toepassing kan deze niet stilzwijgend overschrijven. Binnenkomende links worden in Firefox geopend met het eerste/standaard Schleim-profiel.
+Onder **Instellingen** kun je een Windows-testmelding sturen. **Als standaardbrowser instellen** registreert Schleim Browser voor HTTP en HTTPS en opent Windows Standaard-apps. Selecteer Schleim Browser voor beide protocollen. Windows 10/11 vereist deze expliciete bevestiging.
 
-## Firefox-add-ons
-Open **Mozilla Add-ons** in de manager om https://addons.mozilla.org/firefox/ in Firefox te openen. Installeer en beheer add-ons via de native Firefox-interface. De bestaande Chromium-extensie van Schleim OS wordt niet automatisch in Firefox geïnstalleerd; daarvoor is een afzonderlijke Firefox-port nodig.
+## Windows-pakketten
 
-## Windows-downloads
-| Architectuur | Installer | Portable |
-|---|---|---|
-| x64 | [Installer 0.2.2](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.2-x64-Installer.exe) | [Portable 0.2.2](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.2-x64-Portable.exe) |
-| ARM64 | [Installer 0.2.2](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.2-arm64-Installer.exe) | [Portable 0.2.2](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.2-arm64-Portable.exe) |
+De release-workflow maakt installer- en portable-EXE-pakketten voor x64 en ARM64. De webengine wordt met de Electron-app meegeleverd; een extra browserinstallatie is niet nodig.
 
-De pakketten worden na validatie via de gezamenlijke GitHub-release gepubliceerd. De portable versie vereist geen installatie. Niet-ondertekende pakketten kunnen een Windows SmartScreen-waarschuwing tonen.
+Na een geslaagde build worden de pakketten toegevoegd aan [GitHub Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest).
 
-## Bouwen uit de broncode
-Vanaf de repository-root:
+## Bouwen vanuit de broncode
 
 ```powershell
 cd Platforms/Windows
@@ -50,10 +72,4 @@ npm test
 npm run dist:win
 ```
 
-Installer- en portable-EXE's worden in `dist/` geplaatst. De release-workflow bouwt x64 en ARM64 afzonderlijk.
-
-## Documentatie
-- [Windows-browserhandleiding](../../docs/Niederländisch/WINDOWS-BROWSER.md)
-- [Duitse handleiding](../../docs/Deutsch/WINDOWS-BROWSER.md)
-- [Engelse handleiding](../../docs/Englisch/WINDOWS-BROWSER.md)
-- [Windows-browsertemplate](../../Templates/Windows/README.md)
+Installer- en portable-EXE's worden in `dist/` geplaatst. GitHub Actions bouwt x64 en ARM64 afzonderlijk.
