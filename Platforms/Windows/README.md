@@ -38,6 +38,16 @@ Der Windows-Installer lädt Firefox direkt von Mozilla. Die Download-Datei wird 
 
 Die Windows-Version verwendet Firefox Desktop und unterstützt dessen native Add-on-Verwaltung. Firefox-Erweiterungen können über die offizielle [Mozilla Add-ons-Seite](https://addons.mozilla.org/firefox/) installiert und verwaltet werden. GeckoView wird weiterhin nur in der Android-App eingesetzt. Die Schleim-OS-Chromium-Extension ist nicht automatisch mit Firefox kompatibel; ihre APIs und Manifest-Einstellungen müssen für Firefox separat geprüft werden.
 
+## Unabhängige Mozilla-Firefox-Updates
+
+Der Browser prüft zusätzlich zur Schleim-Browser-App-Version die Version der gebündelten Mozilla-Firefox-Laufzeit. Der Versionsstand stammt aus der beim Paketbau signaturgeprüften Datei `firefox-runtime.json`.
+
+Ein täglicher CI-Prüflauf vergleicht die bereitgestellte Firefox-Stable-Version von Mozilla mit der im gemeinsamen Update-Katalog veröffentlichten Laufzeit. Bei einer neueren Firefox-Version wird nach Freigabe ein neuer Windows-Paketbuild für x64 und ARM64 erstellt. Die laufende Anwendung erkennt das Engine-Update auch dann, wenn die Schleim-Browser-Version gleich bleibt.
+
+Da Firefox hier als mitgelieferte Laufzeit in einer Schleim-Browser-Installation liegt, wird nicht der Mozilla Maintenance Service der separaten Firefox-Installation verwendet. Stattdessen wird die neue, signaturgeprüfte Mozilla-Laufzeit als Teil eines aktualisierten Installer- oder Portable-Pakets bereitgestellt. Die Installation wird vom Nutzer bestätigt.
+
+Die automatische Veröffentlichung der angepassten Firefox-Distribution bleibt bis zur dokumentierten Distributionsfreigabe durch Mozilla gesperrt.
+
 ## Profile und Gastmodus
 
 Jedes Profil verwendet einen eigenen Firefox-Profilordner. Cookies, Website-Daten, Add-ons und Firefox-Einstellungen bleiben dadurch getrennt. Der Gastmodus startet mit einem temporären privaten Firefox-Profil; nicht benötigte Gastdaten werden nach Ende der Sitzung oder beim nächsten App-Start entfernt.
