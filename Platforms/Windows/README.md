@@ -26,6 +26,12 @@ Windows verwendet die vollständige Firefox-Desktop-Laufzeit. GeckoView bleibt d
 - Windows-Testbenachrichtigung und Registrierung als HTTP-/HTTPS-Standardbrowser
 - Installer und portable EXE für x64 und ARM64
 
+## Schleim-Design der Browseroberfläche
+
+Beim ersten Start wird das bestehende Schleim-Browser-Profil automatisch gestaltet. Die verwaltete `userChrome.css` übernimmt die Windows-Farbpalette (`#251205`, `#59351d`, `#d5a66d`), die Segoe-UI-Schriftfamilie, abgerundete Tabs und Adressleiste, passende Menüfarben sowie das vorhandene Schleim-Browser-Logo. Die Logo-Datei wird automatisch in den Chrome-Ordner des Profils kopiert. Bereits außerhalb des verwalteten CSS-Abschnitts gespeicherte eigene Regeln bleiben erhalten.
+
+Die Firefox-Programmdateien werden nicht gepatcht. Deshalb können interne Mozilla-Seiten wie `about:about` weiterhin Mozilla-/Firefox-Kennzeichnungen zeigen; das Windows-Prozess- und Taskleisten-Symbol stammt ebenfalls weiterhin aus der unveränderten Firefox-Datei. Mozilla weist darauf hin, dass `userChrome.css` eine fortgeschrittene, nicht offiziell unterstützte Anpassung ist und nach Engine-Updates nachjustiert werden kann.
+
 ## Engine und Erweiterungen
 
 Der Windows-Installer lädt Firefox direkt von Mozilla. Die Download-Datei wird auf eine gültige Mozilla-Code-Signatur geprüft, in ein temporäres Build-Verzeichnis installiert und auf die Zielarchitektur geprüft. Nur die unveränderte Firefox-Laufzeit wird anschließend mit dem Schleim Browser ausgeliefert. Im Betrieb wird diese mitgelieferte `firefox.exe` mit einem eigenen Firefox-Profil gestartet.
