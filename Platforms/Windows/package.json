@@ -1,6 +1,6 @@
 {
   "name": "schleim-browser-windows",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Schleim Browser für Windows – Firefox-basierter Desktop-Browser mit getrennten Firefox-Profilen, eigenständigem Schleim-Konto-Fenster und verschlüsselter Cloud-Wiederherstellung",
   "main": "main.cjs",
