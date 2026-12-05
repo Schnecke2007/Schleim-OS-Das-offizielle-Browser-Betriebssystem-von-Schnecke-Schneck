@@ -983,8 +983,8 @@ internal sealed class NativeHostService
                 ["browser_bookmarks"] = bookmarks.ValueKind == JsonValueKind.Undefined ? "[]" : bookmarks.GetRawText(),
                 ["browser_history"] = history.ValueKind == JsonValueKind.Undefined ? "[]" : history.GetRawText(),
                 ["saved_open_tabs"] = tabs.ValueKind == JsonValueKind.Undefined ? "[]" : tabs.GetRawText(),
-                ["saved_active_tab"] = 0,
-                ["desktop_mode"] = true,
+                ["saved_active_tab"] = JsonInt(browserData, "activeTabIndex", 0),
+                ["desktop_mode"] = browserData.ValueKind == JsonValueKind.Object && browserData.TryGetProperty("desktopMode", out var desktopMode) ? desktopMode.ValueKind == JsonValueKind.True : true,
                 ["schleim_extension_data"] = extensionData.ValueKind == JsonValueKind.Undefined ? "{}" : extensionData.GetRawText()
             },
             ["passwords"] = passwords.Select(item => new
@@ -996,7 +996,8 @@ internal sealed class NativeHostService
                 username = item.Username,
                 password = item.Password
             }).ToArray(),
-            ["addons"] = Array.Empty<object>()
+            ["addons"] = Array.Empty<object>(),
+            ["windowsExtensions"] = Array.Empty<object>()
         };
         var zip = CreateZip(new Dictionary<string, byte[]>
         {
@@ -1058,6 +1059,12 @@ internal sealed class NativeHostService
         }
         WriteVault(passwords);
         var vpn = await RestoreVpnProfilesCoreAsync(session, passphrase);
+        var activeTabIndex = preferences.ValueKind == JsonValueKind.Object && preferences.TryGetProperty("saved_active_tab", out var activeTabNode) && activeTabNode.TryGetInt32(out var activeIndex)
+            ? Math.Max(0, activeIndex)
+            : 0;
+        var desktopMode = preferences.ValueKind == JsonValueKind.Object && preferences.TryGetProperty("desktop_mode", out var desktopNode)
+            ? desktopNode.ValueKind == JsonValueKind.True
+            : true;
         return new
         {
             ok = true,
@@ -1065,6 +1072,8 @@ internal sealed class NativeHostService
             history,
             tabs,
             extensionData,
+            activeTabIndex,
+            desktopMode,
             passwords = passwords.Count,
             vpnImported = vpn.Imported,
             vpnReplaced = vpn.Replaced,
@@ -1074,7 +1083,7 @@ internal sealed class NativeHostService
 
     private static JsonElement ParseArrayPreference(JsonElement preferences, string key)
     {
-        if (!preferences.TryGetProperty(key, out var value) || value.ValueKind != JsonValueKind.String) return JsonDocument.Parse("[]").RootElement.Clone();
+        if (preferences.ValueKind != JsonValueKind.Object || !preferences.TryGetProperty(key, out var value) || value.ValueKind != JsonValueKind.String) return JsonDocument.Parse("[]").RootElement.Clone();
         try
         {
             using var document = JsonDocument.Parse(value.GetString() ?? "[]");
@@ -1085,7 +1094,7 @@ internal sealed class NativeHostService
 
     private static JsonElement ParseObjectPreference(JsonElement preferences, string key)
     {
-        if (!preferences.TryGetProperty(key, out var value) || value.ValueKind != JsonValueKind.String) return JsonDocument.Parse("{}").RootElement.Clone();
+        if (preferences.ValueKind != JsonValueKind.Object || !preferences.TryGetProperty(key, out var value) || value.ValueKind != JsonValueKind.String) return JsonDocument.Parse("{}").RootElement.Clone();
         try
         {
             using var document = JsonDocument.Parse(value.GetString() ?? "{}");
