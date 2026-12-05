@@ -80,6 +80,7 @@ test('Firefox extension JavaScript files pass Node syntax validation', () => {
     path.join(firefoxRoot, 'popup.js'),
     path.join(firefoxRoot, 'options.js'),
     path.join(firefoxRoot, 'password-manager.js'),
+    path.resolve(windowsRoot, '../../extension/scripts/media-upload-worker.js'),
     path.resolve(windowsRoot, '../../extension/scripts/profile-bootstrap.js')
   ];
   for (const file of files) {
