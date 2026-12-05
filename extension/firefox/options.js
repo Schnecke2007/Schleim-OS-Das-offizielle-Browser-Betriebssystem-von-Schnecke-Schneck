@@ -278,7 +278,7 @@ $('#backup').addEventListener('click', async () => {
     status('#cloud-state', 'Lese Firefox-Lesezeichen, Verlauf und Tabs …');
     const browserData = await collectBrowserData();
     const result = await native({ action: 'cloud.backup', browserData });
-    status('#cloud-state', 'Cloud-Backup erstellt: ' + result.bookmarks + ' Lesezeichen, ' + result.history + ' Verlaufseinträge, ' + result.tabs + ' Tabs, ' + result.passwords + ' Passwörter und ' + result.vpnUploaded + ' VPN-Profile. Archivgröße: ' + Math.round(result.bytes / 1024) + ' KB.');
+    status('#cloud-state', 'Cloud-Backup erstellt: ' + result.bookmarks + ' Lesezeichen, ' + result.history + ' Verlaufseinträge, ' + result.tabs + ' Tabs, ' + result.passwordsImported + ' Passwörter importiert (' + result.passwordsTotal + ' gesamt) und ' + result.vpnUploaded + ' VPN-Profile. Archivgröße: ' + Math.round(result.bytes / 1024) + ' KB.');
     await refreshAccount();
   } catch (error) {
     status('#cloud-state', error.message, true);
