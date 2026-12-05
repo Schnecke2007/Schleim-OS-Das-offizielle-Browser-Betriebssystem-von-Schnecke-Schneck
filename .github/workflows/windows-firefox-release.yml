@@ -1,6 +1,19 @@
 name: Build and publish Schleim Firefox Browser for Windows
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Platforms/Windows/NativeLauncher/**'
+      - 'Platforms/Windows/NativeHost/**'
+      - 'Platforms/Windows/firefox-fork/**'
+      - 'Platforms/Windows/packaging/**'
+      - 'Platforms/Windows/tests/**'
+      - 'Platforms/Windows/package.json'
+      - 'extension/firefox/**'
+      - 'extension/scripts/profile-bootstrap.js'
+      - 'extension/scripts/media-upload-worker.js'
+      - '.github/workflows/windows-firefox-release.yml'
   push:
     branches: [fix/windows-profile-picker-account-dns]
     paths:
@@ -150,6 +163,7 @@ jobs:
 
   release:
     name: Publish Windows Firefox fork downloads
+    if: github.event_name == 'push'
     needs: build
     runs-on: ubuntu-latest
     permissions:
