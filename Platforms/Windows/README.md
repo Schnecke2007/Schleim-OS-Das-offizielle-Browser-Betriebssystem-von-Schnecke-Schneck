@@ -1,6 +1,6 @@
 # Schleim Browser für Windows
 
-**Version 0.2.3 – eigenständiges Browserfenster mit integrierter WebEngine**
+**Version 0.2.3 – mitgelieferte Mozilla-Firefox-Laufzeit**
 
 Schleim Browser für Windows verwendet die offizielle Mozilla-Firefox-Laufzeit, die direkt im Installer und in der portablen EXE enthalten ist. Firefox wird mit einem eigenen Schleim-Profil in einem nativen Browserfenster gestartet. Die Firefox-Oberfläche erhält das Schleim-Farbschema und eine eigene Markenkennzeichnung über `userChrome.css`. **Firefox muss nicht separat installiert werden.**
 
@@ -34,7 +34,7 @@ Die Windows-Version verwendet Firefox Desktop und unterstützt dessen native Add
 
 ## Profile und Gastmodus
 
-Jedes Profil verwendet eine eigene persistente Electron-Sitzung und einen eigenen lokalen Datenbereich. Cookies, Website-Daten und Browserdaten bleiben dadurch getrennt. Das Gastprofil verwendet eine nicht persistente Sitzung und wird beim Schließen entfernt.
+Jedes Profil verwendet einen eigenen Firefox-Profilordner. Cookies, Website-Daten, Add-ons und Firefox-Einstellungen bleiben dadurch getrennt. Der Gastmodus startet mit einem temporären privaten Firefox-Profil; nicht benötigte Gastdaten werden nach Ende der Sitzung oder beim nächsten App-Start entfernt.
 
 Ein Profil kann auch dann gelöscht werden, wenn es das letzte gespeicherte Profil ist. Vor dem Löschen wird bestätigt, dass die zugehörigen lokalen Daten entfernt werden.
 
@@ -59,7 +59,7 @@ Unter **Einstellungen** kannst du eine Testbenachrichtigung auslösen. Über **A
 
 ## Windows-Pakete
 
-Der Release-Workflow erzeugt Installer und portable EXE für x64 und ARM64. Die WebEngine ist Teil des ausgelieferten Electron-Pakets; ein weiterer Browser muss nicht installiert sein.
+Der Release-Workflow erzeugt Installer und portable EXE für x64 und ARM64. Die vollständige Firefox-Desktop-Laufzeit wird als Ressource in beide Pakete eingebettet. Electron wird für Profilwahl, Einstellungen und Schleim-Konto verwendet; Webseiten werden in Firefox gerendert.
 
 Die Pakete werden nach erfolgreichem Build an die [GitHub Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) angehängt.
 
