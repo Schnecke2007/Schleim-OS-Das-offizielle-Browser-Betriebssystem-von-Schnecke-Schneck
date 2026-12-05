@@ -1,6 +1,6 @@
 # Schleim Browser for Windows
 
-**Version 0.2.3 – standalone browser window with bundled web engine**
+**Version 0.2.3 – bundled Mozilla Firefox runtime**
 
 Schleim Browser for Windows uses the official Mozilla Firefox desktop runtime bundled directly in the installer and portable EXE. Firefox starts in a dedicated Schleim profile and opens its native browser window. The Firefox interface receives the Schleim color scheme and branding through `userChrome.css`. **You do not need to install Firefox separately.**
 
@@ -34,7 +34,7 @@ The Windows edition uses Firefox Desktop and supports its native add-on manager.
 
 ## Profiles and guest mode
 
-Each profile uses its own persistent Electron session and local data directory. Cookies, website data and browser data are isolated between profiles. Guest mode uses a non-persistent session and is removed when its window closes.
+Each profile uses its own Firefox profile directory. Cookies, website data, add-ons and Firefox preferences are isolated. Guest mode starts a temporary private Firefox profile; its temporary data is deleted after the session ends or at the next app launch.
 
 The last saved profile can also be deleted. A confirmation explains that the associated local profile data will be removed.
 
@@ -59,7 +59,7 @@ Under **Settings**, you can send a Windows test notification. **Set as default b
 
 ## Windows packages
 
-The release workflow creates installer and portable EXE packages for x64 and ARM64. The web engine is included with the Electron app; no additional browser installation is needed.
+The release workflow creates installer and portable EXE packages for x64 and ARM64. The full Firefox desktop runtime is embedded as an application resource in both packages. Electron is used for profile selection, settings and the Schleim Account window; web pages are rendered by Firefox.
 
 After a successful build, packages are attached to [GitHub Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest).
 
