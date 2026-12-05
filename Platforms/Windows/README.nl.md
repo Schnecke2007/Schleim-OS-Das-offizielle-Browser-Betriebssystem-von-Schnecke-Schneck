@@ -2,9 +2,9 @@
 
 **Versie 0.2.3 – zelfstandig browservenster met ingebouwde webengine**
 
-Schleim Browser voor Windows opent websites in zijn eigen browservenster met de bruine Schleim-interface, tabbladen, adresbalk, bladwijzerbalk en profielbeheer. Webpagina's gebruiken de Chromium-engine die met Electron in de Windows-pakketten wordt meegeleverd. **Firefox of Chrome hoeft niet apart te worden geïnstalleerd.**
+Schleim Browser voor Windows gebruikt de officiële Mozilla Firefox-desktopruntime die rechtstreeks wordt meegeleverd in de installer en portable EXE. Firefox start met een eigen Schleim-profiel in een native browservenster. De Firefox-interface krijgt het Schleim-kleurenschema en de eigen merkstijl via `userChrome.css`. **Firefox hoeft niet afzonderlijk te worden geïnstalleerd.**
 
-GeckoView is de Android-inbedding van Gecko en wordt niet als Windows-engine gebruikt. Firefox-add-ons die afhankelijk zijn van exclusieve Firefox-API's zijn daarom niet automatisch compatibel.
+Windows gebruikt de volledige Firefox-desktopruntime. GeckoView blijft de engine van de Android-app. De Windows-editie ondersteunt Firefox-WebExtensions en XPI-add-ons via de native extensiebeheerder van Firefox.
 
 ## Vereisten
 
@@ -14,12 +14,12 @@ GeckoView is de Android-inbedding van Gecko en wordt niet als Windows-engine geb
 
 ## Functies
 
-- Zelfstandig Schleim Browser-venster met de meegeleverde Chromium-webengine
+- Afzonderlijke Schleim-profielen met de meegeleverde Mozilla Firefox-desktopruntime
 - Maximaal twaalf gescheiden gebruikersprofielen en een tijdelijk gastprofiel
 - Tabbladen, navigatie, adres-/zoekbalk, opgeslagen tabbladen, bladwijzers, geschiedenis en downloads
-- Afzonderlijke Chromium-sessies per profiel, inclusief cookies en websitegegevens
+- Afzonderlijke Firefox-profielmappen per gebruikersprofiel, inclusief cookies en websitegegevens
 - Wachtwoordbeheer lokaal versleuteld via Windows DPAPI / Electron safeStorage
-- Chromium-compatibele extensies (Manifest V2/V3), geïmporteerd als extensiemap of compatibel pakket
+- Native Firefox-WebExtensions en XPI-add-ons via de extensiebeheerder van Firefox
 - Afzonderlijk Schleim-accountvenster met GitHub Device Flow en privécloudback-up
 - Gedeelde Android-/Windows-back-up voor instellingen, bladwijzers, geschiedenis, tabbladen en opgeslagen Schleim-wachtwoorden
 - Versleutelde WireGuard-profielback-up
@@ -28,9 +28,9 @@ GeckoView is de Android-inbedding van Gecko en wordt niet als Windows-engine geb
 
 ## Engine en extensies
 
-De Windows-app gebruikt de Chromium-webengine die met Electron wordt gebundeld. Webpagina's worden direct in het Schleim Browser-venster weergegeven; de app start niet langer een extern Firefox-proces.
+De Windows-build downloadt Firefox rechtstreeks van Mozilla. De download wordt gecontroleerd op een geldige Mozilla-codehandtekening, in een tijdelijke buildmap geïnstalleerd en op de doelarchitectuur gecontroleerd. De ongewijzigde Firefox-runtime wordt daarna met Schleim Browser meegeleverd. Tijdens gebruik start de meegeleverde `firefox.exe` met een eigen Firefox-profiel.
 
-De Windows-editie gebruikt geen GeckoView. Mozilla GeckoView is bedoeld voor Android-apps. Firefox-exclusieve XPI-add-ons kunnen niet ongewijzigd als Windows-browserextensies worden gebruikt. Installeer alleen extensies die compatibel zijn met Chromium en Electron. De bestaande Schleim OS Chromium-extensie kan als ingebouwde extensie worden geladen voor zover de API's door de Electron-versie worden ondersteund.
+De Windows-editie gebruikt Firefox Desktop en ondersteunt de native add-onbeheerder. Installeer en beheer Firefox-extensies via de officiële [Mozilla Add-ons-catalogus](https://addons.mozilla.org/firefox/). GeckoView blijft exclusief voor de Android-app. De bestaande Schleim OS Chromium-extensie is niet automatisch compatibel met Firefox; de API's en het manifest moeten afzonderlijk worden gecontroleerd en aangepast.
 
 ## Profielen en gastmodus
 
@@ -51,7 +51,7 @@ Windows gebruikt het gedeelde Android-back-upformaat op `schleim-browser/profile
 
 ## DNS-opmerking
 
-De vroegere Firefox-specifieke DNS-instellingen worden niet door de Chromium-engine gebruikt. Deze Windows-editie past geen systeembreed DNS-beleid toe. De webengine gebruikt momenteel de DNS-resolutie van Windows. Een app-geïsoleerde NextDNS DoH-integratie moet afzonderlijk worden gebouwd en getest.
+Elk Firefox-profiel krijgt dezelfde versleutelde DNS-configuratie als de Android-app. Firefox gebruikt `network.trr.mode = 3` en het vaste DNS-over-HTTPS-eindpunt. De providernaam wordt niet in de browserinterface getoond. Deze instelling geldt alleen voor Firefox en wijzigt de Windows-systeem-DNS niet.
 
 ## Windows-instellingen
 
