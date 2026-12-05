@@ -30,6 +30,9 @@
       "portableUrl": "https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.2-arm64-Portable.exe",
       "installerSha256": "182d5a8a39edc4ec45db5980633303f9fc4cf5dbc0563f32cf5c766b4c2360ce",
       "portableSha256": "3444d27c01563d979d264f3f9855f633b0387328696745c9c9bff9bec9615271"
-    }
+    },
+    "status": "legacy",
+    "newForkAvailable": false,
+    "notice": "The listed 0.2.2 Windows packages are legacy builds. The Chromium-free Firefox source fork is in development and has no released Windows installer or portable package yet."
   }
 }
