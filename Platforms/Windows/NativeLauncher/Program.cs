@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
+using Microsoft.Win32;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -412,12 +413,18 @@ internal sealed class ProfileManagerForm : Form
         try
         {
             Directory.CreateDirectory(profileDirectory);
+            RegisterNativeMessagingHost();
             var startInfo = new ProcessStartInfo
             {
                 FileName = _paths.FirefoxExecutable,
                 WorkingDirectory = Path.GetDirectoryName(_paths.FirefoxExecutable)!,
                 UseShellExecute = false
             };
+            startInfo.Environment["SCHLEIM_PROFILE_DIR"] = profileDirectory;
+            startInfo.Environment["SCHLEIM_PROFILE_ID"] = profileId?.ToString("N") ?? "guest";
+            startInfo.Environment["SCHLEIM_PROFILE_NAME"] = isGuest ? "Gast" : SelectedProfile()?.Name ?? "Standard";
+            startInfo.Environment["SCHLEIM_GUEST"] = isGuest ? "1" : "0";
+            startInfo.Environment["SCHLEIM_DATA_ROOT"] = _paths.DataDirectory;
             startInfo.ArgumentList.Add("-no-remote");
             startInfo.ArgumentList.Add("-profile");
             startInfo.ArgumentList.Add(profileDirectory);
@@ -459,6 +466,31 @@ internal sealed class ProfileManagerForm : Form
             MessageBox.Show(this, exception.Message, "Firefox konnte nicht gestartet werden",
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
+    }
+
+    private void RegisterNativeMessagingHost()
+    {
+        var hostPath = Path.Combine(_paths.BaseDirectory, "NativeHost", "SchleimBrowser.NativeHost.exe");
+        if (!File.Exists(hostPath))
+            throw new FileNotFoundException("Der Firefox-Native-Host für Cloud, Passwortmanager und WireGuard fehlt.", hostPath);
+
+        var manifestDirectory = Path.Combine(_paths.DataDirectory, "NativeMessaging");
+        Directory.CreateDirectory(manifestDirectory);
+        var manifestPath = Path.Combine(manifestDirectory, "schleim-browser.json");
+        var manifest = new
+        {
+            name = "schleim-browser",
+            description = "Schleim Browser Windows Native Host",
+            path = hostPath,
+            type = "stdio",
+            allowed_extensions = new[] { "schleim-browser@schnecke-schneck" }
+        };
+        File.WriteAllText(manifestPath, JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true }),
+            new UTF8Encoding(false));
+
+        using var key = Registry.CurrentUser.CreateSubKey(@"Software\Mozilla\NativeMessagingHosts\schleim-browser", writable: true);
+        if (key is null) throw new InvalidOperationException("Der Firefox-Native-Host konnte nicht in der Windows-Benutzerregistrierung eingetragen werden.");
+        key.SetValue(string.Empty, manifestPath, RegistryValueKind.String);
     }
 
     private void UpdateStatus()
