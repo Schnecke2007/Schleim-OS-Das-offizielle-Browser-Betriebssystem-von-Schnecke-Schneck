@@ -208,9 +208,16 @@ async function refreshVpn() {
   status('#vpn-state', (result.profiles || []).length + ' verschlüsselte WireGuard-Profile lokal gespeichert.');
 }
 
+async function refreshEngine() {
+  const result = await native({ action: 'engine.status' });
+  $('#engine-state').textContent = 'Gecko ' + result.version + ' · Windows ' + result.architecture;
+  $('#engine-detail').textContent = 'Firefox-Quellrevision: ' + result.sourceRevision;
+  $('#engine-updates').disabled = false;
+}
+
 async function refreshAll() {
   try {
-    await Promise.all([refreshAccount(), refreshVault(), refreshVpn()]);
+    await Promise.all([refreshEngine(), refreshAccount(), refreshVault(), refreshVpn()]);
   } catch (error) {
     status('#account-message', error.message, true);
   }
@@ -368,3 +375,7 @@ $('#vpn-restore').addEventListener('click', async () => {
 });
 
 refreshAll();
+
+$('#engine-updates').addEventListener('click', () => {
+  browser.tabs.create({ url: 'https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases' });
+});
