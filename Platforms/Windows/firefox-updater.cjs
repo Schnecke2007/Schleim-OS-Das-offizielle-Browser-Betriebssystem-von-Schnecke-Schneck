@@ -13,6 +13,10 @@ function compareVersions(left, right) {
   return 0;
 }
 
+function isValidVersion(value) {
+  return /^\\d+(?:\\.\\d+){1,3}$/.test(String(value || '').trim());
+}
+
 function readFirefoxRuntimeVersion(metadataPath, fileSystem = fs) {
   try {
     const metadata = JSON.parse(fileSystem.readFileSync(metadataPath, 'utf8'));
@@ -23,4 +27,4 @@ function readFirefoxRuntimeVersion(metadataPath, fileSystem = fs) {
   }
 }
 
-module.exports = { compareVersions, readFirefoxRuntimeVersion };
+module.exports = { compareVersions, isValidVersion, readFirefoxRuntimeVersion };
