@@ -20,6 +20,8 @@ Schleim Browser für Windows verwendet einen eigenständig gebrandeten Firefox-Q
 
 GitHub-Sitzung, Cloud-Passwort, lokaler Passwortspeicher und WireGuard-Konfigurationen werden vom Native Host mit DPAPI gesichert. Für geräteübergreifende Backups kommt zusätzlich PBKDF2-HMAC-SHA256 mit AES-256-GCM zum Einsatz. Cookies und aktive Website-Sitzungen werden nicht synchronisiert.
 
+**Wechsel von Windows 0.2.x:** Lokale Electron-Profile werden nicht automatisch in Firefox-Profile kopiert. Erstelle in der alten Version vor dem Wechsel eine verschlüsselte Cloud-Sicherung und stelle sie danach im Firefox-Fork wieder her. Cookies und aktive Website-Sitzungen werden nicht übernommen.
+
 Die lokale DPAPI-Verschlüsselung ist an das Windows-Benutzerkonto gebunden. Für einen Gerätewechsel muss die verschlüsselte Cloud-Sicherung verwendet werden.
 
 ## Build und Downloads
