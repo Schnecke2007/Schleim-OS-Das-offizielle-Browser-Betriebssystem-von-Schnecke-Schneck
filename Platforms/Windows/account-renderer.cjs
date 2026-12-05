@@ -22,17 +22,15 @@ function render(status) {
     $('#account-detail').textContent = (account.name || account.login) + ' · @' + account.login;
     $('#repository').textContent = 'Privates Repository: ' + account.repository + (account.lastBackupAt ? ' · Letzte Sicherung: ' + new Date(account.lastBackupAt).toLocaleString() : '');
   }
-  const locked = Boolean(status.firefoxRunning);
+
   const hasAccount = Boolean(account);
   const hasPassphrase = Boolean(status.hasPassphrase);
-  $('#backup').disabled = locked || !hasAccount || !hasPassphrase;
-  $('#restore').disabled = locked || !hasAccount || !hasPassphrase;
+  $('#backup').disabled = !hasAccount || !hasPassphrase;
+  $('#restore').disabled = !hasAccount || !hasPassphrase;
   $('#backup-vpn').disabled = !hasAccount || !hasPassphrase;
   $('#restore-vpn').disabled = !hasAccount || !hasPassphrase;
   $('#save-passphrase').disabled = !hasAccount;
-  $('#profile-state').textContent = locked
-    ? 'Firefox ist noch geöffnet. Schließe alle Firefox-Fenster vollständig, um das Profil zu sichern oder wiederherzustellen.'
-    : 'Firefox ist geschlossen. Vollständige Profilsicherung ist möglich.';
+  $('#profile-state').textContent = 'Gemeinsames Android-/Windows-Browserprofil: Einstellungen, Lesezeichen, Verlauf, Tabs und gespeicherte Schleim-Passwörter. Firefox-interne Profildateien werden nicht als Android-Profil ausgegeben.';
   $('#passphrase-status').textContent = hasPassphrase ? 'Ein Cloud-Passwort ist auf diesem Windows-Profil sicher gespeichert.' : 'Noch kein Cloud-Passwort gespeichert.';
   $('#vpn-state').textContent = status.vpnProfileCount + ' lokale WireGuard-Profile gefunden.';
   $('#signout').disabled = false;
@@ -89,21 +87,21 @@ $('#save-passphrase').addEventListener('click', async () => {
   } catch (error) { report('#passphrase-status', error.message, true); }
 });
 $('#backup').addEventListener('click', async () => {
-  if (!confirm('Firefox muss vollständig geschlossen sein. Die verschlüsselte Cloud-Sicherung wird aktualisiert. Fortfahren?')) return;
+  if (!confirm('Die gemeinsame Android-/Windows-Browserprofilsicherung profile-v1.enc wird aktualisiert. Fortfahren?')) return;
   try {
     setBusy(true);
     const result = await api.backup();
-    report('#profile-state', 'Firefox-Profil gesichert: ' + result.files + ' Dateien, ' + Math.round(result.bytes / 1024) + ' KB. VPN: ' + result.vpnUploaded + ' Profile.');
+    report('#profile-state', 'Gemeinsames Browserprofil gesichert. Archivgröße: ' + Math.round(result.bytes / 1024) + ' KB. VPN: ' + result.vpnUploaded + ' Profile.');
     await refresh();
   } catch (error) { report('#profile-state', error.message, true); }
   finally { setBusy(false); }
 });
 $('#restore').addEventListener('click', async () => {
-  if (!confirm('Die lokale Firefox-Profildatenbank wird durch die Cloud-Sicherung ersetzt. Firefox muss geschlossen sein. Fortfahren?')) return;
+  if (!confirm('Die gemeinsamen Browserdaten werden durch profile-v1.enc wiederhergestellt. Fortfahren?')) return;
   try {
     setBusy(true);
     const result = await api.restore();
-    report('#profile-state', 'Firefox-Profil wiederhergestellt: ' + result.files + ' Dateien. VPN: ' + result.vpnImported + ' neu, ' + result.vpnReplaced + ' ersetzt. Starte Firefox anschließend neu.');
+    report('#profile-state', 'Gemeinsames Browserprofil wiederhergestellt: ' + result.bookmarks + ' Lesezeichen, ' + result.history + ' Verlaufseinträge, ' + result.tabs + ' Tabs, ' + result.passwords + ' Passwörter. VPN: ' + result.vpnImported + ' neu, ' + result.vpnReplaced + ' ersetzt.');
     await refresh();
   } catch (error) { report('#profile-state', error.message, true); }
   finally { setBusy(false); }
