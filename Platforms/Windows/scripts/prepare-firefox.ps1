@@ -61,7 +61,9 @@ if ($machine -ne $expectedMachine) {
 }
 
 $firefoxVersion = (Get-Item $firefoxExecutable).VersionInfo.ProductVersion
-if ($firefoxVersion -notmatch '^\d+(\.\d+){1,3}
+if ($firefoxVersion -notmatch '^\d+(\.\d+){1,3}$') {
+  throw "Mozilla Firefox installer returned an invalid runtime version: $firefoxVersion"
+}
 $installerHash = (Get-FileHash $installerPath -Algorithm SHA256).Hash
 $metadata = [ordered]@{
   product = 'Mozilla Firefox'
