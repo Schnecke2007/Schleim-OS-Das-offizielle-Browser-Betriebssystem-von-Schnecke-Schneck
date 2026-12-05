@@ -265,8 +265,8 @@ Der Windows-Browser wird auf einen eigenständig gebrandeten Firefox-Quellbuild 
 **Noch offen**
 - Erfolgreicher vollständiger Firefox-Quellbuild und Integration der Laufzeit.
 - Installer und portable Pakete für beide Architekturen.
-- Migration der bisherigen SchleimCloud-, Passwortmanager- und WireGuard-Funktionen.
-- Prüfung und Anpassung der Schleim-OS-Erweiterung für Firefox und GeckoView.
+- Ende-zu-Ende-Prüfung der gemeinsamen Android-/Windows-Cloud-Wiederherstellung, der Passwortübernahme und der WireGuard-Tunnelsteuerung; die Funktionen sind im Native Host angebunden.
+- Abschließende Kompatibilitätstests der Schleim-OS-Erweiterung mit Firefox Desktop und GeckoView.
 
 Android bleibt unverändert auf GeckoView. Der Windows-Release ist bis zum erfolgreichen Engine- und Pakettest deaktiviert. Die alten Windows-0.2.3-Dateien sind als Altversionen zu behandeln und nicht der neue Chromium-freie Browser.
 
