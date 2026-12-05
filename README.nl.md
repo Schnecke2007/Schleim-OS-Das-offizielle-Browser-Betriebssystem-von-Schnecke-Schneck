@@ -2,7 +2,7 @@
 
 **Het officiële browserbesturingssysteem van Schnecke Schneck** – jouw persoonlijke, aanpasbare startpagina voor de browser, met app-tegels, personalisatie en een responsief ontwerp voor desktop, tablet en smartphone. 🌐✨
 
-![Version](https://img.shields.io/badge/version-3.22.3-806040) ![Manifest](https://img.shields.io/badge/Manifest-V3-blue) ![Browser](https://img.shields.io/badge/Browser-Chromium%20%2B%20GeckoView-green)
+![Version](https://img.shields.io/badge/version-3.22.3-806040) ![Manifest](https://img.shields.io/badge/Manifest-V3-blue) ![Browser](https://img.shields.io/badge/Browser-Firefox%20%2B%20GeckoView-green)
 
 [🌍 Officiële website](https://schnecke1.wixsite.com/schnecke-schneck) · [📦 Releases en downloads](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) · [⬇️ Alleen de extensie downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-Extension.zip)
 
@@ -26,7 +26,7 @@ Wat mij hierin zo aanspreekt? Het is geweldig om een idee stap voor stap om te z
 
 Schleim OS is een browserextensie die de gewone nieuw-tabbladpagina van de browser vervangt door een eigen interface. In plaats van een lege of standaard tabbladpagina opent een persoonlijk startscherm met apps en snelkoppelingen.
 
-Schleim OS is beschikbaar in drie varianten: de browserextensie voor compatibele Chromium-browsers, de zelfstandige Android-app **Schleim Browser** op basis van Mozilla GeckoView en **Schleim Browser voor Windows 0.2.3**. De Windows-editie gebruikt de Chromium-webengine die met Electron wordt gebundeld en toont webpagina's in het eigen Schleim Browser-venster. Firefox of Chrome hoeft niet apart te worden geïnstalleerd.
+Schleim OS is beschikbaar in drie varianten: de browserextensie voor compatibele Chromium-browsers, de zelfstandige Android-app **Schleim Browser** op basis van Mozilla GeckoView en **Schleim Browser voor Windows 0.2.3**. De Windows-editie bevat de officiële Mozilla Firefox-desktopruntime in de installer en portable EXE. Firefox start met een eigen Schleim-profiel en krijgt via `userChrome.css` het bruine Schleim-thema. Een afzonderlijke Firefox-installatie is niet nodig.
 
 ## ⭐ Functies
 
@@ -251,18 +251,18 @@ Wil je korte zinnen en eenvoudige uitleg? Bekijk de [Nederlandse documentatie in
 
 [**Android-APK downloaden**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha34.apk) · [Android-handleiding](docs/Niederländisch/ANDROID-BROWSER.md) · [Android Studio-sjabloon](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip)
 
-**Schleim Browser voor Windows 0.2.3** opent websites in het eigen Schleim Browser-venster. De Chromium-engine wordt met Electron meegeleverd; Firefox of Chrome hoeft niet apart te worden geïnstalleerd.
+**Schleim Browser voor Windows 0.2.3** opent websites in het eigen Schleim Browser-venster. De officiële Firefox-desktopruntime wordt meegeleverd. Firefox start met een eigen Schleim-profiel en krijgt via `userChrome.css` het bruine Schleim-thema; een afzonderlijke Firefox-installatie is niet vereist.
 
 **Functies**
 - Maximaal twaalf gescheiden profielen en een tijdelijk gastprofiel.
 - Eigen browserinterface met tabbladen, adresbalk, bladwijzerbalk en ingebouwde webweergave.
 - Per profiel gescheiden cookies, websitegegevens en browsergegevens.
-- Chromium-compatibele extensies (Manifest V2/V3) voor zover Electron deze ondersteunt.
+- Native Firefox-WebExtensions en XPI-add-ons via de extensiebeheerder van Firefox.
 - Afzonderlijk Schleim-accountvenster met GitHub-aanmelding.
 - Gedeelde versleutelde Android-/Windows-profielback-up en afzonderlijke WireGuard-VPN-back-up.
 - Testmeldingen en registratie als HTTP-/HTTPS-standaardbrowser.
 
-GeckoView blijft de engine van de Android-app. De Windows-editie gebruikt Electron/Chromium. Firefox-exclusieve XPI-extensies zijn daarom niet automatisch compatibel.
+GeckoView blijft de engine van de Android-app. Windows gebruikt de volledige Firefox-desktopruntime en ondersteunt de native add-ons. De bestaande Schleim OS Chromium-extensie is niet automatisch compatibel met Firefox.
 
 **Windows-downloads**
 - [Windows x64-installer downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.3-x64-Installer.exe)
