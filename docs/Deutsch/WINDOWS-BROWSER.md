@@ -1,58 +1,38 @@
 # Schleim Browser für Windows
 
-**Entwicklungsstand – noch keine neue Windows-Veröffentlichung**
+**Entwicklungsstand – neuer Firefox-Fork und Downloadpakete werden derzeit gebaut und geprüft.**
 
-Schleim Browser für Windows wird auf einen eigenständig gebrandeten Firefox-Quellbuild umgestellt. Die Start- und Profiloberfläche ist eine native .NET-10-Windows-Forms-Anwendung. Sie startet Firefox als eigenes Programmfenster. Webseiten werden von Firefox/Gecko gerendert. Electron, Chromium und WebView2 sind nicht Teil des neuen aktiven Windows-Pakets.
+Schleim Browser für Windows verwendet einen eigenständig gebrandeten Firefox-Quellbuild. Die Start- und Profiloberfläche ist eine native .NET-10-Anwendung. Webseiten und Browseroberfläche werden vollständig von Firefox/Gecko gerendert. Electron, Chromium und WebView2 sind nicht Teil des neuen aktiven Browser-Unterbaus.
 
-## Architektur
+## Funktionen
 
-- Windows: nativer .NET-Launcher plus Firefox-Quellbuild
-- Android: GeckoView bleibt unverändert erhalten
-- Markenname, Texte und Symbole werden aus der eigenen Schleim-Branding-Konfiguration gebaut
-- Firefox-Erweiterungen werden später über die native Firefox-Add-on-Verwaltung unterstützt. Die aktuelle Schleim-OS-Chromium-Erweiterung muss vorher separat angepasst und getestet werden.
-- Firefox-Quellcode wird unter MPL 2.0 verwendet; Quellrevision und Lizenzhinweise werden im Distributionspaket dokumentiert.
+- Lokale Profile, privater Gaststart und Einwilligungsdialog beim ersten Start
+- Native Firefox-WebExtensions und XPI-Add-ons; die Schleim-Erweiterung wird in den Firefox-Quellbuild integriert
+- GitHub-Geräteanmeldung und verschlüsselte SchleimCloud-Profilsicherung
+- Gemeinsames Backupformat mit der Android-App auf GeckoView-Basis
+- Lesezeichen-, Verlauf-, Tab- und Passwortsicherung
+- Lokaler Passwortmanager mit Windows-DPAPI-Schutz und expliziter Speichern-/Ausfüllen-Aktion
+- WireGuard-Konfigurationen importieren, verbinden, trennen, entfernen, sichern und wiederherstellen
+- Registrierung als Windows-Standardbrowser-Option und Testbenachrichtigung
+- Getrennte Anzeige der Firefox-Engine-Version; Android verwendet unabhängig davon GeckoView
 
-## Vorhandene Funktionen
+## Sicherheit
 
-- Lokale Profile erstellen, auswählen und löschen
-- Getrennte Firefox-Profilverzeichnisse
-- Privater, temporärer Gaststart
-- Einwilligungsdialog beim ersten Start
-- Schleim-Farbschema wird beim Firefox-Quellbuild in die native Browseroberfläche integriert
+GitHub-Sitzung, Cloud-Passwort, lokaler Passwortspeicher und WireGuard-Konfigurationen werden vom Native Host mit DPAPI gesichert. Für geräteübergreifende Backups kommt zusätzlich PBKDF2-HMAC-SHA256 mit AES-256-GCM zum Einsatz. Cookies und aktive Website-Sitzungen werden nicht synchronisiert.
+
+Die lokale DPAPI-Verschlüsselung ist an das Windows-Benutzerkonto gebunden. Für einen Gerätewechsel muss die verschlüsselte Cloud-Sicherung verwendet werden.
+
+## Build und Downloads
+
+Der Firefox-Quellstand ist auf Version **161.0.1** festgelegt. Die GitHub-Actions-Pipeline erstellt Windows-x64- und ARM64-Pakete aus demselben Quellstand. Pro Architektur werden ein Installer (EXE) und ein portables ZIP erzeugt.
+
+Die Release-Veröffentlichung erfolgt erst nach erfolgreichen Engine-Builds, Native-Host- und XPI-Smoke-Tests. Die frühere Windows-Version 0.2.x bleibt ein separater Legacy-Build mit Electron/Chromium und ist nicht der neue Firefox-Fork.
 
 ## Noch offen
 
-SchleimCloud-Anmeldung und -Synchronisierung, gemeinsames Android-/Windows-Backup, Passwortmanager, WireGuard, Windows-Standardbrowserregistrierung, Benachrichtigungen sowie Installer- und Portable-Pakete sind noch nicht in den nativen Launcher portiert oder vollständig getestet.
+- vollständiger Quellbuild und Installer-/Portable-Prüfung auf realen x64- und ARM64-Geräten
+- Ende-zu-Ende-Test der Cloud-Wiederherstellung mit der Android-App
+- reale WireGuard-Tunneltests
+- automatischer In-App-Updateprozess für die Firefox-Engine; neue Engine-Builds werden vorerst separat veröffentlicht
 
-Die alten Electron-Dateien bleiben vorübergehend als nicht aktiver Altbestand im Repository. Die aktive Paketdefinition nutzt sie nicht mehr. Der alte automatische Releaseworkflow ist deaktiviert.
-
-## Build
-
-Mozilla unterstützt Windows x64 als Buildhost und Windows x64/ARM64 als Zielarchitekturen. Auch das ARM64-Ziel muss von einem geeigneten x64-Host gebaut werden. Benötigt werden Windows 10/11 x64, MozillaBuild, Git, Python, das .NET-10-SDK und mindestens 40 GB freier Speicherplatz.
-
-PowerShell im Repository-Root:
-
-```powershell
-./Platforms/Windows/firefox-fork/prepare-source.ps1 -Architecture x64
-# oder:
-./Platforms/Windows/firefox-fork/prepare-source.ps1 -Architecture arm64
-```
-
-Anschließend in der MozillaBuild-Shell in den vorbereiteten Firefox-Quellordner wechseln und zuerst `./mach bootstrap` ausführen. Im interaktiven Setup Firefox für Desktop auswählen und die Lizenzbedingungen prüfen. Danach zum Repository-Root zurückkehren:
-
-```bash
-./Platforms/Windows/firefox-fork/build-firefox.sh x64
-# oder:
-./Platforms/Windows/firefox-fork/build-firefox.sh arm64
-```
-
-Den nativen Launcher nach dem Firefox-Staging kompilieren:
-
-```powershell
-dotnet publish ./Platforms/Windows/NativeLauncher/SchleimBrowser.Launcher.csproj -c Release -r win-x64 --self-contained true -o ./Platforms/Windows/dist/x64
-dotnet publish ./Platforms/Windows/NativeLauncher/SchleimBrowser.Launcher.csproj -c Release -r win-arm64 --self-contained true -o ./Platforms/Windows/dist/arm64
-```
-
-## Release-Status
-
-Die CI kompiliert derzeit den nativen Launcher für x64 und ARM64. Sie baut noch nicht die vollständige Firefox-Engine und erzeugt keine freigegebenen Installer. Der Windows-Release bleibt deaktiviert, bis Quellbuild, Erweiterungen, Profile, Installation, Portable-Modus und MPL-Compliance erfolgreich geprüft sind.
+Android bleibt auf GeckoView. Die alte Electron-Implementierung liegt nur noch als nicht aktiver Altbestand im Repository.
