@@ -27,6 +27,7 @@ jobs:
   build:
     name: Firefox source build and packages (${{ matrix.architecture }})
     runs-on: windows-latest
+    timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix:
@@ -91,14 +92,21 @@ jobs:
       - name: Publish self-contained Windows Native Host
         shell: pwsh
         run: |
-          dotnet publish 'Platforms/Windows/NativeHost/SchleimBrowser.NativeHost.csproj' --configuration Release --runtime "win-$env:TARGET_ARCHITECTURE" --self-contained true --output "artifacts/stage/win-$env:TARGET_ARCHITECTURE/NativeHost"
-          if (!(Test-Path "artifacts/stage/win-$env:TARGET_ARCHITECTURE/NativeHost/SchleimBrowser.NativeHost.exe")) { throw 'Native Messaging host output is missing.' }
+          dotnet publish 'Platforms/Windows/NativeHost/SchleimBrowser.NativeHost.csproj' --configuration Release --runtime "win-$env:TARGET_ARCHITECTURE" --self-contained true --output "artifacts/nativehost/win-$env:TARGET_ARCHITECTURE"
+          if (!(Test-Path "artifacts/nativehost/win-$env:TARGET_ARCHITECTURE/SchleimBrowser.NativeHost.exe")) { throw 'Native Messaging host output is missing.' }
       - name: Publish native Windows launcher with bundled Firefox
         shell: pwsh
         run: |
           dotnet publish 'Platforms/Windows/NativeLauncher/SchleimBrowser.Launcher.csproj' --configuration Release --runtime "win-$env:TARGET_ARCHITECTURE" --self-contained true --output "artifacts/stage/win-$env:TARGET_ARCHITECTURE"
           if (!(Test-Path "artifacts/stage/win-$env:TARGET_ARCHITECTURE/SchleimBrowser.exe")) { throw 'Native launcher output is missing.' }
           if (!(Test-Path "artifacts/stage/win-$env:TARGET_ARCHITECTURE/Firefox/firefox.exe")) { throw 'Firefox runtime was not copied into the launcher package.' }
+      - name: Stage Native Host beside the launcher
+        shell: pwsh
+        run: |
+          $destination = "artifacts/stage/win-$env:TARGET_ARCHITECTURE/NativeHost"
+          New-Item -ItemType Directory -Force -Path $destination | Out-Null
+          Copy-Item "artifacts/nativehost/win-$env:TARGET_ARCHITECTURE/*" $destination -Recurse -Force
+          if (!(Test-Path (Join-Path $destination 'SchleimBrowser.NativeHost.exe'))) { throw 'Native Host executable was not staged.' }
       - name: Add portable-mode marker and portable instructions
         shell: pwsh
         run: |
