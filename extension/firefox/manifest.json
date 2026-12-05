@@ -41,7 +41,8 @@
   },
   "background": {
     "scripts": [
-      "firefox/background.js"
+      "firefox/background.js",
+      "scripts/media-upload-worker.js"
     ]
   },
   "action": {
