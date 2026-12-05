@@ -42,6 +42,7 @@ if ($LASTEXITCODE -ne 0 -or -not $repoPosix -or -not $sourcePosix) {
 }
 
 $env:MOZILLABUILD = $MozillaBuildRoot
+$env:SCHLEIM_FIREFOX_SOURCE_DIR = $sourceDirectory
 $env:PATH = (Join-Path $MozillaBuildRoot 'bin') + ';' +
             (Join-Path $MozillaBuildRoot 'msys2\usr\bin') + ';' + $env:PATH
 
