@@ -10,7 +10,7 @@ function render(status) {
     $('#firefox-message').textContent = status.guest
     ? 'Gastmodus – Schleim Browser verwendet ein temporäres, privates Profil. Schleim-Konto und Cloud-Backup sind deaktiviert.'
     : status.firefoxRunning
-      ? 'Dein Schleim-Browser-Profil ist geöffnet. Schließe Firefox vollständig, bevor du ein Cloud-Backup erstellst oder wiederherstellst.'
+      ? 'Dein Schleim-Browser-Profil ist geöffnet. Schließe alle Browserfenster vollständig, bevor du ein Cloud-Backup erstellst oder wiederherstellst.'
       : 'Die mitgelieferte Gecko-Engine verwendet den eigenen Profilordner von Schleim Browser.';
     $('#open-firefox').textContent = status.firefoxRunning ? 'Schleim-Browser-Fenster öffnen' : 'Schleim Browser starten';
   } else {
