@@ -14,7 +14,7 @@ const { PasswordVault } = require('./password-vault.cjs');
 const { WindowsVpnManager } = require('./windows-vpn-manager.cjs');
 const { SchleimCloudSync, collectExtensionFiles } = require('./cloud-sync.cjs');
 const { ExtensionManager } = require('./extension-manager.cjs');
-const { compareVersions, readFirefoxRuntimeVersion } = require('./firefox-updater.cjs');
+const { compareVersions, isValidVersion, readFirefoxRuntimeVersion } = require('./firefox-updater.cjs');
 const {
   findFirefoxExecutable,
   ensureFirefoxProfile,
@@ -93,7 +93,7 @@ async function checkForUpdates({ manual = false, repair = false } = {}) {
     }
     const installedFirefox = getBundledFirefoxVersion();
     const latestFirefox = String(update?.firefoxVersion || '');
-    const validFirefoxVersion = /^\\d+(?:\\.\\d+){1,3}$/.test(latestFirefox);
+    const validFirefoxVersion = isValidVersion(latestFirefox);
     const hasFirefoxUpdate = validFirefoxVersion && compareVersions(latestFirefox, installedFirefox) > 0;
     const hasBrowserUpdate = compareVersions(latest, app.getVersion()) > 0;
     if (!repair && !hasBrowserUpdate && !hasFirefoxUpdate) {
