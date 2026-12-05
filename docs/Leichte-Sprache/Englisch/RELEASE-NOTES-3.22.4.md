@@ -15,3 +15,7 @@ The shared backup contains bookmarks, history, tabs, settings and saved Schleim 
 - Android Alpha 34 is published again.
 - Extension 3.22.1 and its template are included.
 - The shared update file now lists Schleim OS 3.22.4 and Windows 0.2.2.
+
+## New extension details
+
+The release includes the published original Extension and its maintained project template.
