@@ -263,8 +263,8 @@ De Windows-browser wordt omgebouwd naar een zelfstandig gebrandmerkte Firefox-so
 **Nog open**
 - Succesvolle volledige Firefox-sourcebuilds en runtime-integratie.
 - Installer- en portable-pakketten voor beide architecturen.
-- Migratie van de eerdere SchleimCloud-, wachtwoordbeheer- en WireGuard-functies.
-- Compatibiliteitscontrole en aanpassing van de Schleim OS-extensie voor Firefox en GeckoView.
+- End-to-endvalidatie van Android-/Windows-cloudherstel, wachtwoordmigratie en WireGuard-tunnelbesturing; de functies zijn via de Native Host gekoppeld.
+- Laatste compatibiliteitstests van de Schleim OS-extensie met Firefox Desktop en GeckoView.
 
 Android blijft GeckoView gebruiken. Windows-releases zijn uitgeschakeld totdat de engine en pakketten succesvol zijn gevalideerd. Beschouw de eerdere Windows-0.2.3-bestanden als oude builds, niet als de nieuwe Chromium-vrije browser.
 
