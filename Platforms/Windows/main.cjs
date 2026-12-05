@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
-const { safeHttpUrl, normalizeAddressInput, cleanProfileName } = require('./browser-utils.cjs');
+const { safeHttpUrl, normalizeAddressInput, cleanProfileName, findHttpUrlInArgs } = require('./browser-utils.cjs');
 const { BrowserDataStore } = require('./browser-data.cjs');
 const { PasswordVault } = require('./password-vault.cjs');
 const { WindowsVpnManager } = require('./windows-vpn-manager.cjs');
@@ -31,6 +31,24 @@ const EXTENSION_DIR = app.isPackaged
   : path.resolve(__dirname, '../../extension');
 
 app.setAppUserModelId(APP_ID);
+
+// A protocol launch must reach the running instance so the requested URL
+// opens in the selected Schleim profile instead of starting another manager.
+const hasSingleInstanceLock = app.requestSingleInstanceLock();
+if (!hasSingleInstanceLock) {
+  app.quit();
+} else {
+  app.on('second-instance', async (_event, commandLine) => {
+    const requestedUrl = findHttpUrlInArgs(commandLine);
+    if (requestedUrl) {
+      try { await openDefaultBrowserUrl(requestedUrl); }
+      catch (error) { console.error('[Schleim Browser URL handler]', error); }
+      return;
+    }
+    const target = [...profileWindows.values()].find(window => window && !window.isDestroyed()) || pickerWindow;
+    if (target && !target.isDestroyed()) target.focus();
+  });
+}
 
 let pickerWindow = null;
 const profileSessions = new Map();
@@ -601,7 +619,10 @@ function getManagerStatus(state) {
     firefoxExecutable: firefoxExe || '',
     account: state.cloudSync?.getAccount() || null,
     hasPassphrase: Boolean(state.cloudSync?.hasPassphrase()),
-    vpnProfileCount: state.vpnManager ? state.vpnManager.profileNames().length : 0
+    vpnProfileCount: state.vpnManager ? state.vpnManager.profileNames().length : 0,
+    notificationsSupported: Notification.isSupported(),
+    defaultHttpHandler: process.platform === 'win32' && app.isDefaultProtocolClient('http'),
+    defaultHttpsHandler: process.platform === 'win32' && app.isDefaultProtocolClient('https')
   };
 }
 
@@ -720,7 +741,27 @@ async function startFirefoxForState(state, url = 'about:home') {
   return { opened: true, attached: running };
 }
 
-async function openProfile(profile, guest = false, openAccount = false) {
+async function openDefaultBrowserUrl(value) {
+  const url = safeHttpUrl(value);
+  if (!url || process.platform !== 'win32') return false;
+  let profiles = readProfiles();
+  if (!profiles.length) {
+    profiles = [{ id: crypto.randomUUID(), name: 'Standard', createdAt: new Date().toISOString() }];
+    writeProfiles(profiles);
+  }
+  const profile = profiles[0];
+  const existing = profileWindows.get(profile.id);
+  if (existing && !existing.isDestroyed()) {
+    existing.focus();
+    await startFirefoxForState(existing.__schleimState, url);
+    return true;
+  }
+  const window = await openProfile(profile, false, false, url);
+  if (pickerWindow && !pickerWindow.isDestroyed()) pickerWindow.close();
+  return Boolean(window);
+}
+
+async function openProfile(profile, guest = false, openAccount = false, initialUrl = null) {
   const profileDirectory = guest
     ? path.join(app.getPath('temp'), 'Schleim-Browser-Guest-' + String(profile.id))
     : path.join(PROFILE_DATA_DIR, profile.id);
@@ -776,13 +817,42 @@ async function openProfile(profile, guest = false, openAccount = false) {
   if (!guest && openAccount) {
     openAccountWindow(win);
   } else if (getManagerStatus(state).firefoxInstalled) {
-    await startFirefoxForState(state, 'https://schnecke2007.github.io/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/');
+    await startFirefoxForState(state, initialUrl || 'https://schnecke2007.github.io/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/');
   }
   notifyProfileWindows(state);
   return win;
 }
 
 ipcMain.handle('manager:status', event => getManagerStatus(getManagerState(event).state));
+ipcMain.handle('manager:test-notification', event => {
+  const { state } = getManagerState(event);
+  if (!Notification.isSupported()) {
+    throw new Error('Windows-Benachrichtigungen werden auf diesem System nicht unterstützt.');
+  }
+  new Notification({
+    title: 'Schleim Browser – Testbenachrichtigung',
+    body: 'Die Testbenachrichtigung für das Profil „' + state.profile.name + '“ wurde ausgelöst.',
+    icon: path.join(__dirname, 'assets', 'icon.png'),
+    silent: false
+  }).show();
+  return true;
+});
+ipcMain.handle('manager:set-default-browser', async event => {
+  getManagerState(event);
+  if (process.platform !== 'win32') {
+    throw new Error('Die Standardbrowser-Einstellung ist nur unter Windows verfügbar.');
+  }
+  const executable = process.execPath;
+  const args = app.isPackaged ? [] : [path.resolve(process.argv[1] || __filename)];
+  const httpRegistered = app.setAsDefaultProtocolClient('http', executable, args);
+  const httpsRegistered = app.setAsDefaultProtocolClient('https', executable, args);
+  if ((!httpRegistered && !app.isDefaultProtocolClient('http')) ||
+      (!httpsRegistered && !app.isDefaultProtocolClient('https'))) {
+    throw new Error('Windows konnte den Schleim Browser nicht als HTTP-/HTTPS-Anwendung registrieren.');
+  }
+  await shell.openExternal('ms-settings:defaultapps');
+  return { registered: true, http: app.isDefaultProtocolClient('http'), https: app.isDefaultProtocolClient('https') };
+});
 ipcMain.handle('manager:open-firefox', async event => {
   const { state } = getManagerState(event);
   return startFirefoxForState(state, 'https://schnecke2007.github.io/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/');
@@ -1213,6 +1283,7 @@ ipcMain.on('browser:command', (event, command) => {
 });
 
 app.whenReady().then(async () => {
+  if (!hasSingleInstanceLock) return;
   const startupAction = process.argv.includes('--repair')
     ? 'repair'
     : process.argv.includes('--check-for-updates')
@@ -1226,7 +1297,9 @@ app.whenReady().then(async () => {
     }
     return;
   }
-  createPicker();
+  const requestedUrl = findHttpUrlInArgs(process.argv);
+  if (requestedUrl) await openDefaultBrowserUrl(requestedUrl);
+  else createPicker();
   checkForUpdates();
   setInterval(checkForUpdates, 6 * 60 * 60 * 1000).unref();
 });
