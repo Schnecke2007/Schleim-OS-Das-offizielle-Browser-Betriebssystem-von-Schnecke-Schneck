@@ -105,9 +105,7 @@ internal static class FirstRunConsent
 
         var answer = MessageBox.Show(
             "Schleim Browser verwendet eine eigenständig gebrandete Firefox-Version und ein eigenes Browser-Farbschema. " +
-            "Die Browserdaten werden in getrennten Profilordnern gespeichert.
-
-" +
+            "Die Browserdaten werden in getrennten Profilordnern gespeichert.\n\n" +
             "Möchtest du dieses Design und die lokale Profilverwaltung verwenden?",
             "Schleim Browser – Ersteinrichtung",
             MessageBoxButtons.YesNo,
@@ -405,9 +403,7 @@ internal sealed class ProfileManagerForm : Form
         if (!File.Exists(_paths.FirefoxExecutable))
         {
             MessageBox.Show(this,
-                "Der eigenständig gebrandete Firefox-Unterbau fehlt.
-
-" +
+                "Der eigenständig gebrandete Firefox-Unterbau fehlt.\n\n" +
                 "Erstelle zuerst den Firefox-Quellbuild und lege die Laufzeit im Ordner „Firefox“ neben SchleimBrowser.exe ab.",
                 "Firefox-Laufzeit fehlt", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
