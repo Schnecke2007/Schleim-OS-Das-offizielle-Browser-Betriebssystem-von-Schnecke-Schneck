@@ -96,7 +96,7 @@ function createFirefoxUserJs(homepage = 'https://schnecke2007.github.io/Schleim-
     'user_pref("browser.shell.checkDefaultBrowser", false);',
     'user_pref("network.trr.mode", 3);',
     'user_pref("network.trr.uri", ' + quote(SECURE_DNS_URL) + ');',
-    'user_pref("browser.aboutwelcome.enabled", false);'
+    'user_pref("browser.aboutwelcome.enabled", false);',
     'user_pref("browser.newtabpage.activity-stream.showSponsored", false);',
     'user_pref("browser.newtabpage.activity-stream.showSponsoredTopSites", false);',
     'user_pref("browser.download.useDownloadDir", true);',
