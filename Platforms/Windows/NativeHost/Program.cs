@@ -10,7 +10,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using System.Security.Cryptography;
-using System.Security.Cryptography.ProtectedData;
 
 namespace SchneckeSchneck.SchleimBrowser.NativeHost;
 
@@ -199,7 +198,7 @@ internal sealed class NativeHostService
     {
         return source.ValueKind == JsonValueKind.Object && source.TryGetProperty(name, out var value)
             ? value.Clone()
-            : JsonDocument.Parse("null").RootElement.Clone();
+            : default;
     }
 
     private static byte[] Protect(byte[] value) =>
@@ -512,7 +511,7 @@ internal sealed class NativeHostService
     {
         try
         {
-            using var contents = await GitHubJsonAsync(session, ContentsPath(path) + "?ref=" + Uri.EscapeDataString(session.DefaultBranch));
+            using var contents = await GitHubJsonAsync(session, ContentsPath(session, path) + "?ref=" + Uri.EscapeDataString(session.DefaultBranch));
             return JsonText(contents.RootElement, "sha");
         }
         catch (GitHubApiException exception) when (exception.StatusCode == HttpStatusCode.NotFound)
@@ -573,6 +572,366 @@ internal sealed class NativeHostService
         string.Join("/", path.Split('/').Select(Uri.EscapeDataString));
 
     private static string RepositoryNamePlaceholder(string path) => path;
+
+
+    private static byte[] CreateZip(Dictionary<string, byte[]> files)
+    {
+        if (files.Count is < 1 or > 5000) throw new InvalidOperationException("Das Browser-Backup enthält eine ungültige Dateianzahl.");
+        using var output = new MemoryStream();
+        using (var archive = new ZipArchive(output, ZipArchiveMode.Create, true))
+        {
+            foreach (var pair in files)
+            {
+                var name = pair.Key.Replace('\\', '/');
+                if (string.IsNullOrWhiteSpace(name) || name.StartsWith('/') || name.Split('/').Contains("..") ||
+                    Regex.IsMatch(name, "^[A-Za-z]:"))
+                    throw new InvalidOperationException("Das Browser-Backup enthält einen unsicheren Dateipfad.");
+                if (pair.Value.Length > MaxBackupBytes) throw new InvalidOperationException("Eine Backup-Datei ist zu groß.");
+                var entry = archive.CreateEntry(name, CompressionLevel.Optimal);
+                using var stream = entry.Open();
+                stream.Write(pair.Value);
+            }
+        }
+        var result = output.ToArray();
+        if (result.Length > MaxBackupBytes) throw new InvalidOperationException("Das Browser-Backup überschreitet 45 MB.");
+        return result;
+    }
+
+    private static BackupEnvelope Encrypt(byte[] plain, string passphrase)
+    {
+        if (passphrase.Length < 12) throw new InvalidOperationException("Das Schleim-Cloud-Passwort muss mindestens 12 Zeichen lang sein.");
+        if (plain.Length > MaxBackupBytes) throw new InvalidOperationException("Die zu verschlüsselnde Sicherung ist zu groß.");
+        var salt = RandomNumberGenerator.GetBytes(16);
+        var iv = RandomNumberGenerator.GetBytes(12);
+        var key = Rfc2898DeriveBytes.Pbkdf2(passphrase, salt, BackupIterations, HashAlgorithmName.SHA256, 32);
+        var ciphertext = new byte[plain.Length];
+        var tag = new byte[16];
+        using (var aes = new AesGcm(key, 16)) aes.Encrypt(iv, plain, ciphertext, tag);
+        var combined = new byte[ciphertext.Length + tag.Length];
+        Buffer.BlockCopy(ciphertext, 0, combined, 0, ciphertext.Length);
+        Buffer.BlockCopy(tag, 0, combined, ciphertext.Length, tag.Length);
+        CryptographicOperations.ZeroMemory(key);
+        return new BackupEnvelope
+        {
+            Format = BackupFormat,
+            SchemaVersion = 1,
+            Cipher = "AES-256-GCM",
+            Kdf = BackupKdf,
+            Iterations = BackupIterations,
+            Salt = Convert.ToBase64String(salt),
+            Iv = Convert.ToBase64String(iv),
+            Ciphertext = Convert.ToBase64String(combined)
+        };
+    }
+
+    private static byte[] Decrypt(JsonElement envelope, string passphrase)
+    {
+        if (JsonText(envelope, "format") != BackupFormat ||
+            JsonInt(envelope, "schemaVersion") != 1 ||
+            JsonText(envelope, "cipher") != "AES-256-GCM" ||
+            JsonText(envelope, "kdf") != BackupKdf)
+            throw new InvalidDataException("Die Cloud-Sicherung besitzt ein unbekanntes oder nicht unterstütztes Format.");
+        var iterations = JsonInt(envelope, "iterations");
+        if (iterations is < 100000 or > 500000) throw new InvalidDataException("Ungültige Schlüsselableitung in der Cloud-Sicherung.");
+        byte[] salt;
+        byte[] iv;
+        byte[] encrypted;
+        try
+        {
+            salt = Convert.FromBase64String(JsonText(envelope, "salt"));
+            iv = Convert.FromBase64String(JsonText(envelope, "iv"));
+            encrypted = Convert.FromBase64String(JsonText(envelope, "ciphertext"));
+        }
+        catch (FormatException)
+        {
+            throw new InvalidDataException("Die Cloud-Sicherung enthält ungültige Base64-Daten.");
+        }
+        if (salt.Length != 16 || iv.Length != 12 || encrypted.Length < 16 || encrypted.Length > MaxBackupBytes)
+            throw new InvalidDataException("Die verschlüsselte Cloud-Sicherung ist beschädigt oder zu groß.");
+        var cipherLength = encrypted.Length - 16;
+        var key = Rfc2898DeriveBytes.Pbkdf2(passphrase, salt, iterations, HashAlgorithmName.SHA256, 32);
+        var plain = new byte[cipherLength];
+        try
+        {
+            using var aes = new AesGcm(key, 16);
+            aes.Decrypt(iv, encrypted.AsSpan(0, cipherLength), encrypted.AsSpan(cipherLength, 16), plain);
+            return plain;
+        }
+        catch (CryptographicException)
+        {
+            throw new InvalidOperationException("Schleim-Cloud-Passwort falsch oder Cloud-Sicherung beschädigt.");
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(key);
+        }
+    }
+
+    private List<VaultEntry> ReadVault()
+    {
+        try
+        {
+            var bytes = ReadProtected(_vaultFile);
+            if (bytes is null) return new List<VaultEntry>();
+            var items = JsonSerializer.Deserialize<List<VaultEntry>>(bytes, SerializerOptions()) ?? new List<VaultEntry>();
+            return items.Take(MaxVaultEntries).ToList();
+        }
+        catch
+        {
+            throw new InvalidOperationException("Der verschlüsselte Passwortspeicher kann nicht gelesen werden.");
+        }
+    }
+
+    private void WriteVault(List<VaultEntry> items)
+    {
+        if (items.Count > MaxVaultEntries) throw new InvalidOperationException("Der Passwortspeicher ist voll (maximal 500 Einträge).");
+        WriteProtectedJson(_vaultFile, items);
+    }
+
+    private object[] ListPasswords() =>
+        ReadVault().OrderBy(item => item.Origin, StringComparer.CurrentCultureIgnoreCase)
+            .Select(item => (object)new
+            {
+                id = item.Id,
+                origin = item.Origin,
+                username = item.Username,
+                createdAt = item.CreatedAt,
+                updatedAt = item.UpdatedAt
+            }).ToArray();
+
+    private object SavePassword(JsonElement request)
+    {
+        var item = Property(request, "item");
+        var source = item.ValueKind == JsonValueKind.Object ? item : request;
+        var rawOrigin = StringValue(source, "origin");
+        if (!Uri.TryCreate(rawOrigin, UriKind.Absolute, out var uri) ||
+            (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps) ||
+            !string.IsNullOrEmpty(uri.UserInfo))
+            throw new InvalidOperationException("Nur gültige HTTP- oder HTTPS-Webseiten können gespeichert werden.");
+        var origin = uri.GetLeftPart(UriPartial.Authority);
+        var username = StringValue(source, "username").Trim();
+        var password = StringValue(source, "password");
+        var id = StringValue(source, "id");
+        if (string.IsNullOrWhiteSpace(username)) throw new InvalidOperationException("Benutzername darf nicht leer sein.");
+        if (string.IsNullOrEmpty(password) || password.Length > 4096) throw new InvalidOperationException("Passwort ist leer oder zu lang.");
+        var items = ReadVault();
+        var entry = !string.IsNullOrWhiteSpace(id)
+            ? items.FirstOrDefault(candidate => candidate.Id == id)
+            : items.FirstOrDefault(candidate => candidate.Origin == origin && candidate.Username == username);
+        var now = DateTimeOffset.UtcNow.ToString("O");
+        if (entry is null)
+        {
+            if (items.Count >= MaxVaultEntries) throw new InvalidOperationException("Der Passwortspeicher ist voll (maximal 500 Einträge).");
+            entry = new VaultEntry { Id = Guid.NewGuid().ToString("N"), CreatedAt = now };
+            items.Add(entry);
+        }
+        entry.Origin = origin;
+        entry.Username = username;
+        entry.Password = password;
+        entry.UpdatedAt = now;
+        WriteVault(items);
+        return new { ok = true, item = new { id = entry.Id, origin = entry.Origin, username = entry.Username, createdAt = entry.CreatedAt, updatedAt = entry.UpdatedAt } };
+    }
+
+    private object GetPassword(string id)
+    {
+        if (string.IsNullOrWhiteSpace(id)) throw new InvalidOperationException("Login-ID fehlt.");
+        var item = ReadVault().FirstOrDefault(candidate => candidate.Id == id);
+        if (item is null) throw new InvalidOperationException("Gespeicherter Login wurde nicht gefunden.");
+        return new { ok = true, item = new { id = item.Id, origin = item.Origin, username = item.Username, password = item.Password } };
+    }
+
+    private object RemovePassword(string id)
+    {
+        var items = ReadVault();
+        var removed = items.RemoveAll(item => item.Id == id) > 0;
+        if (removed) WriteVault(items);
+        return new { ok = true, removed };
+    }
+
+    private List<VpnProfile> ReadVpnProfiles()
+    {
+        try
+        {
+            var bytes = ReadProtected(_vpnFile);
+            if (bytes is null) return new List<VpnProfile>();
+            return (JsonSerializer.Deserialize<List<VpnProfile>>(bytes, SerializerOptions()) ?? new List<VpnProfile>())
+                .Where(item => !string.IsNullOrWhiteSpace(item.Id) && !string.IsNullOrWhiteSpace(item.Name))
+                .Take(MaxVpnProfiles).ToList();
+        }
+        catch
+        {
+            throw new InvalidOperationException("Die verschlüsselten WireGuard-Profile können nicht gelesen werden.");
+        }
+    }
+
+    private void WriteVpnProfiles(List<VpnProfile> profiles)
+    {
+        if (profiles.Count > MaxVpnProfiles) throw new InvalidOperationException("Maximal 100 WireGuard-Profile sind möglich.");
+        WriteProtectedJson(_vpnFile, profiles);
+    }
+
+    private static string ValidateWireGuardConfig(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text) || text.Length > 256 * 1024)
+            throw new InvalidOperationException("WireGuard-Konfiguration ist leer oder zu groß.");
+        var allowed = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal)
+        {
+            ["Interface"] = new HashSet<string>(new[] { "PrivateKey", "Address", "DNS", "MTU", "ListenPort", "Table" }, StringComparer.Ordinal),
+            ["Peer"] = new HashSet<string>(new[] { "PublicKey", "PresharedKey", "AllowedIPs", "Endpoint", "PersistentKeepalive" }, StringComparer.Ordinal)
+        };
+        var section = "";
+        var hasInterface = false;
+        var hasPrivateKey = false;
+        var hasPeer = false;
+        var output = new List<string>();
+        foreach (var raw in text.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None))
+        {
+            var line = raw.Trim();
+            if (line.Length == 0 || line.StartsWith('#') || line.StartsWith(';')) continue;
+            var sectionMatch = Regex.Match(line, "^\\[([A-Za-z]+)\\]$");
+            if (sectionMatch.Success)
+            {
+                section = sectionMatch.Groups[1].Value;
+                if (!allowed.ContainsKey(section)) throw new InvalidOperationException("Nicht unterstützter WireGuard-Abschnitt: " + section);
+                if (section == "Interface")
+                {
+                    if (hasInterface) throw new InvalidOperationException("Die Konfiguration enthält mehrere Interface-Abschnitte.");
+                    hasInterface = true;
+                }
+                else hasPeer = true;
+                output.Add("[" + section + "]");
+                continue;
+            }
+            var pair = Regex.Match(line, "^([A-Za-z]+)\\s*=\\s*(.*?)\\s*$");
+            if (!pair.Success || string.IsNullOrEmpty(section) || !allowed[section].Contains(pair.Groups[1].Value))
+                throw new InvalidOperationException("Nicht erlaubte oder ungültige WireGuard-Einstellung: " + line.Split('=')[0].Trim());
+            if (section == "Interface" && pair.Groups[1].Value == "PrivateKey") hasPrivateKey = pair.Groups[2].Value.Length > 0;
+            output.Add(pair.Groups[1].Value + " = " + pair.Groups[2].Value);
+        }
+        if (!hasInterface || !hasPrivateKey || !hasPeer)
+            throw new InvalidOperationException("Konfiguration benötigt [Interface], PrivateKey und mindestens einen [Peer].");
+        return string.Join("\n", output) + "\n";
+    }
+
+    private object[] ListVpnProfiles() =>
+        ReadVpnProfiles().OrderBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Select(item => (object)new { id = item.Id, name = item.Name, connected = item.Connected }).ToArray();
+
+    private object ImportVpnProfile(string name, string config)
+    {
+        var cleanName = Regex.Replace(name ?? "", "[\\x00-\\x1f]", "").Trim();
+        if (cleanName.Length is < 1 or > 80 || cleanName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+            throw new InvalidOperationException("Der VPN-Profilname ist ungültig.");
+        var validated = ValidateWireGuardConfig(config);
+        var profiles = ReadVpnProfiles();
+        if (profiles.Any(item => item.Name.Equals(cleanName, StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException("Ein WireGuard-Profil mit diesem Namen existiert bereits.");
+        if (profiles.Count >= MaxVpnProfiles) throw new InvalidOperationException("Maximal 100 WireGuard-Profile sind möglich.");
+        var entry = new VpnProfile
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            Name = cleanName,
+            Config = validated,
+            TunnelName = "Schleim-" + Guid.NewGuid().ToString("N")[..8]
+        };
+        profiles.Add(entry);
+        WriteVpnProfiles(profiles);
+        return new { ok = true, item = new { id = entry.Id, name = entry.Name, connected = false } };
+    }
+
+    private static string? FindWireGuardExecutable()
+    {
+        var programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        var x86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+        var candidates = new[]
+        {
+            Path.Combine(programFiles, "WireGuard", "wireguard.exe"),
+            Path.Combine(x86, "WireGuard", "wireguard.exe")
+        };
+        return candidates.FirstOrDefault(File.Exists);
+    }
+
+    private async Task RunWireGuardAsync(string arguments)
+    {
+        var executable = FindWireGuardExecutable();
+        if (executable is null)
+            throw new InvalidOperationException("WireGuard für Windows ist nicht installiert. Installiere WireGuard von wireguard.com und starte Schleim Browser erneut.");
+        var startInfo = new ProcessStartInfo
+        {
+            FileName = executable,
+            Arguments = arguments,
+            UseShellExecute = true,
+            Verb = "runas",
+            WorkingDirectory = Path.GetDirectoryName(executable)!
+        };
+        using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("WireGuard konnte nicht gestartet werden.");
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        try { await process.WaitForExitAsync(timeout.Token); }
+        catch (OperationCanceledException) { throw new TimeoutException("Der WireGuard-Dienst hat nicht innerhalb von 90 Sekunden geantwortet."); }
+        if (process.ExitCode != 0) throw new InvalidOperationException("WireGuard konnte den angeforderten Tunnelvorgang nicht ausführen (Exitcode " + process.ExitCode + ").");
+    }
+
+    private async Task<object> ConnectVpnAsync(string id)
+    {
+        var profiles = ReadVpnProfiles();
+        var item = profiles.FirstOrDefault(profile => profile.Id == id) ?? throw new InvalidOperationException("VPN-Profil wurde nicht gefunden.");
+        if (item.Connected) return new { ok = true, connected = true, note = "WireGuard-Tunnel ist bereits aktiv." };
+        var tempDirectory = Path.Combine(_stateDirectory, "vpn-temp");
+        Directory.CreateDirectory(tempDirectory);
+        var tempFile = Path.Combine(tempDirectory, item.TunnelName + "-" + Guid.NewGuid().ToString("N") + ".conf");
+        try
+        {
+            await File.WriteAllTextAsync(tempFile, item.Config, new UTF8Encoding(false));
+            await RunWireGuardAsync("/installtunnelservice \"" + tempFile + "\"");
+            item.Connected = true;
+            WriteVpnProfiles(profiles);
+            return new { ok = true, connected = true, note = "WireGuard-Tunnel aktiviert." };
+        }
+        finally
+        {
+            try { File.Delete(tempFile); } catch { }
+        }
+    }
+
+    private async Task<object> DisconnectVpnAsync(string id)
+    {
+        var profiles = ReadVpnProfiles();
+        var item = profiles.FirstOrDefault(profile => profile.Id == id) ?? throw new InvalidOperationException("VPN-Profil wurde nicht gefunden.");
+        if (!item.Connected) return new { ok = true, connected = false };
+        await RunWireGuardAsync("/uninstalltunnelservice \"" + item.TunnelName + "\"");
+        item.Connected = false;
+        WriteVpnProfiles(profiles);
+        return new { ok = true, connected = false };
+    }
+
+    private async Task<object> RemoveVpnProfileAsync(string id)
+    {
+        var profiles = ReadVpnProfiles();
+        var item = profiles.FirstOrDefault(profile => profile.Id == id);
+        if (item is null) return new { ok = true, removed = false };
+        if (item.Connected) await DisconnectVpnAsync(id);
+        profiles = ReadVpnProfiles();
+        profiles.RemoveAll(profile => profile.Id == id);
+        WriteVpnProfiles(profiles);
+        return new { ok = true, removed = true };
+    }
+
+    private async Task<object> BackupVpnProfilesAsync()
+    {
+        var session = LoadSession() ?? throw new InvalidOperationException("Bitte verbinde zuerst dein Schleim-Konto.");
+        var passphrase = GetPassphrase() ?? throw new InvalidOperationException("Lege zuerst dein Schleim-Cloud-Passwort fest.");
+        var result = await BackupVpnProfilesCoreAsync(session, passphrase);
+        return new { ok = true, uploaded = result.Uploaded };
+    }
+
+    private async Task<object> RestoreVpnProfilesAsync()
+    {
+        var session = LoadSession() ?? throw new InvalidOperationException("Bitte verbinde zuerst dein Schleim-Konto.");
+        var passphrase = GetPassphrase() ?? throw new InvalidOperationException("Lege zuerst dein Schleim-Cloud-Passwort fest.");
+        var result = await RestoreVpnProfilesCoreAsync(session, passphrase);
+        return new { ok = true, imported = result.Imported, replaced = result.Replaced };
+    }
 
     private string ProfileSlug()
     {
@@ -875,6 +1234,19 @@ internal sealed class NativeHostService
     {
         public HttpStatusCode StatusCode { get; }
         public GitHubApiException(HttpStatusCode statusCode, string message) : base(message) => StatusCode = statusCode;
+    }
+
+
+    private sealed class BackupEnvelope
+    {
+        public string Format { get; set; } = "";
+        public int SchemaVersion { get; set; }
+        public string Cipher { get; set; } = "";
+        public string Kdf { get; set; } = "";
+        public int Iterations { get; set; }
+        public string Salt { get; set; } = "";
+        public string Iv { get; set; } = "";
+        public string Ciphertext { get; set; } = "";
     }
 
     private sealed class Session
