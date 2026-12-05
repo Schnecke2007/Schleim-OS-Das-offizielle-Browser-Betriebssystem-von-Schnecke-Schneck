@@ -615,14 +615,32 @@ function getFirefoxExecutable() {
 }
 
 function cleanupGuestProfile(state) {
-  if (!state?.guest || !state.firefoxProfileDirectory || !state.profileDirectory) return;
+  if (!state?.guest || !state.firefoxProfileDirectory || !state.profileDirectory || state.guestCleanupInterval) return;
   const removeIfUnlocked = () => {
-    if (!isFirefoxProfileLocked(state.firefoxProfileDirectory)) {
-      fs.rmSync(state.profileDirectory, { recursive: true, force: true });
-    }
+    if (isFirefoxProfileLocked(state.firefoxProfileDirectory)) return;
+    clearInterval(state.guestCleanupInterval);
+    state.guestCleanupInterval = null;
+    fs.rmSync(state.profileDirectory, { recursive: true, force: true });
   };
   removeIfUnlocked();
-  setTimeout(removeIfUnlocked, 1500).unref?.();
+  if (!state.guestCleanupInterval && fs.existsSync(state.profileDirectory)) {
+    state.guestCleanupInterval = setInterval(removeIfUnlocked, 1500);
+    state.guestCleanupInterval.unref?.();
+  }
+}
+
+function cleanupStaleGuestProfiles() {
+  const tempDirectory = app.getPath('temp');
+  let entries = [];
+  try { entries = fs.readdirSync(tempDirectory, { withFileTypes: true }); } catch { return; }
+  for (const entry of entries) {
+    if (!entry.isDirectory() || !/^Schleim-Browser-Guest-[a-f0-9-]{36}$/i.test(entry.name)) continue;
+    const directory = path.join(tempDirectory, entry.name);
+    const firefoxProfile = path.join(directory, 'firefox-profile');
+    if (!isFirefoxProfileLocked(firefoxProfile)) {
+      fs.rmSync(directory, { recursive: true, force: true });
+    }
+  }
 }
 
 function writeUserRegistryValue(key, name, value) {
@@ -1387,6 +1405,7 @@ ipcMain.on('browser:command', (event, command) => {
 
 app.whenReady().then(async () => {
   if (!hasSingleInstanceLock) return;
+  cleanupStaleGuestProfiles();
   const startupAction = process.argv.includes('--repair')
     ? 'repair'
     : process.argv.includes('--check-for-updates')
