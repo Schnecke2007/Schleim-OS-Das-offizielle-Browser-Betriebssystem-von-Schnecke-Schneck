@@ -2,6 +2,10 @@
 
 The update center in Schleim OS downloads the original Extension directly from the latest [GitHub release](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest). You do not need to open the Releases page yourself to start the download.
 
+## Windows Firefox fork
+
+The new Windows Schleim Browser is based on an independently branded Firefox source fork using Gecko. It will be published as a complete package with the integrated Schleim XPI, native launcher and Native Host for Windows x64 and ARM64. Android remains on GeckoView. **No download is offered until the complete source builds and package checks have passed.** The previous Windows 0.2.x edition remains a legacy version. See the [Schleim OS 3.23.0 release notes](RELEASE-NOTES-3.23.0.md) for details.
+
 ## Download the update
 
 1. Open **Settings → Update Schleim OS** in Schleim OS.
