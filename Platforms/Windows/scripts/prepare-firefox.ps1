@@ -88,9 +88,6 @@ See about:license inside the browser runtime for the license information.
 '@ | Set-Content -Path (Join-Path $runtimeDirectory 'THIRD-PARTY-NOTICES.txt') -Encoding UTF8
 
 Write-Host "Bundled Firefox $firefoxVersion ($Architecture) ready at $runtimeDirectory"
-) {
-  throw "Mozilla Firefox installer returned an invalid runtime version: $firefoxVersion"
-}
 $installerHash = (Get-FileHash $installerPath -Algorithm SHA256).Hash
 $metadata = [ordered]@{
   product = 'Mozilla Firefox'
