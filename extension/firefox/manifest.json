@@ -43,7 +43,12 @@
   },
   "action": {
     "default_title": "Schleim Browser verwalten",
-    "default_popup": "firefox/popup.html"
+    "default_popup": "firefox/popup.html",
+    "default_icon": {
+      "16": "firefox-icon.png",
+      "32": "firefox-icon.png",
+      "48": "firefox-icon.png"
+    }
   },
   "options_ui": {
     "page": "firefox/options.html",
@@ -60,5 +65,9 @@
       ],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "icons": {
+    "48": "firefox-icon.png",
+    "96": "firefox-icon.png"
+  }
 }
