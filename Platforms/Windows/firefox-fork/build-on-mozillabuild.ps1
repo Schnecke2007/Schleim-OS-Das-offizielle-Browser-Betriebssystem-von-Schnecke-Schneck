@@ -65,11 +65,26 @@ $env:PATH = (Join-Path $MozillaBuildRoot 'bin') + ';' +
             (Join-Path $MozillaBuildRoot 'msys2\usr\bin') + ';' + $env:PATH
 
 $tempRoot = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { $env:TEMP }
+$windowsAppSdk = if ($Architecture -eq 'arm64') { 'winappsdk-aarch64-pc-windows-msvc' } else { 'winappsdk-x86_64-pc-windows-msvc' }
+$mozbuildState = Join-Path $env:USERPROFILE '.mozbuild'
+$windowsAppSdkDirectory = Join-Path $mozbuildState $windowsAppSdk
+$windowsAppSdkPosix = (& $cygpath -u $windowsAppSdkDirectory).Trim()
+if ($LASTEXITCODE -ne 0 -or -not $windowsAppSdkPosix) {
+    throw 'Could not resolve the architecture-specific Windows App SDK directory.'
+}
 $scriptPath = Join-Path $tempRoot ("schleim-firefox-build-" + $Architecture + ".sh")
 $script = @"
 set -euo pipefail
 cd "$sourcePosix"
 ./mach --no-interactive bootstrap --application-choice browser --no-system-changes
+# Bootstrap selects host tools (x64) on an x64 runner. Firefox's ARM64
+# configure step needs the target-specific Windows App SDK toolchain as well.
+./mach artifact toolchain --from-build $windowsAppSdk
+if [[ ! -d "$windowsAppSdkPosix" ]]; then
+  echo "Windows App SDK toolchain was not extracted to $windowsAppSdkPosix" >&2
+  exit 1
+fi
+export MOZ_WINDOWS_APP_SDK_DIR="$windowsAppSdkPosix"
 cd "$repoPosix"
 ./Platforms/Windows/firefox-fork/build-firefox.sh $Architecture
 "@
