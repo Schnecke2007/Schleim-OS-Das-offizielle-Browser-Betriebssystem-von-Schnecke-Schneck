@@ -61,6 +61,7 @@ A test notification can be triggered from the browser menu. Default-browser regi
 
 ~~~powershell
 cd Platforms/Windows
+.\scripts\prepare-firefox.ps1 -Architecture x64
 npm install
 npm test
 npm run dist:win
