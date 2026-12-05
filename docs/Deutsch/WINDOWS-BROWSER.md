@@ -1,8 +1,8 @@
 # Schleim Browser für Windows
 
-**Schleim Browser für Windows 0.2.3** zeigt Webseiten im eigenen Schleim-Browser-Fenster. Die Webansicht verwendet die Chromium-WebEngine, die zusammen mit Electron ausgeliefert wird. Firefox oder Chrome müssen nicht separat installiert werden.
+**Schleim Browser für Windows 0.2.3** liefert die offizielle Mozilla-Firefox-Desktop-Laufzeit im Installer und in der portablen EXE mit. Firefox wird mit einem eigenen Schleim-Profil in einem nativen Browserfenster gestartet und über `userChrome.css` im Schleim-Farbschema gestaltet. Firefox muss nicht separat installiert werden.
 
-GeckoView ist eine Einbettung von Gecko für Android-Apps und wird nicht als Windows-Engine verwendet. Firefox-exklusive Erweiterungen sind nicht automatisch mit Chromium/Electron kompatibel.
+Windows verwendet Firefox Desktop einschließlich nativer Firefox-WebExtensions und XPI-Add-ons. GeckoView bleibt die Engine der Android-App.
 
 ## Voraussetzungen
 
@@ -23,13 +23,13 @@ Nach erfolgreichem Build werden die Pakete an [GitHub Releases](https://github.c
 
 ## Installation und Start
 
-Installiere den Schleim Browser über den Installer oder starte die portable EXE. Beim ersten Start öffnet sich die Profilauswahl. Nach der Profilauswahl wird das eigene Schleim-Browser-Fenster gestartet. Es wird kein externes Firefox-Fenster geöffnet.
+Installiere den Schleim Browser über den Installer oder starte die portable EXE. Beim ersten Start öffnet sich die Profilauswahl. Nach der Profilauswahl wird das separate Firefox-Fenster mit dem ausgewählten Schleim-Profil geöffnet. Die Firefox-Oberfläche erhält das Schleim-Farbschema. Es wird keine separat installierte Firefox-Version benötigt.
 
-Die Chromium-WebEngine ist Bestandteil des Electron-Pakets. Eine zusätzliche Browserinstallation ist nicht erforderlich.
+Die Firefox-Laufzeit wird im Build von Mozilla geladen, auf Code-Signatur und Zielarchitektur geprüft und in Installer sowie Portable-EXE eingebettet.
 
 ## Engine und Erweiterungen
 
-Die Windows-Version verwendet Electron mit integrierter Chromium-WebEngine. Mozilla GeckoView ist Android-spezifisch und wird hier nicht eingesetzt. Firefox-exklusive XPI-Add-ons können nicht unverändert geladen werden. Die App unterstützt Chromium-kompatible Erweiterungen mit Manifest V2/V3, soweit die verwendeten APIs von Electron unterstützt werden.
+Firefox-Erweiterungen werden nativ über die Firefox-Add-on-Verwaltung installiert und verwaltet. Die vorhandene Schleim-OS-Chromium-Erweiterung ist nicht automatisch Firefox-kompatibel und benötigt gegebenenfalls eine eigene Firefox-Anpassung.
 
 Die integrierte Schleim-OS-Erweiterung wird aus dem mitgelieferten Ressourcenordner geladen. Falls sie auf einer Electron-Version nicht vollständig unterstützt wird, bleibt die normale Browseroberfläche verfügbar und verwendet die gehostete Schleim-OS-Startseite.
 
@@ -47,7 +47,7 @@ Die gemeinsame Sicherung liegt unter `schleim-browser/profile-v1.enc`. Sie enth�
 
 ## DNS-Hinweis
 
-Die vorherigen Firefox-spezifischen DNS-Einstellungen werden von der Chromium-WebEngine nicht übernommen. Die Windows-Version setzt keine systemweite DNS-Richtlinie und verwendet derzeit die DNS-Auflösung von Windows. Eine isolierte NextDNS-DoH-Integration für die Chromium-WebEngine muss separat entwickelt und getestet werden.
+Jedes Firefox-Profil erhält dieselbe DNS-over-HTTPS-Konfiguration wie die Android-App (`network.trr.mode = 3`). Die feste Resolver-Adresse wird nicht in der Oberfläche angezeigt. Die Einstellung gilt für Firefox und verändert nicht die Windows-System-DNS-Einstellungen.
 
 ## Windows-Einstellungen
 
