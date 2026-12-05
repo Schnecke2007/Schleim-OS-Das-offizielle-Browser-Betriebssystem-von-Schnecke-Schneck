@@ -1,6 +1,6 @@
 # Schleim Browser für Windows
 
-**Schleim Browser für Windows 0.2.0** verwendet den installierten **Mozilla Firefox** als tatsächliche Browser-Engine. Electron dient ausschließlich als Profilmanager und für separate Schleim-Konto-Fenster. Webseiten werden in einem nativen Firefox-Prozess gerendert, nicht in Chromium oder einer Electron-WebView.
+**Schleim Browser für Windows 0.2.2** verwendet den installierten **Mozilla Firefox** als tatsächliche Browser-Engine. Electron dient ausschließlich als Profilmanager und für separate Schleim-Konto-Fenster. Webseiten werden in einem nativen Firefox-Prozess gerendert, nicht in Chromium oder einer Electron-WebView.
 
 ## Voraussetzungen
 
@@ -16,8 +16,8 @@ Der GitHub-Release-Workflow baut Installer und portable EXE für beide Architekt
 
 | Architektur | Installer | Portable Version |
 |---|---|---|
-| Windows x64 | Installer 0.2.0 | Portable EXE 0.2.0 |
-| Windows ARM64 | Installer 0.2.0 | Portable EXE 0.2.0 |
+| Windows x64 | Installer 0.2.2 | Portable EXE 0.2.2 |
+| Windows ARM64 | Installer 0.2.2 | Portable EXE 0.2.2 |
 
 Die Pakete werden nach erfolgreichem Build an die [GitHub Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) angehängt. Firefox muss separat installiert sein.
 
@@ -47,31 +47,29 @@ Wähle im Manager **Schleim-Konto & Sicherung**. Das Konto-Fenster ist eine eige
 
 Du kannst dich über GitHub Device Flow am privaten Repository schleim-os-cloud anmelden. Lege anschließend ein Schleim-Cloud-Passwort mit mindestens 12 Zeichen fest. Das Passwort wird lokal über Windows DPAPI geschützt und nicht an GitHub übertragen.
 
-### Firefox-Backup
+### Gemeinsames Android-/Windows-Backup
 
-Die Sicherung umfasst das vollständige Firefox-Profil, einschließlich Einstellungen, Lesezeichen, Verlauf, Cookies, Website-Daten, gespeicherten Anmeldungen und Add-ons, soweit Firefox diese Daten im Profilordner speichert. Cache-, Absturz- und temporäre Dateien werden übersprungen.
+Windows verwendet jetzt dieselbe Sicherungsdatei und dasselbe Datenformat wie Android: `schleim-browser/profile-v1.enc`. Das ZIP enthält `profile.json` mit gemeinsamen Browser-Einstellungen, Lesezeichen, Verlauf, offenen Tabs und gespeicherten Schleim-Passwörtern. Die Verschlüsselung ist identisch: AES-256-GCM mit PBKDF2-HMAC-SHA256, 180.000 Iterationen, 16 Byte Salt und 12 Byte IV. Native Firefox-Profil-Datenbanken, Cookies und Firefox-interne Add-on-Daten sind nicht Bestandteil des Android-Datenmodells. VPN-Profile bleiben separat unter `schleim-browser/VPN/Server/*.conf.enc`. Das bisherige Firefox-spezifische Backup `schleim-browser/firefox-profile-v1.enc` wird nicht mehr beschrieben; vorhandene Dateien bleiben unverändert.
 
-Die verschlüsselte Datei liegt hier:
-
-schleim-browser/firefox-profile-v1.enc
-
-Die Verschlüsselung nutzt AES-256-GCM mit PBKDF2-HMAC-SHA256. Vor dem Sichern oder Wiederherstellen muss Firefox vollständig geschlossen sein. Solange Firefox die Profildateien gesperrt hält, wird die Aktion abgelehnt. Das Profilarchiv ist auf 44 MiB Nutzdaten begrenzt.
 
 ### VPN-Backup
 
 WireGuard-Profile werden separat unter dem Pfad schleim-browser/VPN/Server/*.conf.enc verschlüsselt synchronisiert. Gleichnamige lokale Profile werden beim Wiederherstellen durch die Cloud-Version aktualisiert; aktive Tunnel werden zuvor getrennt.
 
-### Keine Vermischung mit alten Sicherungen
+### Zusätzliche Windows-Einstellungen
 
-Die neue Firefox-Datei überschreibt weder:
-- schleim-browser/profile-v1.enc – bestehende Android-/Legacy-Browserprofilsicherung.
-- schleim-os-backup.json – Schleim-OS-Startseiten-/Erweiterungseinstellungen.
+Unter **Einstellungen** kannst du eine Testbenachrichtigung anzeigen lassen. **Als Standardbrowser festlegen** registriert Schleim Browser für HTTP und HTTPS und öffnet die Windows-Standardeinstellungen. Dort musst du Schleim Browser selbst für beide Protokolle auswählen. Windows 10/11 verlangt diese Bestätigung; die Anwendung kann die geschützte Standardauswahl nicht eigenständig ändern. Eingehende Weblinks werden anschließend in Firefox mit dem Standard-Schleim-Profil geöffnet.
+
+### Weitere getrennte Sicherungsdateien
+
+- `schleim-browser/firefox-profile-v1.enc` – ein eventuell vorhandenes altes Windows-Firefox-Archiv bleibt unangetastet.
+- `schleim-os-backup.json` – Schleim-OS-Startseiten-/Erweiterungseinstellungen bleiben separat.
 
 ## Sicherheitshinweise
 
 - Verwende nur ein privates GitHub-Repository, das deinem angemeldeten Konto gehört.
 - Bewahre dein Schleim-Cloud-Passwort sicher auf. Ohne dieses Passwort können verschlüsselte Backups nicht entschlüsselt werden.
-- Firefox muss vor Profilbackup und Profilrestore vollständig beendet sein.
+- Für die gemeinsame Android-/Windows-Sicherung muss Firefox nicht beendet werden. Native Firefox-Profil-Dateien werden nicht in dieses gemeinsame Datenformat aufgenommen.
 - Die Windows-Pakete sind nicht mit einem öffentlichen Code-Signaturzertifikat signiert; Windows SmartScreen kann daher eine Warnung anzeigen.
 
 ## Aus dem Repository bauen

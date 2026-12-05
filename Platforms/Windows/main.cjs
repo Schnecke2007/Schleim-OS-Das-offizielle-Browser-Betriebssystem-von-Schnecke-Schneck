@@ -7,8 +7,8 @@ const {
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { spawn } = require('node:child_process');
-const { safeHttpUrl, normalizeAddressInput, cleanProfileName } = require('./browser-utils.cjs');
+const { spawn, execFileSync } = require('node:child_process');
+const { safeHttpUrl, normalizeAddressInput, cleanProfileName, findHttpUrlInArgs } = require('./browser-utils.cjs');
 const { BrowserDataStore } = require('./browser-data.cjs');
 const { PasswordVault } = require('./password-vault.cjs');
 const { WindowsVpnManager } = require('./windows-vpn-manager.cjs');
@@ -32,6 +32,24 @@ const EXTENSION_DIR = app.isPackaged
 
 app.setAppUserModelId(APP_ID);
 
+// A protocol launch must reach the running instance so the requested URL
+// opens in the selected Schleim profile instead of starting another manager.
+const hasSingleInstanceLock = app.requestSingleInstanceLock();
+if (!hasSingleInstanceLock) {
+  app.quit();
+} else {
+  app.on('second-instance', async (_event, commandLine) => {
+    const requestedUrl = findHttpUrlInArgs(commandLine);
+    if (requestedUrl) {
+      try { await openDefaultBrowserUrl(requestedUrl); }
+      catch (error) { console.error('[Schleim Browser URL handler]', error); }
+      return;
+    }
+    const target = [...profileWindows.values()].find(window => window && !window.isDestroyed()) || pickerWindow;
+    if (target && !target.isDestroyed()) target.focus();
+  });
+}
+
 let pickerWindow = null;
 const profileSessions = new Map();
 const profileWindows = new Map();
@@ -39,6 +57,7 @@ const dataStores = new Map();
 const commandHandlers = new Map();
 const accountWindows = new Map();
 const accountWindowByWebContents = new Map();
+let defaultAppRegisteredCache = null;
 
 function compareVersions(left, right) {
   const a = String(left).split('.').map(Number);
@@ -586,6 +605,72 @@ function firefoxProfileDirectory(profileId, guest = false) {
   return path.join(base, 'firefox-profile');
 }
 
+function writeUserRegistryValue(key, name, value) {
+  const args = ['add', key];
+  if (name === '') args.push('/ve');
+  else args.push('/v', name);
+  args.push('/t', 'REG_SZ', '/d', String(value), '/f');
+  execFileSync('reg.exe', args, {
+    encoding: 'utf8',
+    windowsHide: true,
+    stdio: ['ignore', 'ignore', 'pipe'],
+    timeout: 10000
+  });
+}
+
+function isWindowsDefaultAppRegistered() {
+  if (process.platform !== 'win32') return false;
+  if (defaultAppRegisteredCache !== null) return defaultAppRegisteredCache;
+  try {
+    execFileSync('reg.exe', [
+      'query', 'HKCU\\Software\\RegisteredApplications', '/v', 'Schleim Browser'
+    ], { windowsHide: true, stdio: 'ignore', timeout: 5000 });
+    defaultAppRegisteredCache = true;
+    return true;
+  } catch {
+    defaultAppRegisteredCache = false;
+    return false;
+  }
+}
+
+function registerWindowsDefaultBrowser() {
+  if (process.platform !== 'win32') {
+    throw new Error('Die Standardbrowser-Registrierung ist nur unter Windows verfügbar.');
+  }
+  const executable = process.execPath;
+  const commandArguments = app.isPackaged
+    ? ['"%1"']
+    : ['"' + path.resolve(process.argv[1] || __filename) + '"', '"%1"'];
+  const command = '"' + executable + '" ' + commandArguments.join(' ');
+  const icon = '"' + executable + '",0';
+  const classes = 'HKCU\\Software\\Classes\\';
+  const capabilities = 'HKCU\\Software\\SchneckeSchneck\\SchleimBrowser\\Capabilities';
+
+  for (const [scheme, progId] of [['http', 'SchleimBrowserHTTP'], ['https', 'SchleimBrowserHTTPS']]) {
+    const prog = classes + progId;
+    writeUserRegistryValue(prog, '', 'Schleim Browser ' + scheme.toUpperCase());
+    writeUserRegistryValue(prog, 'URL Protocol', '');
+    writeUserRegistryValue(prog + '\\DefaultIcon', '', icon);
+    writeUserRegistryValue(prog + '\\shell\\open\\command', '', command);
+    writeUserRegistryValue(capabilities + '\\URLAssociations', scheme, progId);
+  }
+  writeUserRegistryValue(capabilities, 'ApplicationName', 'Schleim Browser');
+  writeUserRegistryValue(capabilities, 'ApplicationDescription', 'Schleim Browser öffnet Webseiten über das ausgewählte Schleim-Profil in Mozilla Firefox.');
+  writeUserRegistryValue('HKCU\\Software\\RegisteredApplications', 'Schleim Browser',
+    'Software\\SchneckeSchneck\\SchleimBrowser\\Capabilities');
+  defaultAppRegisteredCache = true;
+
+  // Notify the Windows shell that this user now has a browser capable of handling HTTP(S).
+  try {
+    execFileSync('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command',
+      'Add-Type -Namespace Win32 -Name ShellNotify -MemberDefinition \'[System.Runtime.InteropServices.DllImport("shell32.dll")] public static extern void SHChangeNotify(int eventId, uint flags, System.IntPtr item1, System.IntPtr item2);\'; [Win32.ShellNotify]::SHChangeNotify(0x08000000, 0, [System.IntPtr]::Zero, [System.IntPtr]::Zero)'
+    ], { windowsHide: true, stdio: 'ignore', timeout: 10000 });
+  } catch (error) {
+    console.warn('[Schleim Browser] Windows shell refresh notification failed:', error.message || error);
+  }
+  return true;
+}
+
 function getManagerStatus(state) {
   const firefoxExe = findFirefoxExecutable();
   const running = Boolean(
@@ -596,12 +681,17 @@ function getManagerStatus(state) {
     profileId: state.profile.id,
     profileName: state.profile.name,
     guest: state.guest,
+    windows: process.platform === 'win32',
+    defaultAppRegistered: isWindowsDefaultAppRegistered(),
     firefoxInstalled: Boolean(firefoxExe),
     firefoxRunning: running,
     firefoxExecutable: firefoxExe || '',
     account: state.cloudSync?.getAccount() || null,
     hasPassphrase: Boolean(state.cloudSync?.hasPassphrase()),
-    vpnProfileCount: state.vpnManager ? state.vpnManager.profileNames().length : 0
+    vpnProfileCount: state.vpnManager ? state.vpnManager.profileNames().length : 0,
+    notificationsSupported: Notification.isSupported(),
+    defaultHttpHandler: process.platform === 'win32' && app.isDefaultProtocolClient('http'),
+    defaultHttpsHandler: process.platform === 'win32' && app.isDefaultProtocolClient('https')
   };
 }
 
@@ -720,7 +810,27 @@ async function startFirefoxForState(state, url = 'about:home') {
   return { opened: true, attached: running };
 }
 
-async function openProfile(profile, guest = false, openAccount = false) {
+async function openDefaultBrowserUrl(value) {
+  const url = safeHttpUrl(value);
+  if (!url || process.platform !== 'win32') return false;
+  let profiles = readProfiles();
+  if (!profiles.length) {
+    profiles = [{ id: crypto.randomUUID(), name: 'Standard', createdAt: new Date().toISOString() }];
+    writeProfiles(profiles);
+  }
+  const profile = profiles[0];
+  const existing = profileWindows.get(profile.id);
+  if (existing && !existing.isDestroyed()) {
+    existing.focus();
+    await startFirefoxForState(existing.__schleimState, url);
+    return true;
+  }
+  const window = await openProfile(profile, false, false, url);
+  if (pickerWindow && !pickerWindow.isDestroyed()) pickerWindow.close();
+  return Boolean(window);
+}
+
+async function openProfile(profile, guest = false, openAccount = false, initialUrl = null) {
   const profileDirectory = guest
     ? path.join(app.getPath('temp'), 'Schleim-Browser-Guest-' + String(profile.id))
     : path.join(PROFILE_DATA_DIR, profile.id);
@@ -776,13 +886,43 @@ async function openProfile(profile, guest = false, openAccount = false) {
   if (!guest && openAccount) {
     openAccountWindow(win);
   } else if (getManagerStatus(state).firefoxInstalled) {
-    await startFirefoxForState(state, 'https://schnecke2007.github.io/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/');
+    await startFirefoxForState(state, initialUrl || 'https://schnecke2007.github.io/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/');
   }
   notifyProfileWindows(state);
   return win;
 }
 
 ipcMain.handle('manager:status', event => getManagerStatus(getManagerState(event).state));
+ipcMain.handle('manager:test-notification', event => {
+  const { state } = getManagerState(event);
+  if (!Notification.isSupported()) {
+    throw new Error('Windows-Benachrichtigungen werden auf diesem System nicht unterstützt.');
+  }
+  new Notification({
+    title: 'Schleim Browser – Testbenachrichtigung',
+    body: 'Die Testbenachrichtigung für das Profil „' + state.profile.name + '“ wurde ausgelöst.',
+    icon: path.join(__dirname, 'assets', 'icon.png'),
+    silent: false
+  }).show();
+  return true;
+});
+ipcMain.handle('manager:set-default-browser', async event => {
+  getManagerState(event);
+  if (process.platform !== 'win32') {
+    throw new Error('Die Standardbrowser-Einstellung ist nur unter Windows verfügbar.');
+  }
+  registerWindowsDefaultBrowser();
+  const executable = process.execPath;
+  const args = app.isPackaged ? [] : [path.resolve(process.argv[1] || __filename)];
+  app.setAsDefaultProtocolClient('http', executable, args);
+  app.setAsDefaultProtocolClient('https', executable, args);
+  await shell.openExternal('ms-settings:defaultapps?registeredAppUser=Schleim%20Browser');
+  return {
+    registered: isWindowsDefaultAppRegistered(),
+    http: app.isDefaultProtocolClient('http'),
+    https: app.isDefaultProtocolClient('https')
+  };
+});
 ipcMain.handle('manager:open-firefox', async event => {
   const { state } = getManagerState(event);
   return startFirefoxForState(state, 'https://schnecke2007.github.io/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/');
@@ -816,27 +956,43 @@ ipcMain.handle('account:set-passphrase', (event, value) => {
 });
 ipcMain.handle('account:backup', async event => {
   const { state } = accountStateForSender(event);
-  if (isFirefoxProfileLocked(state.firefoxProfileDirectory)) {
-    throw new Error('Firefox läuft noch. Schließe alle Firefox-Fenster vollständig, bevor du das Backup startest.');
-  }
-  const files = await collectFirefoxProfileFiles(state.firefoxProfileDirectory);
-  const result = await state.cloudSync.createFirefoxBackup(files);
+  const browserData = {
+    bookmarks: state.dataStore.getBookmarks(),
+    history: state.dataStore.getHistory(),
+    tabs: state.dataStore.getTabs(),
+    activeTabIndex: Math.max(0, state.dataStore.getTabs().findIndex(item => item.active)),
+    desktopMode: readBrowserSettings(state.profileDirectory).desktopMode !== false
+  };
+  // Use the exact Android profile.json + ZIP + AES-256-GCM/PBKDF2 envelope
+  // and the same profile-v1.enc repository path. Do not upload a Firefox-only archive.
+  const passwords = state.passwordVault.exportAll();
+  const result = await state.cloudSync.createBackup({
+    browserData,
+    passwords,
+    extensionEntries: []
+  });
   const vpn = await state.cloudSync.backupVpnProfiles(state.vpnManager);
   notifyProfileWindows(state);
-  return { ...result, vpnUploaded: vpn.uploaded };
+  return {
+    ...result,
+    files: browserData.bookmarks.length + browserData.history.length + browserData.tabs.length + passwords.length,
+    vpnUploaded: vpn.uploaded
+  };
 });
 ipcMain.handle('account:restore', async event => {
   const { state } = accountStateForSender(event);
-  if (isFirefoxProfileLocked(state.firefoxProfileDirectory)) {
-    throw new Error('Firefox läuft noch. Schließe alle Firefox-Fenster vollständig, bevor du die Wiederherstellung startest.');
-  }
-  const backup = await state.cloudSync.restoreFirefoxBackup();
-  const restored = await restoreFirefoxProfileFiles(state.firefoxProfileDirectory, backup.profileFiles);
+  // Android-compatible profile-v1.enc is parsed by the same restoreBackup path
+  // used by the Windows browser cloud panel.
+  const restored = await state.cloudSync.restoreBackup();
+  state.dataStore.replaceData(restored.browserData);
+  state.passwordVault.replaceAll(restored.passwords);
   const vpn = await state.cloudSync.restoreVpnProfiles(state.vpnManager);
   notifyProfileWindows(state);
   return {
-    files: restored.files,
-    bytes: restored.bytes,
+    bookmarks: restored.browserData.bookmarks.length,
+    history: restored.browserData.history.length,
+    tabs: restored.browserData.tabs.length,
+    passwords: restored.passwords.length,
     vpnImported: vpn.imported,
     vpnReplaced: vpn.replaced
   };
@@ -1197,6 +1353,7 @@ ipcMain.on('browser:command', (event, command) => {
 });
 
 app.whenReady().then(async () => {
+  if (!hasSingleInstanceLock) return;
   const startupAction = process.argv.includes('--repair')
     ? 'repair'
     : process.argv.includes('--check-for-updates')
@@ -1210,7 +1367,9 @@ app.whenReady().then(async () => {
     }
     return;
   }
-  createPicker();
+  const requestedUrl = findHttpUrlInArgs(process.argv);
+  if (requestedUrl) await openDefaultBrowserUrl(requestedUrl);
+  else createPicker();
   checkForUpdates();
   setInterval(checkForUpdates, 6 * 60 * 60 * 1000).unref();
 });

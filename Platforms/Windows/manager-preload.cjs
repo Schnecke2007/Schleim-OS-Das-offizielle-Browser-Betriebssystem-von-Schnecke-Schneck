@@ -2,6 +2,8 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('schleimManager', Object.freeze({
   getStatus: () => ipcRenderer.invoke('manager:status'),
+  testNotification: () => ipcRenderer.invoke('manager:test-notification'),
+  setDefaultBrowser: () => ipcRenderer.invoke('manager:set-default-browser'),
   openFirefox: () => ipcRenderer.invoke('manager:open-firefox'),
   openAddons: () => ipcRenderer.invoke('manager:open-addons'),
   openAccount: () => ipcRenderer.invoke('manager:open-account'),

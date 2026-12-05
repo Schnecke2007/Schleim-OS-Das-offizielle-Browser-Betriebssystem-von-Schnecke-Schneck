@@ -1,6 +1,6 @@
 # Schleim Browser for Windows
 
-**Schleim Browser for Windows 0.2.0** uses the installed **Mozilla Firefox** as its actual browser engine. Electron is used only for profile management and the separate Schleim Account windows. Web pages are rendered by a native Firefox process, not Chromium or an Electron WebView.
+**Schleim Browser for Windows 0.2.2** uses the installed **Mozilla Firefox** as its actual browser engine. Electron is used only for profile management and the separate Schleim Account windows. Web pages are rendered by a native Firefox process, not Chromium or an Electron WebView.
 
 ## Requirements
 
@@ -16,8 +16,8 @@ The GitHub Release workflow builds an installer and portable EXE for both archit
 
 | Architecture | Installer | Portable edition |
 |---|---|---|
-| Windows x64 | Installer 0.2.0 | Portable EXE 0.2.0 |
-| Windows ARM64 | Installer 0.2.0 | Portable EXE 0.2.0 |
+| Windows x64 | Installer 0.2.2 | Portable EXE 0.2.2 |
+| Windows ARM64 | Installer 0.2.2 | Portable EXE 0.2.2 |
 
 After a successful build, packages are attached to [GitHub Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest). Firefox must already be installed.
 
@@ -47,31 +47,28 @@ Choose **Schleim Account & Backup** in the manager. This is a separate desktop w
 
 Sign in to the private schleim-os-cloud repository using GitHub Device Flow. Then set a Schleim Cloud password of at least 12 characters. The password is protected locally using Windows DPAPI and is never sent to GitHub.
 
-### Firefox backup
+### Shared Android/Windows browser backup
 
-The backup includes the complete Firefox profile: settings, bookmarks, history, cookies, website data, saved logins and add-ons to the extent that Firefox stores them in the profile directory. Cache, crash and temporary files are skipped.
-
-The encrypted backup is stored at:
-
-schleim-browser/firefox-profile-v1.enc
-
-Encryption uses AES-256-GCM with PBKDF2-HMAC-SHA256. Firefox must be fully closed before backup or restore. The operation is blocked while Firefox holds the profile lock. The archive is limited to 44 MiB of profile data.
+Windows now uses the exact same backup file and data format as Android: `schleim-browser/profile-v1.enc`. The ZIP contains `profile.json` with shared browser preferences, bookmarks, history, open tabs and saved Schleim password-vault entries. Encryption is identical: AES-256-GCM with PBKDF2-HMAC-SHA256, 180,000 iterations, a 16-byte salt and a 12-byte IV. Native Firefox profile databases, cookies and Firefox-internal add-on data are not part of Android's data model and are not included. WireGuard profiles remain separate under `schleim-browser/VPN/Server/*.conf.enc`. The old Firefox-only backup `schleim-browser/firefox-profile-v1.enc` is no longer written; existing copies remain untouched.
 
 ### VPN backup
 
 WireGuard profiles are backed up separately as encrypted files at schleim-browser/VPN/Server/*.conf.enc. Restore imports new profiles and updates local profiles with the same name using the cloud copy. Active tunnels are disconnected before replacement.
 
-### Existing backups remain separate
+### Other separate backup files
 
-The Firefox backup does not overwrite:
-- schleim-browser/profile-v1.enc – the existing Android/legacy browser profile backup.
-- schleim-os-backup.json – Schleim OS start-page/extension settings.
+- `schleim-browser/firefox-profile-v1.enc` – any existing legacy Windows Firefox archive is left untouched.
+- `schleim-os-backup.json` – Schleim OS start-page/extension settings remain separate.
+
+## Windows settings
+
+The **Show test notification** action sends a Windows notification through Electron. **Set as default browser** registers Schleim Browser for HTTP and HTTPS and opens Windows Default Apps. Select Schleim Browser for both protocols there. Windows 10/11 requires this explicit user confirmation; the application cannot silently change the protected default-app selection. Incoming web links are then forwarded to Firefox using the first/default Schleim profile.
 
 ## Security notes
 
 - Use only a private GitHub repository owned by the signed-in account.
 - Keep the Schleim Cloud password safe. Encrypted backups cannot be decrypted without it.
-- Completely close Firefox before profile backup or restore.
+- Firefox does not need to be closed for this shared data backup. Native Firefox profile files are not included in the Android-compatible archive.
 - Windows packages are not signed with a public code-signing certificate; SmartScreen may show a warning.
 
 ## Build from source

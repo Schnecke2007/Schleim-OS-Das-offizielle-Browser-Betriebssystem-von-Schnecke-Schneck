@@ -48,12 +48,23 @@
     </div>
   </section>
   <section class="card">
+    <h2 class="section-title">Einstellungen</h2>
+    <p class="muted">Teste Windows-Benachrichtigungen und richte Schleim Browser als mögliche Standardanwendung für Weblinks ein.</p>
+    <div class="actions">
+      <button id="test-notification" type="button">Testbenachrichtigung anzeigen</button>
+      <button id="set-default-browser" class="secondary" type="button">Als Standardbrowser festlegen</button>
+    </div>
+    <p id="notification-state" class="status" role="status" aria-live="polite"></p>
+    <p id="default-browser-state" class="status" role="status" aria-live="polite"></p>
+    <p class="muted">Windows 10/11 verlangt die Bestätigung in den Systemeinstellungen. Nach dem Öffnen wählst du Schleim Browser bei den Protokollen HTTP und HTTPS aus. Externe Links werden dann im Standard-Schleim-Profil in Firefox geöffnet.</p>
+  </section>
+  <section class="card">
     <h2 class="section-title">Schleim Cloud</h2>
-    <p class="muted">Das separate Schleim-Konto-Fenster sichert das vollständige Firefox-Profil verschlüsselt und synchronisiert zusätzlich deine WireGuard-VPN-Profile. Die Firefox-Profil-Sicherung wird getrennt von der Android-Datei <code>profile-v1.enc</code> gespeichert.</p>
+    <p class="muted">Das separate Schleim-Konto-Fenster synchronisiert das gemeinsame Android-/Windows-Browserprofil in der Datei <code>profile-v1.enc</code> und deine WireGuard-VPN-Profile separat.</p>
     <p id="account-state" class="status">Konto wird geprüft …</p>
   </section>
   <p id="error" class="status warning" role="alert"></p>
-  <footer>Schleim Browser für Windows 0.2.0 · Firefox-Engine · Entwickelt von Schnecke Schneck</footer>
+  <footer>Schleim Browser für Windows 0.2.2 · Firefox-Engine · Entwickelt von Schnecke Schneck</footer>
   <script src="manager-renderer.cjs"></script>
 </body>
 </html>

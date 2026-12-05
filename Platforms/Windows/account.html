@@ -28,7 +28,7 @@
   </style>
 </head>
 <body>
-  <header><div class="snail" aria-hidden="true">🐌</div><div><h1>Schleim-Konto</h1><p class="muted">Eigenständige Anmeldung und Sicherungsverwaltung für dieses Firefox-Profil</p></div></header>
+  <header><div class="snail" aria-hidden="true">🐌</div><div><h1>Schleim-Konto</h1><p class="muted">Eigenständige Anmeldung und plattformübergreifende Browserprofilsicherung</p></div></header>
   <section class="card">
     <div class="row"><div><h2>GitHub-Konto</h2><p id="account-state" class="muted">Verbindung wird geprüft …</p></div><button id="signout" class="secondary" type="button" hidden>Abmelden</button></div>
     <div id="login-area">
@@ -48,16 +48,16 @@
   </section>
   <section class="card">
     <h2>Schleim-Cloud-Passwort</h2>
-    <p class="muted">Dieses Passwort verschlüsselt dein vollständiges Firefox-Profil und die VPN-Konfigurationen. Verwende auf deinen anderen Geräten dasselbe Passwort. Es wird nicht an GitHub übertragen.</p>
+    <p class="muted">Dieses Passwort verschlüsselt das gemeinsame Android-/Windows-Browserprofil und die VPN-Konfigurationen. Verwende auf deinen anderen Geräten dasselbe Passwort. Es wird nicht an GitHub übertragen.</p>
     <label for="passphrase">Schleim-Cloud-Passwort (mindestens 12 Zeichen)</label>
     <input id="passphrase" type="password" minlength="12" maxlength="1024" autocomplete="new-password" placeholder="Cloud-Passwort eingeben">
     <div class="actions"><button id="save-passphrase" type="button">Passwort sicher speichern</button></div>
     <p id="passphrase-status" class="status"></p>
   </section>
   <section class="card">
-    <h2>Firefox-Profil sichern und wiederherstellen</h2>
-    <p class="muted">Enthält Firefox-Einstellungen, Lesezeichen, Verlauf, Tabs, Cookies, Website-Daten, gespeicherte Anmeldungen, Zertifikat-/Schlüsseldateien und installierte Add-ons, soweit Firefox diese im Profil speichert. Firefox muss dafür vollständig geschlossen sein.</p>
-    <div class="actions"><button id="backup" type="button">Firefox-Profil verschlüsselt sichern</button><button id="restore" class="secondary" type="button">Firefox-Profil wiederherstellen</button></div>
+    <h2>Gemeinsames Browserprofil sichern und wiederherstellen</h2>
+    <p class="muted">Verwendet exakt das Android-Sicherungsformat: profile.json im ZIP-Archiv, AES-256-GCM und PBKDF2-HMAC-SHA256 mit 180.000 Iterationen. Enthält gemeinsame Browser-Einstellungen, Lesezeichen, Verlauf, offene Tabs und gespeicherte Schleim-Passwörter. Native Firefox-Profil-Dateien, Cookies und Firefox-interne Add-on-Daten sind nicht Bestandteil dieses plattformübergreifenden Android-Profils.</p>
+    <div class="actions"><button id="backup" type="button">Browserprofil verschlüsselt sichern</button><button id="restore" class="secondary" type="button">Browserprofil wiederherstellen</button></div>
     <p id="profile-state" class="status"></p>
   </section>
   <section class="card">
@@ -67,7 +67,7 @@
     <p id="vpn-state" class="status"></p>
   </section>
   <p id="error" class="status error" role="alert"></p>
-  <footer>Schleim Browser für Windows 0.2.0 · Verschlüsselte Sicherungen · GitHub-Repository bleibt privat</footer>
+  <footer>Schleim Browser für Windows 0.2.2 · Verschlüsselte Sicherungen · GitHub-Repository bleibt privat</footer>
   <script src="account-renderer.cjs"></script>
 </body>
 </html>
