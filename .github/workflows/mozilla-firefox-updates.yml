@@ -1,0 +1,58 @@
+name: Check Mozilla Firefox desktop updates
+
+on:
+  schedule:
+    - cron: '45 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: mozilla-firefox-runtime-update-check
+  cancel-in-progress: false
+
+jobs:
+  check-and-dispatch:
+    name: Compare Mozilla stable Firefox with published runtime
+    if: vars.MOZILLA_DISTRIBUTION_APPROVED == 'true' && vars.ANDROID_RELEASE_SIGNING_CONFIGURED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Check official Mozilla release metadata
+        id: check
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          import urllib.request
+          from pathlib import Path
+
+          url = "https://product-details.mozilla.org/1.0/firefox_versions.json"
+          request = urllib.request.Request(url, headers={"User-Agent": "Schleim-Browser-Firefox-Updater"})
+          with urllib.request.urlopen(request, timeout=30) as response:
+              current_mozilla = json.load(response).get("LATEST_FIREFOX_VERSION")
+          if not current_mozilla:
+              raise SystemExit("Mozilla product details did not return LATEST_FIREFOX_VERSION.")
+
+          manifest = json.loads(Path("Updates/manifest.json").read_text(encoding="utf-8"))
+          published = str((manifest.get("windows") or {}).get("firefoxVersion") or "0.0.0")
+          def parts(value):
+              try:
+                  return tuple(int(part) for part in value.split("."))
+              except ValueError:
+                  return (0,)
+          available = parts(current_mozilla) > parts(published)
+          print("update_available=" + ("true" if available else "false"))
+          print("mozilla_version=" + current_mozilla)
+          print(f"Published Firefox runtime: {published}; Mozilla stable: {current_mozilla}; update available: {available}")
+          PY
+      - name: Build and publish refreshed Windows packages
+        if: steps.check.outputs.update_available == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run windows-release.yml --repo "$GITHUB_REPOSITORY" --ref main
