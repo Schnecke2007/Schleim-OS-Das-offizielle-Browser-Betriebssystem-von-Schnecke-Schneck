@@ -67,6 +67,7 @@ Die Pakete werden nach erfolgreichem Build an die [GitHub Releases](https://gith
 
 ```powershell
 cd Platforms/Windows
+.\scripts\prepare-firefox.ps1 -Architecture x64
 npm install
 npm test
 npm run dist:win
