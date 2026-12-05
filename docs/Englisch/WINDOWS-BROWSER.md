@@ -18,7 +18,7 @@ Schleim Browser for Windows is being migrated to an independently branded Firefo
 - Separate Firefox profile directories
 - Temporary private guest launch
 - First-run consent dialog
-- Schleim color theme for Firefox through `userChrome.css`
+- Schleim color theme is compiled into Firefox's native browser UI during the source build
 
 ## Still open
 
@@ -28,14 +28,14 @@ The old Electron files remain temporarily as inactive legacy source in the repos
 
 ## Build
 
-Mozilla supports Windows x64 as a build host and Windows x64/ARM64 as targets. The ARM64 target must also be built on a suitable x64 host. Requirements include Windows 10/11 x64, MozillaBuild, Git, Python, the .NET 10 SDK and at least 40 GB of free disk space.
+Mozilla lists Windows x64 as a Tier-1 Windows build host and Windows ARM64 as a Firefox target. This project uses a Windows x64 host. The ARM64 cross-target configuration is present but must be verified by a complete source build before release. Requirements include Windows 10/11 x64, MozillaBuild, Git, Python, the .NET 10 SDK and at least 40 GB of free disk space.
 
 Run from the repository root in PowerShell:
 
 ```powershell
-.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture x64
+./Platforms/Windows/firefox-fork/prepare-source.ps1 -Architecture x64
 # or:
-.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture arm64
+./Platforms/Windows/firefox-fork/prepare-source.ps1 -Architecture arm64
 ```
 
 Then run the Firefox build from the MozillaBuild shell:
@@ -49,8 +49,8 @@ Then run the Firefox build from the MozillaBuild shell:
 Compile the native launcher after staging Firefox:
 
 ```powershell
-dotnet publish .PlatformsWindowsNativeLauncherSchleimBrowser.Launcher.csproj -c Release -r win-x64 --self-contained true -o .PlatformsWindowsdistd
-dotnet publish .PlatformsWindowsNativeLauncherSchleimBrowser.Launcher.csproj -c Release -r win-arm64 --self-contained true -o .PlatformsWindowsdistarm64
+dotnet publish ./Platforms/Windows/NativeLauncher/SchleimBrowser.Launcher.csproj -c Release -r win-x64 --self-contained true -o ./Platforms/Windows/dist/x64
+dotnet publish ./Platforms/Windows/NativeLauncher/SchleimBrowser.Launcher.csproj -c Release -r win-arm64 --self-contained true -o ./Platforms/Windows/dist/arm64
 ```
 
 ## Release status
