@@ -10,6 +10,7 @@
     <Product>Schleim Browser</Product>
     <Company>Schnecke Schneck</Company>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon Condition="Exists('..\firefox-fork\source\firefox\browser\branding\schleim\firefox.ico')">..\firefox-fork\source\firefox\browser\branding\schleim\firefox.ico</ApplicationIcon>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>
     <PublishTrimmed>false</PublishTrimmed>
