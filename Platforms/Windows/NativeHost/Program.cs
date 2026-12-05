@@ -907,9 +907,10 @@ internal sealed class NativeHostService
         if (item.Connected) return new { ok = true, connected = true, note = "WireGuard-Tunnel ist bereits aktiv." };
         var tempDirectory = Path.Combine(_stateDirectory, "vpn-temp");
         Directory.CreateDirectory(tempDirectory);
-        var tempFile = Path.Combine(tempDirectory, item.TunnelName + "-" + Guid.NewGuid().ToString("N") + ".conf");
+        var tempFile = Path.Combine(tempDirectory, item.TunnelName + ".conf");
         try
         {
+            if (File.Exists(tempFile)) File.Delete(tempFile);
             await File.WriteAllTextAsync(tempFile, item.Config, new UTF8Encoding(false));
             await RunWireGuardAsync("/installtunnelservice \"" + tempFile + "\"");
             item.Connected = true;
@@ -1179,8 +1180,20 @@ internal sealed class NativeHostService
         var replaced = 0;
         foreach (var name in remoteNames)
         {
-            var path = VpnRemoteDirectory() + "/" + VpnRemoteFileName(name);
-            using var file = await GitHubJsonAsync(session, "/repos/" + session.Repository + "/contents/" + string.Join("/", path.Split('/').Select(Uri.EscapeDataString)) + "?ref=" + Uri.EscapeDataString(session.DefaultBranch));
+            JsonDocument? file = null;
+            foreach (var directory in VpnRemoteDirectoryCandidates())
+            {
+                var candidatePath = directory + "/" + VpnRemoteFileName(name);
+                try
+                {
+                    file = await GitHubJsonAsync(session, "/repos/" + session.Repository + "/contents/" + string.Join("/", candidatePath.Split('/').Select(Uri.EscapeDataString)) + "?ref=" + Uri.EscapeDataString(session.DefaultBranch));
+                    break;
+                }
+                catch (GitHubApiException exception) when (exception.StatusCode == HttpStatusCode.NotFound) { }
+            }
+            if (file is null) continue;
+            using (file)
+            {
             var encoded = JsonText(file.RootElement, "content").Replace("\r", "").Replace("\n", "").Replace(" ", "");
             var envelopeBytes = Convert.FromBase64String(encoded);
             using var envelope = JsonDocument.Parse(envelopeBytes);
@@ -1204,6 +1217,7 @@ internal sealed class NativeHostService
                 replaced++;
             }
             WriteVpnProfiles(profiles);
+            }
         }
         return new VpnBackupResult(0, imported, replaced);
     }
@@ -1213,14 +1227,18 @@ internal sealed class NativeHostService
             ? "schleim-browser/VPN/Server"
             : "schleim-browser/profiles/" + ProfileSlug() + "/VPN/Server";
 
+    private IEnumerable<string> VpnRemoteDirectoryCandidates() =>
+        _profileName.Equals("Standard", StringComparison.OrdinalIgnoreCase)
+            ? new[] { VpnRemoteDirectory() }
+            : new[] { VpnRemoteDirectory(), "schleim-browser/profiles/" + _profileId + "/VPN/Server" }.Distinct();
+
     private static string VpnRemoteFileName(string name) =>
         Convert.ToBase64String(Encoding.UTF8.GetBytes(name)).TrimEnd('=').Replace('+', '-').Replace('/', '_') + ".conf.enc";
 
     private async Task<List<string>> ListRemoteVpnNamesAsync(Session session)
     {
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var directories = new[] { VpnRemoteDirectory() };
-        foreach (var directory in directories)
+        foreach (var directory in VpnRemoteDirectoryCandidates())
         {
             try
             {
