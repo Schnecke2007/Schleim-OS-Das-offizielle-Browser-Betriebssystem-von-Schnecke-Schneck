@@ -450,6 +450,7 @@ internal sealed class ProfileManagerForm : Form
                 WorkingDirectory = Path.GetDirectoryName(_paths.FirefoxExecutable)!,
                 UseShellExecute = false
             };
+            startInfo.Environment["SCHLEIM_BASE_DIR"] = _paths.BaseDirectory;
             startInfo.Environment["SCHLEIM_PROFILE_DIR"] = profileDirectory;
             startInfo.Environment["SCHLEIM_PROFILE_ID"] = profileId?.ToString("N") ?? "guest";
             startInfo.Environment["SCHLEIM_PROFILE_NAME"] = isGuest ? "Gast" : SelectedProfile()?.Name ?? "Standard";
