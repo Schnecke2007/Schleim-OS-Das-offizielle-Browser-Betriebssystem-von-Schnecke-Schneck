@@ -35,9 +35,7 @@ fi
 
 OUTPUT_DIR="$REPO_ROOT/Platforms/Windows/vendor/firefox"
 rm -rf "$OUTPUT_DIR"
-mkdir -p "$OUTPUT_DIR/BrowserTheme"
 cp -a "$BIN_DIR/." "$OUTPUT_DIR/"
-cp "$SOURCE_DIR/browser/branding/schleim/theme/userChrome.css" "$OUTPUT_DIR/BrowserTheme/userChrome.css"
 cp "$SOURCE_DIR/LICENSE" "$OUTPUT_DIR/MOZILLA-LICENSE.txt"
 mkdir -p "$OUTPUT_DIR/licenses"
 cp "$SOURCE_DIR/toolkit/content/license.html" "$OUTPUT_DIR/licenses/Firefox-third-party-license.html"
