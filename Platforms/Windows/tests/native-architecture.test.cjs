@@ -125,3 +125,11 @@ test('Firefox cloud backup includes safe extension settings but excludes credent
   assert.match(optionsSource, /localStorage\.setItem/);
   assert.match(launcherSource, /SCHLEIM_BASE_DIR/);
 });
+
+test('Firefox XPI build stages the project logo referenced by the manifest', () => {
+  assert.equal(firefoxManifest.icons['48'], 'firefox-icon.png');
+  assert.equal(firefoxManifest.action.default_icon['16'], 'firefox-icon.png');
+  const buildScript = fs.readFileSync(path.join(windowsRoot, 'firefox-fork', 'build-firefox.sh'), 'utf8');
+  assert.match(buildScript, /assets\/icon\.png/);
+  assert.match(buildScript, /firefox-icon\.png/);
+});
