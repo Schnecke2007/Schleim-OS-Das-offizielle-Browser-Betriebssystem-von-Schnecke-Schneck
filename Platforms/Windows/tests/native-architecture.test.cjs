@@ -33,7 +33,8 @@ test('native launcher uses Firefox as a separate native process', () => {
 test('both Firefox source configurations use Schleim branding', () => {
   assert.ok(x64Config.includes('--with-branding=browser/branding/schleim'));
   assert.ok(armConfig.includes('--with-branding=browser/branding/schleim'));
-  assert.ok(armConfig.includes('--target=aarch64-pc-windows-msvc'));
+  assert.ok(armConfig.includes('win64-aarch64/common-win64'));
+  assert.ok(armConfig.includes('obj-schleim-winarm64'));
 });
 
 test('the upstream Firefox source is pinned to a full commit SHA', () => {
