@@ -61,6 +61,7 @@ Een testmelding kan via het browsermenu worden geactiveerd. De standaardbrowserr
 
 ~~~powershell
 cd Platforms/Windows
+.\scripts\prepare-firefox.ps1 -Architecture x64
 npm install
 npm test
 npm run dist:win
