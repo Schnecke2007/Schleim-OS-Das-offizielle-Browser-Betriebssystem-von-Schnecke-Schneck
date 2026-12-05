@@ -18,7 +18,7 @@ Schleim Browser für Windows wird auf einen eigenständig gebrandeten Firefox-Qu
 - Getrennte Firefox-Profilverzeichnisse
 - Privater, temporärer Gaststart
 - Einwilligungsdialog beim ersten Start
-- Schleim-Farbschema für Firefox über `userChrome.css`
+- Schleim-Farbschema wird beim Firefox-Quellbuild in die native Browseroberfläche integriert
 
 ## Noch offen
 
@@ -33,9 +33,9 @@ Mozilla unterstützt Windows x64 als Buildhost und Windows x64/ARM64 als Zielarc
 PowerShell im Repository-Root:
 
 ```powershell
-.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture x64
+./Platforms/Windows/firefox-fork/prepare-source.ps1 -Architecture x64
 # oder:
-.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture arm64
+./Platforms/Windows/firefox-fork/prepare-source.ps1 -Architecture arm64
 ```
 
 Anschließend in der MozillaBuild-Shell:
@@ -49,8 +49,8 @@ Anschließend in der MozillaBuild-Shell:
 Den nativen Launcher nach dem Firefox-Staging kompilieren:
 
 ```powershell
-dotnet publish .PlatformsWindowsNativeLauncherSchleimBrowser.Launcher.csproj -c Release -r win-x64 --self-contained true -o .PlatformsWindowsdistd
-dotnet publish .PlatformsWindowsNativeLauncherSchleimBrowser.Launcher.csproj -c Release -r win-arm64 --self-contained true -o .PlatformsWindowsdistarm64
+dotnet publish ./Platforms/Windows/NativeLauncher/SchleimBrowser.Launcher.csproj -c Release -r win-x64 --self-contained true -o ./Platforms/Windows/dist/x64
+dotnet publish ./Platforms/Windows/NativeLauncher/SchleimBrowser.Launcher.csproj -c Release -r win-arm64 --self-contained true -o ./Platforms/Windows/dist/arm64
 ```
 
 ## Release-Status
