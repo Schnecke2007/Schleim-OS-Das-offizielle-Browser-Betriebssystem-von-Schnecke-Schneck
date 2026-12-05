@@ -416,7 +416,6 @@ internal sealed class ProfileManagerForm : Form
         try
         {
             Directory.CreateDirectory(profileDirectory);
-            InstallProfileTheme(profileDirectory);
             var startInfo = new ProcessStartInfo
             {
                 FileName = _paths.FirefoxExecutable,
@@ -463,25 +462,6 @@ internal sealed class ProfileManagerForm : Form
         {
             MessageBox.Show(this, exception.Message, "Firefox konnte nicht gestartet werden",
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
-    }
-
-    private void InstallProfileTheme(string profileDirectory)
-    {
-        var themeSource = Path.Combine(_paths.BaseDirectory, "Firefox", "BrowserTheme", "userChrome.css");
-        var chromeDirectory = Path.Combine(profileDirectory, "chrome");
-        Directory.CreateDirectory(chromeDirectory);
-        var themeDestination = Path.Combine(chromeDirectory, "userChrome.css");
-
-        if (File.Exists(themeSource) && !File.Exists(themeDestination))
-            File.Copy(themeSource, themeDestination);
-
-        var userJs = Path.Combine(profileDirectory, "user.js");
-        const string setting = "user_pref(\"toolkit.legacyUserProfileCustomizations.stylesheets\", true);";
-        var existing = File.Exists(userJs) ? File.ReadAllText(userJs) : string.Empty;
-        if (!existing.Contains(setting, StringComparison.Ordinal))
-        {
-            File.AppendAllText(userJs, Environment.NewLine + setting + Environment.NewLine, new UTF8Encoding(false));
         }
     }
 
