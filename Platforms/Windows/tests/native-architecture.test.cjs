@@ -106,7 +106,7 @@ test('Firefox WebExtension manifest declares the native host and media worker', 
 });
 
 test('native host is a self-contained Windows executable and uses DPAPI', () => {
-  assert.match(nativeHostProject, /net10\\.0-windows/);
+  assert.match(nativeHostProject, /net10\.0-windows/);
   assert.match(nativeHostProject, /System\.Security\.Cryptography\.ProtectedData/);
   assert.match(nativeHostSource, /ProtectedData\.Protect/);
   assert.match(nativeHostSource, /ProtectedData\.Unprotect/);
@@ -115,10 +115,9 @@ test('native host is a self-contained Windows executable and uses DPAPI', () => 
 
 test('Firefox cloud backup includes safe extension settings but excludes credentials', () => {
   const optionsSource = fs.readFileSync(path.resolve(windowsRoot, '../../extension/firefox/options.js'), 'utf8');
-  assert.match(optionsSource, /SENSITIVE_STORAGE_KEY/);
-  assert.match(optionsSource, /collectSafeExtensionLocalStorage/);
-  assert.match(optionsSource, /extensionLocalStorage/);
-  assert.match(optionsSource, /browser\.storage\.local\.get\(null\)/);
+  assert.match(optionsSource, /extensionSettingsSnapshot/);
+  assert.match(optionsSource, /extensionData:\s*extensionSettingsSnapshot\(\)/);
+  assert.match(optionsSource, /account\|session\|token\|password\|passphrase/);
   assert.match(optionsSource, /localStorage\.setItem/);
   assert.match(launcherSource, /SCHLEIM_BASE_DIR/);
 });
