@@ -61,6 +61,34 @@ if ($machine -ne $expectedMachine) {
 }
 
 $firefoxVersion = (Get-Item $firefoxExecutable).VersionInfo.ProductVersion
+if ($firefoxVersion -notmatch '^\d+(\.\d+){1,3}
+$installerHash = (Get-FileHash $installerPath -Algorithm SHA256).Hash
+$metadata = [ordered]@{
+  product = 'Mozilla Firefox'
+  version = $firefoxVersion
+  architecture = $Architecture
+  source = $downloadUri
+  installerSha256 = $installerHash
+  signer = $signature.SignerCertificate.Subject
+  packagedAtUtc = [DateTime]::UtcNow.ToString('o')
+}
+$metadata | ConvertTo-Json -Depth 4 | Set-Content -Path (Join-Path $runtimeDirectory 'firefox-runtime.json') -Encoding UTF8
+
+@'
+Schleim Browser includes an unmodified Mozilla Firefox runtime downloaded from Mozilla.
+Firefox is a trademark of the Mozilla Foundation. Schleim Browser is an independent project
+and is not affiliated with, sponsored by, or endorsed by Mozilla.
+The Firefox runtime binaries are shipped unmodified. Schleim Browser applies a separate,
+profile-local userChrome.css theme and copies its own logo into that profile.
+The profile theme does not replace Mozilla's internal product and license information.
+Firefox component licenses and notices remain with the distributed Firefox files.
+See about:license inside the browser runtime for the license information.
+'@ | Set-Content -Path (Join-Path $runtimeDirectory 'THIRD-PARTY-NOTICES.txt') -Encoding UTF8
+
+Write-Host "Bundled Firefox $firefoxVersion ($Architecture) ready at $runtimeDirectory"
+) {
+  throw "Mozilla Firefox installer returned an invalid runtime version: $firefoxVersion"
+}
 $installerHash = (Get-FileHash $installerPath -Algorithm SHA256).Hash
 $metadata = [ordered]@{
   product = 'Mozilla Firefox'
