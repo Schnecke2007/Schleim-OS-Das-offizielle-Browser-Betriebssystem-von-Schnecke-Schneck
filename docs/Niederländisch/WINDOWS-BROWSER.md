@@ -1,68 +1,58 @@
 # Schleim Browser voor Windows
 
-**Schleim Browser voor Windows 0.2.3** bevat de officiële Mozilla Firefox-desktopruntime in de installer en portable EXE. Firefox start met een eigen Schleim-profiel in een native browservenster en krijgt via `userChrome.css` het Schleim-kleurenschema. Firefox hoeft niet afzonderlijk te worden geïnstalleerd.
+**Ontwikkelstatus – nog geen nieuwe Windows-release**
 
-Windows gebruikt Firefox Desktop, inclusief native Firefox-WebExtensions en XPI-add-ons. GeckoView blijft de engine van de Android-app.
+Schleim Browser voor Windows wordt omgebouwd naar een zelfstandig gebrandmerkte Firefox-sourcebuild. De start- en profielinterface is een native .NET 10 Windows Forms-applicatie. Deze start Firefox als afzonderlijk programma. Firefox/Gecko rendert de webpagina's. Electron, Chromium en WebView2 maken geen deel uit van het nieuwe actieve Windows-pakket.
 
-## Vereisten
+## Architectuur
 
-- Windows x64 of Windows ARM64
-- Geen aparte browserinstallatie vereist
-- Optioneel: WireGuard voor Windows voor VPN-functies
+- Windows: native .NET-launcher plus Firefox-sourcebuild
+- Android: GeckoView blijft ongewijzigd
+- Productnaam, teksten en pictogrammen worden gebouwd vanuit de Schleim-brandingconfiguratie
+- Firefox-extensies worden via de native Firefox-add-onbeheerder beheerd. De bestaande Schleim OS Chromium-extensie moet eerst afzonderlijk worden aangepast en getest.
+- Firefox-broncode wordt gebruikt onder MPL 2.0; het distributiepakket documenteert de bronrevisie en licentievermeldingen.
 
-## Windows-pakketten
+## Aanwezige bouwstenen
 
-De GitHub Release-workflow bouwt een installer en portable EXE voor beide architecturen:
+- Lokale profielen aanmaken, selecteren en verwijderen
+- Afzonderlijke Firefox-profielmappen
+- Tijdelijke privé-gaststart
+- Toestemmingsdialoog bij de eerste start
+- Schleim-kleurenthema voor Firefox via `userChrome.css`
 
-| Architectuur | Installer | Portable versie |
-|---|---|---|
-| Windows x64 | Installer 0.2.3 | Portable EXE 0.2.3 |
-| Windows ARM64 | Installer 0.2.3 | Portable EXE 0.2.3 |
+## Nog niet gereed
 
-Na een geslaagde build worden de pakketten toegevoegd aan [GitHub Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest).
+SchleimCloud-aanmelding en synchronisatie, gedeelde Android-/Windows-back-up, wachtwoordbeheerder, WireGuard, registratie als Windows-standaardbrowser, meldingen en installer-/portable-pakketten zijn nog niet naar de native launcher gemigreerd of volledig getest.
 
-## Installeren en starten
+De oude Electron-bestanden blijven tijdelijk als inactieve legacy-broncode in de repository staan. De actieve pakketdefinitie gebruikt ze niet meer. De vorige automatische releaseworkflow is uitgeschakeld.
 
-Installeer Schleim Browser of start de portable EXE. Bij de eerste start verschijnt de profielkeuze. Na het selecteren van een profiel opent een afzonderlijk Firefox-venster met het gekozen Schleim-profiel. De Firefox-interface krijgt het Schleim-kleurenschema; een afzonderlijke Firefox-installatie is niet vereist.
+## Build
 
-De build downloadt Firefox van Mozilla, controleert de codehandtekening en doelarchitectuur en voegt de runtime toe aan de installer en portable EXE.
+Mozilla ondersteunt Windows x64 als buildhost en Windows x64/ARM64 als doelarchitecturen. Ook het ARM64-doel moet op een geschikte x64-host worden gebouwd. Vereist zijn Windows 10/11 x64, MozillaBuild, Git, Python, de .NET 10 SDK en minimaal 40 GB vrije schijfruimte.
 
-## Engine en extensies
+Voer vanuit de repository-root in PowerShell uit:
 
-Firefox-extensies worden via de native Firefox-add-onbeheerder geïnstalleerd en beheerd. De bestaande Schleim OS Chromium-extensie is niet automatisch compatibel met Firefox en kan een afzonderlijke Firefox-aanpassing vereisen.
+```powershell
+.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture x64
+# of:
+.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture arm64
+```
 
-## Profielen
+Voer daarna de Firefox-build uit vanuit de MozillaBuild-shell:
 
-Elk Schleim-profiel krijgt een eigen Firefox-profielmap. Cookies, websitegegevens, add-ons en Firefox-instellingen blijven gescheiden. De gastmodus gebruikt een tijdelijk privé Firefox-profiel; de tijdelijke gegevens worden verwijderd na afloop van de sessie of bij de volgende start van de app.
+```bash
+./Platforms/Windows/firefox-fork/build-firefox.sh x64
+# of:
+./Platforms/Windows/firefox-fork/build-firefox.sh arm64
+```
 
-Ook het laatste opgeslagen profiel kan worden verwijderd. Het verwijderen van een profiel verwijdert de bijbehorende lokale gegevens.
+Compileer de native launcher nadat Firefox is klaargezet:
 
-## Schleim-account en cloud
+```powershell
+dotnet publish .PlatformsWindowsNativeLauncherSchleimBrowser.Launcher.csproj -c Release -r win-x64 --self-contained true -o .PlatformsWindowsdistd
+dotnet publish .PlatformsWindowsNativeLauncherSchleimBrowser.Launcher.csproj -c Release -r win-arm64 --self-contained true -o .PlatformsWindowsdistarm64
+```
 
-Open **Schleim-account** via het browsermenu. Het afzonderlijke accountvenster ondersteunt GitHub Device Flow voor de privérepository `schleim-os-cloud`, een lokaal via Windows DPAPI beschermd cloudwachtwoord en gedeelde Android-/Windows-back-ups.
+## Release-status
 
-De gedeelde back-up staat op `schleim-browser/profile-v1.enc`. Deze bevat `profile.json` met browserinstellingen, bladwijzers, geschiedenis, geopende tabbladen en opgeslagen Schleim-wachtwoorden. De versleuteling gebruikt AES-256-GCM en PBKDF2-HMAC-SHA256 met 180.000 iteraties. Native Firefox-profieldatabases, cookies en Firefox-exclusieve add-ongegevens maken geen deel uit van dit formaat. WireGuard-profielen worden afzonderlijk versleuteld.
-
-## DNS-opmerking
-
-Elk Firefox-profiel krijgt dezelfde DNS-over-HTTPS-configuratie als de Android-app (`network.trr.mode = 3`). Het vaste resolver-eindpunt wordt niet in de browserinterface getoond. Deze instelling geldt alleen voor Firefox en wijzigt de Windows-systeem-DNS niet.
-
-## Windows-instellingen
-
-Een testmelding kan via het browsermenu worden geactiveerd. De standaardbrowserregistratie opent Windows Standaard-apps; selecteer daar Schleim Browser voor HTTP en HTTPS. Windows vereist deze expliciete bevestiging.
-
-## Beveiliging
-
-- Gebruik alleen een privérepository van het aangemelde GitHub-account.
-- Bewaar het Schleim Cloud-wachtwoord veilig.
-- Windows-pakketten zijn mogelijk niet ondertekend met een openbaar codeondertekeningscertificaat en kunnen een SmartScreen-waarschuwing tonen.
-
-## Bouwen vanuit de broncode
-
-~~~powershell
-cd Platforms/Windows
-.\scripts\prepare-firefox.ps1 -Architecture x64
-npm install
-npm test
-npm run dist:win
-~~~
+CI compileert momenteel de native launcher voor x64 en ARM64. De volledige Firefox-engine wordt nog niet gebouwd en er worden geen goedgekeurde installers gemaakt. De Windows-release blijft uitgeschakeld totdat sourcebuilds, extensies, profielen, installatie, portable modus en MPL-compliance succesvol zijn getest.
