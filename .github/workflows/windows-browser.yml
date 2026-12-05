@@ -5,26 +5,36 @@ on:
     branches: [main, feature/schleim-cloud-subscriptions]
     paths:
       - 'Platforms/Windows/NativeLauncher/**'
+      - 'Platforms/Windows/NativeHost/**'
       - 'Platforms/Windows/firefox-fork/**'
       - 'Platforms/Windows/package.json'
       - 'Platforms/Windows/tests/**'
+      - 'extension/firefox/**'
+      - 'extension/scripts/profile-bootstrap.js'
       - '.github/workflows/windows-browser.yml'
   push:
     branches: [fix/windows-profile-picker-account-dns]
     paths:
       - 'Platforms/Windows/NativeLauncher/**'
+      - 'Platforms/Windows/NativeHost/**'
       - 'Platforms/Windows/firefox-fork/**'
       - 'Platforms/Windows/package.json'
       - 'Platforms/Windows/tests/**'
+      - 'extension/firefox/**'
+      - 'extension/scripts/profile-bootstrap.js'
       - '.github/workflows/windows-browser.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: windows-native-firefox-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate-launcher:
-    name: Compile native launcher (${{ matrix.rid }})
+    name: Compile Firefox launcher and Native Host (${{ matrix.rid }})
     runs-on: windows-latest
     strategy:
       fail-fast: false
@@ -51,25 +61,40 @@ jobs:
           $files = Get-ChildItem 'Platforms/Windows/NativeLauncher' -Include '*.cs','*.csproj' -File -Recurse
           $matches = Select-String -Path $files.FullName -Pattern 'Electron|WebContentsView|WebView2|Chromium'
           if ($matches) { throw 'A Chromium/Electron reference was found in the active native launcher.' }
-      - name: Run existing Windows helper tests
+      - name: Run Windows and Firefox architecture tests
         working-directory: Platforms/Windows
         run: npm test
+      - name: Compile self-contained Firefox Native Host
+        shell: pwsh
+        run: |
+          dotnet publish 'Platforms/Windows/NativeHost/SchleimBrowser.NativeHost.csproj' --configuration Release --runtime '${{ matrix.rid }}' --self-contained true --output 'artifacts/nativehost/${{ matrix.rid }}'
+          if (!(Test-Path 'artifacts/nativehost/${{ matrix.rid }}/SchleimBrowser.NativeHost.exe')) { throw 'Native Messaging host executable was not produced.' }
       - name: Compile self-contained native launcher
         shell: pwsh
         run: |
           dotnet publish 'Platforms/Windows/NativeLauncher/SchleimBrowser.Launcher.csproj' --configuration Release --runtime '${{ matrix.rid }}' --self-contained true --output 'artifacts/launcher/${{ matrix.rid }}'
           if (!(Test-Path 'artifacts/launcher/${{ matrix.rid }}/SchleimBrowser.exe')) { throw 'Native launcher executable was not produced.' }
-      - name: Report Firefox runtime staging state
+      - name: Bundle Native Host next to launcher
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path 'artifacts/launcher/${{ matrix.rid }}/NativeHost' | Out-Null
+          Copy-Item 'artifacts/nativehost/${{ matrix.rid }}/*' 'artifacts/launcher/${{ matrix.rid }}/NativeHost/' -Recurse -Force
+          if (!(Test-Path 'artifacts/launcher/${{ matrix.rid }}/NativeHost/SchleimBrowser.NativeHost.exe')) { throw 'Native Host was not staged next to the launcher.' }
+      - name: Report Firefox engine staging state
         shell: pwsh
         run: |
           if (Test-Path 'Platforms/Windows/vendor/firefox/${{ matrix.rid }}/firefox.exe') {
-            Write-Host 'A source-built Firefox runtime is staged. Full packaging checks are still pending.'
+            Write-Host 'The matching source-built Firefox runtime is staged and will be copied by the launcher project.'
           } else {
-            Write-Warning 'No source-built Firefox runtime is staged. This job validates the launcher only and does not produce a distributable browser.'
+            Write-Warning 'No source-built Firefox runtime is staged. This job validates the launcher and Native Host only; it is not a distributable browser build.'
           }
+      - name: Create bootstrap bundle
+        shell: pwsh
+        run: |
+          Compress-Archive -Path 'artifacts/launcher/${{ matrix.rid }}/*' -DestinationPath 'artifacts/SchleimBrowser-${{ matrix.rid }}-bootstrap.zip' -Force
       - uses: actions/upload-artifact@v4
         with:
-          name: Schleim-Browser-native-launcher-${{ matrix.rid }}
-          path: 'artifacts/launcher/${{ matrix.rid }}/SchleimBrowser.exe'
+          name: Schleim-Browser-${{ matrix.rid }}-bootstrap
+          path: 'artifacts/SchleimBrowser-${{ matrix.rid }}-bootstrap.zip'
           if-no-files-found: error
           retention-days: 7
