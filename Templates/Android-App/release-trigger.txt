@@ -1,7 +1,7 @@
-Schleim Browser v3.22.3 coordinated release
+Schleim Browser v3.22.4 coordinated release
 
-Publish Extension 3.22.1, Android 0.1.0-alpha34 (versionCode 34), and Windows 0.1.3.
+Publish Extension 3.22.1, Android 0.1.0-alpha34 (versionCode 34), and Windows 0.2.2.
 
-The release includes the Windows profile-window startup fix and the shared update catalog for Extension, Android and Windows. Verify universal Android ABI support, x64 and ARM64 Windows installer and portable packages, templates, SHA-256 sums, Android signing and all release links.
+Windows 0.2.2 uses the Android-compatible encrypted profile file profile-v1.enc, adds a test notification in Settings, and registers Schleim Browser for HTTP/HTTPS so the user can select it in Windows Default Apps. Incoming links open in Firefox with the default Schleim profile.
 
-Build the Android and extension release first. The Windows publication workflow waits for v3.22.3, attaches the Windows 0.1.3 packages, updates the shared manifest and verifies the final downloads.
+Verify universal Android ABI support, x64 and ARM64 Windows installer and portable packages, templates, SHA-256 sums, Android signing and all release links. The Windows publication workflow waits for v3.22.4, attaches the Windows 0.2.2 packages, updates the shared manifest and verifies the final downloads.
