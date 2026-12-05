@@ -34,7 +34,7 @@ jobs:
         architecture: [x64, arm64]
     env:
       TARGET_ARCHITECTURE: ${{ matrix.architecture }}
-      APP_VERSION: 0.3.0-alpha.1
+      APP_VERSION: 0.3.0-alpha.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -171,16 +171,16 @@ jobs:
           done
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: schleim-browser-firefox-v0.3.0-alpha.1
+          tag_name: schleim-browser-firefox-v0.3.0-alpha.${{ github.run_number }}
           target_commitish: ${{ github.sha }}
-          name: Schleim Browser Firefox 0.3.0-alpha.1
+          name: Schleim Browser Firefox 0.3.0-alpha.${{ github.run_number }}
           prerelease: true
           make_latest: false
           generate_release_notes: true
           body: |
             ## Schleim Browser – Firefox Fork Alpha
 
-            Diese Vorabversion enthält einen eigenständig gebrandeten Firefox-Quellbuild mit Gecko-Engine. Der Windows-Browser verwendet keinen Electron-/Chromium-WebView-Unterbau.
+            Diese Vorabversion 0.3.0-alpha.${{ github.run_number }} enthält einen eigenständig gebrandeten Firefox-Quellbuild mit Gecko-Engine. Der Windows-Browser verwendet keinen Electron-/Chromium-WebView-Unterbau.
 
             - Windows x64 und ARM64
             - Firefox Desktop und integrierte Schleim-WebExtension
