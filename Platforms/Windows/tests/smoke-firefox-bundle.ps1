@@ -81,11 +81,15 @@ if (-not $SkipBrowserSmoke -and $Architecture -eq 'x64') {
         if (-not (Test-Path $metadataPath)) {
             throw 'Firefox did not create its extension registry during the headless smoke test.'
         }
-        $metadata = Get-Content $metadataPath -Raw
-        if ($metadata -notmatch 'schleim-browser@schnecke-schneck') {
-            throw 'The packaged Schleim Firefox WebExtension was not installed from distribution/extensions.'
+        $metadata = Get-Content $metadataPath -Raw | ConvertFrom-Json
+        $addon = $metadata.addons.PSObject.Properties |
+            ForEach-Object { $_.Value } |
+            Where-Object { $_.id -eq 'schleim-browser@schnecke-schneck' } |
+            Select-Object -First 1
+        if ($null -eq $addon -or -not $addon.active -or $addon.appDisabled -or $addon.userDisabled) {
+            throw 'The bundled Schleim Firefox WebExtension is missing, inactive or disabled.'
         }
-        Write-Host 'Firefox headless startup and bundled Schleim WebExtension install smoke test passed.'
+        Write-Host 'Firefox headless startup and active Schleim WebExtension smoke test passed.'
     }
     finally {
         if (-not $process.HasExited) {
