@@ -116,8 +116,12 @@ internal sealed class NativeHostService
         _guest = string.Equals(Environment.GetEnvironmentVariable("SCHLEIM_GUEST"), "1", StringComparison.Ordinal);
         _profileId = Environment.GetEnvironmentVariable("SCHLEIM_PROFILE_ID") ?? "default";
         _profileName = Environment.GetEnvironmentVariable("SCHLEIM_PROFILE_NAME") ?? "Standard";
-        _profileDirectory = ValidateProfileDirectory(Environment.GetEnvironmentVariable("SCHLEIM_PROFILE_DIR"));
-        _stateDirectory = Path.Combine(_profileDirectory, "schleim-native");
+        _profileDirectory = _guest
+            ? Path.GetTempPath()
+            : ValidateProfileDirectory(Environment.GetEnvironmentVariable("SCHLEIM_PROFILE_DIR"), Environment.GetEnvironmentVariable("SCHLEIM_DATA_ROOT"));
+        _stateDirectory = _guest
+            ? Path.Combine(Path.GetTempPath(), "SchleimBrowser-Guest-NativeHost")
+            : Path.Combine(_profileDirectory, "schleim-native");
         Directory.CreateDirectory(_stateDirectory);
         _sessionFile = Path.Combine(_stateDirectory, "github-session.dpapi");
         _deviceFile = Path.Combine(_stateDirectory, "github-device-flow.dpapi");
@@ -126,10 +130,13 @@ internal sealed class NativeHostService
         _vpnFile = Path.Combine(_stateDirectory, "wireguard-profiles.dpapi");
     }
 
-    private static string ValidateProfileDirectory(string? candidate)
+    private static string ValidateProfileDirectory(string? candidate, string? dataRoot)
     {
         var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        var trustedRoot = Path.GetFullPath(Path.Combine(local, "SchleimBrowser", "Profiles"));
+        var resolvedDataRoot = string.IsNullOrWhiteSpace(dataRoot)
+            ? Path.Combine(local, "SchleimBrowser")
+            : dataRoot;
+        var trustedRoot = Path.GetFullPath(Path.Combine(resolvedDataRoot, "Profiles"));
         if (string.IsNullOrWhiteSpace(candidate))
             throw new InvalidOperationException("Firefox-Profilverzeichnis fehlt. Starte Firefox über den Schleim Browser Launcher.");
         var path = Path.GetFullPath(candidate);
