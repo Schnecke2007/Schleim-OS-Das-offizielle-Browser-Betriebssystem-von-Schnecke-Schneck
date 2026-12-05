@@ -67,6 +67,7 @@ Na een geslaagde build worden de pakketten toegevoegd aan [GitHub Releases](http
 
 ```powershell
 cd Platforms/Windows
+.\scripts\prepare-firefox.ps1 -Architecture x64
 npm install
 npm test
 npm run dist:win
