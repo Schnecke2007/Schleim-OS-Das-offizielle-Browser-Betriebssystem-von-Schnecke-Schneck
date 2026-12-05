@@ -43,21 +43,18 @@ De lokale DPAPI-opslag is gekoppeld aan het Windows-gebruikersaccount. Gebruik d
 - MozillaBuild: 4.2.1
 - Windows x64 en ARM64 worden als aparte doelen vanaf een Windows-x64-buildhost gebouwd
 
-Lokale voorbereiding op Windows 10/11 x64:
+Lokale build op Windows 10/11 x64:
 
 ```powershell
-.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture x64
-# of:
-.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture arm64
+# Broncode ophalen, Schleim-branding toepassen en mozconfig instellen:
+.\Platforms\Windows\firefox-fork\prepare-source.ps1 -Architecture x64
+
+# MozillaBuild-bootstrap, de juiste Rust-/Windows App SDK-toolchain,
+# de Firefox-sourcebuild en het verpakken uitvoeren:
+.\Platforms\Windows\firefox-fork\build-on-mozillabuild.ps1 -Architecture x64
 ```
 
-Installeer MozillaBuild en voer daarna de sourcebuild uit:
-
-```powershell
-.PlatformsWindowsirefox-forkuild-on-mozillabuild.ps1 -Architecture x64
-# of:
-.PlatformsWindowsirefox-forkuild-on-mozillabuild.ps1 -Architecture arm64
-```
+Voer voor ARM64 beide opdrachten uit met `-Architecture arm64`. Het buildscript start MozillaBuild zelf, voert de niet-interactieve Firefox-bootstrap uit en downloadt de Windows App SDK-toolchain voor de gekozen doelarchitectuur. Een afzonderlijke interactieve bootstrapstap is niet nodig.
 
 De GitHub Actions-pipeline maakt per architectuur:
 - een Windows-installer voor één gebruiker (EXE)
