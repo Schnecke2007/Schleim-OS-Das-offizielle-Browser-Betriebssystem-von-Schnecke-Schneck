@@ -39,9 +39,9 @@ jobs:
         with:
           # The old unqualified "tools" SDK package was removed by Google.
           # Install only the current platform, build tools and platform tools.
-          packages: 'platform-tools platforms;android-37 build-tools;36.0.0'
+          packages: 'platform-tools platforms;android-37.1 build-tools;37.0.0'
 
-      - name: Select API 37 compatible GeckoView
+      - name: Select API 37.1 compatible GeckoView
         id: geckoview
         shell: bash
         run: |
@@ -379,7 +379,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.3.1'
+          gradle-version: '9.5.0'
 
       - name: Restore persistent Android release signing key
         env:
@@ -499,7 +499,7 @@ jobs:
           TEMPLATE_PROJECT="dist/android-template/Android-App Template"
           gradle --no-daemon --stacktrace \
             -p "$TEMPLATE_PROJECT" \
-            wrapper --gradle-version 9.3.1 --distribution-type bin
+            wrapper --gradle-version 9.5.0 --distribution-type bin
 
           # Build the generated, placeholder-only project once as a release check.
           gradle --no-daemon --stacktrace \
