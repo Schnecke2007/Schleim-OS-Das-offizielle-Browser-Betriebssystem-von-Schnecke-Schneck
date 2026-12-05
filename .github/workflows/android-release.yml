@@ -63,8 +63,14 @@ jobs:
           import re
           from pathlib import Path
           gradle = Path("Platforms/Android/app/build.gradle.kts").read_text(encoding="utf-8")
-          code = re.search(r"^\\s*versionCode\\s*=\\s*(\\d+)\\s*$", gradle, re.M)
-          name = re.search(r'^\\s*versionName\\s*=\\s*"([^"]+)"\\s*
+          code = re.search(r"^\s*versionCode\s*=\s*(\d+)\s*$", gradle, re.M)
+          name = re.search(r'^\s*versionName\s*=\s*"([^"]+)"\s*$', gradle, re.M)
+          if not code or not name:
+              raise SystemExit("Android versionCode/versionName not found in Gradle.")
+          print("version_code=" + code.group(1))
+          print("version_name=" + name.group(1))
+          PY
+
       - name: Bundle the original Schleim OS extension for GeckoView
         shell: bash
         run: |
