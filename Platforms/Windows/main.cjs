@@ -821,7 +821,7 @@ ipcMain.handle('account:backup', async event => {
     history: state.dataStore.getHistory(),
     tabs: state.dataStore.getTabs(),
     activeTabIndex: Math.max(0, state.dataStore.getTabs().findIndex(item => item.active)),
-    desktopMode: true
+    desktopMode: readBrowserSettings(state.profileDirectory).desktopMode !== false
   };
   // Use the exact Android profile.json + ZIP + AES-256-GCM/PBKDF2 envelope
   // and the same profile-v1.enc repository path. Do not upload a Firefox-only archive.
