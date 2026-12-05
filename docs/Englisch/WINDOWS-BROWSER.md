@@ -31,11 +31,9 @@ The build downloads Firefox from Mozilla, verifies the code signature and target
 
 Firefox extensions are installed and managed through Firefox's native add-on manager. The existing Schleim OS Chromium extension is not automatically Firefox-compatible and may need a separate Firefox-specific adaptation.
 
-The built-in Schleim OS extension is loaded from the packaged resources folder. If an Electron version does not fully support the extension, the regular browser window remains available and uses the hosted Schleim OS start page.
-
 ## Profiles
 
-Each Schleim profile receives its own persistent Electron session. Cookies, website data and local browser data are isolated. Guest mode uses a non-persistent session that is removed when the window closes.
+Each Schleim profile receives its own Firefox profile directory. Cookies, website data, add-ons and Firefox preferences remain isolated. Guest mode uses a temporary private Firefox profile; its temporary data is removed after the session ends or at the next app launch.
 
 The last saved profile can also be deleted. Deleting a profile removes the local data associated with it.
 
