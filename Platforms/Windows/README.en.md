@@ -1,92 +1,80 @@
 # Schleim Browser for Windows
 
-**Development status – no release build yet**
+**Development status – the Firefox fork, installer and portable packages are built through GitHub Actions.**
 
-The Windows edition is being migrated to an independently branded Firefox source build. Its active startup interface is a native .NET 10 Windows Forms application. It launches the bundled Firefox desktop runtime as a separate process. Web pages and the browser UI therefore run in Firefox itself, not in Electron, Chromium or WebView2.
+The Windows edition uses a native .NET 10 launcher and an independently branded Firefox source build. Pages, tabs, add-ons and browser chrome run in Firefox/Gecko. The active Windows runtime does not use Electron, Chromium or WebView2.
 
-**Important:** The native launcher and Firefox source-build configuration are in the repository. A complete Firefox source build for x64 and ARM64, package integration and end-to-end testing have not yet been demonstrated. No new Windows installer or portable release is available.
+## Architecture
 
-## Current architecture
+- **Windows:** Firefox Desktop built from Mozilla source with custom Schleim branding and the Gecko engine
+- **Native UI:** .NET profile manager; Firefox provides tabs, address bar, add-on manager and browser chrome
+- **Native Messaging:** separate Windows process for GitHub account, cloud, password vault and WireGuard
+- **Android:** the existing Android app remains on GeckoView and is built/updated independently
+- **Engine version:** read from `firefox-runtime.json` and displayed separately from the Schleim Extension version
 
-- **Windows:** native .NET launcher plus independently branded Firefox source build (Gecko)
-- **Android:** the existing Android app continues to use GeckoView
-- **Branding:** the product name “Schleim Browser”, custom brand assets and the Schleim color scheme
-- **Extensions:** Firefox Desktop provides its native WebExtension/add-on manager. The existing Schleim OS Chromium extension is not automatically compatible with Firefox and needs a separate compatibility review and adaptation.
-- **License:** Firefox source code is under MPL 2.0; distribution packages must document license notices and the corresponding source revision.
+## Implemented features
 
-## Implemented scaffolding
+- Up to twelve local browser profiles with isolated Firefox profile directories
+- Temporary private guest launch
+- First-run consent; declining closes the browser. No automatic self-uninstall occurs.
+- Independent product branding and a Schleim theme compiled into Firefox
+- Native Firefox WebExtensions/XPI add-ons; the Schleim WebExtension is bundled under `distribution/extensions`
+- GitHub device authorization and access to the private Schleim Cloud repository
+- Shared cross-platform profile backup using PBKDF2-HMAC-SHA256 and AES-256-GCM
+- Bookmark, history and tab backup; Firefox bookmarks are exported in an Android-compatible format
+- DPAPI-protected local password manager with explicit save/fill actions on websites
+- WireGuard configuration import, encrypted storage, connect, disconnect, remove, backup and restore
+- Registration as a Windows default-browser option; the final selection is made in Windows Settings
+- Windows test notification through the notification-area icon
+- Portable data directory under `Data`
 
-- Native profile manager with isolated local Firefox profile directories
-- Create and delete profiles, including the last profile
-- Temporary private guest launch with cleanup
-- First-run consent for the Schleim design; declining closes the launcher. No automatic self-uninstall is performed.
-- Pinned Mozilla Firefox source revision
-- Independent Firefox branding configuration, product strings and icon generator
-- Schleim color theme for Firefox's native browser UI
-- Separate Windows x64 and Windows ARM64 build configurations
-- Windows CI compiles the native launcher for both target architectures. It does not yet build the full Firefox engine.
+## Security and privacy
 
-## Not yet ported or verified
+GitHub credentials, the cloud passphrase, local passwords and WireGuard configurations are encrypted by the Windows Native Host using DPAPI. Cross-device backups are additionally encrypted with the shared cloud passphrase. Use the same passphrase on all devices.
 
-The former Windows Electron features have not automatically migrated to the native launcher. The following remain open:
+The local DPAPI store is bound to the Windows user account. Use the encrypted cloud backup when moving to another device. Cookies, active website sessions and operating-system secrets are not synchronized.
 
-- Schleim Account, GitHub Device Flow and SchleimCloud sync/restore
-- Shared Android/Windows backup
-- Local password manager and Windows DPAPI integration
-- WireGuard profile management and VPN control
-- HTTP/HTTPS default-browser registration and Windows notifications
-- Complete installer and portable packages
-- Compatibility of the Schleim OS extension with Firefox Desktop and GeckoView
+## Firefox source and build
 
-Legacy Electron source files remain in the repository temporarily as inactive code. The active Windows package and new Windows CI do not use them. The old automatic Windows release pipeline is disabled so that a Chromium-based package is not accidentally published as the new fork.
+- Upstream: https://github.com/mozilla-firefox/firefox
+- Pinned Firefox version: **161.0.1**
+- Source revision: see `firefox-fork/source-revision.txt`
+- License notices and third-party notices are included in the staged runtime
+- MozillaBuild: 4.2.1
+- Windows x64 and ARM64 are separate targets built from a Windows x64 host
 
-## Build requirements
-
-Mozilla documents Windows x64 as a supported Windows build host. Windows x64 and Windows ARM64 are Firefox target architectures; both targets must be built from a supported x64 host. Mozilla lists 40 GB free disk space as a minimum and recommends 8 GB RAM or more.
-
-- Windows 10/11 x64
-- MozillaBuild, following the [official Firefox Windows build guide](https://firefox-source-docs.mozilla.org/setup/windows_build.html)
-- Git and Python
-- .NET 10 SDK
-- Enough free disk space for the full Firefox source build
-
-## Prepare the Firefox source build
-
-From the repository root in PowerShell:
+Local preparation on Windows 10/11 x64:
 
 ```powershell
-./Platforms/Windows/firefox-fork/prepare-source.ps1 -Architecture x64
-# For ARM64:
-./Platforms/Windows/firefox-fork/prepare-source.ps1 -Architecture arm64
-```
-
-Then open the MozillaBuild shell, change into the prepared Firefox source directory and configure the build environment first:
-
-```bash
-./mach bootstrap
-```
-
-Choose Firefox for Desktop in the interactive setup and review the license terms. Return to the repository root and run:
-
-```bash
-./Platforms/Windows/firefox-fork/build-firefox.sh x64
+.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture x64
 # or:
-./Platforms/Windows/firefox-fork/build-firefox.sh arm64
+.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture arm64
 ```
 
-The script runs `mach configure`, `mach build` and `mach package`, then stages the Firefox runtime under `Platforms/Windows/vendor/firefox`. The pinned Mozilla source revision is recorded in `firefox-fork/source-revision.txt`.
-
-## Compile the native launcher
-
-After staging the Firefox runtime:
+Install MozillaBuild, then run the source build:
 
 ```powershell
-dotnet publish ./Platforms/Windows/NativeLauncher/SchleimBrowser.Launcher.csproj -c Release -r win-x64 --self-contained true -o ./Platforms/Windows/dist/x64
-dotnet publish ./Platforms/Windows/NativeLauncher/SchleimBrowser.Launcher.csproj -c Release -r win-arm64 --self-contained true -o ./Platforms/Windows/dist/arm64
+.PlatformsWindowsirefox-forkuild-on-mozillabuild.ps1 -Architecture x64
+# or:
+.PlatformsWindowsirefox-forkuild-on-mozillabuild.ps1 -Architecture arm64
 ```
 
-The launcher expects the Firefox runtime in a `Firefox` subfolder beside `SchleimBrowser.exe`. The project copies it from `Platforms/Windows/vendor/firefox` when a source build has been staged there.
+The GitHub Actions pipeline creates for each architecture:
+- a per-user Windows installer (EXE)
+- a portable ZIP containing Firefox, the Schleim XPI, Native Host and launcher
 
-## Validation and release status
+A full Firefox source build requires much more disk space and build time than a normal .NET compile. The release is published only after both x64 and ARM64 builds and smoke tests succeed.
 
-Current CI validates the native launcher for x64 and ARM64 and runs the existing Node helper tests. It does not yet prove a successful Firefox source build or a complete browser distribution. The Windows release workflow therefore remains intentionally disabled until both engine targets, extensions, profiles, installation, portable mode and MPL notices are tested.
+## CI validation
+
+The fast Windows CI compiles the Native Host and launcher for x64 and ARM64 and checks Firefox extension JavaScript syntax. The full release pipeline also builds Firefox itself, verifies XPI loading in a headless test and tests the Native Messaging protocol.
+
+## Not yet proven as a release
+
+- complete Firefox source builds for both architectures
+- installer and portable startup on real x64 and ARM64 devices
+- end-to-end profile restore between a real Android app and the Windows fork
+- WireGuard tunnel operation with an actual Windows WireGuard installation
+- Firefox add-on behavior on common websites and all existing Schleim OS web apps
+
+Automatic in-app updates for the Firefox engine are not active yet. The engine version is displayed separately; new engine builds are published as dedicated Firefox fork releases. The previous Electron implementation remains in the repository as inactive legacy code and is not included in the new Windows distribution.
