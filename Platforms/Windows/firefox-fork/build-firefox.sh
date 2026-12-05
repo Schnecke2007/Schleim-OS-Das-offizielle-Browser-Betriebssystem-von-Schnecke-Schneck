@@ -33,7 +33,8 @@ if [[ ! -f "$BIN_DIR/firefox.exe" ]]; then
   exit 1
 fi
 
-OUTPUT_DIR="$REPO_ROOT/Platforms/Windows/vendor/firefox"
+RUNTIME_ID="win-$ARCH"
+OUTPUT_DIR="$REPO_ROOT/Platforms/Windows/vendor/firefox/$RUNTIME_ID"
 rm -rf "$OUTPUT_DIR"
 cp -a "$BIN_DIR/." "$OUTPUT_DIR/"
 cp "$SOURCE_DIR/LICENSE" "$OUTPUT_DIR/MOZILLA-LICENSE.txt"
