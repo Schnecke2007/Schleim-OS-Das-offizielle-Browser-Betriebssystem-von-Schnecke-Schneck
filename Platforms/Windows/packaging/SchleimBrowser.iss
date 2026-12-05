@@ -24,7 +24,6 @@ ArchitecturesAllowed={#Architecture}
 ArchitecturesInstallIn64BitMode={#Architecture}
 OutputDir=artifacts\release
 OutputBaseFilename=Schleim-Browser-Windows-{#Architecture}-Installer
-SetupIconFile={#StageDir}\Firefox\firefox.exe
 UninstallDisplayIcon={app}\SchleimBrowser.exe
 WizardStyle=modern
 Compression=lzma2/ultra64
