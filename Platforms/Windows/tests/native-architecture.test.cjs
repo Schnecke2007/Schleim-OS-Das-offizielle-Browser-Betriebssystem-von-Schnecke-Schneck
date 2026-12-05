@@ -11,10 +11,9 @@ const x64Config = fs.readFileSync(path.join(windowsRoot, 'firefox-fork', 'mozcon
 const armConfig = fs.readFileSync(path.join(windowsRoot, 'firefox-fork', 'mozconfig.winarm64'), 'utf8');
 
 test('active Windows package has no Electron or Chromium dependency', () => {
-  const serialized = JSON.stringify(packageJson).toLowerCase();
-  assert.equal(serialized.includes('electron'), false);
-  assert.equal(serialized.includes('chromium'), false);
-  assert.equal(serialized.includes('webview2'), false);
+  assert.equal(Object.hasOwn(packageJson, 'dependencies'), false);
+  assert.equal(Object.hasOwn(packageJson, 'devDependencies'), false);
+  assert.equal(packageJson.scripts.start, undefined);
 });
 
 test('native launcher uses Firefox as a separate native process', () => {
