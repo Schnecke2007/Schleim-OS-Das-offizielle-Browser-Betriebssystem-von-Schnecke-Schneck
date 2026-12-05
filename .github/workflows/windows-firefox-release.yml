@@ -208,6 +208,11 @@ jobs:
             const fs = require('fs');
             const repo = context.repo;
             const branch = context.ref.replace('refs/heads/', '');
+            const head = await github.rest.repos.getBranch({ ...repo, branch });
+            if (head.data.commit.sha !== context.sha) {
+              core.warning('The source branch moved while this build was running. The release asset is retained, but the update manifest is not rewound.');
+              return;
+            }
             const runVersion = '0.3.0-alpha.' + context.runNumber;
             const tag = 'schleim-browser-firefox-v' + runVersion;
             const assets = {
