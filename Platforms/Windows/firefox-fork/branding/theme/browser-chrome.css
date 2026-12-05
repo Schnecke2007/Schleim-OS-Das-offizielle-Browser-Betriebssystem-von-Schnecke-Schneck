@@ -1,4 +1,8 @@
 /*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ *
  * Schleim Browser native Firefox chrome theme.
  * Compiled into browser/themes/shared/browser-shared.css during source preparation.
  * It is not installed into user profiles and does not rely on userChrome.css.
