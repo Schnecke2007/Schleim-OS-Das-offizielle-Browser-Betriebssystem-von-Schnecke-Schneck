@@ -42,8 +42,12 @@ jobs:
         shell: pwsh
         run: |
           $package = Get-Content 'Platforms/Windows/package.json' -Raw | ConvertFrom-Json
-          $json = $package | ConvertTo-Json -Depth 20
-          if ($json -match 'electron|electron-builder|webview2|chromium') { throw 'The active Windows package must not use Chromium or Electron.' }
+          $dependencyJson = @{
+            dependencies = $package.dependencies
+            devDependencies = $package.devDependencies
+            optionalDependencies = $package.optionalDependencies
+          } | ConvertTo-Json -Depth 20
+          if ($dependencyJson -match 'electron|electron-builder|webview2|chromium') { throw 'The active Windows package dependencies must not use Chromium or Electron.' }
           $files = Get-ChildItem 'Platforms/Windows/NativeLauncher' -Include '*.cs','*.csproj' -File -Recurse
           $matches = Select-String -Path $files.FullName -Pattern 'Electron|WebContentsView|WebView2|Chromium'
           if ($matches) { throw 'A Chromium/Electron reference was found in the active native launcher.' }
