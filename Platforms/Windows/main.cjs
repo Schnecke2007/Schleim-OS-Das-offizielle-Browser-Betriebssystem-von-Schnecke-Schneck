@@ -638,7 +638,10 @@ function registerWindowsDefaultBrowser() {
     throw new Error('Die Standardbrowser-Registrierung ist nur unter Windows verfügbar.');
   }
   const executable = process.execPath;
-  const command = '"' + executable + '" "%1"';
+  const commandArguments = app.isPackaged
+    ? ['"%1"']
+    : ['"' + path.resolve(process.argv[1] || __filename) + '"', '"%1"'];
+  const command = '"' + executable + '" ' + commandArguments.join(' ');
   const icon = '"' + executable + '",0';
   const classes = 'HKCU\\Software\\Classes\\';
   const capabilities = 'HKCU\\Software\\SchneckeSchneck\\SchleimBrowser\\Capabilities';
