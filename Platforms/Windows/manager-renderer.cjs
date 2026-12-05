@@ -27,6 +27,15 @@ function render(status) {
   $('#open-firefox').disabled = !status.firefoxInstalled;
   $('#open-addons').disabled = !status.firefoxInstalled;
   $('#install-firefox').hidden = Boolean(status.firefoxInstalled);
+  $('#notification-state').textContent = status.notificationsSupported
+    ? 'Windows-Benachrichtigungen werden unterstützt.'
+    : 'Windows-Benachrichtigungen sind auf diesem System nicht verfügbar.';
+  const isDefault = Boolean(status.defaultHttpHandler && status.defaultHttpsHandler);
+  $('#default-browser-state').textContent = isDefault
+    ? 'HTTP und HTTPS sind für Schleim Browser registriert. Prüfe bei Bedarf die Windows-Standardeinstellungen.'
+    : 'Noch nicht als Standard ausgewählt. Registriere Schleim Browser und wähle ihn anschließend in Windows für HTTP und HTTPS aus.';
+  $('#test-notification').disabled = !status.notificationsSupported;
+  $('#set-default-browser').disabled = !status.windows;
 }
 async function refresh() {
   try { render(await api.getStatus()); } catch (error) { report(error.message); }
@@ -37,6 +46,17 @@ $('#account').addEventListener('click', async () => { try { await api.openAccoun
 $('#profile-folder').addEventListener('click', async () => { try { await api.openProfileFolder(); } catch (error) { report(error.message); } });
 $('#profile-picker').addEventListener('click', async () => { try { await api.openProfilePicker(); } catch (error) { report(error.message); } });
 $('#install-firefox').addEventListener('click', async () => { try { await api.downloadFirefox(); } catch (error) { report(error.message); } });
+$('#test-notification').addEventListener('click', async () => {
+  try { await api.testNotification(); $('#notification-state').textContent = 'Testbenachrichtigung wurde an Windows übergeben.'; }
+  catch (error) { $('#notification-state').textContent = error.message; }
+});
+$('#set-default-browser').addEventListener('click', async () => {
+  try {
+    await api.setDefaultBrowser();
+    $('#default-browser-state').textContent = 'Schleim Browser wurde registriert. Wähle ihn jetzt in den Windows-Standardeinstellungen für HTTP und HTTPS aus.';
+    await refresh();
+  } catch (error) { $('#default-browser-state').textContent = error.message; }
+});
 api.onStatus(render);
 refresh();
 setInterval(refresh, 4000);
