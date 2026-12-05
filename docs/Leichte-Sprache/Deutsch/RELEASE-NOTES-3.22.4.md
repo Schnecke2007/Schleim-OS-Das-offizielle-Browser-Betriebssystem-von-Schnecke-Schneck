@@ -15,3 +15,7 @@ Das gemeinsame Backup enthält Lesezeichen, Verlauf, Tabs, Einstellungen und ges
 - Android Alpha 34 wird erneut veröffentlicht.
 - Die Extension 3.22.1 und ihre Vorlage sind im Release enthalten.
 - Die gemeinsame Update-Datei zeigt jetzt Schleim OS 3.22.4 und Windows 0.2.2 an.
+
+## Neue Erweiterungs-Details
+
+Das Release enthält die veröffentlichte Original-Extension und die gepflegte Projektvorlage.
