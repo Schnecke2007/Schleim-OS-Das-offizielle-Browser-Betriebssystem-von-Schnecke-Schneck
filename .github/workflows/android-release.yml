@@ -22,7 +22,7 @@ concurrency:
 jobs:
   build-android:
     name: Build and validate Android APK
-    if: vars.ANDROID_RELEASE_SIGNING_CONFIGURED == 'true' && vars.MOZILLA_DISTRIBUTION_APPROVED == 'true'
+    if: vars.ANDROID_RELEASE_SIGNING_CONFIGURED == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
