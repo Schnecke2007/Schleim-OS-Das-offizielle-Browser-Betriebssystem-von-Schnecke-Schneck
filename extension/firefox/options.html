@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Schleim Browser verwalten</title>
+  <style>
+    :root{color-scheme:dark;font:14px "Segoe UI",sans-serif;background:#1a100a;color:#f4e8d8}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(circle at 90% 0,#59351d,#1a100a 58%)}
+    header{padding:25px max(20px,calc((100vw - 980px)/2));border-bottom:1px solid #59351d;background:#251205}
+    h1{font-size:24px;margin:0 0 5px}
+    header p{margin:0;color:#c9b9a7}
+    main{max-width:980px;margin:24px auto;padding:0 18px 40px;display:grid;gap:15px}
+    section{background:#2b1b10;border:1px solid #65472f;border-radius:16px;padding:19px}
+    h2{font-size:17px;margin:0 0 8px}
+    p{line-height:1.5;color:#c9b9a7;margin:0 0 12px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:12px}
+    label{display:block;font-size:12px;color:#dfcdb9;margin:11px 0 5px}
+    input,textarea{width:100%;padding:10px 12px;background:#170e08;color:#fff;border:1px solid #694c34;border-radius:9px;font:inherit}
+    textarea{min-height:120px;resize:vertical;font:12px Consolas,monospace}
+    button{padding:9px 13px;border:1px solid #906746;border-radius:9px;background:#503018;color:#f7ecdf;font-weight:650;cursor:pointer}
+    button.primary{background:#d5a66d;color:#251205;border-color:#d5a66d}
+    button.danger{border-color:#9c4c35;color:#ffd9cb;background:#432018}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .status{min-height:18px;font-size:12px;color:#edc58e;margin-top:10px}
+    .error{color:#ffb6a8}
+    .muted{font-size:12px}
+    .list{display:grid;gap:8px;margin-top:12px}
+    .item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border:1px solid #694c34;border-radius:10px;background:#3a2110}
+    .item strong{display:block;overflow-wrap:anywhere}
+    .item small{color:#c9b9a7}
+    #device-code{font:800 26px Consolas,monospace;letter-spacing:.13em;color:#f4cf9e;margin:12px 0}
+    .pill{display:inline-block;padding:3px 8px;border-radius:999px;background:#3a2110;color:#dfcdb9;font-size:11px}
+    footer{font-size:11px;color:#9b816a;text-align:center;padding:20px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Schleim Browser verwalten</h1>
+    <p>Firefox-Desktop · Gecko-Engine · Windows Native Host</p>
+  </header>
+  <main>
+    <section id="account">
+      <h2>Schleim-Konto</h2>
+      <p>Verbinde dein GitHub-Konto über die offizielle Gerätefreigabe. Schleim Browser erstellt oder verwendet das private Repository <code>schleim-os-cloud</code>.</p>
+      <div id="account-state" class="pill">Verbindung wird geprüft …</div>
+      <div class="actions">
+        <button id="login" class="primary">Mit GitHub verbinden</button>
+        <button id="signout" class="danger" hidden>Abmelden</button>
+      </div>
+      <div id="device-area" hidden>
+        <p>Öffne GitHub und gib diesen einmaligen Code ein:</p>
+        <div id="device-code"></div>
+        <div class="actions">
+          <button id="open-github">GitHub-Gerätefreigabe öffnen</button>
+          <button id="check-login">Anmeldung prüfen</button>
+        </div>
+      </div>
+      <p id="account-detail" class="status"></p>
+      <p id="account-message" class="status"></p>
+    </section>
+
+    <section>
+      <h2>Schleim-Cloud-Passwort</h2>
+      <p>Dieses Passwort verschlüsselt das gemeinsame Android-/Windows-Browserprofil und die WireGuard-Konfigurationen. Verwende auf allen Geräten dasselbe Passwort. Es wird nicht an GitHub übertragen.</p>
+      <div class="grid">
+        <div>
+          <label for="passphrase">Cloud-Passwort (mindestens 12 Zeichen)</label>
+          <input id="passphrase" type="password" minlength="12" maxlength="1024" autocomplete="new-password">
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <button id="save-passphrase" class="primary">Passwort sicher speichern</button>
+        </div>
+      </div>
+      <p id="passphrase-state" class="status"></p>
+    </section>
+
+    <section>
+      <h2>Gemeinsames Browserprofil</h2>
+      <p>Die plattformübergreifende Sicherung nutzt das Android-kompatible ZIP-Format mit AES-256-GCM und PBKDF2-HMAC-SHA256. Gesichert werden Lesezeichen, Verlauf, offene Tabs, freigegebene Schleim-OS-Einstellungen und der verschlüsselte Windows-Passwortspeicher. Cookies und Website-Sitzungen werden aus Sicherheitsgründen nicht synchronisiert.</p>
+      <div class="actions">
+        <button id="backup" class="primary">Browserprofil verschlüsselt sichern</button>
+        <button id="restore">Browserprofil wiederherstellen</button>
+      </div>
+      <p id="cloud-state" class="status"></p>
+    </section>
+
+    <section>
+      <h2>Passwortmanager</h2>
+      <p>Passwörter werden mit Windows DPAPI für dein Windows-Benutzerkonto verschlüsselt. Webseiten können nur nach einer ausdrücklichen Benutzeraktion einen gespeicherten Login einsetzen oder speichern.</p>
+      <div class="grid">
+        <div>
+          <label for="vault-origin">Webseite</label>
+          <input id="vault-origin" type="url" placeholder="https://example.com">
+        </div>
+        <div>
+          <label for="vault-username">Benutzername</label>
+          <input id="vault-username" type="text" autocomplete="off">
+        </div>
+        <div>
+          <label for="vault-password">Passwort</label>
+          <input id="vault-password" type="password" autocomplete="new-password">
+        </div>
+      </div>
+      <div class="actions">
+        <button id="vault-save" class="primary">Login verschlüsselt speichern</button>
+        <button id="vault-refresh">Aktualisieren</button>
+      </div>
+      <div id="vault-list" class="list"></div>
+      <p id="vault-state" class="status"></p>
+    </section>
+
+    <section>
+      <h2>WireGuard-VPN</h2>
+      <p>Importiere eine WireGuard-Konfiguration. Der Native Host prüft die erlaubten Einstellungen, speichert das Profil DPAPI-verschlüsselt und startet den WireGuard-Tunnel über den offiziellen Windows-Dienst. Beim Verbinden kann Windows eine Administratorbestätigung anzeigen.</p>
+      <label for="vpn-file">WireGuard-Konfiguration (.conf)</label>
+      <input id="vpn-file" type="file" accept=".conf,text/plain">
+      <div class="actions">
+        <button id="vpn-import" class="primary">VPN-Profil importieren</button>
+        <button id="vpn-refresh">Aktualisieren</button>
+        <button id="vpn-backup">VPN-Profile sichern</button>
+        <button id="vpn-restore">VPN-Profile wiederherstellen</button>
+      </div>
+      <div id="vpn-list" class="list"></div>
+      <p id="vpn-state" class="status"></p>
+    </section>
+  </main>
+  <footer>Schleim Browser wird von Schnecke Schneck entwickelt. Der Firefox-Unterbau wird aus Mozilla-Quellcode mit eigenem Branding gebaut.</footer>
+  <script src="options.js"></script>
+</body>
+</html>
