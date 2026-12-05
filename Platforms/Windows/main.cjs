@@ -816,7 +816,7 @@ async function startFirefoxForState(state, url = 'about:home') {
   }
   const executable = getFirefoxExecutable();
   if (!executable) {
-    throw new Error(app.isPackaged ? 'Die mitgelieferte Firefox-Laufzeit fehlt. Installiere Schleim Browser erneut.' : 'Firefox wurde nicht gefunden. Für die Entwicklung kannst du Firefox installieren oder die Runtime unter Platforms/Windows/vendor/firefox ablegen.');
+    throw new Error(app.isPackaged ? 'Die mitgelieferte Gecko-Laufzeit fehlt. Installiere Schleim Browser erneut.' : 'Firefox wurde nicht gefunden. Für die Entwicklung kannst du Firefox installieren oder die Runtime unter Platforms/Windows/vendor/firefox ablegen.');
   }
   const targetUrl = String(url || 'about:home');
   if (targetUrl !== 'about:home') {
@@ -834,7 +834,7 @@ async function startFirefoxForState(state, url = 'about:home') {
   if (!running) state.firefoxProcess = child;
   child.once('error', error => {
     state.firefoxProcess = null;
-    const message = 'Firefox konnte nicht gestartet werden: ' + (error.message || error);
+    const message = 'Die Gecko-Engine konnte nicht gestartet werden: ' + (error.message || error);
     const manager = state.managerWindow;
     if (manager && !manager.isDestroyed() && !manager.webContents.isDestroyed()) {
       manager.webContents.send('manager:error', message);
