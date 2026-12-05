@@ -1,6 +1,6 @@
 # Schleim Browser for Windows
 
-**Schleim Browser for Windows 0.2.1** uses the installed **Mozilla Firefox** as its actual browser engine. Electron is used only for profile management and the separate Schleim Account windows. Web pages are rendered by a native Firefox process, not Chromium or an Electron WebView.
+**Schleim Browser for Windows 0.2.2** uses the installed **Mozilla Firefox** as its actual browser engine. Electron is used only for profile management and the separate Schleim Account windows. Web pages are rendered by a native Firefox process, not Chromium or an Electron WebView.
 
 ## Requirements
 
@@ -16,8 +16,8 @@ The GitHub Release workflow builds an installer and portable EXE for both archit
 
 | Architecture | Installer | Portable edition |
 |---|---|---|
-| Windows x64 | Installer 0.2.1 | Portable EXE 0.2.1 |
-| Windows ARM64 | Installer 0.2.1 | Portable EXE 0.2.1 |
+| Windows x64 | Installer 0.2.2 | Portable EXE 0.2.2 |
+| Windows ARM64 | Installer 0.2.2 | Portable EXE 0.2.2 |
 
 After a successful build, packages are attached to [GitHub Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest). Firefox must already be installed.
 
@@ -59,6 +59,10 @@ WireGuard profiles are backed up separately as encrypted files at schleim-browse
 
 - `schleim-browser/firefox-profile-v1.enc` – any existing legacy Windows Firefox archive is left untouched.
 - `schleim-os-backup.json` – Schleim OS start-page/extension settings remain separate.
+
+## Windows settings
+
+The **Show test notification** action sends a Windows notification through Electron. **Set as default browser** registers Schleim Browser for HTTP and HTTPS and opens Windows Default Apps. Select Schleim Browser for both protocols there. Windows 10/11 requires this explicit user confirmation; the application cannot silently change the protected default-app selection. Incoming web links are then forwarded to Firefox using the first/default Schleim profile.
 
 ## Security notes
 
