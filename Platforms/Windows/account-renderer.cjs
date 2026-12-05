@@ -30,7 +30,7 @@ function render(status) {
   $('#backup-vpn').disabled = !hasAccount || !hasPassphrase;
   $('#restore-vpn').disabled = !hasAccount || !hasPassphrase;
   $('#save-passphrase').disabled = !hasAccount;
-  $('#profile-state').textContent = 'Gemeinsames Android-/Windows-Browserprofil: Einstellungen, Lesezeichen, Verlauf, Tabs und gespeicherte Schleim-Passwörter. Firefox-interne Profildateien werden nicht als Android-Profil ausgegeben.';
+  $('#profile-state').textContent = 'Aktives Windows-Profil: ' + (status.profileName || 'Profil') + '. Gemeinsame Daten: Einstellungen, Lesezeichen, Verlauf, Tabs und gespeicherte Schleim-Passwörter. Firefox-interne Profildateien werden nicht als Android-Profil ausgegeben.';
   $('#passphrase-status').textContent = hasPassphrase ? 'Ein Cloud-Passwort ist auf diesem Windows-Profil sicher gespeichert.' : 'Noch kein Cloud-Passwort gespeichert.';
   $('#vpn-state').textContent = status.vpnProfileCount + ' lokale WireGuard-Profile gefunden.';
   $('#signout').disabled = false;
@@ -38,6 +38,39 @@ function render(status) {
 async function refresh() {
   try { render(await api.getStatus()); } catch (error) { report('#error', error.message, true); }
 }
+async function restoreCloudProfileAfterLogin(status) {
+  if (!status?.account) return;
+  if (!status.hasPassphrase) {
+    report('#profile-state', 'GitHub-Konto verbunden. Lege dasselbe Cloud-Passwort wie auf Android fest und stelle anschließend das Browserprofil wieder her.');
+    return;
+  }
+  const confirmed = window.confirm(
+    'GitHub-Konto verbunden. Soll die vorhandene verschlüsselte Browserprofilsicherung jetzt in das aktive Windows-Profil „' +
+    (status.profileName || 'Profil') +
+    '“ geladen werden? Die gemeinsamen lokalen Browserdaten werden dabei ersetzt.'
+  );
+  if (!confirmed) {
+    report('#profile-state', 'GitHub-Konto verbunden. Die Cloud-Sicherung kann jederzeit über „Browserprofil wiederherstellen“ geladen werden.');
+    return;
+  }
+  try {
+    setBusy(true);
+    const result = await api.restore();
+    report(
+      '#profile-state',
+      'Cloud-Profil geladen: ' + result.bookmarks + ' Lesezeichen, ' +
+      result.history + ' Verlaufseinträge, ' + result.tabs + ' Tabs und ' +
+      result.passwords + ' Passwörter. VPN: ' + result.vpnImported +
+      ' neu, ' + result.vpnReplaced + ' aktualisiert.'
+    );
+  } catch (error) {
+    report('#profile-state', 'Cloud-Profil konnte nicht geladen werden: ' + error.message, true);
+  } finally {
+    setBusy(false);
+    await refresh();
+  }
+}
+
 async function doLoginPoll() {
   if (!deviceFlow) return;
   try {
@@ -53,7 +86,9 @@ async function doLoginPoll() {
     clearInterval(pollTimer); pollTimer = null;
     $('#device-area').hidden = true;
     report('#login-status', 'GitHub-Konto erfolgreich verbunden.');
-    await refresh();
+    const status = await api.getStatus();
+    render(status);
+    await restoreCloudProfileAfterLogin(status);
   } catch (error) {
     if (/abgelaufen|expired/i.test(error.message)) {
       deviceFlow = null; clearInterval(pollTimer); pollTimer = null;
