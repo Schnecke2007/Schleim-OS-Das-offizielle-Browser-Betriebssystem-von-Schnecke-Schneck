@@ -1,12 +1,15 @@
 name: Build Schleim Browser Android APK
 
 on:
-  # Publish the consolidated 3.22.4 release only when all documentation,
+  # Publish the consolidated 3.22.5 release only when all documentation,
   # project files and template tooling have been committed.
   push:
     branches: [main]
     paths:
       - 'Templates/Android-App/release-trigger.txt'
+      - 'Platforms/Android/app/**'
+      - 'Platforms/Android/gradle.properties'
+      - 'Tools/Updates/generate-manifest.mjs'
   workflow_dispatch:
 
 permissions:
@@ -19,6 +22,7 @@ concurrency:
 jobs:
   build-android:
     name: Build and validate Android APK
+    if: vars.ANDROID_RELEASE_SIGNING_CONFIGURED == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -42,9 +46,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          VERSION="153.0.20260810162159"
+          VERSION="$(sed -n 's/^geckoviewVersion=//p' Platforms/Android/gradle.properties | tail -n 1)"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]{14}$ ]]; then
+            echo "Invalid stable GeckoView version in Platforms/Android/gradle.properties: $VERSION" >&2
+            exit 1
+          fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "Using pinned GeckoView $VERSION (API 36.1 compatible dependency set)."
+          echo "Using Mozilla GeckoView stable $VERSION from the shared Gradle property."
       - name: Bundle the original Schleim OS extension for GeckoView
         shell: bash
         run: |
@@ -145,8 +153,8 @@ jobs:
 
           gradle = Path("Platforms/Android/app/build.gradle.kts").read_text()
           assert "androidx.webkit" not in gradle
-          assert "versionCode = 34" in gradle
-          assert 'versionName = "0.1.0-alpha34"' in gradle
+          assert "versionCode = 35" in gradle
+          assert 'versionName = "0.1.0-alpha35"' in gradle
           for abi in ("armeabi-v7a", "arm64-v8a", "x86_64"):
               assert abi in gradle, f"Universal APK ABI missing from Gradle config: {abi}"
           assert "abiFilters" in gradle
@@ -355,8 +363,27 @@ jobs:
         with:
           gradle-version: '8.13'
 
-      - name: Build release APK with the standard Android debug signing key
+      - name: Restore persistent Android release signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${ANDROID_KEYSTORE_BASE64:-}" ]]; then
+            echo "ANDROID_KEYSTORE_BASE64 is required; release APKs must never use ephemeral debug signing." >&2
+            exit 1
+          fi
+          KEYSTORE_PATH="$RUNNER_TEMP/schleim-browser-release.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+          echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+
+      - name: Build release APK with the persistent Android release key
         working-directory: Platforms/Android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           gradle --no-daemon --stacktrace -PgeckoviewVersion=${{ steps.geckoview.outputs.version }} :app:assembleRelease
 
@@ -386,16 +413,15 @@ jobs:
           ICON_SOURCE="Platforms/Android/app/src/main/file_00000000f7dc8210993324a486df07ef.png"
           if [ ! -s "$ICON_SOURCE" ]; then ICON_SOURCE="extension/assets/icons/icon-512.png"; fi
           cmp -s "$ICON_SOURCE" "Platforms/Android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png"
-          # Any valid Android debug certificate is accepted. GitHub-hosted runners
-          # may generate a fresh debug key, intentionally requiring reinstall.
-          cp "$APK" "Schleim-Browser-Android-0.1.0-alpha34.apk"
-          echo "Release APK built and verified with the standard Android debug signature."
+          # The APK must be signed with the same persistent release key used for all future updates.
+          cp "$APK" "Schleim-Browser-Android-0.1.0-alpha35.apk"
+          echo "Release APK built and verified with the configured persistent Android release signature."
 
       - name: Publish APK as a downloadable workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: Schleim-Browser-Android-APK
-          path: Schleim-Browser-Android-0.1.0-alpha34.apk
+          path: Schleim-Browser-Android-0.1.0-alpha35.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -406,30 +432,30 @@ jobs:
           mkdir -p dist
           {
             printf '## 🇩🇪 Deutsch\n\n'
-            cat docs/Deutsch/RELEASE-NOTES-3.22.4.md
+            cat docs/Deutsch/RELEASE-NOTES-3.22.5.md
             printf '\n\n---\n\n## 🇬🇧 English\n\n'
-            cat docs/Englisch/RELEASE-NOTES-3.22.4.md
+            cat docs/Englisch/RELEASE-NOTES-3.22.5.md
             printf '\n\n---\n\n## 🇳🇱 Nederlands\n\n'
-            cat docs/Niederländisch/RELEASE-NOTES-3.22.4.md
+            cat docs/Niederländisch/RELEASE-NOTES-3.22.5.md
             printf '\n\n---\n\n## 🇩🇪 Leichte Sprache – Deutsch\n\n'
-            cat docs/Leichte-Sprache/Deutsch/RELEASE-NOTES-3.22.4.md
+            cat docs/Leichte-Sprache/Deutsch/RELEASE-NOTES-3.22.5.md
             printf '\n\n---\n\n## 🇬🇧 Plain language – English\n\n'
-            cat docs/Leichte-Sprache/Englisch/RELEASE-NOTES-3.22.4.md
+            cat docs/Leichte-Sprache/Englisch/RELEASE-NOTES-3.22.5.md
             printf '\n\n---\n\n## 🇳🇱 Eenvoudige taal – Nederlands\n\n'
-            cat docs/Leichte-Sprache/Niederländisch/RELEASE-NOTES-3.22.4.md
+            cat docs/Leichte-Sprache/Niederländisch/RELEASE-NOTES-3.22.5.md
           } > dist/release-notes.md
           test -s dist/release-notes.md
-          grep -q 'Neue Erweiterungs-Details' docs/Leichte-Sprache/Deutsch/RELEASE-NOTES-3.22.4.md
-          grep -q 'New extension details' docs/Leichte-Sprache/Englisch/RELEASE-NOTES-3.22.4.md
-          grep -q 'Nieuwe extensiedetails' docs/Leichte-Sprache/Niederländisch/RELEASE-NOTES-3.22.4.md
+          grep -q 'Neue Erweiterungs-Details' docs/Leichte-Sprache/Deutsch/RELEASE-NOTES-3.22.5.md
+          grep -q 'New extension details' docs/Leichte-Sprache/Englisch/RELEASE-NOTES-3.22.5.md
+          grep -q 'Nieuwe extensiedetails' docs/Leichte-Sprache/Niederländisch/RELEASE-NOTES-3.22.5.md
 
-      - name: Prepare Schleim OS 3.22.4 release
+      - name: Prepare Schleim OS 3.22.5 release
         id: target
         env:
           GH_TOKEN: ${{ secrets.GH_RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          TAG="v3.22.4"
+          TAG="v3.22.5"
           # Publication recreates this release only after every artifact is built.
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
@@ -483,18 +509,20 @@ jobs:
           fi
 
           # Copy the separately validated production APK into the release package.
-          cp "Schleim-Browser-Android-0.1.0-alpha34.apk" dist/release/
+          cp "Schleim-Browser-Android-0.1.0-alpha35.apk" dist/release/
 
-          APK_NAME="Schleim-Browser-Android-0.1.0-alpha34.apk"
+          APK_NAME="Schleim-Browser-Android-0.1.0-alpha35.apk"
+          GECKOVIEW_VERSION="${{ steps.geckoview.outputs.version }}"
           APK_SHA256="$(sha256sum "dist/release/$APK_NAME" | awk '{print $1}')"
           python3 - <<PY
           import json
           from pathlib import Path
           Path("dist/release/Schleim-Browser-Android-update.json").write_text(json.dumps({
               "packageName": "de.schneckeschneck.schleimbrowser",
-              "versionCode": 34,
-              "versionName": "0.1.0-alpha34",
-              "apkUrl": "https://github.com/${GITHUB_REPOSITORY}/releases/download/v3.22.4/${APK_NAME}",
+              "versionCode": 35,
+              "versionName": "0.1.0-alpha35",
+              "geckoviewVersion": "${GECKOVIEW_VERSION}",
+              "apkUrl": "https://github.com/${GITHUB_REPOSITORY}/releases/download/v3.22.5/${APK_NAME}",
               "sha256": "${APK_SHA256}"
           }, indent=2) + "\n", encoding="utf-8")
           PY
@@ -504,7 +532,7 @@ jobs:
             sha256sum \
               Schleim-OS-Extension.zip \
               Browser-OS-Extension-Template.zip \
-              Schleim-Browser-Android-0.1.0-alpha34.apk \
+              Schleim-Browser-Android-0.1.0-alpha35.apk \
               Schleim-Browser-Android-update.json \
               Schleim-Browser-Android-Studio-Template.zip \
               Schleim-Browser-Windows-Template.zip \
@@ -521,7 +549,7 @@ jobs:
           fi
           echo "All project archives and the Alpha 34 APK are ready; the Android Studio ZIP root is Android-App Template."
 
-      - name: Publish the complete 3.22.4 release
+      - name: Publish the complete 3.22.5 release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.target.outputs.tag }}
@@ -532,19 +560,19 @@ jobs:
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release edit "$TAG" \
               --repo "$GITHUB_REPOSITORY" \
-              --title "Schleim OS 3.22.4" \
+              --title "Schleim OS 3.22.5" \
               --notes-file dist/release-notes.md
           else
             gh release create "$TAG" \
               --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
-              --title "Schleim OS 3.22.4" \
+              --title "Schleim OS 3.22.5" \
               --notes-file dist/release-notes.md
           fi
           gh release upload "$TAG" \
             "dist/release/Schleim-OS-Extension.zip" \
             "dist/release/Browser-OS-Extension-Template.zip" \
-            "dist/release/Schleim-Browser-Android-0.1.0-alpha34.apk" \
+            "dist/release/Schleim-Browser-Android-0.1.0-alpha35.apk" \
             "dist/release/Schleim-Browser-Android-update.json" \
             "dist/release/Schleim-Browser-Android-Studio-Template.zip" \
             "dist/release/Schleim-Browser-Windows-Template.zip" \
@@ -553,7 +581,7 @@ jobs:
 
           gh release edit "$TAG" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Schleim OS 3.22.4" \
+            --title "Schleim OS 3.22.5" \
             --notes-file dist/release-notes.md
 
       - name: Verify the exact files published to the GitHub Release
@@ -567,7 +595,7 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --pattern "Schleim-OS-Extension.zip" \
             --pattern "Browser-OS-Extension-Template.zip" \
-            --pattern "Schleim-Browser-Android-0.1.0-alpha34.apk" \
+            --pattern "Schleim-Browser-Android-0.1.0-alpha35.apk" \
             --pattern "Schleim-Browser-Android-update.json" \
             --pattern "Schleim-Browser-Android-Studio-Template.zip" \
             --pattern "Schleim-Browser-Windows-Template.zip" \
@@ -582,7 +610,7 @@ jobs:
           for asset in \
             Schleim-OS-Extension.zip \
             Browser-OS-Extension-Template.zip \
-            Schleim-Browser-Android-0.1.0-alpha34.apk \
+            Schleim-Browser-Android-0.1.0-alpha35.apk \
             Schleim-Browser-Android-update.json \
             Schleim-Browser-Android-Studio-Template.zip \
             Schleim-Browser-Windows-Template.zip; do
@@ -595,7 +623,7 @@ jobs:
 
           BUILD_TOOLS="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)"
           "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" verify --verbose \
-            "dist/verify/Schleim-Browser-Android-0.1.0-alpha34.apk"
+            "dist/verify/Schleim-Browser-Android-0.1.0-alpha35.apk"
 
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null
-          echo "Release v3.22.4 published; templates, checksums and APK signature verified. Windows Browser 0.1.4 packages and the Windows update manifest are attached by the Windows release workflow after this Android release step."
+          echo "Release v3.22.5 published; templates, checksums and APK signature verified. Windows Browser 0.1.4 packages and the Windows update manifest are attached by the Windows release workflow after this Android release step."
