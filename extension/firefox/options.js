@@ -16,6 +16,15 @@ function status(selector, message, error = false) {
   node.classList.toggle('error', Boolean(error));
 }
 
+function isHttpUrl(value) {
+  try {
+    const protocol = new URL(value).protocol;
+    return protocol === 'http:' || protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 function extensionSettingsSnapshot() {
   const result = {};
   for (let index = 0; index < localStorage.length; index += 1) {
@@ -41,8 +50,8 @@ async function collectBrowserData() {
       title: item.title || item.url,
       visitedAt: item.lastVisitTime || 0,
       visitCount: item.visitCount || 0
-    })).filter(item => /^https?:///i.test(item.url || '')),
-    tabs: tabs.filter(tab => /^https?:///i.test(tab.url || '')).map(tab => ({
+    })).filter(item => isHttpUrl(item.url)),
+    tabs: tabs.filter(tab => isHttpUrl(tab.url)).map(tab => ({
       url: tab.url,
       title: tab.title || tab.url,
       active: Boolean(tab.active)
@@ -55,7 +64,7 @@ async function collectBrowserData() {
 
 function flattenBookmarks(nodes, output = []) {
   for (const node of Array.isArray(nodes) ? nodes : []) {
-    if (node.url && /^https?:///i.test(node.url)) {
+    if (node.url && isHttpUrl(node.url)) {
       output.push({ url: node.url, title: node.title || node.url });
     }
     if (Array.isArray(node.children)) flattenBookmarks(node.children, output);
@@ -85,7 +94,7 @@ async function importHistory(items) {
   let created = 0;
   const seen = new Set();
   for (const item of (Array.isArray(items) ? items : []).slice(0, 1500)) {
-    if (!/^https?:///i.test(item.url || '') || seen.has(item.url)) continue;
+    if (!isHttpUrl(item.url) || seen.has(item.url)) continue;
     seen.add(item.url);
     try {
       await browser.history.addUrl({ url: item.url });
@@ -121,8 +130,8 @@ async function refreshAccount() {
     : 'Noch kein Cloud-Passwort gespeichert.';
   $('#backup').disabled = !account || !result.hasPassphrase;
   $('#restore').disabled = !account || !result.hasPassphrase;
-  $('#backup-vpn').disabled = !account || !result.hasPassphrase;
-  $('#restore-vpn').disabled = !account || !result.hasPassphrase;
+  $('#vpn-backup').disabled = !account || !result.hasPassphrase;
+  $('#vpn-restore').disabled = !account || !result.hasPassphrase;
   $('#save-passphrase').disabled = !account;
   return result;
 }
@@ -284,7 +293,7 @@ $('#restore').addEventListener('click', async () => {
     const bookmarks = await importBookmarks(result.bookmarks);
     const history = await importHistory(result.history);
     const settings = await restoreExtensionSettings(result.extensionData);
-    const tabs = (result.tabs || []).filter(item => /^https?:///i.test(item.url || '')).slice(0, 25);
+    const tabs = (result.tabs || []).filter(item => isHttpUrl(item.url)).slice(0, 25);
     for (const tab of tabs) await browser.tabs.create({ url: tab.url, active: false });
     status('#cloud-state', 'Wiederhergestellt: ' + bookmarks + ' neue Lesezeichen, ' + history + ' Verlaufseinträge, ' + tabs.length + ' Tabs, ' + result.passwords + ' Passwörter, ' + settings + ' Schleim-Einstellungen. VPN: ' + result.vpnImported + ' neu, ' + result.vpnReplaced + ' aktualisiert.');
     await refreshAccount();
