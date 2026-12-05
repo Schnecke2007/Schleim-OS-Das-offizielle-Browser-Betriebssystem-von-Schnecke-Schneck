@@ -8,7 +8,7 @@ Schleim Browser – Portable-Version
 Wichtig:
 - Die Firefox-Engine und die Schleim-WebExtension sind in diesem Paket enthalten.
 - Eine separate Firefox-Installation ist nicht erforderlich.
-- Für WireGuard kann Windows eine Administratorbestätigung verlangen.
+- WireGuard-Steuerung setzt WireGuard for Windows voraus. Der VPN-Client wird nicht mitgeliefert; beim Installieren oder Entfernen eines Tunnels kann Windows eine Administratorbestätigung verlangen.
 - Die lokale DPAPI-Verschlüsselung ist an dein Windows-Benutzerkonto gebunden. Für Gerätewechsel verwende die verschlüsselte Schleim-Cloud-Sicherung.
 - Vor dem vollständigen Löschen des Portable-Ordners die Native-Messaging-Registrierung entfernen:
   SchleimBrowser.exe --portable --unregister-native-host
