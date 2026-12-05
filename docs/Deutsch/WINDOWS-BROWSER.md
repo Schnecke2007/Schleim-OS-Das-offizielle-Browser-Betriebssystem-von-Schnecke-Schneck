@@ -1,6 +1,6 @@
 # Schleim Browser für Windows
 
-**Schleim Browser für Windows 0.2.0** verwendet den installierten **Mozilla Firefox** als tatsächliche Browser-Engine. Electron dient ausschließlich als Profilmanager und für separate Schleim-Konto-Fenster. Webseiten werden in einem nativen Firefox-Prozess gerendert, nicht in Chromium oder einer Electron-WebView.
+**Schleim Browser für Windows 0.2.1** verwendet den installierten **Mozilla Firefox** als tatsächliche Browser-Engine. Electron dient ausschließlich als Profilmanager und für separate Schleim-Konto-Fenster. Webseiten werden in einem nativen Firefox-Prozess gerendert, nicht in Chromium oder einer Electron-WebView.
 
 ## Voraussetzungen
 
@@ -16,8 +16,8 @@ Der GitHub-Release-Workflow baut Installer und portable EXE für beide Architekt
 
 | Architektur | Installer | Portable Version |
 |---|---|---|
-| Windows x64 | Installer 0.2.0 | Portable EXE 0.2.0 |
-| Windows ARM64 | Installer 0.2.0 | Portable EXE 0.2.0 |
+| Windows x64 | Installer 0.2.1 | Portable EXE 0.2.1 |
+| Windows ARM64 | Installer 0.2.1 | Portable EXE 0.2.1 |
 
 Die Pakete werden nach erfolgreichem Build an die [GitHub Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) angehängt. Firefox muss separat installiert sein.
 
@@ -51,11 +51,8 @@ Du kannst dich über GitHub Device Flow am privaten Repository schleim-os-cloud 
 
 Die Sicherung umfasst das vollständige Firefox-Profil, einschließlich Einstellungen, Lesezeichen, Verlauf, Cookies, Website-Daten, gespeicherten Anmeldungen und Add-ons, soweit Firefox diese Daten im Profilordner speichert. Cache-, Absturz- und temporäre Dateien werden übersprungen.
 
-Die verschlüsselte Datei liegt hier:
+Windows verwendet jetzt dieselbe Sicherungsdatei und dasselbe Datenformat wie Android: `schleim-browser/profile-v1.enc`. Das ZIP enthält `profile.json` mit gemeinsamen Browser-Einstellungen, Lesezeichen, Verlauf, offenen Tabs und gespeicherten Schleim-Passwörtern. Die Verschlüsselung ist identisch: AES-256-GCM mit PBKDF2-HMAC-SHA256, 180.000 Iterationen, 16 Byte Salt und 12 Byte IV. Native Firefox-Profil-Datenbanken, Cookies und Firefox-interne Add-on-Daten sind nicht Bestandteil des Android-Datenmodells. VPN-Profile bleiben separat unter `schleim-browser/VPN/Server/*.conf.enc`. Das bisherige Firefox-spezifische Backup `schleim-browser/profile-v1.enc` wird nicht mehr beschrieben; vorhandene Dateien bleiben unverändert.
 
-schleim-browser/firefox-profile-v1.enc
-
-Die Verschlüsselung nutzt AES-256-GCM mit PBKDF2-HMAC-SHA256. Vor dem Sichern oder Wiederherstellen muss Firefox vollständig geschlossen sein. Solange Firefox die Profildateien gesperrt hält, wird die Aktion abgelehnt. Das Profilarchiv ist auf 44 MiB Nutzdaten begrenzt.
 
 ### VPN-Backup
 
