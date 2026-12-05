@@ -62,7 +62,7 @@ jobs:
       - name: Report Firefox runtime staging state
         shell: pwsh
         run: |
-          if (Test-Path 'Platforms/Windows/vendor/firefox/firefox.exe') {
+          if (Test-Path 'Platforms/Windows/vendor/firefox/${{ matrix.rid }}/firefox.exe') {
             Write-Host 'A source-built Firefox runtime is staged. Full packaging checks are still pending.'
           } else {
             Write-Warning 'No source-built Firefox runtime is staged. This job validates the launcher only and does not produce a distributable browser.'
