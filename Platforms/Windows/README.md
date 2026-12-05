@@ -1,6 +1,6 @@
 # Schleim Browser für Windows
 
-<badge>Entwicklungsstand – noch kein Release</badge>
+**Entwicklungsstand – noch kein Release**
 
 Die Windows-Version wird auf einen eigenständig gebrandeten Firefox-Quellbuild umgestellt. Die aktive Startoberfläche ist eine native .NET-10-Windows-Forms-Anwendung. Sie startet die mitgelieferte Firefox-Desktop-Laufzeit als eigenen Prozess. Webseiten und Browseroberfläche laufen damit in Firefox selbst – nicht in Electron, Chromium oder WebView2.
 
