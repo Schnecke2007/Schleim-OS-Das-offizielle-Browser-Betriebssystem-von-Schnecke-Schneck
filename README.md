@@ -259,7 +259,7 @@ Der **Schleim Browser für Windows 0.2.3** bündelt die offizielle Firefox-Deskt
 - Bis zu zwölf getrennte Profile und ein temporärer Gastmodus.
 - Eigene Browseroberfläche mit Tabs, Adressleiste, Lesezeichenleiste und integrierter Webansicht.
 - Profilgetrennte Cookies, Website-Daten und Browserdaten.
-- Chromium-kompatible Erweiterungen (Manifest V2/V3), soweit von Electron unterstützt.
+- Native Firefox-WebExtensions und XPI-Add-ons über die Firefox-Erweiterungsverwaltung.
 - Separates Schleim-Konto-Fenster mit GitHub-Anmeldung.
 - Gemeinsame verschlüsselte Android-/Windows-Profilsicherung und separate WireGuard-VPN-Sicherung.
 - Testbenachrichtigungen und HTTP-/HTTPS-Standardbrowser-Registrierung.
