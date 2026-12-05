@@ -15,7 +15,7 @@ Der Vorbereitungsprozess übernimmt zunächst die vollständige `unofficial`-Bra
 
 ## Host- und Zielarchitektur
 
-Mozilla führt Windows x64 und Windows ARM64 als Firefox-Zielplattformen. Für Windows-Builds muss jedoch ein unterstützter Windows-x64-Buildhost verwendet werden; Windows auf ARM64 ist laut Mozilla keine unterstützte Windows-Buildhost-Architektur. Daher werden beide Zielarchitekturen auf einem x64-Host gebaut.
+Mozilla führt Windows x64 als Tier-1-Windows-Buildhost und Windows ARM64 als Firefox-Zielplattform. Dieser Projekt-Build verwendet deshalb einen Windows-x64-Host. Die ARM64-Cross-Target-Konfiguration ist angelegt, muss aber vor einer Freigabe mit einem vollständigen Quellbuild verifiziert werden.
 
 Mozilla nennt mindestens 40 GB freien Speicherplatz und empfiehlt 8 GB RAM oder mehr. Ein Firefox-Quellbuild ist erheblich größer und aufwendiger als das bisherige Verpacken einer heruntergeladenen Firefox-EXE.
 
@@ -26,19 +26,14 @@ Mozilla nennt mindestens 40 GB freien Speicherplatz und empfiehlt 8 GB RAM oder 
 3. Für Windows x64 oder ARM64 in PowerShell ausführen:
 
 ```powershell
-.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture x64
+./Platforms/Windows/firefox-fork/prepare-source.ps1 -Architecture x64
 # oder:
-.PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture arm64
+./Platforms/Windows/firefox-fork/prepare-source.ps1 -Architecture arm64
 ```
 
-4. Die MozillaBuild-Shell öffnen und in den vorbereiteten Quellordner wechseln. Dort den Build starten:
+4. Die MozillaBuild-Shell öffnen und in den vorbereiteten Quellordner wechseln. Dort zuerst `./mach bootstrap` ausführen, im interaktiven Setup Firefox für Desktop auswählen und die Lizenzbedingungen prüfen. Danach zum Repository-Root zurückkehren.
 
-```bash
-./mach build
-./mach package
-```
-
-Alternativ kann das Staging-Skript in der MozillaBuild-Shell nach der Vorbereitung aufgerufen werden:
+Das Staging-Skript führt `mach configure`, `mach build` und `mach package` aus und kann aus dem Repository-Root in der MozillaBuild-Shell aufgerufen werden:
 
 ```bash
 ./Platforms/Windows/firefox-fork/build-firefox.sh x64
