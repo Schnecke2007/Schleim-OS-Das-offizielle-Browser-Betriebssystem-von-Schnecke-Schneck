@@ -66,6 +66,25 @@ if ($LASTEXITCODE -ne 0) { throw 'Could not install Pillow for brand asset gener
 python $assetGenerator --source $logo --destination $schleimBranding
 if ($LASTEXITCODE -ne 0) { throw 'Could not generate Schleim Firefox branding assets.' }
 
+$nativeTheme = Join-Path $schleimBranding 'theme\browser-chrome.css'
+$sharedThemePath = Join-Path $sourcePath 'browser\themes\shared\browser-shared.css'
+if (-not (Test-Path $nativeTheme)) {
+    throw 'The Schleim native browser theme file is missing.'
+}
+if (-not (Test-Path $sharedThemePath)) {
+    throw 'The upstream Firefox browser chrome stylesheet is missing.'
+}
+
+$themeMarker = '/* SCHLEIM-BROWSER-THEME-START */'
+$sharedTheme = Get-Content -LiteralPath $sharedThemePath -Raw
+$markerIndex = $sharedTheme.IndexOf($themeMarker, [System.StringComparison]::Ordinal)
+if ($markerIndex -ge 0) {
+    $sharedTheme = $sharedTheme.Substring(0, $markerIndex).TrimEnd()
+}
+$themeCss = Get-Content -LiteralPath $nativeTheme -Raw
+$sharedTheme = $sharedTheme.TrimEnd() + [Environment]::NewLine + $themeMarker + [Environment]::NewLine + $themeCss
+[System.IO.File]::WriteAllText($sharedThemePath, $sharedTheme, [System.Text.UTF8Encoding]::new($false))
+
 $mozconfigName = if ($Architecture -eq 'arm64') { 'mozconfig.winarm64' } else { 'mozconfig.win64' }
 Copy-Item (Join-Path $PSScriptRoot $mozconfigName) (Join-Path $sourcePath 'mozconfig') -Force
 
