@@ -53,6 +53,18 @@ jobs:
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Using Mozilla GeckoView stable $VERSION from the shared Gradle property."
+
+      - name: Read Android app version from Gradle
+        id: android_version
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import re
+          from pathlib import Path
+          gradle = Path("Platforms/Android/app/build.gradle.kts").read_text(encoding="utf-8")
+          code = re.search(r"^\\s*versionCode\\s*=\\s*(\\d+)\\s*$", gradle, re.M)
+          name = re.search(r'^\\s*versionName\\s*=\\s*"([^"]+)"\\s*
       - name: Bundle the original Schleim OS extension for GeckoView
         shell: bash
         run: |
@@ -153,8 +165,8 @@ jobs:
 
           gradle = Path("Platforms/Android/app/build.gradle.kts").read_text()
           assert "androidx.webkit" not in gradle
-          assert "versionCode = 35" in gradle
-          assert 'versionName = "0.1.0-alpha35"' in gradle
+          assert "versionCode = ${{ steps.android_version.outputs.version_code }}" in gradle
+          assert 'versionName = "${{ steps.android_version.outputs.version_name }}"' in gradle
           for abi in ("armeabi-v7a", "arm64-v8a", "x86_64"):
               assert abi in gradle, f"Universal APK ABI missing from Gradle config: {abi}"
           assert "abiFilters" in gradle
@@ -414,14 +426,14 @@ jobs:
           if [ ! -s "$ICON_SOURCE" ]; then ICON_SOURCE="extension/assets/icons/icon-512.png"; fi
           cmp -s "$ICON_SOURCE" "Platforms/Android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png"
           # The APK must be signed with the same persistent release key used for all future updates.
-          cp "$APK" "Schleim-Browser-Android-0.1.0-alpha35.apk"
+          cp "$APK" "Schleim-Browser-Android-${{ steps.android_version.outputs.version_name }}.apk"
           echo "Release APK built and verified with the configured persistent Android release signature."
 
       - name: Publish APK as a downloadable workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: Schleim-Browser-Android-APK
-          path: Schleim-Browser-Android-0.1.0-alpha35.apk
+          path: Schleim-Browser-Android-${{ steps.android_version.outputs.version_name }}.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -509,9 +521,9 @@ jobs:
           fi
 
           # Copy the separately validated production APK into the release package.
-          cp "Schleim-Browser-Android-0.1.0-alpha35.apk" dist/release/
+          cp "Schleim-Browser-Android-${{ steps.android_version.outputs.version_name }}.apk" dist/release/
 
-          APK_NAME="Schleim-Browser-Android-0.1.0-alpha35.apk"
+          APK_NAME="Schleim-Browser-Android-${{ steps.android_version.outputs.version_name }}.apk"
           GECKOVIEW_VERSION="${{ steps.geckoview.outputs.version }}"
           APK_SHA256="$(sha256sum "dist/release/$APK_NAME" | awk '{print $1}')"
           python3 - <<PY
@@ -519,8 +531,8 @@ jobs:
           from pathlib import Path
           Path("dist/release/Schleim-Browser-Android-update.json").write_text(json.dumps({
               "packageName": "de.schneckeschneck.schleimbrowser",
-              "versionCode": 35,
-              "versionName": "0.1.0-alpha35",
+              "versionCode": ${{ steps.android_version.outputs.version_code }},
+              "versionName": "${{ steps.android_version.outputs.version_name }}",
               "geckoviewVersion": "${GECKOVIEW_VERSION}",
               "apkUrl": "https://github.com/${GITHUB_REPOSITORY}/releases/download/v3.22.5/${APK_NAME}",
               "sha256": "${APK_SHA256}"
@@ -532,7 +544,7 @@ jobs:
             sha256sum \
               Schleim-OS-Extension.zip \
               Browser-OS-Extension-Template.zip \
-              Schleim-Browser-Android-0.1.0-alpha35.apk \
+              Schleim-Browser-Android-${{ steps.android_version.outputs.version_name }}.apk \
               Schleim-Browser-Android-update.json \
               Schleim-Browser-Android-Studio-Template.zip \
               Schleim-Browser-Windows-Template.zip \
@@ -572,7 +584,7 @@ jobs:
           gh release upload "$TAG" \
             "dist/release/Schleim-OS-Extension.zip" \
             "dist/release/Browser-OS-Extension-Template.zip" \
-            "dist/release/Schleim-Browser-Android-0.1.0-alpha35.apk" \
+            "dist/release/Schleim-Browser-Android-${{ steps.android_version.outputs.version_name }}.apk" \
             "dist/release/Schleim-Browser-Android-update.json" \
             "dist/release/Schleim-Browser-Android-Studio-Template.zip" \
             "dist/release/Schleim-Browser-Windows-Template.zip" \
@@ -595,7 +607,7 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --pattern "Schleim-OS-Extension.zip" \
             --pattern "Browser-OS-Extension-Template.zip" \
-            --pattern "Schleim-Browser-Android-0.1.0-alpha35.apk" \
+            --pattern "Schleim-Browser-Android-${{ steps.android_version.outputs.version_name }}.apk" \
             --pattern "Schleim-Browser-Android-update.json" \
             --pattern "Schleim-Browser-Android-Studio-Template.zip" \
             --pattern "Schleim-Browser-Windows-Template.zip" \
@@ -610,7 +622,7 @@ jobs:
           for asset in \
             Schleim-OS-Extension.zip \
             Browser-OS-Extension-Template.zip \
-            Schleim-Browser-Android-0.1.0-alpha35.apk \
+            Schleim-Browser-Android-${{ steps.android_version.outputs.version_name }}.apk \
             Schleim-Browser-Android-update.json \
             Schleim-Browser-Android-Studio-Template.zip \
             Schleim-Browser-Windows-Template.zip; do
@@ -623,7 +635,587 @@ jobs:
 
           BUILD_TOOLS="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)"
           "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" verify --verbose \
-            "dist/verify/Schleim-Browser-Android-0.1.0-alpha35.apk"
+            "dist/verify/Schleim-Browser-Android-${{ steps.android_version.outputs.version_name }}.apk"
+
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null
+          echo "Release v3.22.5 published; templates, checksums and APK signature verified. Windows Browser 0.1.4 packages and the Windows update manifest are attached by the Windows release workflow after this Android release step."
+, gradle, re.M)
+          if not code or not name or not re.fullmatch(r"[0-9]+\\.[0-9]+\\.[0-9]+-alpha[0-9]+", name.group(1)):
+              raise SystemExit("Android versionCode/versionName in build.gradle.kts is invalid.")
+          print("version_code=" + code.group(1))
+          print("version_name=" + name.group(1))
+          PY
+      - name: Bundle the original Schleim OS extension for GeckoView
+        shell: bash
+        run: |
+          set -euo pipefail
+          ASSET_DIR="Platforms/Android/app/src/main/assets/extension"
+          rm -rf "$ASSET_DIR"
+          mkdir -p "$ASSET_DIR"
+          cp -a extension/. "$ASSET_DIR/"
+
+          # Keep the Chrome source manifest untouched. This Android-only copy
+          # gets the Gecko extension ID and Firefox-compatible MV3 background
+          # script fallback required by GeckoView.
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          manifest_path = Path("Platforms/Android/app/src/main/assets/extension/manifest.json")
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+          manifest["browser_specific_settings"] = {
+              "gecko": {
+                  "id": "schleim-os-android@schneckeschneck.de"
+              }
+          }
+          manifest["permissions"] = list(dict.fromkeys(
+              manifest.get("permissions", []) + ["geckoViewAddons", "nativeMessaging"]
+          ))
+
+          background = manifest.get("background") or {}
+          service_worker = background.pop("service_worker", None)
+          if service_worker:
+              background["scripts"] = [service_worker]
+          if background:
+              manifest["background"] = background
+
+          # GeckoView/Firefox has no Chrome offscreen-document API.
+          manifest["permissions"] = [
+              permission for permission in manifest.get("permissions", [])
+              if permission != "offscreen"
+          ]
+          manifest.pop("minimum_chrome_version", None)
+
+          manifest_path.write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2) + chr(10),
+              encoding="utf-8"
+          )
+
+          assert manifest["manifest_version"] == 3
+          assert "pages/newtab.html" == manifest["chrome_url_overrides"]["newtab"]
+          assert "scripts/media-upload-worker.js" in manifest["background"]["scripts"]
+          assert "offscreen" not in manifest.get("permissions", [])
+          assert "nativeMessaging" in manifest.get("permissions", [])
+          assert Path("Platforms/Android/app/src/main/assets/extension/pages/newtab.html").is_file()
+          print("Original Schleim OS extension bundled; Android-specific Gecko manifest prepared.")
+          PY
+
+          test -s "$ASSET_DIR/manifest.json"
+          test -s "$ASSET_DIR/pages/newtab.html"
+          test -s "$ASSET_DIR/scripts/media-upload-worker.js"
+          test ! -e "Platforms/Android/app/src/main/assets/camera/camera-host.html"
+          test ! -e "Platforms/Android/app/src/main/java/de/schneckeschneck/schleimos/CameraCaptureActivity.kt"
+          test ! -e "Platforms/Android/app/src/main/assets/camera/camera.html"
+          node --check "$ASSET_DIR/scripts/profile-bootstrap.js"
+          node --check "$ASSET_DIR/scripts/profile-manager.js"
+          node --check "$ASSET_DIR/scripts/app.js"
+          node --check "$ASSET_DIR/scripts/schleim-account.js"
+          node --check "$ASSET_DIR/scripts/personalization.js"
+          node --check "$ASSET_DIR/scripts/slime-store-admin.js"
+          node --check "$ASSET_DIR/scripts/media-upload-worker.js"
+          node --check "$ASSET_DIR/scripts/schleim-photos-cloud.js"
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+
+          bundle_manifest = json.loads(Path("Platforms/Android/app/src/main/assets/extension/manifest.json").read_text())
+          assert "geckoViewAddons" in bundle_manifest.get("permissions", [])
+          assert "nativeMessaging" in bundle_manifest.get("permissions", [])
+
+          main = Path("Platforms/Android/app/src/main/java/de/schneckeschneck/schleimos/MainActivity.kt").read_text()
+          assert "onNewSession" not in main
+          assert "request.target == GeckoSession.NavigationDelegate.TARGET_WINDOW_NEW" in main
+          assert "createTab(uri)" in main
+          assert "displayedSession" in main
+          assert "CameraCaptureActivity" not in main
+          assert '"camera.capture"' not in main
+          assert "callback.reject()" in main
+          assert main.count("callback.reject()") >= 2
+          assert "onAndroidPermissionsRequest" in main
+          assert "onMediaPermissionRequest" in main
+          assert "callback.grant(videoSource, audioSource)" not in main
+          assert "requestAndroidPermissions(" not in main
+
+          android_manifest = Path("Platforms/Android/app/src/main/AndroidManifest.xml").read_text()
+          assert ".CameraCaptureActivity" not in android_manifest
+          assert "android.permission.CAMERA" not in android_manifest
+          assert "android.permission.RECORD_AUDIO" not in android_manifest
+          assert "android.hardware.camera" not in android_manifest
+
+          gradle = Path("Platforms/Android/app/build.gradle.kts").read_text()
+          assert "androidx.webkit" not in gradle
+          assert "versionCode = ${{ steps.android_version.outputs.version_code }}" in gradle
+          assert 'versionName = "${{ steps.android_version.outputs.version_name }}"' in gradle
+          for abi in ("armeabi-v7a", "arm64-v8a", "x86_64"):
+              assert abi in gradle, f"Universal APK ABI missing from Gradle config: {abi}"
+          assert "abiFilters" in gradle
+          vpn_manager = Path("Platforms/Android/app/src/main/java/de/schneckeschneck/schleimos/BrowserVpnManager.kt").read_text()
+          assert Path("Platforms/Android/app/src/main/java/de/schneckeschneck/schleimos/VpnServerCatalog.kt").is_file()
+          assert Path("Platforms/Android/app/src/main/java/de/schneckeschneck/schleimos/BrowserVpnManager.kt").is_file()
+          assert Path("Platforms/Android/app/src/main/java/de/schneckeschneck/schleimos/VPN/Server/servers.json").is_file()
+          assert "vpn.open" in main.lower()
+          assert "wireguard" in main.lower()
+          assert "com.wireguard.android:tunnel" in gradle.lower()
+          assert "GoBackend" in vpn_manager
+          assert "totalRx()" in vpn_manager and "totalTx()" in vpn_manager
+          assert "AndroidKeyStore" in vpn_manager and "AES/GCM/NoPadding" in vpn_manager
+          assert "Mbit/s" in main
+          assert "saveProfile(text)" in main
+          assert "startsWith(\"#\")" in vpn_manager
+          assert "BIND_VPN_SERVICE" in android_manifest
+          for extension_root in ("extension", "Templates/Extension"):
+              newtab = Path(extension_root, "pages/newtab.html").read_text(encoding="utf-8").lower()
+              app_script = Path(extension_root, "scripts/app.js").read_text(encoding="utf-8").lower()
+              assert "openvpn" not in newtab and "wireguard" in newtab and "schleim vpn" in newtab
+              assert "openvpn" not in app_script and "vpn.open" in app_script and "wireguard" not in app_script
+          assert '"version": "3.22.1"' in Path("extension/manifest.json").read_text()
+          assert Path("Templates/Android-App/tools/build_template.py").is_file()
+          assert 'applicationId = "de.schneckeschneck.schleimbrowser"' in gradle
+          assert 'android:label="Schleim Browser"' in android_manifest
+          assert 'android:icon="@mipmap/ic_launcher"' in android_manifest
+          assert Path("Platforms/Android/app/src/main/file_00000000f7dc8210993324a486df07ef.png").is_file() or Path("extension/assets/icons/icon-512.png").is_file()
+          assert '"file.save" -> saveFileFromExtension(payload)' in main
+          assert "ACTION_CREATE_DOCUMENT" in main
+          assert "REQUEST_SAVE_FILE" in main
+          account_script = Path("extension/scripts/schleim-account.js").read_text()
+          assert "globalThis.browser?.storage?.local" in account_script
+          assert "confirmAction(t('confirmRestore')" in account_script
+          photos_script = Path("extension/scripts/schleim-photos-cloud.js").read_text()
+          assert "function isAndroidGeckoView()" in photos_script
+          assert "await uploadOne(file,description)" in photos_script
+          assert photos_script.count("const target = statusSelector || '[data-photos-status]'") == 1
+          assert "androidStatusTarget" not in photos_script
+          assert "setStatus(target,t('uploading')" in photos_script
+          admin_script = Path("extension/scripts/slime-store-admin.js").read_text()
+          assert "SSOS_SAVE_FILE" in admin_script
+          worker = Path("extension/scripts/media-upload-worker.js").read_text()
+          assert "SSOS_SAVE_FILE" in worker
+          personalization = Path("extension/scripts/personalization.js").read_text()
+          assert "await confirmAction(st('confirmUninstall')" in personalization
+          assert "globalThis.browser?.runtime?.id" in personalization
+
+          camera = Path("extension/scripts/schleim-photos-cloud.js").read_text()
+          assert "navigator.mediaDevices.getUserMedia" in camera
+          assert "new MediaRecorder" in camera
+          assert "captureWithAndroidWebCamera" not in camera
+          assert "camera.capture" not in camera
+          assert "data-camera-native-photo" not in camera
+          assert "data-camera-native-video" not in camera
+          assert "data-camera-start" in camera
+          assert "data-camera-stop" in camera
+          assert "data-camera-switch" in camera
+          assert "data-camera-photo" in camera
+          assert "data-camera-record" in camera
+          assert "data-android-camera-notice" in camera
+          camera_mount = camera[camera.index("function mountCamera()"):camera.index("async function startBrowserCamera()")]
+          assert "androidNotice.hidden = !isAndroidApplication" in camera_mount
+          assert "browserPanel.hidden = isAndroidApplication" in camera_mount
+          assert "if (isAndroidApplication)" in camera_mount
+          assert "stopBrowserCamera()" in camera_mount
+
+          markup = Path("extension/scripts/app.js").read_text()
+          assert "data-android-camera-notice" in markup
+          assert "Android-Anwendung – Kamera" in markup
+          assert "Original-Extension – Webkamera" in markup
+          assert 'aria-labelledby="ssos-camera-android-heading"' in markup
+          assert 'aria-labelledby="ssos-camera-browser-heading"' in markup
+          assert "Foto- und Videoaufnahmen werden in der Schleim-OS-Android-App nicht unterstützt" in markup
+          assert "data-browser-camera-panel" in markup
+          assert "Kamera starten" in markup
+          assert "Kamera deaktivieren" in markup
+          assert "Foto aufnehmen" in markup
+          assert "Video aufnehmen" in markup
+          assert "data-native-camera-panel" not in markup
+
+          css = Path("extension/styles/personalization.css").read_text()
+          assert ".ssos-camera-android-card" in css
+          assert ".ssos-camera-native-card" not in css
+
+          assert not Path("Platforms/Android/app/src/main/java/de/schneckeschneck/schleimos/CameraCaptureActivity.kt").exists()
+          assert not Path("Platforms/Android/app/src/main/assets/camera/camera.html").exists()
+          assert 'type = if (allowedMimeTypes.size > 1) "*/*"' in main
+          assert "putExtra(Intent.EXTRA_MIME_TYPES, allowedMimeTypes)" in main
+          assert 'applicationId = "de.schneckeschneck.schleimbrowser"' in gradle
+          assert "private fun navigate(input: String)" in main
+          assert "previous.setActive(false)" in main
+          assert "session.setActive(true)" in main
+          assert "override fun onPause()" in main
+          assert "activeSession()?.let { session ->" in main
+          assert "override fun onResume()" in main
+          assert "private val ioExecutor = Executors.newFixedThreadPool(2)" in main
+          assert "ioExecutor.execute {" in main
+          assert "private fun pruneBackgroundTabsForNewTab()" in main
+          assert "private const val MAX_OPEN_TABS = 4" in main
+          assert "PERMISSION_MEDIA_KEY_SYSTEM_ACCESS" in main
+          assert "GeckoSession.PermissionDelegate.ContentPermission.VALUE_ALLOW" in main
+          assert "private fun checkForAppUpdates(" in main
+          assert "UPDATE_MANIFEST_URL" in main
+          assert "GeckoRuntimeSettings.TRR_MODE_ONLY" in main
+          assert "trustedRecursiveResolverUri(PRIMARY_DNS_URL)" in main
+          assert 'private const val PRIMARY_DNS_URL = "https://dns.nextdns.io/36e7f3/Schleim-Browser"' in main
+          assert "GeckoSessionSettings.Builder()" in main
+          assert ".usePrivateMode(isGuestMode)" in main
+          assert "private fun showOnboarding()" in main
+          assert "private fun enterGuestMode()" in main
+          assert "private fun showBookmarksDialog()" in main
+          assert "private fun showPasswordManagerUnlocked()" in main
+          assert "private fun showAccountDialog()" in main
+          assert "SecureProfileStore.encryptBackup" in main
+          assert Path("Platforms/Android/app/src/main/java/de/schneckeschneck/schleimos/SecureProfileStore.kt").is_file()
+          assert Path("Platforms/Android/app/src/main/java/de/schneckeschneck/schleimos/BrowserCloudSync.kt").is_file()
+          assert "private fun restoreOpenTabs(" in main
+          assert "private fun saveOpenTabs(" in main
+          assert "private fun showHistoryDialog(" in main
+          assert "private fun recordVisitedPage(" in main
+          assert "Sichere DNS-Verbindung" in main
+          assert "MessageDigest.getInstance(\"SHA-256\")" in main
+          assert "Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES" in main
+          assert "android.permission.REQUEST_INSTALL_PACKAGES" in Path("Platforms/Android/app/src/main/AndroidManifest.xml").read_text()
+          assert "Content providers (cloud drives, file managers, USB storage) may take" in main
+          assert "geckoView.post {" in main
+          assert "GeckoRuntime.create(applicationContext, runtimeSettings)" in main
+          assert "ioExecutor.execute {" in main
+          assert "displayNameForUri(uri)" in main
+          assert "private const val MAX_DOWNLOAD_ROWS = 100" in main
+          assert "https://www.google.com/search?q=" in main
+          assert "private fun toggleDesktopMode()" in main
+          assert "private fun showDownloadsDialog()" in main
+          assert "private fun showExtensionsDialog()" in main
+          assert "private fun showExtensionDetails(item: WebExtension)" in main
+          assert "ⓘ  Details" in main
+          assert "extensionOptionsUrl(item)" in main
+          assert "setAllowedInPrivateBrowsing(item, allowed)" in main
+          assert "controller.addOptionalPermissions(" in main
+          assert "controller.removeOptionalPermissions(" in main
+          assert '.put("allowedInPrivateBrowsing", item.metaData.allowedInPrivateBrowsing)' in main
+          assert 'optBoolean("allowedInPrivateBrowsing", false)' in main
+          assert "In privaten Fenstern ausführen" in main
+          android_guide = Path("docs/Deutsch/ANDROID-BROWSER.md").read_text().lower()
+          assert "schleim vpn" in android_guide and "wireguard" in android_guide
+          assert "mbit/s" in android_guide
+          assert "private fun showSettingsDialog()" in main
+          assert 'private const val GITHUB_APP_INSTALL_URL = "https://github.com/apps/schleim-os-account"' in main
+          assert "private const val KEY_ACCOUNT_INSTALL_STARTED" in main
+          assert main.count("private const val KEY_ACCOUNT_INSTALL_STARTED =") == 1
+          assert main.count("private const val GITHUB_APP_INSTALL_URL =") == 1
+          assert "ensureVaultUnlocked(onUnlocked = { showPasswordManagerUnlocked() })" in main
+          assert "setTextIsSelectable(true)" in main
+          assert "private fun showGitHubDeviceCode(code: BrowserCloudSync.DeviceCode, verificationTab: GeckoSession)" in main
+          assert "copyGitHubDeviceCode(code.userCode)" in main
+          assert "deviceLoginCancelled = true" in main
+          assert "private fun restoreBrowserAddons(" in main
+          assert "private fun readExtensionIdFromXpi(" in main
+          assert '.put("packageEntry"' in main
+          assert "controller.uninstall(extras[index])" in main
+          assert "finishCloudBackup()" in main
+          assert "cloudBackupQueued = true" in main
+          assert "Eine Browser-Sicherung läuft noch." in main
+          assert "Color.rgb(37, 18, 5)" in main
+          for language in ("Deutsch", "Englisch", "Niederländisch"):
+              assert Path(f"docs/{language}/RELEASE-NOTES-3.22.0.md").is_file()
+              assert Path(f"docs/Leichte-Sprache/{language}/RELEASE-NOTES-3.22.0.md").is_file()
+          assert Path("extension/docs/RELEASE-NOTES-3.22.0.md").is_file()
+          assert "override fun onContextMenu(" in main
+          assert "GeckoWebExecutor(runtime).fetch(request.build())" in main
+          assert "private fun printCurrentPage()" in main
+          assert "session.printPageContent()" in main
+          assert "optionsPageUrl" in main
+          assert "private fun showPageElementContextMenu(" in main
+          assert 'addAction("Seite drucken") { printPage(session) }' in main
+          assert 'makeTextButton("Öffnen")' in main
+          assert 'makeWideActionButton("Mozilla Firefox Add-ons öffnen")' in main
+          assert 'load("https://addons.mozilla.org/firefox/")' in main
+          assert "setActivityContextDelegate" in main
+          assert main.count('makeTextButton("Entfernen")') == 1
+          assert main.count("override fun onContextMenu(") == 1
+          assert main.count("private fun printCurrentPage()") == 1
+          assert "session.printPageContent()" in main
+          assert "PopupMenu(this, anchor, Gravity.START)" in main
+          assert "downloadContextResource(session, linkUri)" in main
+          assert "WebExtensionController" in main
+          assert "optionsPageUrl" in main
+          assert "homepageUrl" in main
+          assert "onExternalResponse(session: GeckoSession, response: WebResponse)" in main
+          assert "WebExtensionController.INSTALLATION_METHOD_FROM_FILE" in main
+          assert "GeckoSessionSettings.USER_AGENT_MODE_DESKTOP" in main
+          assert "onCanGoBack(session: GeckoSession, canGoBack: Boolean)" in main
+          assert "onCanGoForward(session: GeckoSession, canGoForward: Boolean)" in main
+          provider = Path("Platforms/Android/app/src/main/AndroidManifest.xml").read_text()
+          assert "androidx.core.content.FileProvider" in provider
+          assert '@xml/file_paths' in provider
+          file_paths = Path("Platforms/Android/app/src/main/res/xml/file_paths.xml").read_text()
+          assert 'path="Download/"' in file_paths
+          print("Compact browser UI, Google search, tab navigation, downloads, XPI extension manager and Android settings validated. Camera capture remains disabled.")
+          print("Android camera removed; original extension JavaScript webcam and its controls retained. Android media capture is explicitly rejected.")
+          PY
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Restore persistent Android release signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${ANDROID_KEYSTORE_BASE64:-}" ]]; then
+            echo "ANDROID_KEYSTORE_BASE64 is required; release APKs must never use ephemeral debug signing." >&2
+            exit 1
+          fi
+          KEYSTORE_PATH="$RUNNER_TEMP/schleim-browser-release.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+          echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+
+      - name: Build release APK with the persistent Android release key
+        working-directory: Platforms/Android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          gradle --no-daemon --stacktrace -PgeckoviewVersion=${{ steps.geckoview.outputs.version }} :app:assembleRelease
+
+      - name: Validate APK output
+        run: |
+          # grep -q may close its pipe early; avoid pipefail SIGPIPE false negatives.
+          set -eu
+          APK="Platforms/Android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          BUILD_TOOLS="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)"
+          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/aapt" dump badging "$APK" | grep -q "package: name='de.schneckeschneck.schleimbrowser'"
+          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          unzip -l "$APK" | grep -Fq "assets/extension/manifest.json"
+          unzip -l "$APK" | grep -Fq "assets/extension/pages/newtab.html"
+          unzip -Z1 "$APK" > apk-entries.txt
+          for abi in armeabi-v7a arm64-v8a x86_64; do
+            if ! grep -q "^lib/$abi/" apk-entries.txt; then
+              echo "Universal APK is missing GeckoView native libraries for supported ABI: $abi"
+              exit 1
+            fi
+          done
+          if grep -q "^lib/x86/" apk-entries.txt; then
+            echo "32-bit x86 libraries are present."
+          else
+            echo "Notice: 32-bit x86 is not supported by the pinned GeckoView AAR; ARMv7, ARM64 and x86_64 are bundled."
+          fi
+          ICON_SOURCE="Platforms/Android/app/src/main/file_00000000f7dc8210993324a486df07ef.png"
+          if [ ! -s "$ICON_SOURCE" ]; then ICON_SOURCE="extension/assets/icons/icon-512.png"; fi
+          cmp -s "$ICON_SOURCE" "Platforms/Android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png"
+          # The APK must be signed with the same persistent release key used for all future updates.
+          cp "$APK" "Schleim-Browser-Android-${{ steps.android_version.outputs.version_name }}.apk"
+          echo "Release APK built and verified with the configured persistent Android release signature."
+
+      - name: Publish APK as a downloadable workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Schleim-Browser-Android-APK
+          path: Schleim-Browser-Android-${{ steps.android_version.outputs.version_name }}.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Compose release notes in German, English and Dutch
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          {
+            printf '## 🇩🇪 Deutsch\n\n'
+            cat docs/Deutsch/RELEASE-NOTES-3.22.5.md
+            printf '\n\n---\n\n## 🇬🇧 English\n\n'
+            cat docs/Englisch/RELEASE-NOTES-3.22.5.md
+            printf '\n\n---\n\n## 🇳🇱 Nederlands\n\n'
+            cat docs/Niederländisch/RELEASE-NOTES-3.22.5.md
+            printf '\n\n---\n\n## 🇩🇪 Leichte Sprache – Deutsch\n\n'
+            cat docs/Leichte-Sprache/Deutsch/RELEASE-NOTES-3.22.5.md
+            printf '\n\n---\n\n## 🇬🇧 Plain language – English\n\n'
+            cat docs/Leichte-Sprache/Englisch/RELEASE-NOTES-3.22.5.md
+            printf '\n\n---\n\n## 🇳🇱 Eenvoudige taal – Nederlands\n\n'
+            cat docs/Leichte-Sprache/Niederländisch/RELEASE-NOTES-3.22.5.md
+          } > dist/release-notes.md
+          test -s dist/release-notes.md
+          grep -q 'Neue Erweiterungs-Details' docs/Leichte-Sprache/Deutsch/RELEASE-NOTES-3.22.5.md
+          grep -q 'New extension details' docs/Leichte-Sprache/Englisch/RELEASE-NOTES-3.22.5.md
+          grep -q 'Nieuwe extensiedetails' docs/Leichte-Sprache/Niederländisch/RELEASE-NOTES-3.22.5.md
+
+      - name: Prepare Schleim OS 3.22.5 release
+        id: target
+        env:
+          GH_TOKEN: ${{ secrets.GH_RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="v3.22.5"
+          # Publication recreates this release only after every artifact is built.
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Package Extension, Windows browser template and Android Studio template
+        env:
+          GECKOVIEW_VERSION: ${{ steps.geckoview.outputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # grep -q / grep -E may stop reading early; avoid pipefail SIGPIPE false negatives.
+          set -eu
+          rm -rf dist/release dist/android-template
+          mkdir -p dist/release
+
+          (cd extension && zip -qr "$GITHUB_WORKSPACE/dist/release/Schleim-OS-Extension.zip" .)
+          (cd Templates/Extension && zip -qr "$GITHUB_WORKSPACE/dist/release/Browser-OS-Extension-Template.zip" .)
+          (cd Templates/Windows && zip -qr "$GITHUB_WORKSPACE/dist/release/Schleim-Browser-Windows-Template.zip" .)
+          python3 Templates/Android-App/tools/build_template.py \
+            --android Platforms/Android \
+            --extension extension \
+            --docs Templates/Android-App \
+            --output dist/android-template
+
+          TEMPLATE_PROJECT="dist/android-template/Android-App Template"
+          gradle --no-daemon --stacktrace \
+            -p "$TEMPLATE_PROJECT" \
+            wrapper --gradle-version 8.13 --distribution-type bin
+
+          # Build the generated, placeholder-only project once as a release check.
+          gradle --no-daemon --stacktrace \
+            -p "$TEMPLATE_PROJECT" \
+            -PgeckoviewVersion="$GECKOVIEW_VERSION" \
+            :app:assembleDebug
+
+          # The build above verifies that the template compiles. Do not ship its
+          # generated APKs, Gradle caches or build intermediates in the source ZIP.
+          find "$TEMPLATE_PROJECT" -type d \
+            \( -name build -o -name .gradle -o -name .kotlin \) -prune -exec rm -rf {} +
+          find "$TEMPLATE_PROJECT" -type f \
+            \( -name '*.apk' -o -name '*.aab' -o -name '*.hprof' \) -delete
+          rm -f "$TEMPLATE_PROJECT/local.properties"
+
+          (cd dist/android-template && zip -qr "$GITHUB_WORKSPACE/dist/release/Schleim-Browser-Android-Studio-Template.zip" "Android-App Template")
+          TEMPLATE_SIZE="$(stat -c%s dist/release/Schleim-Browser-Android-Studio-Template.zip)"
+          if (( TEMPLATE_SIZE > 30000000 )); then
+            echo "Android Studio source template is unexpectedly large: $TEMPLATE_SIZE bytes" >&2
+            exit 1
+          fi
+          if unzip -Z1 dist/release/Schleim-Browser-Android-Studio-Template.zip | grep -Eq '(^|/)(build|[.]gradle|[.]kotlin)/|[.](apk|aab|hprof)$'; then
+            echo "Generated build output or cache was found in the Android Studio template ZIP." >&2
+            exit 1
+          fi
+
+          # Copy the separately validated production APK into the release package.
+          cp "Schleim-Browser-Android-${{ steps.android_version.outputs.version_name }}.apk" dist/release/
+
+          APK_NAME="Schleim-Browser-Android-${{ steps.android_version.outputs.version_name }}.apk"
+          GECKOVIEW_VERSION="${{ steps.geckoview.outputs.version }}"
+          APK_SHA256="$(sha256sum "dist/release/$APK_NAME" | awk '{print $1}')"
+          python3 - <<PY
+          import json
+          from pathlib import Path
+          Path("dist/release/Schleim-Browser-Android-update.json").write_text(json.dumps({
+              "packageName": "de.schneckeschneck.schleimbrowser",
+              "versionCode": ${{ steps.android_version.outputs.version_code }},
+              "versionName": "${{ steps.android_version.outputs.version_name }}",
+              "geckoviewVersion": "${GECKOVIEW_VERSION}",
+              "apkUrl": "https://github.com/${GITHUB_REPOSITORY}/releases/download/v3.22.5/${APK_NAME}",
+              "sha256": "${APK_SHA256}"
+          }, indent=2) + "\n", encoding="utf-8")
+          PY
+
+          (
+            cd dist/release
+            sha256sum \
+              Schleim-OS-Extension.zip \
+              Browser-OS-Extension-Template.zip \
+              Schleim-Browser-Android-${{ steps.android_version.outputs.version_name }}.apk \
+              Schleim-Browser-Android-update.json \
+              Schleim-Browser-Android-Studio-Template.zip \
+              Schleim-Browser-Windows-Template.zip \
+              > Schleim-OS-SHA256SUMS.txt
+          )
+
+          unzip -t dist/release/Schleim-OS-Extension.zip >/dev/null
+          unzip -t dist/release/Browser-OS-Extension-Template.zip >/dev/null
+          unzip -t dist/release/Schleim-Browser-Android-Studio-Template.zip >/dev/null
+          unzip -Z1 dist/release/Schleim-Browser-Android-Studio-Template.zip | grep -Fq "Android-App Template/app/build.gradle.kts"
+          if unzip -Z1 dist/release/Schleim-Browser-Android-Studio-Template.zip | grep -Eq '^Android-App/'; then
+            echo "Unexpected old Android-App ZIP root folder found." >&2
+            exit 1
+          fi
+          echo "All project archives and the Alpha 34 APK are ready; the Android Studio ZIP root is Android-App Template."
+
+      - name: Publish the complete 3.22.5 release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.target.outputs.tag }}
+        run: |
+          set -euo pipefail
+          # Update the existing release or create it if it is missing.
+          # Never delete or force-move the tag.
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Schleim OS 3.22.5" \
+              --notes-file dist/release-notes.md
+          else
+            gh release create "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "Schleim OS 3.22.5" \
+              --notes-file dist/release-notes.md
+          fi
+          gh release upload "$TAG" \
+            "dist/release/Schleim-OS-Extension.zip" \
+            "dist/release/Browser-OS-Extension-Template.zip" \
+            "dist/release/Schleim-Browser-Android-${{ steps.android_version.outputs.version_name }}.apk" \
+            "dist/release/Schleim-Browser-Android-update.json" \
+            "dist/release/Schleim-Browser-Android-Studio-Template.zip" \
+            "dist/release/Schleim-Browser-Windows-Template.zip" \
+            "dist/release/Schleim-OS-SHA256SUMS.txt" \
+            --repo "$GITHUB_REPOSITORY" --clobber
+
+          gh release edit "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Schleim OS 3.22.5" \
+            --notes-file dist/release-notes.md
+
+      - name: Verify the exact files published to the GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.target.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist/verify
+          gh release download "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "Schleim-OS-Extension.zip" \
+            --pattern "Browser-OS-Extension-Template.zip" \
+            --pattern "Schleim-Browser-Android-${{ steps.android_version.outputs.version_name }}.apk" \
+            --pattern "Schleim-Browser-Android-update.json" \
+            --pattern "Schleim-Browser-Android-Studio-Template.zip" \
+            --pattern "Schleim-Browser-Windows-Template.zip" \
+            --pattern "Schleim-OS-SHA256SUMS.txt" \
+            --dir dist/verify
+
+          (
+            cd dist/verify
+            sha256sum -c Schleim-OS-SHA256SUMS.txt
+          )
+
+          for asset in \
+            Schleim-OS-Extension.zip \
+            Browser-OS-Extension-Template.zip \
+            Schleim-Browser-Android-${{ steps.android_version.outputs.version_name }}.apk \
+            Schleim-Browser-Android-update.json \
+            Schleim-Browser-Android-Studio-Template.zip \
+            Schleim-Browser-Windows-Template.zip; do
+            cmp -s "dist/release/$asset" "dist/verify/$asset"
+          done
+
+          unzip -t dist/verify/Schleim-Browser-Windows-Template.zip >/dev/null
+          unzip -p dist/verify/Schleim-Browser-Android-Studio-Template.zip \
+            "Android-App Template/app/src/main/java/com/example/yourbrowser/MainActivity.kt" >/dev/null
+
+          BUILD_TOOLS="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)"
+          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" verify --verbose \
+            "dist/verify/Schleim-Browser-Android-${{ steps.android_version.outputs.version_name }}.apk"
 
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null
           echo "Release v3.22.5 published; templates, checksums and APK signature verified. Windows Browser 0.1.4 packages and the Windows update manifest are attached by the Windows release workflow after this Android release step."
