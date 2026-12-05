@@ -6,7 +6,7 @@ android {
     namespace = "de.schneckeschneck.schleimos"
     compileSdk {
         version = release(37) {
-            minorApiLevel = 1
+            minorApiLevel = 2
         }
     }
 
