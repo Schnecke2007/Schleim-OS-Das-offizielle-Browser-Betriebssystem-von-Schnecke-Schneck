@@ -11,12 +11,17 @@ android {
         }
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
         applicationId = "de.schneckeschneck.schleimbrowser"
         minSdk = 26
         targetSdk = 35
-        versionCode = 34
-        versionName = "0.1.0-alpha34"
+        versionCode = 35
+        versionName = "0.1.0-alpha35"
+        buildConfigField("String", "GECKOVIEW_VERSION", "\"${providers.gradleProperty("geckoviewVersion").get()}\"")
         // One universal APK bundles the ABIs available in the pinned GeckoView AAR.
         // GeckoView 153 provides ARMv7, ARM64 and x86_64; 32-bit x86 is absent.
         ndk {
@@ -35,13 +40,20 @@ android {
         }
     }
 
+    signingConfigs {
+        create("release") {
+            val keystorePath = providers.environmentVariable("ANDROID_KEYSTORE_PATH").orNull
+            storeFile = keystorePath?.let { file(it) }
+            storePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").orNull
+            keyAlias = providers.environmentVariable("ANDROID_KEY_ALIAS").orNull
+            keyPassword = providers.environmentVariable("ANDROID_KEY_PASSWORD").orNull
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Deliberately use Gradle's standard debug key for release APKs.
-            // GitHub-hosted runners may generate a new key per build, so users
-            // must uninstall the previous app before installing a new APK.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }
