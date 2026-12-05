@@ -20,6 +20,8 @@ Schleim Browser for Windows uses an independently branded Firefox source build. 
 
 The GitHub session, cloud passphrase, local password vault and WireGuard configurations are protected by the Native Host using DPAPI. Cross-device backups additionally use PBKDF2-HMAC-SHA256 and AES-256-GCM. Cookies and active website sessions are not synchronized.
 
+**Migrating from Windows 0.2.x:** Local Electron profiles are not automatically copied into Firefox profiles. Create an encrypted cloud backup in the old version before switching, then restore it in the Firefox fork. Cookies and active sessions are not included.
+
 Local DPAPI encryption is bound to the Windows user account. Use the encrypted cloud backup when moving to another device.
 
 ## Build and downloads
