@@ -60,7 +60,13 @@ Voer vanuit de repository-root in PowerShell uit:
 .PlatformsWindowsirefox-forkprepare-source.ps1 -Architecture arm64
 ```
 
-Open daarna de MozillaBuild-shell, ga naar de repository-root en start:
+Open daarna de MozillaBuild-shell, ga naar de voorbereide Firefox-sourcemap en stel eerst de Mozilla-buildtoolchain in:
+
+```bash
+./mach bootstrap
+```
+
+Kies Firefox voor Desktop in de interactieve setup en bekijk de licentievoorwaarden. Ga terug naar de repository-root en start daarna:
 
 ```bash
 ./Platforms/Windows/firefox-fork/build-firefox.sh x64
@@ -79,7 +85,7 @@ dotnet publish .PlatformsWindowsNativeLauncherSchleimBrowser.Launcher.csproj -c 
 dotnet publish .PlatformsWindowsNativeLauncherSchleimBrowser.Launcher.csproj -c Release -r win-arm64 --self-contained true -o .PlatformsWindowsdistarm64
 ```
 
-De launcher verwacht de Firefox-runtime in een submap `Firefox` naast `SchleimBrowser.exe`. Het project kopieert deze uit `Platforms/Windows/vendor/firefox` wanneer daar eerder een sourcebuild is klaargezet.
+De launcher verwacht de Firefox-runtime in een submap `Firefox` naast `SchleimBrowser.exe`. Het project kopieert de runtime die bij de Runtime Identifier hoort uit `Platforms/Windows/vendor/firefox/win-x64` of `Platforms/Windows/vendor/firefox/win-arm64`.
 
 ## Validatie en release
 
