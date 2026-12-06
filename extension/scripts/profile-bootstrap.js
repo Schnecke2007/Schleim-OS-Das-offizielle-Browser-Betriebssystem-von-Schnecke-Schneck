@@ -8,6 +8,10 @@
   async function getNativeProfile() {
     if (desktopId) return { profileId: desktopId, profileName: desktopName || (desktopGuest ? 'Gast' : 'Windows-Profil'), guest: desktopGuest, managed: true, desktop: true };
     try {
+      const manifest = globalThis.browser?.runtime?.getManifest?.() || globalThis.chrome?.runtime?.getManifest?.();
+      if (manifest?.browser_specific_settings?.gecko?.id === 'schleim-os-firefox@schneckeschneck.de') {
+        return { managed: false, desktop: true, nativeFirefox: true };
+      }
       if (globalThis.browser?.runtime?.sendNativeMessage) {
         const response = await browser.runtime.sendNativeMessage('browser', { action: 'profile.current' });
         if (response?.ok && response.profileId) return { profileId: response.profileId, profileName: response.profileName || 'Android-Profil', guest: !!response.guest, managed: true, desktop: false };
