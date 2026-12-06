@@ -750,6 +750,392 @@
     setStatus(t('restored'));
     setTimeout(()=>window.location.reload(),900);
   }
+
+  function nativeBytesToBase64(bytes) {
+    let binary = '';
+    for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+    }
+    return btoa(binary);
+  }
+  function nativeBase64ToBytes(value) {
+    const binary = atob(String(value || '').replace(/\s/g, ''));
+    return Uint8Array.from(binary, character => character.charCodeAt(0));
+  }
+  function nativeSafeUrl(value) {
+    try {
+      const url = new URL(String(value || ''));
+      return url.protocol === 'http:' || url.protocol === 'https:';
+    } catch { return false; }
+  }
+  async function nativeCompress(bytes) {
+    if (typeof CompressionStream !== 'function') return { bytes, encoding: 'identity' };
+    const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));
+    return { bytes: new Uint8Array(await new Response(stream).arrayBuffer()), encoding: 'gzip' };
+  }
+  async function nativeDecompress(bytes, encoding) {
+    if (encoding === 'identity') return bytes;
+    if (encoding !== 'gzip' || typeof DecompressionStream !== 'function') {
+      throw new Error('Das Kompressionsformat der Firefox-Sicherung wird nicht unterstützt.');
+    }
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  async function encryptNativeFirefoxPayload(payload, passphrase) {
+    if (typeof passphrase !== 'string' || passphrase.length < 12) throw new Error(t('nativeSyncPassphraseRequired'));
+    const raw = new TextEncoder().encode(JSON.stringify(payload));
+    const compressed = await nativeCompress(raw);
+    if (!compressed.bytes.length || compressed.bytes.length > NATIVE_BACKUP_MAX_BYTES) {
+      throw new Error('Die native Firefox-Sicherung überschreitet das Cloud-Limit von 35 MiB.');
+    }
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: NATIVE_KDF_ITERATIONS, hash: 'SHA-256' },
+      material,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt']
+    );
+    const ciphertext = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, tagLength: 128 }, key, compressed.bytes));
+    return {
+      format: NATIVE_ENVELOPE_FORMAT,
+      schemaVersion: 1,
+      payloadType: NATIVE_FIREFOX_BACKUP_FORMAT,
+      contentEncoding: compressed.encoding,
+      cipher: 'AES-256-GCM',
+      kdf: 'PBKDF2WithHmacSHA256',
+      iterations: NATIVE_KDF_ITERATIONS,
+      salt: nativeBytesToBase64(salt),
+      iv: nativeBytesToBase64(iv),
+      ciphertext: nativeBytesToBase64(ciphertext),
+      exportedAt: payload.exportedAt
+    };
+  }
+  async function decryptNativeFirefoxPayload(envelope, passphrase) {
+    if (!envelope || envelope.format !== NATIVE_ENVELOPE_FORMAT ||
+        envelope.schemaVersion !== 1 || envelope.payloadType !== NATIVE_FIREFOX_BACKUP_FORMAT ||
+        envelope.cipher !== 'AES-256-GCM' || envelope.kdf !== 'PBKDF2WithHmacSHA256' ||
+        !Number.isInteger(Number(envelope.iterations)) ||
+        Number(envelope.iterations) < 100000 || Number(envelope.iterations) > 500000) {
+      throw new Error('Die native Firefox-Sicherung besitzt ein unbekanntes oder ungültiges Format.');
+    }
+    if (typeof passphrase !== 'string' || passphrase.length < 12) throw new Error(t('nativeSyncPassphraseRequired'));
+    const salt = nativeBase64ToBytes(envelope.salt);
+    const iv = nativeBase64ToBytes(envelope.iv);
+    const ciphertext = nativeBase64ToBytes(envelope.ciphertext);
+    if (salt.length !== 16 || iv.length !== 12 || ciphertext.length < 16 || ciphertext.length > NATIVE_BACKUP_MAX_BYTES + 16) {
+      throw new Error('Die verschlüsselte Firefox-Sicherung ist beschädigt oder zu groß.');
+    }
+    const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: Number(envelope.iterations), hash: 'SHA-256' },
+      material,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['decrypt']
+    );
+    let compressed;
+    try {
+      compressed = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv, tagLength: 128 }, key, ciphertext));
+    } catch {
+      throw new Error('Das Cloud-Passwort ist falsch oder die Firefox-Sicherung wurde beschädigt.');
+    }
+    const decompressed = await nativeDecompress(compressed, envelope.contentEncoding);
+    if (decompressed.length > 120 * 1024 * 1024) throw new Error('Die entpackte Firefox-Sicherung ist zu groß.');
+    let payload;
+    try { payload = JSON.parse(new TextDecoder().decode(decompressed)); }
+    catch { throw new Error('Die entschlüsselte Firefox-Sicherung enthält kein gültiges Datenformat.'); }
+    return payload;
+  }
+  async function collectNativeFirefoxData() {
+    if (!window.SSOS_PROFILE_BOOTSTRAP?.nativeFirefox || !globalThis.browser?.schleimNative) {
+      throw new Error(t('nativeSyncUnavailable'));
+    }
+    const [bookmarkTree, historyItems, cookies, tabs, passwords] = await Promise.all([
+      browser.bookmarks.getTree(),
+      browser.history.search({ text: '', startTime: 0, maxResults: NATIVE_HISTORY_LIMIT }),
+      // Use the normal extension cookie store only; private windows are not included.
+      browser.cookies.getAll({ partitionKey: {} }),
+      browser.tabs.query({}),
+      browser.schleimNative.getPasswords()
+    ]);
+    if (!Array.isArray(bookmarkTree) || !Array.isArray(historyItems) ||
+        !Array.isArray(cookies) || !Array.isArray(tabs) || !Array.isArray(passwords)) {
+      throw new Error('Firefox hat unvollständige Profildaten zurückgegeben.');
+    }
+
+    const history = [];
+    for (let offset = 0; offset < historyItems.length; offset += 20) {
+      const batch = await Promise.all(historyItems.slice(offset, offset + 20).map(async item => {
+        if (!nativeSafeUrl(item.url)) return null;
+        const visits = await browser.history.getVisits({ url: item.url }).catch(() => []);
+        return {
+          url: item.url,
+          title: String(item.title || '').slice(0, 2048),
+          lastVisitTime: Number(item.lastVisitTime) || 0,
+          visits: visits.slice(-100).map(visit => ({
+            visitTime: Number(visit.visitTime) || 0,
+            transition: String(visit.transition || 'link')
+          })).filter(visit => visit.visitTime > 0)
+        };
+      }));
+      history.push(...batch.filter(Boolean));
+    }
+
+    const safeCookies = cookies.filter(cookie =>
+      cookie && cookie.domain && cookie.name
+    ).map(cookie => ({
+      domain: String(cookie.domain),
+      hostOnly: cookie.hostOnly !== false,
+      name: String(cookie.name),
+      value: String(cookie.value || ''),
+      path: String(cookie.path || '/'),
+      secure: !!cookie.secure,
+      httpOnly: !!cookie.httpOnly,
+      session: !!cookie.session,
+      expirationDate: Number(cookie.expirationDate) || 0,
+      sameSite: String(cookie.sameSite || 'unspecified'),
+      firstPartyDomain: String(cookie.firstPartyDomain || ''),
+      partitionKey: cookie.partitionKey || null,
+      storeId: String(cookie.storeId || '')
+    }));
+
+    const openTabs = tabs
+      .filter(tab => !tab.incognito && nativeSafeUrl(tab.url))
+      .slice(0, 1000)
+      .map(tab => ({
+        url: String(tab.url),
+        title: String(tab.title || '').slice(0, 2048),
+        active: !!tab.active,
+        windowId: Number(tab.windowId) || 0
+      }));
+
+    return {
+      format: NATIVE_FIREFOX_BACKUP_FORMAT,
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      owner: { id: Number(session.user.id), login: String(session.user.login) },
+      browser: { name: 'Schleim Browser', engine: 'Gecko', version: '161.0.1' },
+      data: { bookmarks: bookmarkTree, history, cookies: safeCookies, passwords, tabs: openTabs }
+    };
+  }
+  function validateNativeFirefoxPayload(payload) {
+    if (!payload || payload.format !== NATIVE_FIREFOX_BACKUP_FORMAT || payload.schemaVersion !== 1 ||
+        Number(payload.owner?.id) !== Number(session?.user?.id) ||
+        !Array.isArray(payload.data?.bookmarks) ||
+        !Array.isArray(payload.data?.history) ||
+        !Array.isArray(payload.data?.cookies) ||
+        !Array.isArray(payload.data?.passwords) ||
+        !Array.isArray(payload.data?.tabs)) {
+      throw new Error('Die Firefox-Sicherung ist ungültig oder gehört zu einem anderen Schleim-Konto.');
+    }
+    if (payload.data.history.length > NATIVE_HISTORY_LIMIT ||
+        payload.data.cookies.length > 100000 ||
+        payload.data.passwords.length > NATIVE_PASSWORD_LIMIT ||
+        payload.data.tabs.length > 1000) {
+      throw new Error('Die Firefox-Sicherung enthält mehr Datensätze als unterstützt.');
+    }
+    return payload;
+  }
+  async function mergeNativeBookmarks(remoteTree) {
+    const localTree = await browser.bookmarks.getTree();
+    const localRoot = localTree?.[0];
+    const remoteRoot = remoteTree?.[0];
+    if (!localRoot?.id || !remoteRoot || !Array.isArray(remoteRoot.children)) return { added: 0, unchanged: 0 };
+    let added = 0;
+    let unchanged = 0;
+    async function mergeNodes(nodes, parentId, depth) {
+      if (depth > 20 || !Array.isArray(nodes)) return;
+      for (const node of nodes.slice(0, 20000)) {
+        const title = String(node?.title || '').slice(0, 2048);
+        if (node?.url && nativeSafeUrl(node.url)) {
+          const existing = await browser.bookmarks.search({ url: node.url });
+          if (existing.some(item => item.parentId === parentId)) { unchanged++; continue; }
+          await browser.bookmarks.create({ parentId, title, url: node.url });
+          added++;
+          continue;
+        }
+        if (!Array.isArray(node?.children)) continue;
+        const siblings = await browser.bookmarks.getChildren(parentId);
+        let folder = siblings.find(item => !item.url && item.title === title);
+        if (!folder) {
+          folder = await browser.bookmarks.create({ parentId, title: title || 'Schleim Cloud' });
+          added++;
+        } else {
+          unchanged++;
+        }
+        await mergeNodes(node.children, folder.id, depth + 1);
+      }
+    }
+    await mergeNodes(remoteRoot.children, localRoot.id, 0);
+    return { added, unchanged };
+  }
+  async function mergeNativeHistory(entries) {
+    let added = 0;
+    let unchanged = 0;
+    const allowed = new Set(['link', 'typed', 'auto_bookmark', 'auto_subframe', 'manual_subframe', 'generated', 'auto_toplevel', 'form_submit', 'reload']);
+    for (const item of entries.slice(0, NATIVE_HISTORY_LIMIT)) {
+      if (!nativeSafeUrl(item?.url)) continue;
+      const incomingVisits = Array.isArray(item.visits) ? item.visits : [];
+      const currentVisits = await browser.history.getVisits({ url: item.url }).catch(() => []);
+      const currentTimes = new Set(currentVisits.map(visit => Math.round(Number(visit.visitTime) / 1000)));
+      const candidates = incomingVisits.length ? incomingVisits : [{ visitTime: Number(item.lastVisitTime) || 0, transition: 'link' }];
+      for (const visit of candidates.slice(-100)) {
+        const visitTime = Number(visit.visitTime) || 0;
+        const key = Math.round(visitTime / 1000);
+        if (!visitTime || currentTimes.has(key)) { unchanged++; continue; }
+        const transition = allowed.has(visit.transition) ? visit.transition : 'link';
+        await browser.history.addUrl({ url: item.url, title: String(item.title || ''), visitTime, transition });
+        currentTimes.add(key);
+        added++;
+      }
+    }
+    return { added, unchanged };
+  }
+  async function mergeNativeCookies(entries) {
+    let restored = 0;
+    let rejected = 0;
+    for (const cookie of entries.slice(0, 100000)) {
+      try {
+        const domain = String(cookie?.domain || '').replace(/^\./, '');
+        const cookiePath = String(cookie?.path || '/');
+        if (!domain || !/^[a-z0-9.-]+$/i.test(domain) || /(^|\.)\.\./.test(domain)) { rejected++; continue; }
+        const url = (cookie.secure ? 'https://' : 'http://') + domain + (cookiePath.startsWith('/') ? cookiePath : '/');
+        const details = {
+          url,
+          name: String(cookie.name || '').slice(0, 4096),
+          value: String(cookie.value || '').slice(0, 16384),
+          path: cookiePath,
+          secure: !!cookie.secure,
+          httpOnly: !!cookie.httpOnly,
+          sameSite: ['no_restriction', 'lax', 'strict', 'unspecified'].includes(cookie.sameSite) ? cookie.sameSite : 'unspecified',
+          firstPartyDomain: String(cookie.firstPartyDomain || '')
+        };
+        if (cookie.hostOnly === false) details.domain = String(cookie.domain);
+        if (Number(cookie.expirationDate) > 0) details.expirationDate = Number(cookie.expirationDate);
+        if (cookie.partitionKey?.topLevelSite) details.partitionKey = { topLevelSite: String(cookie.partitionKey.topLevelSite) };
+        // Session cookies are intentionally restored as session cookies.
+        await browser.cookies.set(details);
+        restored++;
+      } catch {
+        rejected++;
+      }
+    }
+    return { restored, rejected };
+  }
+  async function mergeNativeTabs(entries) {
+    const existing = await browser.tabs.query({});
+    const urls = new Set((existing || []).filter(tab => !tab.incognito).map(tab => String(tab.url || '')));
+    let opened = 0;
+    let skipped = 0;
+    for (const entry of entries.slice(0, 1000)) {
+      const url = String(entry?.url || '');
+      if (!nativeSafeUrl(url) || urls.has(url)) { skipped++; continue; }
+      await browser.tabs.create({ url, active: false });
+      urls.add(url);
+      opened++;
+    }
+    return { opened, skipped };
+  }
+  async function mergeNativeFirefoxData(payload) {
+    validateNativeFirefoxPayload(payload);
+    const results = {
+      bookmarks: await mergeNativeBookmarks(payload.data.bookmarks),
+      history: await mergeNativeHistory(payload.data.history),
+      cookies: await mergeNativeCookies(payload.data.cookies),
+      passwords: await browser.schleimNative.mergePasswords(payload.data.passwords),
+      tabs: await mergeNativeTabs(payload.data.tabs)
+    };
+    return results;
+  }
+  function nativeCloudApiPath() {
+    if (!session?.repo?.full_name || !session.repo.default_branch) throw new Error(t('authError'));
+    return '/repos/' + session.repo.full_name + '/contents/' + NATIVE_FIREFOX_BACKUP_PATH;
+  }
+  async function uploadNativeFirefoxBackup(envelope) {
+    await verifyPortalRepository();
+    const path = nativeCloudApiPath();
+    let sha = null;
+    try {
+      const current = await githubApi(path + '?ref=' + encodeURIComponent(session.repo.default_branch));
+      sha = current.sha || null;
+    } catch (error) {
+      if (error.status !== 404) throw error;
+    }
+    const serialized = JSON.stringify(envelope, null, 2) + '\n';
+    if (new TextEncoder().encode(serialized).length > 50 * 1024 * 1024) {
+      throw new Error('Die verschlüsselte Firefox-Sicherung ist für die GitHub-Cloud-API zu groß.');
+    }
+    const body = {
+      message: 'Encrypted native Schleim Firefox profile backup',
+      content: encodeBase64Utf8(serialized),
+      branch: session.repo.default_branch || 'main',
+      ...(sha ? { sha } : {})
+    };
+    await githubApi(path, { method: 'PUT', body: JSON.stringify(body) });
+    session.lastBackupAt = new Date().toISOString();
+    session.nativeFirefoxBackupAt = session.lastBackupAt;
+    await storageSet(session);
+  }
+  async function downloadNativeFirefoxBackup() {
+    await verifyPortalRepository();
+    const file = await githubApi(nativeCloudApiPath() + '?ref=' + encodeURIComponent(session.repo.default_branch));
+    if (!file?.content || file.encoding !== 'base64') throw new Error('GitHub hat keine gültige Firefox-Cloud-Sicherung geliefert.');
+    return JSON.parse(decodeBase64Utf8(file.content));
+  }
+  async function runNativeFirefoxCloudAction(action) {
+    if (!session?.user || !session?.repo?.private) throw new Error(t('authError'));
+    if (!globalThis.browser?.schleimNative) throw new Error(t('nativeSyncUnavailable'));
+    const field = document.querySelector('[data-ssos-native-passphrase]');
+    const passphrase = String(field?.value || '');
+    if (passphrase.length < 12) throw new Error(t('nativeSyncPassphraseRequired'));
+    const confirmation = action === 'save' ? t('nativeSyncConfirm') : t('nativeSyncRestoreConfirm');
+    if (!await confirmAction(confirmation, t('nativeSyncTitle'))) return;
+    if (field) field.value = '';
+    try {
+      if (action === 'save') {
+        setStatus('Firefox-Daten werden gelesen und lokal verschlüsselt …');
+        const payload = await collectNativeFirefoxData();
+        const envelope = await encryptNativeFirefoxPayload(payload, passphrase);
+        await uploadNativeFirefoxBackup(envelope);
+        setStatus(t('nativeSyncSaved'));
+        return;
+      }
+      if (action === 'restore') {
+        setStatus('Verschlüsselte Firefox-Sicherung wird geladen …');
+        let envelope;
+        try { envelope = await downloadNativeFirefoxBackup(); }
+        catch (error) {
+          if (error.status === 404) throw new Error(t('nativeSyncNoBackup'));
+          throw error;
+        }
+        const payload = validateNativeFirefoxPayload(await decryptNativeFirefoxPayload(envelope, passphrase));
+        const results = await mergeNativeFirefoxData(payload);
+        setStatus(t('nativeSyncRestored') + ' ' + JSON.stringify(results));
+        return;
+      }
+      if (action === 'sync') {
+        setStatus('Lokale Firefox-Daten werden mit der Cloud abgeglichen …');
+        let envelope = null;
+        try { envelope = await downloadNativeFirefoxBackup(); }
+        catch (error) { if (error.status !== 404) throw error; }
+        if (envelope) {
+          const remote = validateNativeFirefoxPayload(await decryptNativeFirefoxPayload(envelope, passphrase));
+          await mergeNativeFirefoxData(remote);
+        }
+        const merged = await collectNativeFirefoxData();
+        await uploadNativeFirefoxBackup(await encryptNativeFirefoxPayload(merged, passphrase));
+        setStatus(t('nativeSyncCompleted'));
+        return;
+      }
+      throw new Error('Unbekannte native Firefox-Cloud-Aktion.');
+    } finally {
+      if (field) field.value = '';
+    }
+  }
+
   async function signOut() {
     if(!await confirmAction(t('signOutConfirm'),'Vom Schleim-Konto abmelden?'))return;
     deviceFlow=null;installationStage=false;installationPending=false;session=null;
@@ -767,6 +1153,9 @@
       else if(action.matches('[data-ssos-cloud-cancel]')){deviceFlow=null;installationStage=false;installationPending=false;try{verificationWindow?.close();}catch{} verificationWindow=null;session=null;await storageRemove();mountPanels();setStatus(t('cancelled'));notifyAccountState();}
       else if(action.matches('[data-ssos-cloud-save]'))await saveCloudBackup();
       else if(action.matches('[data-ssos-cloud-restore]'))await restoreCloudBackup();
+      else if(action.matches('[data-ssos-native-save]'))await runNativeFirefoxCloudAction('save');
+      else if(action.matches('[data-ssos-native-restore]'))await runNativeFirefoxCloudAction('restore');
+      else if(action.matches('[data-ssos-native-sync]'))await runNativeFirefoxCloudAction('sync');
       else if(action.matches('[data-ssos-cloud-logout]'))await signOut();
     }catch(error){
       const friendly=error.status===403||error.status===404? t('repoPermission') : (error.message||t('backupError'));
@@ -792,7 +1181,7 @@
       notifyAccountState();
     });
     document.addEventListener('click',event=>{
-      const action=event.target.closest('[data-ssos-cloud-login],[data-ssos-cloud-install-continue],[data-ssos-cloud-copy],[data-ssos-cloud-cancel],[data-ssos-cloud-save],[data-ssos-cloud-restore],[data-ssos-cloud-logout]');
+      const action=event.target.closest('[data-ssos-cloud-login],[data-ssos-cloud-install-continue],[data-ssos-cloud-copy],[data-ssos-cloud-cancel],[data-ssos-cloud-save],[data-ssos-cloud-restore],[data-ssos-native-save],[data-ssos-native-restore],[data-ssos-native-sync],[data-ssos-cloud-logout]');
       if(action){event.preventDefault();handleAction(action);}
     });
     if(document.body&&!observer){
