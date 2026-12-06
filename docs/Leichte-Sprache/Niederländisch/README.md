@@ -63,7 +63,20 @@ De korte uitleg vervangt de officiële juridische documenten niet.
 [Juridsche informatie in eenvoudige taal](JURIDISCH.md)
 
 ---
-[Normale Nederlandse documentatie](../../Niederländisch/INSTALLATIE.md) · [Overzicht van alle documentatie](../../README.md)
+## Schleim Browser voor Windows
+
+Er is nu een nieuwe Windows-browser.
+Deze gebruikt Firefox-technologie.
+Je hoeft Firefox niet apart te installeren.
+
+De huidige versie is voor Windows x64.
+
+- [Download het Windows-installatieprogramma](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe)
+- [Download het Windows-ZIP-pakket](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64.zip)
+
+Met Schleim Account kun je je gegevens versleuteld opslaan en herstellen. Dit kan bladwijzers, geschiedenis, cookies, wachtwoorden en tabbladen bevatten. De gegevens worden niet automatisch in realtime gesynchroniseerd. Je start de back-up zelf.
+
+^\[Normale Nederlandse documentatie](../../Niederländisch/INSTALLATIE.md) · [Overzicht van alle documentatie](../../README.md)
 
 ## De Android-app
 
