@@ -154,7 +154,7 @@
       retry:'Opnieuw proberen', help:'Installatiehandleiding openen', lastBackup:'Laatste cloudback-up',
       notYet:'Nog geen back-up op dit apparaat', account:'Schleim-account (GitHub-aanmelding)', nativeSyncNote:'Mozilla Sync blijft uitgeschakeld. Na het aanmelden kun je native Firefox-gegevens met een apart cloudwachtwoord versleuteld opslaan, herstellen en tussen apparaten samenvoegen.',
       nativeSyncTitle:'Native Firefox-gegevens',
-      nativeSyncIntro:'Bladwijzers, maximaal 5.000 geschiedenis-URL's, cookies, opgeslagen wachtwoorden en maximaal 1.000 geopende tabbladen worden rechtstreeks uit Firefox gelezen. De gegevens worden lokaal versleuteld vóór het uploaden.',
+      nativeSyncIntro:'Bladwijzers, maximaal 5.000 adressen uit de geschiedenis, cookies, opgeslagen wachtwoorden en maximaal 1.000 geopende tabbladen worden rechtstreeks uit Firefox gelezen. De gegevens worden lokaal versleuteld vóór het uploaden.',
       nativeSyncPassphrase:'Eigen cloudwachtwoord (minstens 12 tekens)',
       nativeSyncSave:'Firefox-gegevens opslaan',
       nativeSyncRestore:'Back-up herstellen',
