@@ -1,0 +1,68 @@
+name: Validate native Schleim Firefox integration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Tools/FirefoxFork/**'
+      - 'Platforms/Windows/README.firefox-fork.md'
+      - 'extension/scripts/schleim-photos-cloud.js'
+      - 'extension/scripts/profile-bootstrap.js'
+      - 'extension/scripts/app.js'
+      - '.github/workflows/native-firefox-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-integration:
+    name: Validate Gecko add-on integration and scripts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install source-preparation dependency
+        run: python -m pip install -r Tools/FirefoxFork/requirements.txt
+
+      - name: Run Firefox source-integration tests
+        run: |
+          python -m py_compile Tools/FirefoxFork/prepare-firefox-source.py Tools/FirefoxFork/tests/test_prepare.py
+          python -m unittest discover -s Tools/FirefoxFork/tests -v
+
+      - name: Validate Windows app and extension scripts
+        run: |
+          node --check extension/scripts/schleim-photos-cloud.js
+          node --check extension/scripts/profile-bootstrap.js
+          node --check extension/scripts/app.js
+          pushd Platforms/Windows
+          node --test
+          popd
+
+      - name: Validate MozillaBuild scripts and patch whitespace
+        run: |
+          bash -n Tools/FirefoxFork/bootstrap-windows.sh
+          bash -n Tools/FirefoxFork/build-windows.sh
+          git diff --check origin/main...HEAD
+
+      - name: Confirm Windows build is guarded on non-Windows hosts
+        shell: bash
+        run: |
+          if bash Tools/FirefoxFork/build-windows.sh > build-guard.log 2>&1; then
+            echo "Windows build unexpectedly ran on Linux."
+            exit 1
+          fi
+          grep -q "must run inside MozillaBuild on Windows" build-guard.log
