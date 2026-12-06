@@ -73,7 +73,7 @@ jobs:
           .\Platforms\Windows\firefox-fork\assemble-official-runtime.ps1 -Architecture $env:TARGET_ARCHITECTURE -RepositoryRoot $env:GITHUB_WORKSPACE
 
       - name: Sign Schleim Firefox extension with Mozilla AMO for release
-        if: github.event_name == 'push'
+        if: github.event_name != 'pull_request'
         shell: pwsh
         env:
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
@@ -154,7 +154,7 @@ jobs:
             if ($manifest.browser_specific_settings.gecko.id -ne 'schleim-browser@schnecke-schneck') {
               throw 'The XPI Gecko ID is incorrect.'
             }
-            if ($env:GITHUB_EVENT_NAME -eq 'push') {
+            if ($env:GITHUB_EVENT_NAME -ne 'pull_request') {
               $entryNames = @($archive.Entries | ForEach-Object { $_.FullName })
               if ($entryNames -notcontains 'META-INF/mozilla.rsa') { throw 'The packaged XPI is not AMO-signed (mozilla.rsa missing).' }
               if ($entryNames -notcontains 'META-INF/mozilla.sf') { throw 'The packaged XPI is not AMO-signed (mozilla.sf missing).' }
