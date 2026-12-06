@@ -374,6 +374,7 @@ jobs:
               path = pathlib.Path(filename)
               text = path.read_text(encoding="utf-8")
               text = text.replace("version-3.22.4-806040", f"version-{version}-806040")
+              text = text.replace("version-3.22.3-806040", f"version-{version}-806040")
               text = text.replace("RELEASE-NOTES-3.22.4.md", f"RELEASE-NOTES-{version}.md")
 
               # Point x64 downloads at the native Gecko build in the consolidated release.
@@ -394,6 +395,41 @@ jobs:
               text = text.replace(
                   repo_base + "Schleim-Browser-Windows-0.2.0-arm64-Portable.exe",
                   repo_base + "Schleim-Browser-Windows-0.2.2-arm64-Portable.exe"
+              )
+
+              text = text.replace("Windows x64 Installer (EXE)", "Native Windows x64 Installer (EXE)")
+              text = text.replace("Windows x64 installer (EXE)", "Native Windows x64 installer (EXE)")
+              text = text.replace("Windows x64-installer (EXE)", "Native Windows x64-installer (EXE)")
+              text = text.replace("Windows x64 Portable-Version (EXE)", "Native Windows x64 Distribution (ZIP)")
+              text = text.replace("Windows x64 portable EXE", "Native Windows x64 distribution (ZIP)")
+              text = text.replace("Windows x64-portable EXE", "Native Windows x64-distributie (ZIP)")
+              text = text.replace("Windows x64 Portable-Version herunterladen", "Native Windows x64 ZIP-Distribution herunterladen")
+              text = text.replace("Windows x64 portable edition herunterladen", "Native Windows x64 ZIP distribution downloaden")
+
+              text = text.replace(
+                  "Die Windows-Version nutzt Electron nur für Profilverwaltung und das separate Schleim-Konto-Fenster. Die vorhandene Chromium-Extension wird nicht automatisch in Firefox installiert.",
+                  "Die native Windows-x64-Ausgabe basiert direkt auf Mozilla Firefox/Gecko und enthält die Browser-Engine. Sie integriert Schleim OS als Start- und Neuer-Tab-Seite sowie das Schleim-Konto. Die separat angebotenen ARM64-Pakete verwenden weiterhin den Windows-Desktop-Wrapper und benötigen eine vorhandene Firefox-Installation. Die vorhandene Chromium-Extension wird nicht automatisch in Firefox installiert."
+              )
+              text = text.replace(
+                  "The Windows app uses Electron only for profile management and the separate Schleim Account window. The existing Chromium extension is not automatically installed in Firefox.",
+                  "The native Windows x64 edition runs directly on Mozilla Firefox/Gecko and includes the browser engine. Schleim OS is integrated as the startup and new-tab page with the Schleim Account. The separately offered ARM64 packages still use the Windows desktop wrapper and require an existing Firefox installation. The existing Chromium extension is not automatically installed in Firefox."
+              )
+              text = text.replace(
+                  "De Windows-app gebruikt Electron alleen voor profielbeheer en het aparte Schleim-accountvenster. De bestaande Chromium-extensie wordt niet automatisch in Firefox geïnstalleerd.",
+                  "De native Windows-x64-versie draait rechtstreeks op Mozilla Firefox/Gecko en bevat de browserengine. Schleim OS is geïntegreerd als start- en nieuw-tabbladpagina met het Schleim-account. De afzonderlijk aangeboden ARM64-pakketten gebruiken nog de Windows-desktopwrapper en vereisen een bestaande Firefox-installatie. De bestaande Chromium-extensie wordt niet automatisch in Firefox geïnstalleerd."
+              )
+
+              text = text.replace(
+                  "Der Schleim Browser für Windows 0.2.0 startet den installierten Mozilla Firefox als tatsächlichen Browser. Electron verwaltet nur Profile und die separaten Schleim-Konto-Fenster. Firefox muss separat installiert werden.",
+                  "Der native Schleim Browser für Windows x64 basiert direkt auf Mozilla Firefox/Gecko; die Browser-Engine ist enthalten. Schleim OS ist als Start- und Neuer-Tab-Seite integriert. Die separat angebotenen ARM64-Pakete nutzen weiterhin den Windows-Desktop-Wrapper und benötigen eine vorhandene Firefox-Installation."
+              )
+              text = text.replace(
+                  "Schleim Browser for Windows 0.2.0 launches the installed Mozilla Firefox as the actual browser. Electron is used only for profile management and the separate Schleim Account windows. Firefox must be installed separately.",
+                  "The native Schleim Browser for Windows x64 runs directly on Mozilla Firefox/Gecko and includes the browser engine. Schleim OS is integrated as the startup and new-tab page. The separately offered ARM64 packages still use the Windows desktop wrapper and require an existing Firefox installation."
+              )
+              text = text.replace(
+                  "Schleim Browser voor Windows 0.2.0 start de geïnstalleerde Mozilla Firefox als daadwerkelijke browser. Electron wordt alleen gebruikt voor profielbeheer en de afzonderlijke Schleim-accountvensters. Firefox moet apart worden geïnstalleerd.",
+                  "De native Schleim Browser voor Windows x64 draait rechtstreeks op Mozilla Firefox/Gecko en bevat de browserengine. Schleim OS is geïntegreerd als start- en nieuw-tabbladpagina. De afzonderlijk aangeboden ARM64-pakketten gebruiken nog de Windows-desktopwrapper en vereisen een bestaande Firefox-installatie."
               )
               path.write_text(text, encoding="utf-8")
           PY
