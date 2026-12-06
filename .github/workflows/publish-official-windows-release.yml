@@ -100,10 +100,12 @@ jobs:
 
             if [[ -n "$candidate" ]]; then
               artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$candidate/artifacts")"
-              has_x64="$(jq -r '[.artifacts[] | select(.name == "Schleim-Browser-Windows-x64" and .expired == false)] | length' <<< "$artifacts")"
-              has_arm64="$(jq -r '[.artifacts[] | select(.name == "Schleim-Browser-Windows-arm64" and .expired == false)] | length' <<< "$artifacts")"
-              if [[ "$has_x64" == "1" && "$has_arm64" == "1" ]]; then
+              x64_id="$(jq -r '.artifacts[] | select(.name == "Schleim-Browser-Windows-x64" and .expired == false) | .id' <<< "$artifacts" | head -n 1)"
+              arm64_id="$(jq -r '.artifacts[] | select(.name == "Schleim-Browser-Windows-arm64" and .expired == false) | .id' <<< "$artifacts" | head -n 1)"
+              if [[ -n "$x64_id" && -n "$arm64_id" ]]; then
                 found="$candidate"
+                echo "windows_x64_artifact_id=$x64_id" >> "$GITHUB_OUTPUT"
+                echo "windows_arm64_artifact_id=$arm64_id" >> "$GITHUB_OUTPUT"
                 break
               fi
             fi
@@ -116,28 +118,35 @@ jobs:
             exit 1
           fi
           echo "windows_run_id=$found" >> "$GITHUB_OUTPUT"
-          echo "Using Windows run $found for commit $HEAD_SHA"
+          native_artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$NATIVE_RUN_ID/artifacts")"
+          native_artifact_id="$(jq -r '.artifacts[] | select(.name == "Schleim-Firefox-Windows-x64-native" and .expired == false) | .id' <<< "$native_artifacts" | head -n 1)"
+          if [[ -z "$native_artifact_id" ]]; then
+            echo "Native Firefox artifact is missing or expired for run $NATIVE_RUN_ID." >&2
+            exit 1
+          fi
+          echo "native_artifact_id=$native_artifact_id" >> "$GITHUB_OUTPUT"
+          echo "Using Windows run $found and native artifact $native_artifact_id for commit $HEAD_SHA"
 
       - name: Download verified Windows x64 packages
         uses: actions/download-artifact@v4
         with:
-          name: Schleim-Browser-Windows-x64
-          run-id: ${{ steps.windows-run.outputs.windows_run_id }}
+          artifact-ids: ${{ steps.source.outputs.windows_x64_artifact_id }}
+          run-id: ${{ steps.source.outputs.windows_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: artifacts/windows-x64
 
       - name: Download verified Windows ARM64 packages
         uses: actions/download-artifact@v4
         with:
-          name: Schleim-Browser-Windows-arm64
-          run-id: ${{ steps.windows-run.outputs.windows_run_id }}
+          artifact-ids: ${{ steps.source.outputs.windows_arm64_artifact_id }}
+          run-id: ${{ steps.source.outputs.windows_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: artifacts/windows-arm64
 
       - name: Download verified native Gecko Firefox package
         uses: actions/download-artifact@v4
         with:
-          name: Schleim-Firefox-Windows-x64-native
+          artifact-ids: ${{ steps.source.outputs.native_artifact_id }}
           run-id: ${{ steps.source.outputs.native_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: artifacts/native-firefox
