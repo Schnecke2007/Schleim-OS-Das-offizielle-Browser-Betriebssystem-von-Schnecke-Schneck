@@ -232,6 +232,7 @@ def build_gecko_manifest() -> dict:
         "chrome_url_overrides": {"newtab": "pages/newtab.html"},
         "browser_action": {
             "default_title": "Schleim-Konto",
+            "default_area": "navbar",
             "default_popup": "pages/account-shortcut.html",
             "default_icon": {
                 "48": "assets/icons/icon-48.png",
