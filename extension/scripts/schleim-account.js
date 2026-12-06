@@ -796,6 +796,9 @@
   async function encryptNativeFirefoxPayload(payload, passphrase) {
     if (typeof passphrase !== 'string' || passphrase.length < 12) throw new Error(t('nativeSyncPassphraseRequired'));
     const raw = new TextEncoder().encode(JSON.stringify(payload));
+    if (raw.length > 120 * 1024 * 1024) {
+      throw new Error('Das unkomprimierte Firefox-Profil überschreitet das Limit von 120 MiB.');
+    }
     const compressed = await nativeCompress(raw);
     if (!compressed.bytes.length || compressed.bytes.length > NATIVE_BACKUP_MAX_BYTES) {
       throw new Error('Die native Firefox-Sicherung überschreitet das Cloud-Limit von 35 MiB.');
