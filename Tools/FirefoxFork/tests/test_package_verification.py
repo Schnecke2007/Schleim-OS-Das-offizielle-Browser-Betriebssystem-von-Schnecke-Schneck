@@ -29,6 +29,9 @@ def make_omni() -> bytes:
         archive.writestr("builtin-addons/schleim/pages/account-shortcut.html", "<!doctype html>")
         archive.writestr("builtin-addons/schleim/scripts/account-shortcut.js", "/* account popup */")
         archive.writestr("builtin-addons/schleim/styles/account-shortcut.css", "body { background:#251205 }")
+        archive.writestr("builtin-addons/schleim/scripts/native-firefox-startup.js", "/* startup routing */")
+        archive.writestr("builtin-addons/schleim/experiments/schleimNative/schema.json", '[]')
+        archive.writestr("builtin-addons/schleim/experiments/schleimNative/parent.js", "/* native Login Manager API */")
         archive.writestr(
             "built_in_addons.json",
             json.dumps({"builtins": [{"addon_id": ADDON_ID}]}),
