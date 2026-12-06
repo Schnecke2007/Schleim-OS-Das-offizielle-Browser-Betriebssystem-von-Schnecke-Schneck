@@ -177,7 +177,6 @@ jobs:
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
             --pattern "Schleim-OS-SHA256SUMS.txt" \
             --pattern "Schleim-Browser-Android-update.json" \
-            --pattern "Schleim-Browser-Android-0.1.0-alpha34.apk" \
             --dir "$WORKDIR"
 
           BASE_SUMS="$WORKDIR/Schleim-OS-SHA256SUMS.txt"
@@ -225,7 +224,9 @@ jobs:
           NATIVE_VERSION="$(jq -r '.upstream_version // .firefox_version // .browser_version // "unknown"' "$NATIVE_BUILD_INFO_SOURCE")"
           echo "native_version=$NATIVE_VERSION" >> "$GITHUB_OUTPUT"
 
-          sed -E '/Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(x64|arm64)-(Installer|Portable)\.exe$/d; /Schleim-OS-Update-Manifest\.json$/d' "$BASE_SUMS" > "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
+          SUMS_BASE="$WORKDIR/Schleim-OS-SHA256SUMS.base.txt"
+          sed -E '/Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(x64|arm64)-(Installer|Portable)\.exe$/d; /Schleim-OS-Update-Manifest\.json$/d' "$BASE_SUMS" > "$SUMS_BASE"
+          mv "$SUMS_BASE" "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
           for file in "${windows_files[@]}" "${native_files[@]}"; do
             (cd "$WORKDIR" && sha256sum "$file") >> "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
           done
