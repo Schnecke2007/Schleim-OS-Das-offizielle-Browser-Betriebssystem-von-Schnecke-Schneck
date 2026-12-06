@@ -1,55 +1,50 @@
 # Schleim Browser voor Windows
 
-**Versie 0.1.6 – huidige Windows-release**
+**Versie 0.2.3 – Chromium-gebaseerde Windows-editie**
 
-Schleim Browser is de Windows-desktopversie van Schleim OS. De app gebruikt Electron en Chromium en laadt de gedeelde Schleim OS-extensie uit de map `extension/` van de repository.
+De Windows-app gebruikt Electron met ingebouwde Chromium. De Android-app blijft onafhankelijk en blijft GeckoView gebruiken.
 
 ## Functies
-- Maximaal twaalf gescheiden browserprofielen en een tijdelijke gastsessie
+
+- Tot twaalf gescheiden browserprofielen en een tijdelijke gastmodus
 - Tabbladen, navigatie, adres-/zoekbalk, opgeslagen tabbladen, bladwijzers en geschiedenis
-- Bladwijzerbalk onder de navigatie; browserhulpmiddelen staan gegroepeerd in het menu naast de profielknop
-- Wachtwoordbeheer per profiel, versleuteld met Windows DPAPI via Electron `safeStorage`
-- Downloads, Windows-bestandsvensters, contextmenu's, afdrukken, PDF-export, zoeken op pagina, zoom en volledig scherm
-- Compatibele uitgepakte Chromium-extensies per profiel installeren, activeren, deactiveren en verwijderen
-- Versleutelde Schleim Cloud-back-up en herstel met het Android-compatibele `schleim-browser-profile`-formaat
-- Actieve tabselectie wordt bij tabwissel en direct vóór cloudback-ups opgeslagen
-- Afzonderlijke versleutelde synchronisatie van WireGuard-profielen
-- Instellingen voor desktop-/mobiele websiteweergave, Windows-appinstellingen, testmelding en updatecontrole
-- Onderhoudsvenster bij deïnstallatie: reparatie-installer openen, updates controleren of verwijderen
-- Het Android-browserpictogram wordt gebruikt voor venster, installer en portable versie
+- Downloads, contextmenu's, afdrukken, PDF-export, zoeken op pagina, zoom en volledig scherm
+- Profielgebonden wachtwoordkluis met Windows DPAPI via Electron safeStorage
+- WireGuard VPN-beheer en versleutelde profielsynchronisatie
+- Schleim Cloud met het Android-compatibele versleutelde profielformaat
+- Chromium Add-on Store met zoeken en categorieën uit de officiële Chrome Web Store
+- Compatibele Chromium-extensies installeren vanuit ZIP-bestanden of uitgepakte mappen
+- Extensies per profiel inschakelen, uitschakelen en verwijderen
+- Windows-standaardbrowserintegratie, meldingen en updatecontrole
+- Installer en portable EXE voor Windows x64 en ARM64
 
-## Cloudback-up en herstel
-Windows gebruikt hetzelfde cloudbestand als Android: `schleim-browser/profile-v1.enc`.
+## Chromium Add-on Store
 
-Het archief bevat `profile.json` met Android-compatibele velden voor bladwijzers, geschiedenis, opgeslagen tabbladen, actieve tab, desktopmodus en wachtwoorden. De versleutelingsenvelop gebruikt hetzelfde AES-256-GCM/PBKDF2-formaat. WireGuard-profielen worden afzonderlijk gesynchroniseerd onder `schleim-browser/VPN/Server/*.conf.enc`.
+Open **Extensies** vanuit het browsermenu. De ingebouwde store biedt zoeken, categorieën, een koppeling naar de officiële Chrome Web Store en beheer van geïnstalleerde extensies.
 
-Windows-extensies worden in een extra Windows-specifiek archiefgedeelte opgeslagen. Android kan Chromium-extensies niet als GeckoView-XPI-add-ons installeren; bij herstel van een Windows-back-up blijven bestaande Android-XPI-add-ons behouden.
+Import ondersteunt ZIP-pakketten met een \`manifest.json\` in de hoofdmap of een uitgepakte extensiemap. Installatie blijft beperkt tot het geselecteerde browserprofiel.
 
-## Extensies
-Open **Extensies** via het browsermenu en selecteer een map met een uitgepakte compatibele Chromium-extensie en `manifest.json`. Electron ondersteunt alleen de extensie-API's die het implementeert. Directe installatie vanuit de Chrome Web Store of van `.crx`-bestanden is niet beschikbaar.
+**Technische beperking:** Electron ondersteunt slechts een deel van de Chrome Extensions-API's en laadt extensies alleen als uitgepakte mappen. Directe CRX-installatie en volledige compatibiliteit met alle Chrome Web Store-extensies worden niet ondersteund. De store is daarom bedoeld om te ontdekken en te zoeken; compatibele ZIP-/map-pakketten kunnen na controle van de rechten worden geïnstalleerd.
 
-## Windows-downloads
-| Architectuur | Installer | Portable |
-|---|---|---|
-| x64 | [Installer 0.1.6](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-x64-Installer.exe) | [Portable 0.1.6](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-x64-Portable.exe) |
-| ARM64 | [Installer 0.1.6](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-arm64-Installer.exe) | [Portable 0.1.6](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-arm64-Portable.exe) |
+## Schleim Cloud
 
-De pakketten worden na validatie via de gezamenlijke GitHub-release gepubliceerd. De portable versie vereist geen installatie. Niet-ondertekende pakketten kunnen een Windows SmartScreen-waarschuwing tonen.
+Windows gebruikt hetzelfde cloudbestand als Android:
 
-## Bouwen uit de broncode
+\`schleim-browser/profile-v1.enc\`
+
+De back-up bevat bladwijzers, geschiedenis, opgeslagen tabbladen, desktopmodus, wachtwoordkluisgegevens en Windows-extensies. Versleuteling gebruikt het gedeelde AES-256-GCM/PBKDF2-formaat. WireGuard-profielen worden afzonderlijk gesynchroniseerd.
+
+Android blijft GeckoView gebruiken. Windows Chromium-extensies kunnen niet automatisch als Android GeckoView-add-ons worden uitgevoerd.
+
+## Bouwen vanuit de broncode
+
 Vanaf de repository-root:
 
-```powershell
+~~~powershell
 cd Platforms/Windows
 npm install
 npm test
 npm run dist:win
-```
+~~~
 
-Installer- en portable-EXE's worden in `dist/` geplaatst. De release-workflow bouwt x64 en ARM64 afzonderlijk.
-
-## Documentatie
-- [Windows-browserhandleiding](../../docs/Niederländisch/WINDOWS-BROWSER.md)
-- [Duitse handleiding](../../docs/Deutsch/WINDOWS-BROWSER.md)
-- [Engelse handleiding](../../docs/Englisch/WINDOWS-BROWSER.md)
-- [Windows-browsertemplate](../../Templates/Windows/README.md)
+Installer- en portable EXE-bestanden worden gemaakt in \`dist/\`. GitHub Actions bouwt Windows x64 en ARM64 afzonderlijk.

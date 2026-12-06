@@ -33,6 +33,8 @@
     },
     "status": "legacy",
     "newForkAvailable": false,
-    "notice": "The listed 0.2.2 Windows packages are legacy builds. The Chromium-free Firefox source fork is in development and has no released Windows installer or portable package yet."
+    "notice": "The previously listed 0.2.2 Windows package remains a legacy build. The next Windows release is being migrated back to Chromium/Electron 0.2.3; no new Chromium package is published yet.",
+    "targetEngine": "Chromium / Electron",
+    "targetVersion": "0.2.3"
   }
 }
