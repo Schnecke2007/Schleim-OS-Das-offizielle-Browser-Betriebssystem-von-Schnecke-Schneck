@@ -261,10 +261,12 @@
   function accountReady() {
     return !!account()?.getState?.().authenticated;
   }
-  function isAndroidGeckoView() {
+  function usesInlineUploadMode() {
+    if (document.documentElement.dataset.schleimGecko === 'true') return true;
     try {
       const runtime=globalThis.browser?.runtime||globalThis.chrome?.runtime;
-      return runtime?.getManifest?.()?.browser_specific_settings?.gecko?.id==='schleim-os-android@schneckeschneck.de';
+      const addonId=runtime?.getManifest?.()?.browser_specific_settings?.gecko?.id;
+      return addonId==='schleim-os-android@schneckeschneck.de'||addonId==='schleim-os-firefox@schneckeschneck.de';
     } catch { return false; }
   }
   function setStatus(selector, message, isError = false) {
@@ -621,7 +623,7 @@
     if (!state.repository) state.repository = await account().getPhotosRepository();
     if (!state.repository?.private) throw new Error(t('noRepo'));
     const target = statusSelector || '[data-photos-status]';
-    if (isAndroidGeckoView()) {
+    if (usesInlineUploadMode()) {
       state.busy = true;
       let completed = 0;
       try {
@@ -1216,7 +1218,7 @@
     document.addEventListener('change',handleChange);
     window.addEventListener('ssos-app-opened',handleAppOpen);
     window.addEventListener('ssos-photos-updated',refreshOpenViews);
-    if (!isAndroidGeckoView() && globalThis.chrome?.storage?.onChanged) {
+    if (!usesInlineUploadMode() && globalThis.chrome?.storage?.onChanged) {
       chrome.storage.onChanged.addListener((changes,area) => {
         if (area === 'local' && changes['ssos-media-upload-status']?.newValue) {
           displayBackgroundUploadStatus(changes['ssos-media-upload-status'].newValue);
