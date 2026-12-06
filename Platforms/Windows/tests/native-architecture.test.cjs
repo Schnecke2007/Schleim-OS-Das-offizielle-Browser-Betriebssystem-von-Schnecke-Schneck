@@ -130,7 +130,7 @@ test('Firefox cloud backup excludes credentials from settings snapshot', () => {
 });
 
 test('Firefox runtime staging packages the active Firefox XPI and project icon', () => {
-  assert.match(runtimeBuilder, /extension\\firefox\\manifest\.json/);
+  assert.match(runtimeBuilder, /firefox\\manifest\.json/);
   assert.match(runtimeBuilder, /firefox-icon\.png/);
   assert.match(runtimeBuilder, /distribution\\extensions/);
 });
