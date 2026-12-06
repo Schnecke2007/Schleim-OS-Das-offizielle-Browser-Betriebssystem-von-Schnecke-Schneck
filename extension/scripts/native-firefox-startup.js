@@ -38,6 +38,9 @@
   }
 
   browser.runtime.onStartup.addListener(beginStartupRouting);
+  browser.tabs.onCreated.addListener(tab => {
+    routeFirefoxHome(tab.id, tab.url);
+  });
   browser.runtime.onInstalled.addListener(details => {
     if (details.reason === 'install') beginStartupRouting();
   });
