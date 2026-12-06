@@ -25,7 +25,7 @@ jobs:
       - name: Validate release, source build and all required assets
         id: validate
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -89,7 +89,7 @@ jobs:
       - name: Prepare multilingual release notes and publish the stable release
         if: steps.validate.outputs.release_already_published != 'true'
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
           RELEASE_ID: \${{ steps.validate.outputs.release_id }}
           WORKDIR: \${{ steps.validate.outputs.workdir }}
         shell: bash
@@ -152,7 +152,7 @@ jobs:
 
       - name: Verify that the new release is the latest public stable release
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
