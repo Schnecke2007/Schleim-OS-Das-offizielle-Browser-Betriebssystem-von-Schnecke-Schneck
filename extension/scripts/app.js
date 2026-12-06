@@ -858,7 +858,13 @@
       const response=await browser.runtime.sendNativeMessage('browser',{action:'vpn.open'});
       if(!response?.ok) throw new Error(response?.error||'native action failed');
     }catch(_){
-      alert('Schleim VPN kann direkt in der Android-App im Browser-Menü geöffnet werden. Diese Extension kann den Android-VPN-Dienst nicht selbst starten.');
+      const runtime=globalThis.browser?.runtime||globalThis.chrome?.runtime;
+      const addonId=runtime?.getManifest?.()?.browser_specific_settings?.gecko?.id;
+      if(addonId==='schleim-os-firefox@schneckeschneck.de'){
+        alert('Die Schleim-VPN-Steuerung ist in diesem nativen Firefox-Fork noch nicht integriert.');
+      }else{
+        alert('Schleim VPN kann direkt in der Android-App im Browser-Menü geöffnet werden. Diese Extension kann den Android-VPN-Dienst nicht selbst starten.');
+      }
     }
   });
 
