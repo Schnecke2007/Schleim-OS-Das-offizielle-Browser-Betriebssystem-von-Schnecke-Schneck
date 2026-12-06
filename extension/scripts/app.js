@@ -594,9 +594,14 @@
   };
 
   function renderLegalDocument(id){
-    const original=LEGAL[id] || LEGAL.imprint;
     const lang=currentLanguage();
-    const translated=lang==='de'?null:(window.SSOS_LEGAL_TRANSLATIONS?.[lang]?.[id] || null);
+    const bundledTerms=window.SSOS_OFFICIAL_TERMS || {};
+    const original=id==='agbs' && bundledTerms.de
+      ? {...(LEGAL[id] || LEGAL.imprint), ...bundledTerms.de}
+      : (LEGAL[id] || LEGAL.imprint);
+    const translated=id==='agbs'
+      ? (bundledTerms[lang] || (lang==='de'?null:(window.SSOS_LEGAL_TRANSLATIONS?.[lang]?.[id] || null)))
+      : (lang==='de'?null:(window.SSOS_LEGAL_TRANSLATIONS?.[lang]?.[id] || null));
     const data=translated?{...original,...translated}:original;
     const toolbar=lang==='de'?'Vollständiger Originaltext der öffentlichen Fan-Webseite':lang==='en'?'Complete text from the official fan website':'Volledige tekst van de officiële fanwebsite';
     const expand=lang==='de'?'Alle Abschnitte öffnen':lang==='en'?'Open all sections':'Alle onderdelen openen';
@@ -619,7 +624,16 @@
     const intro=lang==='de'?'Impressum, Datenschutzerklärung und Allgemeine Geschäftsbedingungen – vollständig an einem Ort.':lang==='en'?'Imprint, privacy policy and terms and conditions – all in one place.':'Colofon, privacyverklaring en algemene voorwaarden – alles op één plek.';
     const question=lang==='de'?'Welchen Text möchtest du lesen?':lang==='en'?'Which document would you like to read?':'Welk document wil je lezen?';
     const labels=lang==='de'?['Impressum','Datenschutz','Allgemeine Geschäftsbedingungen (AGBs)']:lang==='en'?['Imprint','Privacy policy','Terms and conditions']:['Colofon','Privacyverklaring','Algemene voorwaarden'];
+    const languageLabel=lang==='de'?'Sprache der Rechtstexte':lang==='en'?'Legal text language':'Taal van de juridische teksten';
     return `${appHero('LEGAL INFORMATION',title,intro,'⚖️')}
+      <div class="legal-language-selector">
+        <span class="legal-select-label">${languageLabel}</span>
+        <div class="language-options setting-language-options" role="group" aria-label="${languageLabel}">
+          <button class="language-option" type="button" data-set-language="de"><span>🇩🇪</span><b>Deutsch</b></button>
+          <button class="language-option" type="button" data-set-language="en"><span>🇬🇧</span><b>English</b></button>
+          <button class="language-option" type="button" data-set-language="nl"><span>🇳🇱</span><b>Nederlands</b></button>
+        </div>
+      </div>
       <label class="legal-select-label" for="legalDocumentSelect">${question}</label>
       <select class="legal-document-select" id="legalDocumentSelect" aria-label="${question}">
         <option value="imprint" ${selectedLegalDocument==='imprint'?'selected':''}>${labels[0]}</option>
@@ -828,7 +842,7 @@
     const result=e.target.closest('[data-search-app]');if(result){openApp(result.dataset.searchApp);return;}
     const toggle=e.target.closest('[data-toggle]');if(toggle){const key=toggle.dataset.toggle;persist(key,!state[key]);syncControl();return;}
     const wall=e.target.closest('[data-wall]');if(wall){setWallpaper(wall.dataset.wall);return;}
-    const setLang=e.target.closest('[data-set-language]');if(setLang){state.language=setLang.dataset.setLanguage;persist('language',state.language);applyShellLanguage();openApp('settings');showToast(localize('Sprache geändert'));return;}
+    const setLang=e.target.closest('[data-set-language]');if(setLang){state.language=setLang.dataset.setLanguage;persist('language',state.language);applyShellLanguage();openApp(activeAppId || 'settings');showToast(localize('Sprache geändert'));return;}
     const projectDemo=e.target.closest('[data-load-project-demo]');if(projectDemo){const id=projectDemo.dataset.loadProjectDemo;const mount=$(`#projectDemoMount-${id}`,els.appContent);if(mount){mount.innerHTML=projectFrameMarkup(id);projectDemo.disabled=true;}return;}
     const copyCode=e.target.closest('[data-copy-code]');if(copyCode){const code=copyCode.dataset.copyCode;if(navigator.clipboard?.writeText){navigator.clipboard.writeText(code).then(()=>showToast(localize('HTML-Code kopiert'))).catch(()=>showToast(localize('Kopieren nicht verfügbar')));}else{showToast(localize('Kopieren nicht verfügbar'));}return;}
     const frame=e.target.closest('[data-load-frame]');if(frame){openFrame(frame.dataset.loadFrame);return;}
