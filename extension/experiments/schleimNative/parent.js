@@ -77,10 +77,12 @@ this.schleimNative = class extends ExtensionAPI {
                 continue;
               }
 
-              if (entry.password !== String(existing.password || "")) {
-                // Schleim Cloud is the authoritative snapshot for an explicit
-                // restore/sync operation. Last cloud write wins for a matching
-                // login; the operation never deletes local-only credentials.
+              const incomingChanged = Number(entry.timePasswordChanged) || 0;
+              const localChanged = Number(existing.timePasswordChanged) || 0;
+              if (entry.password !== String(existing.password || "") && incomingChanged > localChanged) {
+                // A password only replaces a different local value when the
+                // source timestamp is newer. A locally changed credential
+                // therefore survives an older cloud snapshot.
                 Services.logins.modifyLogin(existing, createLogin(entry));
                 updated++;
               } else {
