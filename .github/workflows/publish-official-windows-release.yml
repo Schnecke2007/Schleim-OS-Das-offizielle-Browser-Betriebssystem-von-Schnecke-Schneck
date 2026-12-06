@@ -189,11 +189,9 @@ jobs:
             echo "Invalid official release tag: $TAG" >&2
             exit 1
           fi
-          VERSION="$(node -p "require('./Platforms/Windows/package.json').version")"
           WORKDIR="$RUNNER_TEMP/official-release"
           mkdir -p "$WORKDIR"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "windows_version=$VERSION" >> "$GITHUB_OUTPUT"
 
           # Preserve Android and extension downloads; refresh Windows packages and metadata.
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
@@ -207,21 +205,6 @@ jobs:
           test -s "$ANDROID_UPDATE"
           grep -q "Schleim-OS-Extension.zip" "$BASE_SUMS"
           grep -q "Schleim-Browser-Android-0.1.0-alpha34.apk" "$BASE_SUMS"
-
-          declare -a windows_files=(
-            "Schleim-Browser-Windows-$VERSION-x64-Installer.exe"
-            "Schleim-Browser-Windows-$VERSION-x64-Portable.exe"
-            "Schleim-Browser-Windows-$VERSION-arm64-Installer.exe"
-            "Schleim-Browser-Windows-$VERSION-arm64-Portable.exe"
-          )
-          for file in "${windows_files[@]}"; do
-            source_file="$(find artifacts/windows-x64 artifacts/windows-arm64 -type f -name "$file" -print -quit)"
-            if [[ -z "$source_file" || ! -s "$source_file" ]]; then
-              echo "Missing or empty current Windows package: $file" >&2
-              exit 1
-            fi
-            cp "$source_file" "$WORKDIR/$file"
-          done
 
           declare -a native_files=(
             "Schleim-Browser-Windows-x64.zip"
@@ -249,7 +232,7 @@ jobs:
           SUMS_BASE="$WORKDIR/Schleim-OS-SHA256SUMS.base.txt"
           sed -E '/Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(x64|arm64)-(Installer|Portable)\.exe$/d; /Schleim-OS-Update-Manifest\.json$/d' "$BASE_SUMS" > "$SUMS_BASE"
           mv "$SUMS_BASE" "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
-          for file in "${windows_files[@]}" "${native_files[@]}"; do
+          for file in "${native_files[@]}"; do
             (cd "$WORKDIR" && sha256sum "$file") >> "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
           done
 
@@ -261,7 +244,7 @@ jobs:
           (cd "$WORKDIR" && sha256sum Schleim-OS-Update-Manifest.json) >> "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
 
           echo "workdir=$WORKDIR" >> "$GITHUB_OUTPUT"
-          echo "Prepared current Windows $VERSION files and native Firefox $NATIVE_VERSION."
+          echo "Prepared native Firefox $NATIVE_VERSION; legacy Windows wrapper packages are retired."
 
       - name: Replace official Windows files and add native Gecko package
         if: steps.source.outputs.should_publish == 'true'
@@ -269,7 +252,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.prepare.outputs.tag }}
           WORKDIR: ${{ steps.prepare.outputs.workdir }}
-          WINDOWS_VERSION: ${{ steps.prepare.outputs.windows_version }}
           NATIVE_VERSION: ${{ steps.prepare.outputs.native_version }}
           HEAD_SHA: ${{ steps.source.outputs.head_sha }}
           NATIVE_RUN_ID: ${{ steps.source.outputs.native_run_id }}
@@ -277,10 +259,6 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            "Schleim-Browser-Windows-$WINDOWS_VERSION-x64-Installer.exe"
-            "Schleim-Browser-Windows-$WINDOWS_VERSION-x64-Portable.exe"
-            "Schleim-Browser-Windows-$WINDOWS_VERSION-arm64-Installer.exe"
-            "Schleim-Browser-Windows-$WINDOWS_VERSION-arm64-Portable.exe"
             "Schleim-Browser-Windows-x64.zip"
             "Schleim-Browser-Windows-x64-Installer.exe"
             "schleim-build-info.json"
@@ -307,22 +285,10 @@ jobs:
             fi
           done
 
-          current_windows=(
-            "Schleim-Browser-Windows-$WINDOWS_VERSION-x64-Installer.exe"
-            "Schleim-Browser-Windows-$WINDOWS_VERSION-x64-Portable.exe"
-            "Schleim-Browser-Windows-$WINDOWS_VERSION-arm64-Installer.exe"
-            "Schleim-Browser-Windows-$WINDOWS_VERSION-arm64-Portable.exe"
-          )
           while IFS= read -r asset; do
             if [[ "$asset" =~ ^Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(x64|arm64)-(Installer|Portable)\.exe$ ]]; then
-              keep=0
-              for current in "${current_windows[@]}"; do
-                [[ "$asset" == "$current" ]] && keep=1
-              done
-              if [[ "$keep" -eq 0 ]]; then
-                echo "Removing obsolete Windows asset: $asset"
-                gh release delete-asset "$TAG" "$asset" --repo "$GITHUB_REPOSITORY" --yes
-              fi
+              echo "Removing retired legacy Windows package: $asset"
+              gh release delete-asset "$TAG" "$asset" --repo "$GITHUB_REPOSITORY" --yes
             fi
           done < <(printf '%s\n' "$ASSET_NAMES")
 
