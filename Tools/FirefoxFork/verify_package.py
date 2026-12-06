@@ -74,6 +74,9 @@ def verify_package(package_root: Path, distribution_zip: Path, addon_id: str) ->
     found_account_popup = False
     found_account_popup_script = False
     found_account_popup_style = False
+    found_native_startup = False
+    found_native_experiment_schema = False
+    found_native_experiment_parent = False
     inspected: list[str] = []
 
     for label, data in omni_archives:
@@ -108,6 +111,15 @@ def verify_package(package_root: Path, distribution_zip: Path, addon_id: str) ->
                 found_account_popup_style |= any(
                     name.endswith("builtin-addons/schleim/styles/account-shortcut.css") for name in names
                 )
+                found_native_startup |= any(
+                    name.endswith("builtin-addons/schleim/scripts/native-firefox-startup.js") for name in names
+                )
+                found_native_experiment_schema |= any(
+                    name.endswith("builtin-addons/schleim/experiments/schleimNative/schema.json") for name in names
+                )
+                found_native_experiment_parent |= any(
+                    name.endswith("builtin-addons/schleim/experiments/schleimNative/parent.js") for name in names
+                )
 
                 for name in archive.namelist():
                     if PurePosixPath(name.replace("\\", "/")).name.casefold() != "built_in_addons.json":
@@ -134,12 +146,16 @@ def verify_package(package_root: Path, distribution_zip: Path, addon_id: str) ->
         raise SystemExit("The package does not contain the native browser build metadata required for update checks.")
     if not (found_account_popup and found_account_popup_script and found_account_popup_style):
         raise SystemExit("The package does not contain the complete Schleim account toolbar popup (HTML, script, and brown stylesheet).")
+    if not found_native_startup:
+        raise SystemExit("The package does not contain the native Firefox startup router for the Schleim OS start page.")
+    if not (found_native_experiment_schema and found_native_experiment_parent):
+        raise SystemExit("The package does not contain the native Schleim Firefox Login Manager experiment API.")
 
     print(
         "Verified native Gecko package: "
         f"{len(inspected)} readable omni.ja archive(s), Schleim manifest, new-tab UI, "
-        "account toolbar popup, icon assets, official AGB translations, maintenance panel, "
-        "build metadata, and AddonManager registration."
+        "account toolbar popup, native startup router, Login Manager experiment API, "
+        "icon assets, official AGB translations, maintenance panel, build metadata, and AddonManager registration."
     )
 
 
