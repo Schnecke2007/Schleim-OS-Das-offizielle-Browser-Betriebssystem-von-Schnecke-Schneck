@@ -153,8 +153,8 @@ jobs:
           Diese stabile Windows-x64-Veröffentlichung enthält den nativen Schleim-Browser auf Basis des Mozilla-Firefox-Quellcodes und der Gecko-Engine.
 
           - Firefox-/Gecko-Version: **$FIREFOX_VERSION**
-          - Native Windows-x64-Installation: `Schleim-Browser-Windows-x64-Installer.exe`
-          - Portable Browser-Distribution: `Schleim-Browser-Windows-x64.zip`
+          - Native Windows-x64-Installation: **Schleim-Browser-Windows-x64-Installer.exe**
+          - Portable Browser-Distribution: **Schleim-Browser-Windows-x64.zip**
           - Enthält die integrierte Schleim-OS-Oberfläche, das braune Schleim-Theme und die Schleim-Konto-Werkzeugleistenaktion.
           - Mozilla Accounts und Firefox Sync sind deaktiviert.
           - Das Schleim-Konto sichert derzeit Schleim-OS-Einstellungen und Cloud-Dateien. Die automatische Synchronisierung nativer Firefox-Lesezeichen, des Verlaufs, der Cookies, Passwörter und offenen Tabs ist noch nicht implementiert.
@@ -165,8 +165,8 @@ jobs:
           Stable native Windows x64 release of Schleim Browser, built from Mozilla Firefox source code and the Gecko engine.
 
           - Firefox/Gecko version: **$FIREFOX_VERSION**
-          - Native Windows x64 installer: `Schleim-Browser-Windows-x64-Installer.exe`
-          - Portable browser distribution: `Schleim-Browser-Windows-x64.zip`
+          - Native Windows x64 installer: **Schleim-Browser-Windows-x64-Installer.exe**
+          - Portable browser distribution: **Schleim-Browser-Windows-x64.zip**
           - Includes the integrated Schleim OS interface, brown Schleim theme and Schleim Account toolbar action.
           - Mozilla Accounts and Firefox Sync are disabled.
           - Schleim Account currently backs up Schleim OS settings and cloud files. Automatic sync of native Firefox bookmarks, history, cookies, passwords and open tabs is not implemented yet.
@@ -177,8 +177,8 @@ jobs:
           Stabiele native Windows-x64-release van Schleim Browser, gebouwd op basis van de Mozilla Firefox-broncode en de Gecko-engine.
 
           - Firefox-/Gecko-versie: **$FIREFOX_VERSION**
-          - Native Windows-x64-installatieprogramma: `Schleim-Browser-Windows-x64-Installer.exe`
-          - Draagbare browserdistributie: `Schleim-Browser-Windows-x64.zip`
+          - Native Windows-x64-installatieprogramma: **Schleim-Browser-Windows-x64-Installer.exe**
+          - Draagbare browserdistributie: **Schleim-Browser-Windows-x64.zip**
           - Bevat de geïntegreerde Schleim OS-interface, het bruine Schleim-thema en de Schleim-accountactie in de werkbalk.
           - Mozilla Accounts en Firefox Sync zijn uitgeschakeld.
           - Schleim Account maakt momenteel back-ups van Schleim OS-instellingen en cloudbestanden. Automatische synchronisatie van native Firefox-bladwijzers, geschiedenis, cookies, wachtwoorden en geopende tabbladen is nog niet geïmplementeerd.
@@ -220,6 +220,7 @@ jobs:
       - name: Preserve the previous x64 packages as a legacy archive
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
         shell: bash
         run: |
           set -euo pipefail
@@ -231,8 +232,8 @@ jobs:
           ASSETS="$(gh release view "$MAIN_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
           HAS_INSTALLER=0
           HAS_PORTABLE=0
-          printf '%s\n' "$ASSETS" | grep -Fxq "$OLD_INSTALLER" && HAS_INSTALLER=1 || true
-          printf '%s\n' "$ASSETS" | grep -Fxq "$OLD_PORTABLE" && HAS_PORTABLE=1 || true
+          printf '%s\\n' "$ASSETS" | grep -Fxq "$OLD_INSTALLER" && HAS_INSTALLER=1 || true
+          printf '%s\\n' "$ASSETS" | grep -Fxq "$OLD_PORTABLE" && HAS_PORTABLE=1 || true
 
           if [[ "$HAS_INSTALLER" -eq 1 || "$HAS_PORTABLE" -eq 1 ]]; then
             if [[ "$HAS_INSTALLER" -ne 1 || "$HAS_PORTABLE" -ne 1 ]]; then
@@ -241,34 +242,32 @@ jobs:
             fi
 
             mkdir -p legacy-assets
-            gh release download "$MAIN_TAG" --repo "$GITHUB_REPOSITORY" \
+            gh release download "$MAIN_TAG" --repo "$GITHUB_REPOSITORY" \\
               --pattern "$OLD_INSTALLER" --pattern "$OLD_PORTABLE" --dir legacy-assets
 
-            LEGACY_ID="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$LEGACY_TAG" --jq .id 2>/dev/null || true)"
-            if [[ -z "$LEGACY_ID" ]]; then
-              jq -n \
-                --arg tag "$LEGACY_TAG" \
-                --arg target "${{ github.event.workflow_run.head_sha }}" \
-                --arg name "Legacy Windows x64 packages – Schleim Browser 0.2.2" \
-                --arg body "Archive of the previous Electron-based Windows x64 installer and portable executable. These files are retained for repair and rollback of existing 0.2.2 installations. New Windows x64 downloads use the native Gecko/Firefox build." \
-                '{tag_name:$tag, target_commitish:$target, name:$name, body:$body, draft:false, prerelease:true, make_latest:"false"}' \
-                | gh api --method POST "repos/$GITHUB_REPOSITORY/releases" --input - >/dev/null
+            if gh release view "$LEGACY_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              gh release upload "$LEGACY_TAG" \\
+                "legacy-assets/$OLD_INSTALLER" "legacy-assets/$OLD_PORTABLE" \\
+                --repo "$GITHUB_REPOSITORY" --clobber
+            else
+              gh release create "$LEGACY_TAG" \\
+                "legacy-assets/$OLD_INSTALLER" "legacy-assets/$OLD_PORTABLE" \\
+                --repo "$GITHUB_REPOSITORY" \\
+                --title "Legacy Windows x64 packages – Schleim Browser 0.2.2" \\
+                --notes "Archive of the previous Electron-based Windows x64 installer and portable executable. These files are retained for repair and rollback of existing 0.2.2 installations. New Windows x64 downloads use the native Gecko/Firefox build." \\
+                --prerelease --target "$SOURCE_SHA"
             fi
 
-            gh release upload "$LEGACY_TAG" \
-              "legacy-assets/$OLD_INSTALLER" "legacy-assets/$OLD_PORTABLE" \
-              --repo "$GITHUB_REPOSITORY" --clobber
-
             LEGACY_ASSETS="$(gh release view "$LEGACY_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
-            printf '%s\n' "$LEGACY_ASSETS" | grep -Fxq "$OLD_INSTALLER"
-            printf '%s\n' "$LEGACY_ASSETS" | grep -Fxq "$OLD_PORTABLE"
+            printf '%s\\n' "$LEGACY_ASSETS" | grep -Fxq "$OLD_INSTALLER"
+            printf '%s\\n' "$LEGACY_ASSETS" | grep -Fxq "$OLD_PORTABLE"
 
             gh release delete-asset "$MAIN_TAG" "$OLD_INSTALLER" --repo "$GITHUB_REPOSITORY" --yes
             gh release delete-asset "$MAIN_TAG" "$OLD_PORTABLE" --repo "$GITHUB_REPOSITORY" --yes
           else
             LEGACY_ASSETS="$(gh release view "$LEGACY_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null || true)"
-            printf '%s\n' "$LEGACY_ASSETS" | grep -Fxq "$OLD_INSTALLER"
-            printf '%s\n' "$LEGACY_ASSETS" | grep -Fxq "$OLD_PORTABLE"
+            printf '%s\\n' "$LEGACY_ASSETS" | grep -Fxq "$OLD_INSTALLER"
+            printf '%s\\n' "$LEGACY_ASSETS" | grep -Fxq "$OLD_PORTABLE"
           fi
 
       - name: Update the official consolidated release and download metadata
