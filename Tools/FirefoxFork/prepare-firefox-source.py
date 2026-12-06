@@ -221,7 +221,7 @@ def build_gecko_manifest() -> dict:
     # These are intentionally granted only in the native Firefox build, not in
     # the general Chromium extension package. They enable explicit user-driven
     # export/import of bookmarks, history, cookies and open tabs.
-    permissions.extend(["bookmarks", "history", "cookies", "tabs", "contextualIdentities", "<all_urls>"])
+    permissions.extend(["bookmarks", "history", "cookies", "tabs", "contextualIdentities", "downloads", "<all_urls>"])
     permissions = [value for value in dict.fromkeys(permissions) if value not in {
         "offscreen", "nativeMessaging", "notifications"
     }]
