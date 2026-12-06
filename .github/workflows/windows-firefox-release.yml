@@ -72,7 +72,7 @@ jobs:
           $drive = Get-PSDrive -Name $root
           $freeGb = [math]::Round($drive.Free / 1GB, 1)
           Write-Host "Workspace drive $root has $freeGb GB free before Firefox build."
-          if ($drive.Free -lt 45GB) { Write-Warning 'Mozilla documents 40 GB as a minimum. This runner may run out of disk space during a full Firefox source build.' }
+          if ($drive.Free -lt 20GB) { Write-Warning 'The artifact build still needs disk space for the pinned source checkout, Mozilla binary artifacts and staged packages.' }
       - name: Install pinned MozillaBuild 4.2.1
         shell: pwsh
         run: |
@@ -170,7 +170,7 @@ jobs:
           retention-days: 30
 
   release:
-    name: Publish Windows Firefox fork downloads
+    name: Publish Windows Firefox artifact-based downloads
     if: github.event_name == 'push'
     needs: build
     runs-on: ubuntu-latest
