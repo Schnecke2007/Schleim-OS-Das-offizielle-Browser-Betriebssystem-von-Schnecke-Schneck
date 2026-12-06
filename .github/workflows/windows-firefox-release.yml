@@ -37,9 +37,9 @@ concurrency:
 jobs:
   build:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-    name: Firefox source build and packages (${{ matrix.architecture }})
+    name: Firefox artifact build and packages (${{ matrix.architecture }})
     runs-on: windows-latest
-    timeout-minutes: 360
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -47,9 +47,6 @@ jobs:
     env:
       TARGET_ARCHITECTURE: ${{ matrix.architecture }}
       APP_VERSION: 0.3.0-alpha.${{ github.run_number }}
-      SCCACHE_GHA_ENABLED: "true"
-      RUSTC_WRAPPER: sccache
-      CARGO_BUILD_JOBS: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -61,8 +58,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Enable Mozilla compiler cache
-        uses: mozilla-actions/sccache-action@v0.0.11
+      - name: Restore Mozilla binary artifact cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.mozbuild/package-frontend
+          key: firefox-artifacts-${{ runner.os }}-${{ matrix.architecture }}-${{ hashFiles('Platforms/Windows/firefox-fork/source-revision.txt') }}
+          restore-keys: |
+            firefox-artifacts-${{ runner.os }}-${{ matrix.architecture }}-
       - name: Report available build disk space
         shell: pwsh
         run: |
@@ -87,16 +89,16 @@ jobs:
         run: |
           $firefoxSource = Join-Path $env:RUNNER_TEMP 'fxsrc'
           .\Platforms\Windows\firefox-fork\prepare-source.ps1 -Architecture $env:TARGET_ARCHITECTURE -SourceDirectory $firefoxSource
-      - name: Bootstrap and build the Firefox source fork
+      - name: Assemble Firefox from Mozilla artifact binaries and Schleim resources
         shell: pwsh
         run: |
           $firefoxSource = Join-Path $env:RUNNER_TEMP 'fxsrc'
           .\Platforms\Windows\firefox-fork\build-on-mozillabuild.ps1 -Architecture $env:TARGET_ARCHITECTURE -SourceDirectory $firefoxSource
-      - name: Verify the source-built Firefox runtime and Gecko XPI
+      - name: Verify the artifact-based Firefox runtime and Gecko XPI
         shell: pwsh
         run: |
           $runtime = "Platforms/Windows/vendor/firefox/win-$env:TARGET_ARCHITECTURE"
-          if (!(Test-Path (Join-Path $runtime 'firefox.exe'))) { throw 'The Firefox source build did not produce firefox.exe.' }
+          if (!(Test-Path (Join-Path $runtime 'firefox.exe'))) { throw 'The Mozilla artifact build did not produce firefox.exe.' }
           $xpi = Join-Path $runtime 'distribution/extensions/schleim-browser@schnecke-schneck.xpi'
           if (!(Test-Path $xpi)) { throw 'The Schleim Firefox extension XPI was not staged.' }
           Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -208,7 +210,7 @@ jobs:
           body: |
             ## Schleim Browser – Firefox Fork Alpha
 
-            Diese Vorabversion 0.3.0-alpha.${{ github.run_number }} enthält einen eigenständig gebrandeten Firefox-Quellbuild mit Gecko-Engine. Der Windows-Browser verwendet keinen Electron-/Chromium-WebView-Unterbau.
+            Diese Vorabversion 0.3.0-alpha.${{ github.run_number }} verwendet kompatible, vorkompilierte Gecko-/Firefox-Komponenten aus Mozillas CI-Artefakten. Schleim-Branding, Browser-Chrome-CSS, WebExtension und Windows-Integration werden aus diesem Repository assembliert. Native C++-/Rust-Engine-Änderungen sind in diesem Artifact-Modus nicht enthalten.
 
             - Windows x64 und ARM64
             - Firefox Desktop und integrierte Schleim-WebExtension
@@ -259,13 +261,14 @@ jobs:
               version: firefoxVersion,
               sourceRevision,
               sourceRepository: 'https://github.com/mozilla-firefox/firefox',
-              updateChannel: 'schleim-firefox-desktop'
+              updateChannel: 'schleim-firefox-desktop',
+              buildMode: 'mozilla-artifact-builds'
             };
             manifest.windows = {
               version: runVersion,
               status: 'alpha',
               newForkAvailable: true,
-              notice: 'Independent Firefox Gecko fork. The previous Windows 0.2.x packages remain legacy builds.',
+              notice: 'Firefox runtime assembled from compatible Mozilla CI artifacts with Schleim branding and UI assets. Native C++/Rust engine changes are not part of this artifact build. Previous Windows 0.2.x packages remain legacy builds.',
               releaseTag: tag,
               firefoxVersion,
               sourceRevision,

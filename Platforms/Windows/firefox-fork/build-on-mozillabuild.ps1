@@ -42,23 +42,6 @@ if ($LASTEXITCODE -ne 0 -or -not $repoPosix -or -not $sourcePosix) {
     throw 'Could not convert repository paths to MozillaBuild paths.'
 }
 
-# Firefox uses the host Rust toolchain for both native and cross-compiled targets.
-# MozillaBuild bootstrap does not install Rust standard libraries for cross targets.
-$rustTarget = if ($Architecture -eq 'arm64') { 'aarch64-pc-windows-msvc' } else { 'x86_64-pc-windows-msvc' }
-$rustup = Join-Path $env:USERPROFILE '.cargo\bin\rustup.exe'
-if (-not (Test-Path $rustup)) {
-    $rustupCommand = Get-Command rustup.exe -ErrorAction SilentlyContinue
-    if ($rustupCommand) { $rustup = $rustupCommand.Source }
-}
-if (-not (Test-Path $rustup)) {
-    throw 'rustup.exe was not found. Firefox cross-compilation requires the Rust target standard library.'
-}
-Write-Host "Installing/verifying Rust target $rustTarget for Firefox $Architecture build."
-& $rustup target add $rustTarget
-if ($LASTEXITCODE -ne 0) {
-    throw "Could not install Rust target $rustTarget (exit $LASTEXITCODE)."
-}
-
 $env:MOZILLABUILD = $MozillaBuildRoot
 $env:SCHLEIM_FIREFOX_SOURCE_DIR = $sourceDirectory
 $env:PATH = (Join-Path $MozillaBuildRoot 'bin') + ';' +
@@ -84,9 +67,9 @@ $script = $script.Replace($crlf, $lf)
 [System.IO.File]::WriteAllText($scriptPath, $script, [System.Text.UTF8Encoding]::new($false))
 $scriptPosix = (& $cygpath -u $scriptPath).Trim()
 
-Write-Host "Bootstrapping the pinned Firefox source with MozillaBuild for Windows $Architecture."
+Write-Host "Preparing the pinned Firefox source for Mozilla artifact assembly on Windows $Architecture."
 $command = 'bash "' + $scriptPosix + '"'
 & $bash --login -c $command
 if ($LASTEXITCODE -ne 0) {
-    throw "Mozilla Firefox source build failed for Windows $Architecture (exit $LASTEXITCODE)."
+    throw "Mozilla Firefox artifact assembly failed for Windows $Architecture (exit $LASTEXITCODE)."
 }

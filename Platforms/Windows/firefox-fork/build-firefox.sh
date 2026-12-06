@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Run this script from the MozillaBuild shell after prepare-source.ps1.
+# Assemble a Schleim-branded Firefox runtime using Mozilla artifact builds.
+# This mode is for branding, CSS, localization, WebExtension and asset changes;
+# native C++/Rust Gecko changes require a separate full source build on a large runner.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -21,15 +23,25 @@ if [[ ! -f "$SOURCE_DIR/mozconfig" ]]; then
   echo "Firefox mozconfig missing. Run prepare-source.ps1 for $ARCH first." >&2
   exit 2
 fi
+if ! grep -q '^ac_add_options --enable-artifact-builds$' "$SOURCE_DIR/mozconfig"; then
+  echo "Refusing to run a slow full source build: artifact mode is not enabled in $SOURCE_DIR/mozconfig." >&2
+  exit 3
+fi
 
 cd "$SOURCE_DIR"
+echo "Configuring Firefox $ARCH in Mozilla artifact-build mode."
 ./mach configure
+
+echo "Preflighting Mozilla CI artifacts for Windows $ARCH."
+./mach artifact install --verbose --no-tests
+
+echo "Assembling local Schleim branding, CSS and browser assets over Mozilla artifacts."
 ./mach build
 ./mach package
 
 BIN_DIR="$SOURCE_DIR/$OBJDIR/dist/bin"
 if [[ ! -f "$BIN_DIR/firefox.exe" ]]; then
-  echo "The source build did not produce $BIN_DIR/firefox.exe" >&2
+  echo "The artifact-based build did not produce $BIN_DIR/firefox.exe" >&2
   exit 1
 fi
 
@@ -40,8 +52,9 @@ cp -a "$BIN_DIR/." "$OUTPUT_DIR/"
 cp "$SOURCE_DIR/LICENSE" "$OUTPUT_DIR/MOZILLA-LICENSE.txt"
 mkdir -p "$OUTPUT_DIR/licenses"
 cp "$SOURCE_DIR/toolkit/content/license.html" "$OUTPUT_DIR/licenses/Firefox-third-party-license.html"
+ARTIFACT_PROVENANCE="$(./mach artifact last 2>&1 || true)"
+printf '%s\\n' "$ARTIFACT_PROVENANCE" > "$OUTPUT_DIR/MOZILLA-ARTIFACT-PROVENANCE.txt"
 
-# Package the Firefox-specific Schleim WebExtension into the distribution directory.
 ADDON_STAGE="$(mktemp -d)"
 trap 'rm -rf "$ADDON_STAGE"' EXIT
 cp -a "$REPO_ROOT/extension/." "$ADDON_STAGE/"
@@ -71,8 +84,7 @@ with zipfile.ZipFile(target, "r") as archive:
 print(f"Packaged Firefox XPI: {target}")
 PY
 
-
-VERSION="$(tr -d '\r\n' < "$SOURCE_DIR/browser/config/version.txt")"
+VERSION="$(tr -d '\\r\\n' < "$SOURCE_DIR/browser/config/version.txt")"
 REVISION="$(git -C "$SOURCE_DIR" rev-parse HEAD)"
 cat > "$OUTPUT_DIR/firefox-runtime.json" <<EOF
 {
@@ -84,6 +96,9 @@ cat > "$OUTPUT_DIR/firefox-runtime.json" <<EOF
   "extensionVersion": "3.22.1",
   "sourceRepository": "https://github.com/mozilla-firefox/firefox",
   "sourceRevision": "$REVISION",
+  "buildMode": "mozilla-artifact-builds",
+  "nativeEngineComponents": "Precompiled Mozilla CI artifacts",
+  "locallyPackagedChanges": ["Schleim branding", "browser chrome CSS", "Firefox WebExtension", "browser assets"],
   "branding": "browser/branding/schleim",
   "license": "MPL-2.0"
 }
@@ -92,20 +107,24 @@ EOF
 cat > "$OUTPUT_DIR/THIRD-PARTY-NOTICES.md" <<EOF
 # Third-party notices
 
-This Firefox-derived executable was built from the Mozilla Firefox source repository:
-https://github.com/mozilla-firefox/firefox
+This Schleim Browser runtime uses compatible precompiled Firefox/Gecko components
+retrieved through Mozilla's documented artifact-build system.
 
+Upstream source repository: https://github.com/mozilla-firefox/firefox
 Source revision: $REVISION
 
 The Firefox source tree contains files under multiple licenses. Consult
-MOZILLA-LICENSE.txt and licenses/Firefox-third-party-license.html for the
-upstream license notices. The modified branding files and build configuration
-are stored in the Schleim Browser source repository. The exact upstream source
-revision is recorded above. MPL-covered source code remains available from the
-upstream revision and the Schleim Browser repository.
+MOZILLA-LICENSE.txt, licenses/Firefox-third-party-license.html and
+MOZILLA-ARTIFACT-PROVENANCE.txt for upstream licensing and artifact provenance.
+The Schleim branding, browser-chrome CSS, WebExtension and Windows integration
+are assembled from the Schleim Browser repository.
 
-Mozilla and Firefox are not product names or trademarks used to brand this
-distribution. The product distributed by this repository is Schleim Browser.
+This artifact build changes browser resources and branding only. It does not
+claim to contain locally recompiled C++ or Rust Gecko engine code. Any future
+native engine changes require a separate full source build and validation.
+
+Mozilla and Firefox are not used as the product's brand identity. The product
+distributed by this repository is Schleim Browser.
 EOF
 
-echo "Schleim Firefox fork runtime staged at: $OUTPUT_DIR"
+echo "Schleim Browser artifact-based Firefox runtime staged at: $OUTPUT_DIR"

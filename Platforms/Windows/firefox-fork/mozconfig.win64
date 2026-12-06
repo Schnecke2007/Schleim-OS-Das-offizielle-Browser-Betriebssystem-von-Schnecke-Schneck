@@ -1,5 +1,6 @@
-# Schleim Browser: Windows x64 Firefox source build.
-# Build from MozillaBuild on a Windows x64 host.
+# Schleim Browser: Windows x64 artifact-mode packaging build.
+# Mozilla supplies precompiled native Gecko components; this repository builds
+# the Schleim branding, browser resources, WebExtension and native app packages.
 . "$topsrcdir/browser/config/mozconfig"
 . "$topsrcdir/build/mozconfig.win-common"
 . "$topsrcdir/browser/config/mozconfigs/win64/common-win64"
@@ -7,11 +8,8 @@
 ac_add_options --with-branding=browser/branding/schleim
 ac_add_options --disable-debug
 ac_add_options --enable-optimize
-# Use Mozilla's own Taskcluster-indexed toolchain bootstrap. This is required
-# for pinned release source trees, where bootstrap is not enabled by default.
 ac_add_options --enable-bootstrap
-# Reuse C/C++ and Rust compiler results across GitHub Actions runs.
-ac_add_options --with-ccache=sccache
-# Two C/C++ compiler jobs fit the hosted Windows runner memory budget.
-mk_add_options MOZ_PARALLEL_BUILD=2
+# Pull precompiled C++/Rust Firefox components from compatible Mozilla CI jobs.
+# This is intentionally restricted to branding, CSS, localization and asset changes.
+ac_add_options --enable-artifact-builds
 mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-schleim-win64
