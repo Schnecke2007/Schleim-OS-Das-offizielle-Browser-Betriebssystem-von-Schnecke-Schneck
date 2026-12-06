@@ -32,13 +32,12 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: schleim-firefox-windows-release-${{ github.head_ref || github.ref }}
-  cancel-in-progress: false
-
 jobs:
   build:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    concurrency:
+      group: schleim-firefox-build-${{ github.ref }}
+      cancel-in-progress: true
     name: Firefox source build and packages (${{ matrix.architecture }})
     runs-on: windows-latest
     timeout-minutes: 360
@@ -49,6 +48,9 @@ jobs:
     env:
       TARGET_ARCHITECTURE: ${{ matrix.architecture }}
       APP_VERSION: 0.3.0-alpha.${{ github.run_number }}
+      SCCACHE_GHA_ENABLED: "true"
+      RUSTC_WRAPPER: sccache
+      CARGO_BUILD_JOBS: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -60,6 +62,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Enable Mozilla compiler cache
+        uses: mozilla-actions/sccache-action@v0.0.11
       - name: Report available build disk space
         shell: pwsh
         run: |

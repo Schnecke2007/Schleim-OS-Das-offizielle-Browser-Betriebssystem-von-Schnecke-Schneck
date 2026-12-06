@@ -10,6 +10,8 @@ ac_add_options --enable-optimize
 # Use Mozilla's own Taskcluster-indexed toolchain bootstrap. This is required
 # for pinned release source trees, where bootstrap is not enabled by default.
 ac_add_options --enable-bootstrap
+# Reuse C/C++ and Rust compiler results across GitHub Actions runs.
+ac_add_options --with-ccache=sccache
 mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-schleim-winarm64
 # Keep Clang's peak memory use below the Windows hosted-runner limit.
 mk_add_options MOZ_PARALLEL_BUILD=1
