@@ -116,8 +116,21 @@ jobs:
         run: |
           dotnet publish 'Platforms/Windows/NativeLauncher/SchleimBrowser.Launcher.csproj' --configuration Release --runtime "win-$env:TARGET_ARCHITECTURE" --self-contained true --output "artifacts/stage/win-$env:TARGET_ARCHITECTURE"
           if (!(Test-Path "artifacts/stage/win-$env:TARGET_ARCHITECTURE/SchleimBrowser.exe")) { throw 'Launcher executable is missing.' }
-          if (!(Test-Path "artifacts/stage/win-$env:TARGET_ARCHITECTURE/Firefox/firefox.exe")) { throw 'Firefox runtime did not get bundled.' }
           if (!(Test-Path "artifacts/stage/win-$env:TARGET_ARCHITECTURE/BrowserTheme/browser-chrome.css")) { throw 'Schleim profile theme is missing.' }
+
+      - name: Copy official Firefox runtime and Schleim theme into package
+        shell: pwsh
+        run: |
+          $stage = "artifacts/stage/win-$env:TARGET_ARCHITECTURE"
+          $runtimeSource = "Platforms/Windows/vendor/firefox/win-$env:TARGET_ARCHITECTURE"
+          $firefoxTarget = Join-Path $stage 'Firefox'
+          $themeTarget = Join-Path $stage 'BrowserTheme'
+          if (!(Test-Path (Join-Path $runtimeSource 'firefox.exe'))) { throw "Verified Mozilla runtime is missing: $runtimeSource" }
+          New-Item -ItemType Directory -Force -Path $firefoxTarget,$themeTarget | Out-Null
+          Copy-Item -Path (Join-Path $runtimeSource '*') -Destination $firefoxTarget -Recurse -Force
+          Copy-Item -LiteralPath 'Platforms/Windows/firefox-fork/branding/theme/browser-chrome.css' -Destination (Join-Path $themeTarget 'browser-chrome.css') -Force
+          if (!(Test-Path (Join-Path $firefoxTarget 'firefox.exe'))) { throw 'Firefox executable copy to final package failed.' }
+          if (!(Test-Path (Join-Path $themeTarget 'browser-chrome.css'))) { throw 'Schleim profile theme copy failed.' }
 
       - name: Add Native Messaging host to package
         shell: pwsh
