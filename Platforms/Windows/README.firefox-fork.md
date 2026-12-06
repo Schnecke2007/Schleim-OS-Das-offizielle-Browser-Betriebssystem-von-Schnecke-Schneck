@@ -4,9 +4,13 @@ Schleim Browser ist ein eigener Desktop-Browser auf Basis des Mozilla-Firefox-Qu
 
 ## Was im nativen Fork integriert ist
 
-- **Eigene Marke:** „Schleim Browser“, Schleim-Symbole, Produkttexte und die Browseroberfläche werden aus einem eigenen Branding-Verzeichnis gebaut. Fluent-Produktnamen, About-Dialog und manuelle Update-Hilfelinks verweisen ebenfalls auf Schleim.
+- **Eigene Marke und Schnecken-Logo:** „Schleim Browser“, Schleim-Symbole, Produkttexte und die Browseroberfläche werden aus einem eigenen Branding-Verzeichnis gebaut. `Platforms/Windows/assets/icon.png` ist die Quelle für Firefox-Programm- und Fenstersymbole (ICO/PNG), Installer-Markierungen und About-Dialog. Fluent-Produktnamen sowie Support- und Update-Hilfelinks verweisen ebenfalls auf Schleim.
 - **Mozilla Gecko als Browser-Engine:** Navigation, Tabs, Webstandards, Sicherheitsmodell, Erweiterungsverwaltung und Browserprofile stammen aus dem Mozilla-Firefox-Quellcode.
-- **Schleim OS als integrierte Startseite:** Der vorhandene Schleim-OS-Frontendcode wird in Mozillas `browser.jar` als eingebautes Firefox-Add-on aufgenommen. Firefox' `chrome_url_overrides.newtab` lädt Schleim OS bei jedem neuen Tab. Der Add-on-Manager registriert das Add-on bereits beim Browserbuild.
+- **Schleim OS als integrierte Start- und Neuer-Tab-Seite:** Der vorhandene Schleim-OS-Frontendcode wird in Mozillas `browser.jar` als eingebautes Firefox-Add-on aufgenommen. `browser.startup.homepage=about:newtab` und `browser.startup.page=1` öffnen Schleim OS beim Start; Firefox' `chrome_url_overrides.newtab` lädt es außerdem bei jedem neuen Tab. Der Add-on-Manager registriert das Add-on bereits beim Browserbuild.
+- **Offizielle AGB in drei Sprachen:** Die AGB werden beim Build direkt aus `legal/Deutsch/AGB.md`, `legal/Englisch/TERMS-AND-COMMUNITY-GUIDELINES.md` und `legal/Niederländisch/ALGEMENE-VOORWAARDEN-EN-COMMUNITYRICHTLIJNEN.md` in das Add-on eingebettet. Im Bereich „Rechtliches“ lässt sich zwischen Deutsch, Englisch und Niederländisch umschalten.
+- **Browser-Wartung in den Einstellungen:** Das native Wartungsfeld zeigt die installierte Firefox-/Build-Version, prüft GitHub-Releases und bietet den Windows-Installer des neueren Builds an. Die Updateprüfung vergleicht Buildnummern der Schleim-Browser-Releases.
+- **Reparatur und Deinstallation:** „Installation reparieren / neu installieren“ lädt den aktuellen Installer herunter, der nach dem Schließen des Browsers über der vorhandenen Installation ausgeführt werden kann. Die Deinstallationsaktion öffnet die Windows-App-Verwaltung; dort wird „Schleim Browser“ entfernt. Es gibt keinen separaten In-App-Deinstallationsprozess.
+- **Eigenes Update-Verfahren:** Mozillas automatische Produktupdates sind in diesem Fork deaktiviert, damit kein unverändertes Mozilla-Firefox-Update das Schleim-Branding und die integrierte Startseite ersetzt. Updates kommen über geprüfte Schleim-Browser-Releases.
 - **Eigenständige Erweiterungsidentität:** Das eingebaute Add-on verwendet `schleim-os-firefox@schneckeschneck.de`, die Firefox-WebExtension-APIs und einen `moz-extension://`-Ursprung. Es läuft nicht als privilegiertes `chrome://`-Dokument.
 - **Direkter Foto-/Video-Upload:** Firefox verwendet für diese Funktion den direkten Uploadpfad der Schleim-OS-Oberfläche und benötigt dafür keinen Chrome-Service-Worker oder Offscreen-Prozess.
 - **Signaturprüfung bleibt aktiv:** Es wird keine unsignierte Erweiterung nachgeladen und Mozillas Add-on-Signaturprüfung wird nicht umgangen.
@@ -66,6 +70,10 @@ Bei erfolgreichem Build werden zwei Windows-Pakete und zwei Prüfdateien ausgege
 - `artifacts/firefox-windows-x64/Schleim-Browser-Windows-x64-Installer.exe`: der von `mach package` erzeugte Windows-Installer, der aus demselben gebrandeten Distributionspaket stammt und vom Build-Skript unter diesem Namen mitkopiert wird. Die Paketgenerierung ist erfolgreich; Installation, Deinstallation, Dateizuordnungen und Update-Verhalten sind damit noch nicht auf einem normalen Windows-System vollständig abgenommen.
 - `schleim-build-info.json`: Version, Upstream-Revision, Zielplattform und Integrationsinformationen.
 - `binary-check.json`: SHA-256-Prüfsummen für Browser-Binary, ZIP und Installer.
+
+Der Wartungsbereich befindet sich in Schleim OS unter **Einstellungen**. Er vergleicht die beim Build eingebettete Buildnummer mit den öffentlichen GitHub-Releases und lädt bei einem neueren Release dessen Windows-Installer. Die Reparatur wird durch erneutes Ausführen dieses Installers über der bestehenden Installation durchgeführt. Die Deinstallation erfolgt über Windows „Installierte Apps“. Die AGB-Sprachen werden aus den genannten Repository-Dateien generiert; Änderungen an diesen Dateien landen beim nächsten Build automatisch im Add-on.
+
+Die automatische Firefox-Produktaktualisierung ist deaktiviert, damit Mozilla-Updates nicht versehentlich den gebrandeten Fork durch ein unverändertes Firefox-Paket ersetzen. Die Update-Prüfung innerhalb von Schleim Browser verwendet deshalb die eigenen GitHub-Releases.
 
 Der GitHub-Actions-Download ist eine äußere ZIP-Datei, die diese vier Dateien zusammenfasst. Nach dem Entpacken dieser äußeren ZIP kann entweder das innere Browser-Verzeichnis-ZIP entpackt oder der Windows-Installer gestartet werden.
 
