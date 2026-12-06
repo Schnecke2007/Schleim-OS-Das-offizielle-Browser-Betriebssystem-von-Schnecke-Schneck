@@ -68,6 +68,9 @@ def verify_package(package_root: Path, distribution_zip: Path, addon_id: str) ->
     found_manifest = False
     found_newtab = False
     found_icon = False
+    found_official_terms = False
+    found_maintenance = False
+    found_build_info = False
     inspected: list[str] = []
 
     for label, data in omni_archives:
@@ -83,6 +86,15 @@ def verify_package(package_root: Path, distribution_zip: Path, addon_id: str) ->
                 )
                 found_icon |= any(
                     name.endswith("builtin-addons/schleim/assets/icons/icon-128.png") for name in names
+                )
+                found_official_terms |= any(
+                    name.endswith("builtin-addons/schleim/locales/official-terms.js") for name in names
+                )
+                found_maintenance |= any(
+                    name.endswith("builtin-addons/schleim/scripts/native-browser-maintenance.js") for name in names
+                )
+                found_build_info |= any(
+                    name.endswith("builtin-addons/schleim/browser-build-info.json") for name in names
                 )
 
                 for name in archive.namelist():
@@ -102,11 +114,18 @@ def verify_package(package_root: Path, distribution_zip: Path, addon_id: str) ->
         raise SystemExit("The packaged browser does not contain Schleim's 128px icon in omni.ja.")
     if not registry_found:
         raise SystemExit("AddonManager's built_in_addons.json does not register the Schleim Firefox add-on.")
+    if not found_official_terms:
+        raise SystemExit("The package does not contain the bundled German, English and Dutch official AGB text.")
+    if not found_maintenance:
+        raise SystemExit("The package does not contain Schleim Browser's native maintenance panel.")
+    if not found_build_info:
+        raise SystemExit("The package does not contain the native browser build metadata required for update checks.")
 
     print(
         "Verified native Gecko package: "
         f"{len(inspected)} readable omni.ja archive(s), Schleim manifest, new-tab UI, "
-        "icon assets, and AddonManager registration."
+        "icon assets, official AGB translations, maintenance panel, build metadata, "
+        "and AddonManager registration."
     )
 
 
