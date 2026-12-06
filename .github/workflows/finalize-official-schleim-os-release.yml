@@ -32,7 +32,47 @@ jobs:
           ref: main
           fetch-depth: 0
 
+      - name: Confirm the latest native Firefox build matches the current PR
+        id: latest-native
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/native-firefox-build.yml/runs?branch=feature/native-gecko-windows-2026-12&per_page=50")"
+          latest="$(jq -c --arg repo "$GITHUB_REPOSITORY" '
+            [.workflow_runs[]
+              | select(.head_repository.full_name == $repo)
+              | select(.event == "pull_request")]
+            | sort_by(.run_started_at // .created_at)
+            | last // empty
+          ' <<< "$runs")"
+          if [[ -z "$latest" ]]; then
+            echo "finalize=false" >> "$GITHUB_OUTPUT"
+            echo "No native Firefox PR build is recorded."
+            exit 0
+          fi
+
+          latest_id="$(jq -r '.id' <<< "$latest")"
+          latest_status="$(jq -r '.status' <<< "$latest")"
+          latest_conclusion="$(jq -r '.conclusion // ""' <<< "$latest")"
+          latest_sha="$(jq -r '.head_sha' <<< "$latest")"
+          current_pr_sha="$(gh api "repos/$GITHUB_REPOSITORY/pulls/39" --jq '.head.sha')"
+          echo "Latest native run: $latest_id ($latest_status/$latest_conclusion)"
+          echo "Latest native SHA: $latest_sha"
+          echo "Current PR SHA: $current_pr_sha"
+
+          if [[ "$latest_status" != "completed" || "$latest_conclusion" != "success" || "$latest_sha" != "$current_pr_sha" ]]; then
+            echo "finalize=false" >> "$GITHUB_OUTPUT"
+            echo "A newer native build is pending, failed, or does not match the current PR. This release finalization is skipped."
+            exit 0
+          fi
+
+          echo "finalize=true" >> "$GITHUB_OUTPUT"
+          echo "final_native_run_id=$latest_id" >> "$GITHUB_OUTPUT"
+
       - name: Prepare the next release and preserve non-Windows assets
+        if: steps.latest-native.outputs.finalize == 'true'
         id: prepare
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -45,7 +85,7 @@ jobs:
             echo "Invalid stable release tag in Updates/manifest.json: $SOURCE_TAG" >&2
             exit 1
           fi
-          VERSION="\${BASH_REMATCH[1]}.\${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))"
+          VERSION="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))"
           NEW_TAG="v$VERSION"
           WORKDIR="$RUNNER_TEMP/schleim-os-stable-release"
           ASSET_DIR="$WORKDIR/assets"
@@ -91,7 +131,7 @@ jobs:
             "schleim-build-info.json"
             "binary-check.json"
           )
-          for file in "\${required[@]}"; do
+          for file in "${required[@]}"; do
             test -s "$ASSET_DIR/$file" || {
               echo "Missing required asset from $SOURCE_TAG: $file" >&2
               exit 1
@@ -149,6 +189,7 @@ jobs:
           echo "Prepared $NEW_TAG from $SOURCE_TAG; non-Windows asset hashes are unchanged."
 
       - name: Create or resume the draft release
+        if: steps.latest-native.outputs.finalize == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.prepare.outputs.new_tag }}
@@ -245,6 +286,7 @@ jobs:
           fi
 
       - name: Upload the complete release and verify asset names
+        if: steps.latest-native.outputs.finalize == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.prepare.outputs.new_tag }}
@@ -254,7 +296,7 @@ jobs:
         run: |
           set -euo pipefail
           upload=("$ASSET_DIR"/*)
-          gh release upload "$TAG" "\${upload[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$TAG" "${upload[@]}" --repo "$GITHUB_REPOSITORY" --clobber
 
           find "$ASSET_DIR" -maxdepth 1 -type f -printf '%f\n' | sort > "$WORKDIR/local-assets.txt"
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | sort > "$WORKDIR/remote-assets.txt"
@@ -266,6 +308,7 @@ jobs:
           echo "Published stable Schleim OS $TAG."
 
       - name: Update the repository version and release notes
+        if: steps.latest-native.outputs.finalize == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.prepare.outputs.version }}
