@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -27,6 +28,13 @@ GECKO_DEFAULT_PREFS = Path("browser/app/profile/firefox.js")
 ADDON_ID = "schleim-os-firefox@schneckeschneck.de"
 GECKO_MIN_VERSION = "161.0"
 EXPECTED_UPSTREAM_VERSION = "161.0.1"
+RELEASES_URL = "https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases"
+LATEST_RELEASE_URL = RELEASES_URL + "/latest"
+LEGAL_TERMS_SOURCES = {
+    "de": ROOT / "legal/Deutsch/AGB.md",
+    "en": ROOT / "legal/Englisch/TERMS-AND-COMMUNITY-GUIDELINES.md",
+    "nl": ROOT / "legal/Niederländisch/ALGEMENE-VOORWAARDEN-EN-COMMUNITYRICHTLIJNEN.md",
+}
 COPY_EXTENSION_DIRS = ("assets", "data", "locales", "pages", "scripts", "styles")
 PARENT_DIRS_MARKER = '    "newtab",\n'
 SCHLEIM_DIRS_ENTRY = '    "schleim",\n'
@@ -35,7 +43,12 @@ SCHLEIM_PREFS = f'''{PREF_MARKER}
 // Start Firefox directly in Schleim OS; the built-in WebExtension owns about:newtab.
 pref("browser.startup.homepage", "about:newtab");
 pref("browser.startup.page", 1);
+pref("browser.newtabpage.enabled", true);
 pref("browser.aboutwelcome.enabled", false);
+// Mozilla's default update channel must not replace the branded fork with stock Firefox.
+// The Schleim maintenance panel checks the project's own GitHub releases instead.
+pref("app.update.enabled", false);
+pref("app.update.auto", false);
 pref("browser.newtabpage.activity-stream.showSponsored", false);
 pref("browser.newtabpage.activity-stream.showSponsoredTopSites", false);
 '''
@@ -112,6 +125,86 @@ def build_gecko_manifest() -> dict:
     }
 
 
+def parse_legal_markdown(path: Path) -> dict:
+    """Convert one authoritative AGB Markdown source into the in-app section format."""
+    if not path.is_file():
+        raise SystemExit(f"Required legal source document is missing: {path}")
+    lines = path.read_text(encoding="utf-8").replace("\r\n", "\n").split("\n")
+    title = ""
+    intro_lines: list[str] = []
+    sections: list[tuple[str, list[str]]] = []
+    current_title: str | None = None
+    current_lines: list[str] = []
+
+    for line in lines:
+        if not title and line.startswith("# "):
+            title = line[2:].strip()
+            continue
+        if line.startswith("## "):
+            if current_title is None:
+                intro_lines = current_lines
+            else:
+                sections.append((current_title, current_lines))
+            current_title = line[3:].strip()
+            current_lines = []
+        elif current_title is None:
+            intro_lines.append(line)
+        else:
+            current_lines.append(line)
+
+    if current_title is not None:
+        sections.append((current_title, current_lines))
+
+    def clean(lines_to_clean: list[str]) -> str:
+        value = "\n".join(line.rstrip() for line in lines_to_clean).strip()
+        value = re.sub(r"\*\*(.*?)\*\*", r"\1", value)
+        return value
+
+    cleaned_sections = [[heading, clean(body)] for heading, body in sections]
+    cleaned_sections = [item for item in cleaned_sections if item[0] and item[1]]
+    intro = clean(intro_lines)
+    if not title or not intro or len(cleaned_sections) != 8:
+        raise SystemExit(
+            f"Legal source {path} is incomplete: expected a title, introduction and eight sections; "
+            f"found {len(cleaned_sections)} sections."
+        )
+    return {"title": title, "intro": intro, "sections": cleaned_sections}
+
+
+def write_official_terms(addon_root: Path) -> None:
+    """Bundle the three repository AGB originals into the WebExtension."""
+    payload = {language: parse_legal_markdown(path) for language, path in LEGAL_TERMS_SOURCES.items()}
+    destination = addon_root / "locales" / "official-terms.js"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    source = (
+        "/* Generated from the authoritative legal/ AGB Markdown files during the native Firefox build. */\n"
+        "window.SSOS_OFFICIAL_TERMS = "
+        + json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        + ";\n"
+    )
+    destination.write_text(source, encoding="utf-8", newline="\n")
+
+
+def write_browser_build_info(addon_root: Path) -> dict:
+    """Expose the CI build number to the browser's built-in update checker."""
+    raw_number = os.environ.get("GITHUB_RUN_NUMBER", "0").strip()
+    build_number = int(raw_number) if raw_number.isdigit() else 0
+    report = {
+        "product": "Schleim Browser",
+        "browser_version": EXPECTED_UPSTREAM_VERSION,
+        "build_number": build_number,
+        "build_commit": os.environ.get("GITHUB_SHA", "").strip(),
+        "platform": "windows-x64",
+        "release_tag": (
+            f"schleim-browser-windows-x64-build-{build_number}" if build_number else ""
+        ),
+    }
+    (addon_root / "browser-build-info.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    return report
+
+
 def write_builtin_addon(source: Path) -> int:
     """Stage Schleim OS as a signed-policy-compatible built-in WebExtension."""
     if not EXTENSION_SOURCE.is_dir():
@@ -130,6 +223,9 @@ def write_builtin_addon(source: Path) -> int:
         destination = addon_root / directory
         shutil.copytree(origin, destination)
         copied += sum(1 for item in destination.rglob("*") if item.is_file())
+
+    write_official_terms(addon_root)
+    write_browser_build_info(addon_root)
 
     manifest = build_gecko_manifest()
     (addon_root / "manifest.json").write_text(
@@ -168,7 +264,7 @@ def write_builtin_addon(source: Path) -> int:
     if PREF_MARKER in prefs_text:
         prefs_text = prefs_text.split(PREF_MARKER, 1)[0].rstrip()
     prefs.write_text(prefs_text.rstrip() + "\n\n" + SCHLEIM_PREFS, encoding="utf-8", newline="\n")
-    return copied
+    return copied + 2
 
 
 def make_about_branding(source_icon: Path, content: Path) -> None:
@@ -304,6 +400,8 @@ def main() -> int:
         raise SystemExit(
             f"Pinned Mozilla commit reports Firefox {upstream_version}; expected {EXPECTED_UPSTREAM_VERSION}."
         )
+    build_number_raw = os.environ.get("GITHUB_RUN_NUMBER", "0").strip()
+    build_number = int(build_number_raw) if build_number_raw.isdigit() else 0
     report = {
         "product": "Schleim Browser",
         "engine": "Mozilla Gecko / Firefox",
@@ -313,13 +411,20 @@ def main() -> int:
         "upstream_release_channel": "release",
         "build_mode": "artifact",
         "target": "Windows x64",
+        "build_number": build_number,
+        "build_commit": os.environ.get("GITHUB_SHA", "").strip(),
+        "startup_homepage": "about:newtab (routes to the built-in Schleim OS new-tab override)",
+        "legal_terms_languages": ["de", "en", "nl"],
+        "repair_method": "download and rerun the Schleim Windows installer over the existing installation",
+        "uninstall_method": "Windows Settings > Apps > Installed apps > Schleim Browser",
+        "update_method": "Schleim GitHub Releases checked by the bundled browser maintenance panel",
         "branding": "browser/branding/schleim",
         "source_icon": "Platforms/Windows/assets/icon.png",
         "addon_id": ADDON_ID,
         "addon_manifest_version": 2,
         "new_tab_override": "moz-extension://<generated-extension-uuid>/pages/newtab.html",
         "integrated_frontend_files": copied_files,
-        "integration": "Firefox built-in WebExtension + AddonManager built-in add-on packaging + chrome_url_overrides.newtab",
+        "integration": "Firefox built-in WebExtension + AddonManager packaging + new-tab override + startup homepage",
         "security_model": "moz-extension origin; no privileged chrome:// page and no signature-check bypass",
     }
     (source / "schleim-build-info.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
