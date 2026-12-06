@@ -853,17 +853,43 @@
     if (!window.SSOS_PROFILE_BOOTSTRAP?.nativeFirefox || !globalThis.browser?.schleimNative) {
       throw new Error(t('nativeSyncUnavailable'));
     }
-    const [bookmarkTree, historyItems, cookies, tabs, passwords] = await Promise.all([
+    const [bookmarkTree, historyItems, tabs, passwords, cookieStores] = await Promise.all([
       browser.bookmarks.getTree(),
       browser.history.search({ text: '', startTime: 0, maxResults: NATIVE_HISTORY_LIMIT }),
-      // Use the normal extension cookie store only; private windows are not included.
-      browser.cookies.getAll({ partitionKey: {} }),
       browser.tabs.query({}),
-      browser.schleimNative.getPasswords()
+      browser.schleimNative.getPasswords(),
+      browser.cookies.getAllCookieStores()
     ]);
     if (!Array.isArray(bookmarkTree) || !Array.isArray(historyItems) ||
-        !Array.isArray(cookies) || !Array.isArray(tabs) || !Array.isArray(passwords)) {
+        !Array.isArray(tabs) || !Array.isArray(passwords) || !Array.isArray(cookieStores)) {
       throw new Error('Firefox hat unvollständige Profildaten zurückgegeben.');
+    }
+    const identities = await browser.contextualIdentities.query({}).catch(() => []);
+    const cookieRecords = [];
+    // Only regular Firefox cookie stores are returned unless incognito access
+    // has been granted. We intentionally never request or include private stores.
+    for (const store of cookieStores.filter(item => item && item.incognito !== true && !/private/i.test(String(item.id)))) {
+      const identity = identities.find(item => item.cookieStoreId === store.id);
+      const storeCookies = await browser.cookies.getAll({ storeId: store.id, partitionKey: {} });
+      for (const cookie of storeCookies) {
+        if (!cookie || !cookie.domain || !cookie.name) continue;
+        cookieRecords.push({
+          domain: String(cookie.domain),
+          hostOnly: cookie.hostOnly !== false,
+          name: String(cookie.name),
+          value: String(cookie.value || ''),
+          path: String(cookie.path || '/'),
+          secure: !!cookie.secure,
+          httpOnly: !!cookie.httpOnly,
+          session: !!cookie.session,
+          expirationDate: Number(cookie.expirationDate) || 0,
+          sameSite: String(cookie.sameSite || 'unspecified'),
+          firstPartyDomain: String(cookie.firstPartyDomain || ''),
+          partitionKey: cookie.partitionKey || null,
+          container: identity ? { name: String(identity.name), color: String(identity.color), icon: String(identity.icon) } : null,
+          sourceStoreId: String(store.id)
+        });
+      }
     }
 
     const history = [];
@@ -884,23 +910,7 @@
       history.push(...batch.filter(Boolean));
     }
 
-    const safeCookies = cookies.filter(cookie =>
-      cookie && cookie.domain && cookie.name
-    ).map(cookie => ({
-      domain: String(cookie.domain),
-      hostOnly: cookie.hostOnly !== false,
-      name: String(cookie.name),
-      value: String(cookie.value || ''),
-      path: String(cookie.path || '/'),
-      secure: !!cookie.secure,
-      httpOnly: !!cookie.httpOnly,
-      session: !!cookie.session,
-      expirationDate: Number(cookie.expirationDate) || 0,
-      sameSite: String(cookie.sameSite || 'unspecified'),
-      firstPartyDomain: String(cookie.firstPartyDomain || ''),
-      partitionKey: cookie.partitionKey || null,
-      storeId: String(cookie.storeId || '')
-    }));
+    const safeCookies = cookieRecords;
 
     const openTabs = tabs
       .filter(tab => !tab.incognito && nativeSafeUrl(tab.url))
@@ -909,7 +919,13 @@
         url: String(tab.url),
         title: String(tab.title || '').slice(0, 2048),
         active: !!tab.active,
-        windowId: Number(tab.windowId) || 0
+        windowId: Number(tab.windowId) || 0,
+        container: identities.find(identity => identity.cookieStoreId === tab.cookieStoreId)
+          ? (() => {
+              const identity = identities.find(item => item.cookieStoreId === tab.cookieStoreId);
+              return { name: String(identity.name), color: String(identity.color), icon: String(identity.icon) };
+            })()
+          : null
       }));
 
     return {
@@ -994,9 +1010,37 @@
     }
     return { added, unchanged };
   }
+  async function resolveNativeCookieStore(container) {
+    if (!container?.name) return undefined;
+    if (!browser.contextualIdentities) return undefined;
+    try {
+      const existing = await browser.contextualIdentities.query({ name: String(container.name) });
+      const matching = existing.find(identity =>
+        identity.name === container.name &&
+        (!container.color || identity.color === container.color) &&
+        (!container.icon || identity.icon === container.icon)
+      ) || existing[0];
+      if (matching) return matching.cookieStoreId;
+      const supportedColors = await browser.contextualIdentities.getSupportedColors();
+      const supportedIcons = await browser.contextualIdentities.getSupportedIcons();
+      const color = supportedColors.includes(container.color) ? container.color : supportedColors[0];
+      const icon = supportedIcons.includes(container.icon) ? container.icon : supportedIcons[0];
+      if (!color || !icon) return undefined;
+      const created = await browser.contextualIdentities.create({
+        name: String(container.name).slice(0, 64),
+        color,
+        icon
+      });
+      return created.cookieStoreId;
+    } catch (error) {
+      console.warn('[Schleim Cloud] Could not restore Firefox container', container.name, error);
+      return undefined;
+    }
+  }
   async function mergeNativeCookies(entries) {
     let restored = 0;
     let rejected = 0;
+    const storeCache = new Map();
     for (const cookie of entries.slice(0, 100000)) {
       try {
         const domain = String(cookie?.domain || '').replace(/^\./, '');
@@ -1013,6 +1057,13 @@
           sameSite: ['no_restriction', 'lax', 'strict', 'unspecified'].includes(cookie.sameSite) ? cookie.sameSite : 'unspecified',
           firstPartyDomain: String(cookie.firstPartyDomain || '')
         };
+        if (cookie.container?.name) {
+          const key = String(cookie.container.name);
+          if (!storeCache.has(key)) storeCache.set(key, await resolveNativeCookieStore(cookie.container));
+          const storeId = storeCache.get(key);
+          if (!storeId) { rejected++; continue; }
+          details.storeId = storeId;
+        }
         if (cookie.hostOnly === false) details.domain = String(cookie.domain);
         if (Number(cookie.expirationDate) > 0) details.expirationDate = Number(cookie.expirationDate);
         if (cookie.partitionKey?.topLevelSite) details.partitionKey = { topLevelSite: String(cookie.partitionKey.topLevelSite) };
@@ -1028,12 +1079,20 @@
   async function mergeNativeTabs(entries) {
     const existing = await browser.tabs.query({});
     const urls = new Set((existing || []).filter(tab => !tab.incognito).map(tab => String(tab.url || '')));
+    const storeCache = new Map();
     let opened = 0;
     let skipped = 0;
     for (const entry of entries.slice(0, 1000)) {
       const url = String(entry?.url || '');
       if (!nativeSafeUrl(url) || urls.has(url)) { skipped++; continue; }
-      await browser.tabs.create({ url, active: false });
+      const details = { url, active: false };
+      if (entry.container?.name) {
+        const key = String(entry.container.name);
+        if (!storeCache.has(key)) storeCache.set(key, await resolveNativeCookieStore(entry.container));
+        const cookieStoreId = storeCache.get(key);
+        if (cookieStoreId) details.cookieStoreId = cookieStoreId;
+      }
+      await browser.tabs.create(details);
       urls.add(url);
       opened++;
     }
