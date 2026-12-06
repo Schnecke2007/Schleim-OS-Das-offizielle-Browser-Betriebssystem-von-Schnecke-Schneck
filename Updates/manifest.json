@@ -22,14 +22,14 @@
     "x64": {
       "installerUrl": "https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.2-x64-Installer.exe",
       "portableUrl": "https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.2-x64-Portable.exe",
-      "installerSha256": "e943cf96ded13ba14919bfc372e96229f7c030009b2bbb84c6ccc8d500a6e2d5",
-      "portableSha256": "8d92d2c674790a9694012362708519ec15d7a447552e148c7ae7cfb206d285b2"
+      "installerSha256": "f7ac1069ca73c1771233d6f56a9ed21746967b6d40a7289a73fce544dd01668f",
+      "portableSha256": "cc500c66079ead3b731c59372274da4838c0c4cb5b71c1a252d6cce8daf5702a"
     },
     "arm64": {
       "installerUrl": "https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.2-arm64-Installer.exe",
       "portableUrl": "https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.2-arm64-Portable.exe",
-      "installerSha256": "3a0aa02b7a8ab5b91a1a15ab989c5324386e7246d835f1aca6ab0efc3d11b5f5",
-      "portableSha256": "f0417fc252ef2d2216dbf871c945a6541290ec86a3034981dedecaa8d07ac909"
+      "installerSha256": "52fcce0a5902cf99880a9d4e61f3bc2ebea938f1da953f88eb9baedd3f73fa6f",
+      "portableSha256": "0d0f889f12048a53b8ea39a2902b6796e348daa4399574db1eae5a63542694ec"
     }
   }
 }
