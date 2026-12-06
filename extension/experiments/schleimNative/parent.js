@@ -43,7 +43,7 @@ this.schleimNative = class extends ExtensionAPI {
 
         async mergePasswords(entries) {
           if (!Array.isArray(entries) || entries.length > 20000) {
-            throw new ExtensionError("Die Cloud-Sicherung enthält zu viele Passwort-Einträge.");
+            throw new Error("Die Cloud-Sicherung enthält zu viele Passwort-Einträge.");
           }
 
           let added = 0;
@@ -77,9 +77,10 @@ this.schleimNative = class extends ExtensionAPI {
                 continue;
               }
 
-              const incomingChanged = Number(entry.timePasswordChanged) || 0;
-              const localChanged = Number(existing.timePasswordChanged) || 0;
-              if (entry.password !== String(existing.password || "") && incomingChanged > localChanged) {
+              if (entry.password !== String(existing.password || "")) {
+                // Schleim Cloud is the authoritative snapshot for an explicit
+                // restore/sync operation. Last cloud write wins for a matching
+                // login; the operation never deletes local-only credentials.
                 Services.logins.modifyLogin(existing, createLogin(entry));
                 updated++;
               } else {
