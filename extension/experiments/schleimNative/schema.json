@@ -20,7 +20,10 @@
               "password": { "type": "string" },
               "usernameField": { "type": "string" },
               "passwordField": { "type": "string" },
-              "timePasswordChanged": { "type": "number" }
+              "timeCreated": { "type": "number" },
+              "timeLastUsed": { "type": "number" },
+              "timePasswordChanged": { "type": "number" },
+              "timesUsed": { "type": "number" }
             }
           }
         }
