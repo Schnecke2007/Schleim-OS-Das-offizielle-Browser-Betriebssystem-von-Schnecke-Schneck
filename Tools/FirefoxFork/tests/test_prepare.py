@@ -134,7 +134,7 @@ class BuiltinManifestTest(unittest.TestCase):
         self.assertNotIn("offscreen", manifest["permissions"])
         self.assertNotIn("nativeMessaging", manifest["permissions"])
         self.assertNotIn("service_worker", manifest.get("background", {}))
-        for permission in ("bookmarks", "history", "cookies", "tabs", "contextualIdentities", "<all_urls>"):
+        for permission in ("bookmarks", "history", "cookies", "tabs", "contextualIdentities", "downloads", "<all_urls>"):
             self.assertIn(permission, manifest["permissions"])
         self.assertEqual(manifest["background"]["scripts"], ["scripts/native-firefox-startup.js"])
         self.assertTrue(manifest["background"]["persistent"])
@@ -315,6 +315,15 @@ class NativeGeckoIntegrationTest(unittest.TestCase):
             self.assertIn(method, native_api)
         self.assertIn("nsILoginMetaInfo", native_api)
         self.assertIn("timePasswordChanged", native_api)
+
+    def test_native_browser_maintenance_download_uses_firefox_download_manager(self):
+        maintenance = (module.EXTENSION_SOURCE / "scripts/native-browser-maintenance.js").read_text(encoding="utf-8")
+        self.assertIn("!release.prerelease", maintenance)
+        self.assertIn("globalThis.browser?.downloads", maintenance)
+        self.assertIn("downloads.download({", maintenance)
+        self.assertIn("conflictAction: 'uniquify'", maintenance)
+        self.assertIn("asset.content_type === 'application/octet-stream'", maintenance)
+        self.assertIn("Schleim-Browser-Windows-x64-Installer.exe", maintenance)
 
     def test_firefox_media_upload_uses_direct_upload_path(self):
         source = (module.ROOT / "extension/scripts/schleim-photos-cloud.js").read_text(encoding="utf-8")
