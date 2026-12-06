@@ -25,7 +25,6 @@ on:
       - 'extension/firefox/**'
       - 'extension/scripts/profile-bootstrap.js'
       - 'extension/scripts/media-upload-worker.js'
-      - '.github/workflows/windows-firefox-release.yml'
   workflow_dispatch:
 
 permissions:
