@@ -135,6 +135,7 @@ class BuiltinManifestTest(unittest.TestCase):
         self.assertNotIn("nativeMessaging", manifest["permissions"])
         self.assertNotIn("service_worker", manifest.get("background", {}))
         self.assertEqual(manifest["browser_action"]["default_title"], "Schleim-Konto")
+        self.assertEqual(manifest["browser_action"]["default_area"], "navbar")
         self.assertEqual(manifest["browser_action"]["default_popup"], "pages/account-shortcut.html")
         self.assertEqual(manifest["browser_action"]["default_icon"]["48"], "assets/icons/icon-48.png")
 
