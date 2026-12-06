@@ -26,6 +26,9 @@ def make_omni() -> bytes:
         archive.writestr("builtin-addons/schleim/locales/official-terms.js", "window.SSOS_OFFICIAL_TERMS = {};")
         archive.writestr("builtin-addons/schleim/scripts/native-browser-maintenance.js", "/* maintenance */")
         archive.writestr("builtin-addons/schleim/browser-build-info.json", '{"build_number":1}')
+        archive.writestr("builtin-addons/schleim/pages/account-shortcut.html", "<!doctype html>")
+        archive.writestr("builtin-addons/schleim/scripts/account-shortcut.js", "/* account popup */")
+        archive.writestr("builtin-addons/schleim/styles/account-shortcut.css", "body { background:#251205 }")
         archive.writestr(
             "built_in_addons.json",
             json.dumps({"builtins": [{"addon_id": ADDON_ID}]}),
