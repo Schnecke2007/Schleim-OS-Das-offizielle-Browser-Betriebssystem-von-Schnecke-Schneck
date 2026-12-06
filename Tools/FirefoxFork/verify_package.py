@@ -71,6 +71,9 @@ def verify_package(package_root: Path, distribution_zip: Path, addon_id: str) ->
     found_official_terms = False
     found_maintenance = False
     found_build_info = False
+    found_account_popup = False
+    found_account_popup_script = False
+    found_account_popup_style = False
     inspected: list[str] = []
 
     for label, data in omni_archives:
@@ -96,6 +99,15 @@ def verify_package(package_root: Path, distribution_zip: Path, addon_id: str) ->
                 found_build_info |= any(
                     name.endswith("builtin-addons/schleim/browser-build-info.json") for name in names
                 )
+                found_account_popup |= any(
+                    name.endswith("builtin-addons/schleim/pages/account-shortcut.html") for name in names
+                )
+                found_account_popup_script |= any(
+                    name.endswith("builtin-addons/schleim/scripts/account-shortcut.js") for name in names
+                )
+                found_account_popup_style |= any(
+                    name.endswith("builtin-addons/schleim/styles/account-shortcut.css") for name in names
+                )
 
                 for name in archive.namelist():
                     if PurePosixPath(name.replace("\\", "/")).name.casefold() != "built_in_addons.json":
@@ -120,12 +132,14 @@ def verify_package(package_root: Path, distribution_zip: Path, addon_id: str) ->
         raise SystemExit("The package does not contain Schleim Browser's native maintenance panel.")
     if not found_build_info:
         raise SystemExit("The package does not contain the native browser build metadata required for update checks.")
+    if not (found_account_popup and found_account_popup_script and found_account_popup_style):
+        raise SystemExit("The package does not contain the complete Schleim account toolbar popup (HTML, script, and brown stylesheet).")
 
     print(
         "Verified native Gecko package: "
         f"{len(inspected)} readable omni.ja archive(s), Schleim manifest, new-tab UI, "
-        "icon assets, official AGB translations, maintenance panel, build metadata, "
-        "and AddonManager registration."
+        "account toolbar popup, icon assets, official AGB translations, maintenance panel, "
+        "build metadata, and AddonManager registration."
     )
 
 
