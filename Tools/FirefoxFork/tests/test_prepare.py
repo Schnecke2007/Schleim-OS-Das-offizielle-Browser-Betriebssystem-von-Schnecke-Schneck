@@ -134,7 +134,7 @@ class BuiltinManifestTest(unittest.TestCase):
         self.assertNotIn("offscreen", manifest["permissions"])
         self.assertNotIn("nativeMessaging", manifest["permissions"])
         self.assertNotIn("service_worker", manifest.get("background", {}))
-        for permission in ("bookmarks", "history", "cookies", "tabs", "<all_urls>"):
+        for permission in ("bookmarks", "history", "cookies", "tabs", "contextualIdentities", "<all_urls>"):
             self.assertIn(permission, manifest["permissions"])
         self.assertEqual(manifest["background"]["scripts"], ["scripts/native-firefox-startup.js"])
         self.assertTrue(manifest["background"]["persistent"])
@@ -298,6 +298,8 @@ class NativeGeckoIntegrationTest(unittest.TestCase):
         self.assertIn("data-ssos-native-sync", account)
         self.assertIn("browser.schleimNative.getPasswords()", account)
         self.assertIn("browser.cookies.getAll", account)
+        self.assertIn("browser.cookies.getAllCookieStores()", account)
+        self.assertIn("browser.contextualIdentities.query", account)
         self.assertIn("browser.bookmarks.getTree()", account)
         self.assertIn("browser.history.search", account)
         self.assertIn("browser.tabs.query", account)
