@@ -47,20 +47,26 @@ jobs:
           done
           echo "Native Windows x64 downloads verified in stable release $LATEST_TAG."
 
-          # Keep the aggregate latest release's shared manifest and checksums current.
-          if gh release download "$LATEST_TAG" --repo "$REPO" \
-              --pattern "Schleim-OS-SHA256SUMS.txt" --dir "$WORKDIR"; then
-            cp "Updates/manifest.json" "$WORKDIR/Schleim-OS-Update-Manifest.json"
-            sed -E '/^([a-fA-F0-9]{64})[[:space:]]+\*?Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(x64|arm64)-(Installer|Portable)\.exe$/d; /[[:space:]]Schleim-OS-Update-Manifest\.json$/d' \
-              "$WORKDIR/Schleim-OS-SHA256SUMS.txt" > "$WORKDIR/Schleim-OS-SHA256SUMS.new"
-            mv "$WORKDIR/Schleim-OS-SHA256SUMS.new" "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
-            (cd "$WORKDIR" && sha256sum Schleim-OS-Update-Manifest.json) >> "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
-            gh release upload "$LATEST_TAG" \
-              "$WORKDIR/Schleim-OS-SHA256SUMS.txt" \
-              "$WORKDIR/Schleim-OS-Update-Manifest.json" \
-              --repo "$REPO" --clobber
+          # Update the stable release manifest only when it is the release named by the repository manifest.
+          # This prevents a pending next-version manifest from being attached to yesterday's stable release.
+          MANIFEST_TAG="$(jq -r '.release.tag // ""' Updates/manifest.json)"
+          if [[ "$MANIFEST_TAG" == "$LATEST_TAG" ]]; then
+            if gh release download "$LATEST_TAG" --repo "$REPO" \
+                --pattern "Schleim-OS-SHA256SUMS.txt" --dir "$WORKDIR"; then
+              cp "Updates/manifest.json" "$WORKDIR/Schleim-OS-Update-Manifest.json"
+              sed -E '/^([a-fA-F0-9]{64})[[:space:]]+\*?Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(x64|arm64)-(Installer|Portable)\.exe$/d; /[[:space:]]Schleim-OS-Update-Manifest\.json$/d' \
+                "$WORKDIR/Schleim-OS-SHA256SUMS.txt" > "$WORKDIR/Schleim-OS-SHA256SUMS.new"
+              mv "$WORKDIR/Schleim-OS-SHA256SUMS.new" "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
+              (cd "$WORKDIR" && sha256sum Schleim-OS-Update-Manifest.json) >> "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
+              gh release upload "$LATEST_TAG" \
+                "$WORKDIR/Schleim-OS-SHA256SUMS.txt" \
+                "$WORKDIR/Schleim-OS-Update-Manifest.json" \
+                --repo "$REPO" --clobber
+            else
+              echo "No aggregate checksum file on $LATEST_TAG; continuing with asset cleanup."
+            fi
           else
-            echo "No aggregate checksum file on $LATEST_TAG; continuing with asset cleanup."
+            echo "Manifest is prepared for $MANIFEST_TAG; leaving stable release $LATEST_TAG metadata untouched."
           fi
 
           # Fetch every release, including drafts, prereleases and historical releases.
