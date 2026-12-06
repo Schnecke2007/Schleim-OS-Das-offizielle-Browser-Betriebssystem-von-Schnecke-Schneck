@@ -67,7 +67,7 @@ jobs:
             "Schleim-OS-Update-Manifest.json"
           )
 
-          for asset in "\${required_assets[@]}"; do
+          for asset in "${required_assets[@]}"; do
             if ! jq -e --arg name "$asset" '.assets | any(.[]; .name == $name)' <<< "$RELEASE" >/dev/null; then
               echo "Required release asset is missing: $asset" >&2
               exit 1
@@ -90,8 +90,8 @@ jobs:
         if: steps.validate.outputs.release_already_published != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_ID: \${{ steps.validate.outputs.release_id }}
-          WORKDIR: \${{ steps.validate.outputs.workdir }}
+          RELEASE_ID: ${{ steps.validate.outputs.release_id }}
+          WORKDIR: ${{ steps.validate.outputs.workdir }}
         shell: bash
         run: |
           set -euo pipefail
