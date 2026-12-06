@@ -215,7 +215,12 @@ jobs:
             cp "$source_file" "$WORKDIR/$file"
           done
 
-          NATIVE_VERSION="$(node -e "const b=require('./artifacts/native-firefox/schleim-build-info.json'); process.stdout.write(String(b.upstream_version || 'unknown'))")"
+          NATIVE_BUILD_INFO_SOURCE="$(find artifacts/native-firefox -type f -name 'schleim-build-info.json' -print -quit)"
+          if [[ -z "$NATIVE_BUILD_INFO_SOURCE" ]]; then
+            echo "Native Firefox build metadata was not found in the downloaded artifact." >&2
+            exit 1
+          fi
+          NATIVE_VERSION="$(jq -r '.upstream_version // .firefox_version // .browser_version // "unknown"' "$NATIVE_BUILD_INFO_SOURCE")"
           echo "native_version=$NATIVE_VERSION" >> "$GITHUB_OUTPUT"
 
           sed -E '/Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(x64|arm64)-(Installer|Portable)\.exe$/d; /Schleim-OS-Update-Manifest\.json$/d' "$BASE_SUMS" > "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
