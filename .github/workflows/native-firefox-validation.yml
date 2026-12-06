@@ -9,6 +9,9 @@ on:
       - 'extension/scripts/schleim-photos-cloud.js'
       - 'extension/scripts/profile-bootstrap.js'
       - 'extension/scripts/app.js'
+      - 'extension/scripts/schleim-account.js'
+      - 'extension/scripts/native-firefox-startup.js'
+      - 'extension/experiments/**'
       - '.github/workflows/native-firefox-validation.yml'
   workflow_dispatch:
 
@@ -48,6 +51,10 @@ jobs:
           node --check extension/scripts/schleim-photos-cloud.js
           node --check extension/scripts/profile-bootstrap.js
           node --check extension/scripts/app.js
+          node --check extension/scripts/schleim-account.js
+          node --check extension/scripts/native-firefox-startup.js
+          node --check extension/experiments/schleimNative/parent.js
+          python -m json.tool extension/experiments/schleimNative/schema.json > /dev/null
           pushd Platforms/Windows
           node --test
           popd
