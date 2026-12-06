@@ -287,7 +287,7 @@ jobs:
 
           RELEASE_ID="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.id')"
           gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
-            -f prerelease=false -f make_latest=true >/dev/null
+            -F prerelease=false -f make_latest=true >/dev/null
 
           echo "Updated official release $TAG with current Windows $WINDOWS_VERSION files and native Firefox $NATIVE_VERSION."
           echo "Source commit: $HEAD_SHA"
