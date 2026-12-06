@@ -17,13 +17,13 @@ concurrency:
 
 jobs:
   cleanup:
-    name: Remove obsolete versioned Windows installers
+    name: Remove obsolete Windows installers
     runs-on: ubuntu-latest
     steps:
       - name: Check out release metadata
         uses: actions/checkout@v4
 
-      - name: Remove legacy Windows assets from the latest stable release
+      - name: Verify native Firefox packages and clean the latest stable release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
@@ -34,18 +34,27 @@ jobs:
           TAG="$(jq -r '.tag_name' <<< "$RELEASE")"
           [[ "$(jq -r '.draft' <<< "$RELEASE")" == "false" ]]
           [[ "$(jq -r '.prerelease' <<< "$RELEASE")" == "false" ]]
+
+          # Never remove old packages until both native Firefox downloads exist.
+          for required in "Schleim-Browser-Windows-x64.zip" "Schleim-Browser-Windows-x64-Installer.exe"; do
+            if ! jq -e --arg name "$required" '.assets[] | select(.name == $name)' <<< "$RELEASE" >/dev/null; then
+              echo "Required native Firefox asset is missing: $required" >&2
+              exit 1
+            fi
+          done
+
           WORKDIR="$RUNNER_TEMP/legacy-windows-cleanup"
           mkdir -p "$WORKDIR"
           gh release download "$TAG" --repo "$REPO" \
             --pattern "Schleim-OS-SHA256SUMS.txt" --dir "$WORKDIR"
+          test -s "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
 
-          # Remove only retired versioned Windows application packages.
-          # The native Gecko x64 installer/ZIP and Windows template are preserved.
+          # Remove only retired versioned Windows application packages from checksums.
           sed -E '/^([a-fA-F0-9]{64})[[:space:]]+\*?Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(x64|arm64)-(Installer|Portable)\.exe$/d' \
             "$WORKDIR/Schleim-OS-SHA256SUMS.txt" > "$WORKDIR/Schleim-OS-SHA256SUMS.new"
           mv "$WORKDIR/Schleim-OS-SHA256SUMS.new" "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
 
-          # Keep the repository manifest and correctly named release asset in sync.
+          # Keep the repository update manifest and the release asset in sync.
           cp "Updates/manifest.json" "$WORKDIR/Schleim-OS-Update-Manifest.json"
           sed -i '/[[:space:]]Schleim-OS-Update-Manifest\.json$/d' "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
           (cd "$WORKDIR" && sha256sum Schleim-OS-Update-Manifest.json) >> "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
@@ -65,5 +74,45 @@ jobs:
             fi
           done < <(jq -r '.assets[] | [.id, .name] | @tsv' <<< "$RELEASE")
 
+          # Remove obsolete Windows 0.2.x sections and dead download links from the
+          # latest release description. Keep the native Firefox section and history.
+          gh release view "$TAG" --repo "$REPO" --json body --jq '.body // ""' > "$WORKDIR/release-notes.md"
+          python3 - "$WORKDIR/release-notes.md" <<'PY'
+          import pathlib, re, sys
+          path = pathlib.Path(sys.argv[1])
+          body = path.read_text(encoding="utf-8")
+          patterns = [
+              r"(?ms)^## Schleim Browser für Windows [0-9.]+\n.*?(?=^## Weitere Release-Pakete\s*$)",
+              r"(?ms)^## Windows-Downloads\s*\n.*?(?=^---\s*$)",
+              r"(?ms)^## Schleim Browser for Windows [0-9.]+\n.*?(?=^## Other release packages\s*$)",
+              r"(?ms)^## Windows downloads\s*\n.*?(?=^---\s*$)",
+              r"(?ms)^## Schleim Browser voor Windows [0-9.]+\n.*?(?=^## Andere releasepakketten\s*$)",
+              r"(?ms)^## Windows-downloads\s*\n.*?(?=^---\s*$)",
+              r"(?ms)^## Windows-Browser [0-9.]+\n.*?(?=^## Weitere Programme\s*$)",
+              r"(?ms)^## Windows Browser [0-9.]+\n.*?(?=^## Other apps\s*$)",
+              r"(?ms)^## Windows-browser [0-9.]+\n.*?(?=^## Andere apps\s*$)",
+              r"(?ms)^## 🇩🇪 Schleim Browser für Windows [0-9.]+\n.*?(?=^<!-- SCHLEIM-NATIVE-GECKO-WINDOWS -->\s*$)",
+          ]
+          for pattern in patterns:
+              body = re.sub(pattern, "", body)
+          replacements = {
+              "Der Katalog wird auf Schleim OS 3.22.4 und Windows 0.2.2 aktualisiert.": "Der gemeinsame Update-Katalog verweist jetzt auf die native Firefox-/Gecko-Version für Windows x64.",
+              "The catalog is updated to Schleim OS 3.22.4 and Windows 0.2.2.": "The shared update catalog now points to the native Firefox/Gecko version for Windows x64.",
+              "De catalogus wordt bijgewerkt naar Schleim OS 3.22.4 en Windows 0.2.2.": "De gedeelde updatecatalogus verwijst nu naar de native Firefox-/Gecko-versie voor Windows x64.",
+              "Die gemeinsame Update-Datei zeigt jetzt Schleim OS 3.22.4 und Windows 0.2.2 an.": "Die gemeinsame Update-Datei verweist jetzt auf den nativen Firefox-/Gecko-Browser für Windows x64.",
+              "The shared update file now lists Schleim OS 3.22.4 and Windows 0.2.2.": "The shared update file now points to the native Firefox/Gecko browser for Windows x64.",
+              "Het gedeelde updatebestand vermeldt nu Schleim OS 3.22.4 en Windows 0.2.2.": "Het gedeelde updatebestand verwijst nu naar de native Firefox-/Gecko-browser voor Windows x64.",
+          }
+          for old, new in replacements.items():
+              body = body.replace(old, new)
+          if "<!-- SCHLEIM-NATIVE-GECKO-WINDOWS -->" not in body:
+              raise SystemExit("Native Firefox section was not found; refusing to overwrite the release notes.")
+          if re.search(r"Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(?:x64|arm64)-(?:Installer|Portable)\.exe", body):
+              raise SystemExit("An obsolete Windows installer link remains in the release notes.")
+          path.write_text(body.rstrip() + "\n", encoding="utf-8")
+          PY
+          gh release edit "$TAG" --repo "$REPO" --notes-file "$WORKDIR/release-notes.md"
+
           echo "Removed $deleted legacy Windows installer assets from $TAG."
-          echo "Native Firefox x64 assets, Android assets, extensions, templates and other files were preserved."
+          echo "Verified native Firefox x64 installer and ZIP were preserved."
+          echo "Android, Extension, templates, checksums and historical release notes were preserved."
