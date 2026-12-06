@@ -1,0 +1,349 @@
+name: Finalize official Schleim OS release
+
+on:
+  workflow_run:
+    workflows:
+      - Publish verified Schleim Browser builds to the official release
+    types:
+      - completed
+    branches:
+      - main
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: finalize-official-schleim-os-release
+  cancel-in-progress: false
+
+jobs:
+  publish-stable-release:
+    name: Create the next stable Schleim OS version
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Prepare the next release and preserve non-Windows assets
+        id: prepare
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          SOURCE_TAG="$(node -p "require('./Updates/manifest.json').release.tag")"
+          if [[ ! "$SOURCE_TAG" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            echo "Invalid stable release tag in Updates/manifest.json: $SOURCE_TAG" >&2
+            exit 1
+          fi
+          VERSION="\${BASH_REMATCH[1]}.\${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))"
+          NEW_TAG="v$VERSION"
+          WORKDIR="$RUNNER_TEMP/schleim-os-stable-release"
+          ASSET_DIR="$WORKDIR/assets"
+          mkdir -p "$ASSET_DIR"
+          echo "source_tag=$SOURCE_TAG" >> "$GITHUB_OUTPUT"
+          echo "new_tag=$NEW_TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "workdir=$WORKDIR" >> "$GITHUB_OUTPUT"
+          echo "assets_dir=$ASSET_DIR" >> "$GITHUB_OUTPUT"
+
+          if gh release view "$NEW_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            existing_body="$(gh release view "$NEW_TAG" --repo "$GITHUB_REPOSITORY" --json body --jq '.body // ""')"
+            if ! grep -q '<!-- SCHLEIM-STABLE-RELEASE -->' <<< "$existing_body"; then
+              echo "Refusing to overwrite an unrelated release: $NEW_TAG" >&2
+              exit 1
+            fi
+          fi
+
+          source_release="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$SOURCE_TAG")"
+          if [[ "$(jq -r '.draft' <<< "$source_release")" != "false" ||
+                "$(jq -r '.prerelease' <<< "$source_release")" != "false" ]]; then
+            echo "Source release $SOURCE_TAG is not a published stable release." >&2
+            exit 1
+          fi
+
+          # The preceding Windows publisher has already replaced only Windows
+          # application files in this source release. Copy every asset here.
+          gh release download "$SOURCE_TAG" --repo "$GITHUB_REPOSITORY" --dir "$ASSET_DIR"
+
+          required=(
+            "Browser-OS-Extension-Template.zip"
+            "Schleim-Browser-Android-0.1.0-alpha34.apk"
+            "Schleim-Browser-Android-Studio-Template.zip"
+            "Schleim-Browser-Android-update.json"
+            "Schleim-Browser-Windows-Template.zip"
+            "Schleim-OS-Extension.zip"
+            "Schleim-Browser-Windows-0.2.2-x64-Installer.exe"
+            "Schleim-Browser-Windows-0.2.2-x64-Portable.exe"
+            "Schleim-Browser-Windows-0.2.2-arm64-Installer.exe"
+            "Schleim-Browser-Windows-0.2.2-arm64-Portable.exe"
+            "Schleim-Browser-Windows-x64.zip"
+            "Schleim-Browser-Windows-x64-Installer.exe"
+            "schleim-build-info.json"
+            "binary-check.json"
+          )
+          for file in "\${required[@]}"; do
+            test -s "$ASSET_DIR/$file" || {
+              echo "Missing required asset from $SOURCE_TAG: $file" >&2
+              exit 1
+            }
+          done
+
+          # Fingerprint all non-Windows downloads before changing shared metadata.
+          : > "$WORKDIR/non-windows-assets.sha256"
+          while IFS= read -r -d '' file; do
+            name="$(basename "$file")"
+            if [[ "$name" =~ ^Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(x64|arm64)-(Installer|Portable)\.exe$ ]] ||
+               [[ "$name" == "Schleim-Browser-Windows-x64.zip" ]] ||
+               [[ "$name" == "Schleim-Browser-Windows-x64-Installer.exe" ]] ||
+               [[ "$name" == "schleim-build-info.json" ]] ||
+               [[ "$name" == "binary-check.json" ]] ||
+               [[ "$name" == "Schleim-Browser-Windows-x64-update.json" ]] ||
+               [[ "$name" == "Schleim-Browser-Windows-x64-SHA256SUMS.txt" ]] ||
+               [[ "$name" == "Schleim-OS-SHA256SUMS.txt" ]] ||
+               [[ "$name" == "Schleim-OS-Update-Manifest.json" ]]; then
+              continue
+            fi
+            digest="$(sha256sum "$file" | awk '{print $1}')"
+            printf '%s  %s\n' "$digest" "$name" >> "$WORKDIR/non-windows-assets.sha256"
+          done < <(find "$ASSET_DIR" -maxdepth 1 -type f -print0 | sort -z)
+
+          # Rebuild checksums for all real files, including all current Windows
+          # packages. The two shared metadata files are handled separately.
+          : > "$ASSET_DIR/Schleim-OS-SHA256SUMS.txt"
+          while IFS= read -r -d '' file; do
+            name="$(basename "$file")"
+            [[ "$name" == "Schleim-OS-SHA256SUMS.txt" ]] && continue
+            [[ "$name" == "Schleim-OS-Update-Manifest.json" ]] && continue
+            digest="$(sha256sum "$file" | awk '{print $1}')"
+            printf '%s  %s\n' "$digest" "$name" >> "$ASSET_DIR/Schleim-OS-SHA256SUMS.txt"
+          done < <(find "$ASSET_DIR" -maxdepth 1 -type f -print0 | sort -z)
+
+          node Tools/Updates/generate-manifest.mjs \
+            --tag "$NEW_TAG" \
+            --repository "$GITHUB_REPOSITORY" \
+            --assets-dir "$ASSET_DIR" \
+            --output "$ASSET_DIR/Schleim-OS-Update-Manifest.json"
+          (cd "$ASSET_DIR" && sha256sum Schleim-OS-Update-Manifest.json) >> "$ASSET_DIR/Schleim-OS-SHA256SUMS.txt"
+
+          while read -r expected name; do
+            actual="$(sha256sum "$ASSET_DIR/$name" | awk '{print $1}')"
+            [[ "$actual" == "$expected" ]] || {
+              echo "A non-Windows asset changed unexpectedly: $name" >&2
+              exit 1
+            }
+          done < "$WORKDIR/non-windows-assets.sha256"
+
+          NATIVE_VERSION="$(jq -r '.upstream_version // .firefox_version // .browser_version // "unknown"' "$ASSET_DIR/schleim-build-info.json")"
+          echo "native_version=$NATIVE_VERSION" >> "$GITHUB_OUTPUT"
+          find "$ASSET_DIR" -maxdepth 1 -type f -printf '%f\n' | sort > "$WORKDIR/local-assets.txt"
+          echo "Prepared $NEW_TAG from $SOURCE_TAG; non-Windows asset hashes are unchanged."
+
+      - name: Create or resume the draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.prepare.outputs.new_tag }}
+          VERSION: ${{ steps.prepare.outputs.version }}
+          SOURCE_TAG: ${{ steps.prepare.outputs.source_tag }}
+          NATIVE_VERSION: ${{ steps.prepare.outputs.native_version }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          PUBLISH_RUN_ID: ${{ github.event.workflow_run.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/release-notes.md" <<EOF
+          <!-- SCHLEIM-STABLE-RELEASE -->
+
+          # Schleim OS $VERSION
+
+          ## 🇩🇪 Deutsch
+
+          Schleim OS $VERSION bündelt die aktuelle native Windows-Ausgabe des Schleim Browsers mit den bestehenden Android-, Extension- und Template-Downloads.
+
+          ### Native Schleim Browser für Windows
+
+          - Firefox-/Gecko-Version: **$NATIVE_VERSION**
+          - Native Windows-x64-Distribution als ZIP und Installer
+          - Braunes Schleim-Design und integrierte Schleim-OS-Startseite beim Browserstart und in jedem neuen Tab
+          - Schleim-Konto statt Mozilla-Konto; Mozilla Accounts und Firefox Sync bleiben deaktiviert
+          - Verschlüsselte Schleim-Cloud-Sicherung, Wiederherstellung und manueller Geräteabgleich für Lesezeichen, Verlauf, Cookies, Passwörter und Tabs
+          - Geräteabgleich ist manuell, nicht in Echtzeit. Private Fenster werden nicht gesichert.
+
+          ### Weitere Plattformen und Dateien
+
+          Android-App, Browser-Extension, Android-Studio-Vorlage, Extension-Vorlage und Windows-Template wurden aus **$SOURCE_TAG** unverändert übernommen. Nur Windows-Anwendungsdateien wurden durch die in der vorherigen Build-Stufe verifizierten Artefakte ersetzt. Prüfsummen und gemeinsames Update-Manifest wurden für **$TAG** neu erstellt.
+
+          Paketprüfung und Firefox-Programmstart mit Versionsprüfung waren in CI erfolgreich. Ein vollständiger visueller Desktop- und Alltagstest auf einem normalen Windows-PC ist damit nicht ersetzt.
+
+          ## 🇬🇧 English
+
+          Schleim OS $VERSION combines the current native Windows build of Schleim Browser with the existing Android, extension and template downloads.
+
+          ### Native Schleim Browser for Windows
+
+          - Firefox/Gecko version: **$NATIVE_VERSION**
+          - Native Windows x64 distribution as ZIP and installer
+          - Brown Schleim theme and built-in Schleim OS start page on browser startup and every new tab
+          - Schleim Account instead of Mozilla Accounts; Mozilla Accounts and Firefox Sync remain disabled
+          - Encrypted Schleim Cloud backup, restore and manual device reconciliation for bookmarks, history, cookies, passwords and tabs
+          - Device reconciliation is manual, not real-time. Private-window data is excluded.
+
+          ### Other platforms and files
+
+          The Android app, browser extension, Android Studio template, extension template and Windows template were carried over from **$SOURCE_TAG** unchanged. Only Windows application files were replaced by verified artifacts from the preceding build stage. Checksums and the shared update manifest were regenerated for **$TAG**.
+
+          CI package verification and the Firefox executable version-start test passed. This does not replace a full visual desktop and real-world browsing test on a regular Windows PC.
+
+          ## 🇳🇱 Nederlands
+
+          Schleim OS $VERSION combineert de actuele native Windows-versie van Schleim Browser met de bestaande Android-, extensie- en template-downloads.
+
+          ### Native Schleim Browser voor Windows
+
+          - Firefox-/Gecko-versie: **$NATIVE_VERSION**
+          - Native Windows-x64-distributie als ZIP en installatieprogramma
+          - Bruin Schleim-thema en geïntegreerde Schleim OS-startpagina bij het starten en in elk nieuw tabblad
+          - Schleim-account in plaats van Mozilla Accounts; Mozilla Accounts en Firefox Sync blijven uitgeschakeld
+          - Versleutelde Schleim Cloud-back-up, herstel en handmatige apparaatsynchronisatie voor bladwijzers, geschiedenis, cookies, wachtwoorden en tabbladen
+          - Apparaatsynchronisatie is handmatig en niet realtime. Privévensters worden uitgesloten.
+
+          ### Andere platforms en bestanden
+
+          De Android-app, browserextensie, Android Studio-template, extensietemplate en Windows-template zijn ongewijzigd overgenomen uit **$SOURCE_TAG**. Alleen Windows-applicatiebestanden zijn vervangen door geverifieerde pakketten uit de vorige bouwstap. Controlesommen en het gedeelde updatemanifest zijn opnieuw gemaakt voor **$TAG**.
+
+          De CI-pakketcontrole en de starttest van Firefox met versieverificatie zijn geslaagd. Dit vervangt geen volledige visuele desktop- en praktijktest op een normale Windows-pc.
+
+          ---
+          Source commit: $SOURCE_SHA
+          Publication workflow: $PUBLISH_RUN_ID
+          EOF
+
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            existing_body="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq '.body // ""')"
+            grep -q '<!-- SCHLEIM-STABLE-RELEASE -->' <<< "$existing_body" || {
+              echo "Refusing to overwrite an unrelated release: $TAG" >&2
+              exit 1
+            }
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "Schleim OS $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" --draft
+          else
+            gh release create "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Schleim OS $VERSION" \
+              --notes-file "$RUNNER_TEMP/release-notes.md" \
+              --draft \
+              --target "$SOURCE_SHA"
+          fi
+
+      - name: Upload the complete release and verify asset names
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.prepare.outputs.new_tag }}
+          ASSET_DIR: ${{ steps.prepare.outputs.assets_dir }}
+          WORKDIR: ${{ steps.prepare.outputs.workdir }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          upload=("$ASSET_DIR"/*)
+          gh release upload "$TAG" "\${upload[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+
+          find "$ASSET_DIR" -maxdepth 1 -type f -printf '%f\n' | sort > "$WORKDIR/local-assets.txt"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | sort > "$WORKDIR/remote-assets.txt"
+          diff -u "$WORKDIR/local-assets.txt" "$WORKDIR/remote-assets.txt"
+
+          RELEASE_ID="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.id')"
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
+            -F draft=false -F prerelease=false -f make_latest=true >/dev/null
+          echo "Published stable Schleim OS $TAG."
+
+      - name: Update the repository version and release notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.prepare.outputs.version }}
+          ASSET_DIR: ${{ steps.prepare.outputs.assets_dir }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git checkout -B main origin/main
+          cp "$ASSET_DIR/Schleim-OS-Update-Manifest.json" Updates/manifest.json
+
+          mkdir -p docs/Deutsch docs/Englisch docs/Niederländisch
+          cat > "docs/Deutsch/RELEASE-NOTES-$VERSION.md" <<EOF
+          # Schleim OS $VERSION
+
+          ## Native Schleim Browser für Windows
+
+          - Native Firefox-/Gecko-Version mit braunem Schleim-Design.
+          - Schleim OS startet als Browser-Startseite und in jedem neuen Tab.
+          - Schleim-Konto ersetzt Mozilla Accounts; Firefox Sync bleibt deaktiviert.
+          - Schleim Cloud bietet verschlüsselte Sicherung, Wiederherstellung und manuellen Geräteabgleich für Lesezeichen, Verlauf, Cookies, Passwörter und Tabs.
+          - Private Fenster werden nicht gesichert; der Geräteabgleich erfolgt manuell und nicht in Echtzeit.
+
+          ## Weitere Plattformen
+
+          Android-App, Extension und Templates wurden unverändert übernommen. Nur Windows-Anwendungsdateien wurden durch die geprüften neuen Pakete ersetzt. Prüfsummen und Update-Manifest wurden aktualisiert.
+          EOF
+          cat > "docs/Englisch/RELEASE-NOTES-$VERSION.md" <<EOF
+          # Schleim OS $VERSION
+
+          ## Native Schleim Browser for Windows
+
+          - Native Firefox/Gecko version with the brown Schleim theme.
+          - Schleim OS opens on browser startup and every new tab.
+          - Schleim Account replaces Mozilla Accounts; Firefox Sync remains disabled.
+          - Schleim Cloud provides encrypted backup, restore and manual device reconciliation for bookmarks, history, cookies, passwords and tabs.
+          - Private windows are excluded; device reconciliation is manual, not real-time.
+
+          ## Other platforms
+
+          The Android app, extension and templates were carried over unchanged. Only Windows application files were replaced by verified new packages. Checksums and the update manifest were refreshed.
+          EOF
+          cat > "docs/Niederländisch/RELEASE-NOTES-$VERSION.md" <<EOF
+          # Schleim OS $VERSION
+
+          ## Native Schleim Browser voor Windows
+
+          - Native Firefox-/Gecko-versie met het bruine Schleim-thema.
+          - Schleim OS opent bij het starten van de browser en in elk nieuw tabblad.
+          - Schleim Account vervangt Mozilla Accounts; Firefox Sync blijft uitgeschakeld.
+          - Schleim Cloud biedt versleutelde back-up, herstel en handmatige apparaatsynchronisatie voor bladwijzers, geschiedenis, cookies, wachtwoorden en tabbladen.
+          - Privévensters worden uitgesloten; apparaatsynchronisatie is handmatig en niet realtime.
+
+          ## Andere platforms
+
+          De Android-app, extensie en templates zijn ongewijzigd overgenomen. Alleen Windows-applicatiebestanden zijn vervangen door geverifieerde nieuwe pakketten. Controlesommen en het updatemanifest zijn vernieuwd.
+          EOF
+
+          python3 - "$VERSION" <<'PY'
+          import pathlib, sys
+          version = sys.argv[1]
+          for filename in ("README.md", "README.en.md", "README.nl.md"):
+              path = pathlib.Path(filename)
+              text = path.read_text(encoding="utf-8")
+              text = text.replace("version-3.22.4-806040", f"version-{version}-806040")
+              text = text.replace("RELEASE-NOTES-3.22.4.md", f"RELEASE-NOTES-{version}.md")
+              path.write_text(text, encoding="utf-8")
+          PY
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Updates/manifest.json README.md README.en.md README.nl.md \
+            "docs/Deutsch/RELEASE-NOTES-$VERSION.md" \
+            "docs/Englisch/RELEASE-NOTES-$VERSION.md" \
+            "docs/Niederländisch/RELEASE-NOTES-$VERSION.md"
+          if ! git diff --cached --quiet; then
+            git commit -m "release: publish Schleim OS $VERSION"
+            git push origin main
+          else
+            echo "Repository release metadata already matches $VERSION."
+          fi
