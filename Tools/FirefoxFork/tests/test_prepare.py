@@ -1,8 +1,10 @@
 import importlib.util
 import json
+import os
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "prepare-firefox-source.py"
@@ -132,6 +134,50 @@ class BuiltinManifestTest(unittest.TestCase):
         self.assertNotIn("offscreen", manifest["permissions"])
         self.assertNotIn("nativeMessaging", manifest["permissions"])
         self.assertNotIn("service_worker", manifest.get("background", {}))
+
+
+class OfficialLegalAndMaintenanceTest(unittest.TestCase):
+    def test_authoritative_agb_sources_exist_in_all_three_languages(self):
+        expected_titles = {
+            "de": "Allgemeine Geschäftsbedingungen",
+            "en": "General Terms and Conditions",
+            "nl": "Algemene voorwaarden",
+        }
+        for language, path in module.LEGAL_TERMS_SOURCES.items():
+            document = module.parse_legal_markdown(path)
+            self.assertTrue(document["title"].startswith(expected_titles[language]))
+            self.assertTrue(document["intro"])
+            self.assertEqual(len(document["sections"]), 8)
+            self.assertIn("8.", document["sections"][-1][0])
+
+    def test_generated_legal_script_contains_all_languages_and_sections(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            module.write_official_terms(root)
+            output = (root / "locales/official-terms.js").read_text(encoding="utf-8")
+            self.assertIn('"de":', output)
+            self.assertIn('"en":', output)
+            self.assertIn('"nl":', output)
+            self.assertIn("WhatsApp-KI-Agent", output)
+            self.assertIn("WhatsApp AI agent", output)
+            self.assertIn("WhatsApp AI-agent", output)
+
+    def test_browser_build_info_contains_ci_build_number_and_commit(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            with patch.dict(os.environ, {"GITHUB_RUN_NUMBER": "42", "GITHUB_SHA": "abc123"}):
+                info = module.write_browser_build_info(root)
+            self.assertEqual(info["build_number"], 42)
+            self.assertEqual(info["build_commit"], "abc123")
+            self.assertEqual(info["release_tag"], "schleim-browser-windows-x64-build-42")
+            saved = json.loads((root / "browser-build-info.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved, info)
+
+    def test_fork_uses_its_own_homepage_and_update_channel(self):
+        self.assertIn('pref("browser.startup.homepage", "about:newtab");', module.SCHLEIM_PREFS)
+        self.assertIn('pref("browser.startup.page", 1);', module.SCHLEIM_PREFS)
+        self.assertIn('pref("app.update.enabled", false);', module.SCHLEIM_PREFS)
+        self.assertIn("GitHub releases instead", module.SCHLEIM_PREFS)
 
 
 class NativeGeckoIntegrationTest(unittest.TestCase):
