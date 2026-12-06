@@ -141,9 +141,7 @@ def parse_legal_markdown(path: Path) -> dict:
             title = line[2:].strip()
             continue
         if line.startswith("## "):
-            if current_title is None:
-                intro_lines = current_lines
-            else:
+            if current_title is not None:
                 sections.append((current_title, current_lines))
             current_title = line[3:].strip()
             current_lines = []
