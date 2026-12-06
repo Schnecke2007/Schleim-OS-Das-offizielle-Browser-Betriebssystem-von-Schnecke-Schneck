@@ -8,40 +8,47 @@ const windowsRoot = path.resolve(__dirname, '..');
 const packageJson = JSON.parse(fs.readFileSync(path.join(windowsRoot, 'package.json'), 'utf8'));
 const projectFile = fs.readFileSync(path.join(windowsRoot, 'NativeLauncher', 'SchleimBrowser.Launcher.csproj'), 'utf8');
 const launcherSource = fs.readFileSync(path.join(windowsRoot, 'NativeLauncher', 'Program.cs'), 'utf8');
-const x64Config = fs.readFileSync(path.join(windowsRoot, 'firefox-fork', 'mozconfig.win64'), 'utf8');
-const armConfig = fs.readFileSync(path.join(windowsRoot, 'firefox-fork', 'mozconfig.winarm64'), 'utf8');
+const workflowSource = fs.readFileSync(path.resolve(windowsRoot, '../../.github/workflows/windows-firefox-release.yml'), 'utf8');
+const runtimeBuilder = fs.readFileSync(path.join(windowsRoot, 'firefox-fork', 'assemble-official-runtime.ps1'), 'utf8');
+const releaseVersion = fs.readFileSync(path.join(windowsRoot, 'firefox-fork', 'source-release.txt'), 'utf8').trim();
 const firefoxManifest = JSON.parse(fs.readFileSync(path.resolve(windowsRoot, '../../extension/firefox/manifest.json'), 'utf8'));
 const nativeHostProject = fs.readFileSync(path.join(windowsRoot, 'NativeHost', 'SchleimBrowser.NativeHost.csproj'), 'utf8');
 const nativeHostSource = fs.readFileSync(path.join(windowsRoot, 'NativeHost', 'Program.cs'), 'utf8');
 
 test('active Windows package has no Electron or Chromium dependency', () => {
-  const dependencyManifest = JSON.stringify({
+  const dependencies = JSON.stringify({
     dependencies: packageJson.dependencies ?? {},
     devDependencies: packageJson.devDependencies ?? {},
     optionalDependencies: packageJson.optionalDependencies ?? {}
   }).toLowerCase();
-
-  assert.doesNotMatch(dependencyManifest, /electron|electron-builder|webview2|chromium/);
+  assert.doesNotMatch(dependencies, /electron|electron-builder|webview2|chromium/);
   assert.equal(packageJson.scripts?.start, undefined);
 });
 
-test('native launcher uses Firefox as a separate native process', () => {
+test('native launcher uses Firefox as a separate process and installs profile theme', () => {
   assert.ok(projectFile.includes('net10.0-windows'));
+  assert.ok(projectFile.includes('BrowserTheme\\browser-chrome.css'));
   assert.ok(launcherSource.includes('FirefoxExecutable'));
   assert.ok(launcherSource.includes('startInfo.ArgumentList.Add("-no-remote")'));
   assert.ok(launcherSource.includes('startInfo.ArgumentList.Add("-profile")'));
+  assert.ok(launcherSource.includes('userChrome.css'));
+  assert.ok(launcherSource.includes('toolkit.legacyUserProfileCustomizations.stylesheets'));
   assert.doesNotMatch(launcherSource, /Electron|WebContentsView|WebView2|Chromium/i);
-  assert.doesNotMatch(launcherSource, /userChrome\.css|toolkit\.legacyUserProfileCustomizations/i);
 });
 
-test('both Firefox source configurations use Schleim branding', () => {
-  assert.ok(x64Config.includes('--with-branding=browser/branding/schleim'));
-  assert.ok(armConfig.includes('--with-branding=browser/branding/schleim'));
-  assert.ok(armConfig.includes('win64-aarch64/common-win64'));
-  assert.ok(armConfig.includes('obj-schleim-winarm64'));
+test('Windows workflow assembles official Mozilla binaries without source or artifact builds', () => {
+  assert.ok(workflowSource.includes('assemble-official-runtime.ps1'));
+  assert.ok(workflowSource.includes('matrix:'));
+  assert.ok(workflowSource.includes('architecture: [x64, arm64]'));
+  assert.doesNotMatch(workflowSource, /MozillaBuild|mach bootstrap|mach artifact|build-on-mozillabuild|prepare-source\.ps1/i);
+  assert.match(runtimeBuilder, /ftp\.mozilla\.org\/pub\/firefox\/releases/);
+  assert.match(runtimeBuilder, /Get-AuthenticodeSignature/);
+  assert.match(runtimeBuilder, /0xAA64/);
+  assert.match(runtimeBuilder, /MOZILLA-FIREFOX-SBOM\.json/);
+  assert.match(releaseVersion, /^\d+\.\d+(?:\.\d+)?$/);
 });
 
-test('the upstream Firefox source is pinned to a full commit SHA', () => {
+test('Mozilla upstream source revision is pinned for provenance', () => {
   const revision = fs.readFileSync(path.join(windowsRoot, 'firefox-fork', 'source-revision.txt'), 'utf8').trim();
   assert.match(revision, /^[0-9a-f]{40}$/);
 });
@@ -62,7 +69,7 @@ test('Firefox profile bootstrap uses the installed native host name', () => {
   assert.ok(firefoxBackground.includes("const NATIVE_HOST = 'schleim-browser'"));
 });
 
-test('native host implements the Firefox stdio protocol and Windows DPAPI storage', () => {
+test('native host implements Firefox stdio protocol and Windows DPAPI storage', () => {
   assert.ok(nativeHostProject.includes('System.Security.Cryptography.ProtectedData'));
   assert.ok(nativeHostSource.includes('BinaryPrimitives.ReadInt32LittleEndian'));
   assert.ok(nativeHostSource.includes('ProtectedData.Protect'));
@@ -89,7 +96,7 @@ test('Firefox extension JavaScript files pass Node syntax validation', () => {
   }
 });
 
-test('native launcher exposes Windows default-browser registration and notification test', () => {
+test('launcher exposes Windows default-browser registration and notification test', () => {
   assert.match(launcherSource, /Software\\Clients\\StartMenuInternet\\SchleimBrowser/);
   assert.match(launcherSource, /Software\\RegisteredApplications/);
   assert.match(launcherSource, /ms-settings:defaultapps/);
@@ -97,7 +104,7 @@ test('native launcher exposes Windows default-browser registration and notificat
   assert.match(launcherSource, /--unregister-native-host/);
 });
 
-test('Firefox WebExtension manifest declares the native host and media worker', () => {
+test('Firefox WebExtension manifest declares Native Messaging and media worker', () => {
   assert.equal(firefoxManifest.manifest_version, 3);
   assert.equal(firefoxManifest.browser_specific_settings.gecko.id, 'schleim-browser@schnecke-schneck');
   assert.ok(firefoxManifest.permissions.includes('nativeMessaging'));
@@ -105,7 +112,7 @@ test('Firefox WebExtension manifest declares the native host and media worker', 
   assert.ok(firefoxManifest.background.scripts.includes('scripts/media-upload-worker.js'));
 });
 
-test('native host is a self-contained Windows executable and uses DPAPI', () => {
+test('Native host is a self-contained Windows executable and uses DPAPI', () => {
   assert.match(nativeHostProject, /net10\.0-windows/);
   assert.match(nativeHostProject, /System\.Security\.Cryptography\.ProtectedData/);
   assert.match(nativeHostSource, /ProtectedData\.Protect/);
@@ -113,7 +120,7 @@ test('native host is a self-contained Windows executable and uses DPAPI', () => 
   assert.match(nativeHostSource, /AES-256-GCM|AesGcm/);
 });
 
-test('Firefox cloud backup includes safe extension settings but excludes credentials', () => {
+test('Firefox cloud backup excludes credentials from settings snapshot', () => {
   const optionsSource = fs.readFileSync(path.resolve(windowsRoot, '../../extension/firefox/options.js'), 'utf8');
   assert.match(optionsSource, /extensionSettingsSnapshot/);
   assert.match(optionsSource, /extensionData:\s*extensionSettingsSnapshot\(\)/);
@@ -122,10 +129,8 @@ test('Firefox cloud backup includes safe extension settings but excludes credent
   assert.match(launcherSource, /SCHLEIM_BASE_DIR/);
 });
 
-test('Firefox XPI build stages the project logo referenced by the manifest', () => {
-  assert.equal(firefoxManifest.icons['48'], 'firefox-icon.png');
-  assert.equal(firefoxManifest.action.default_icon['16'], 'firefox-icon.png');
-  const buildScript = fs.readFileSync(path.join(windowsRoot, 'firefox-fork', 'build-firefox.sh'), 'utf8');
-  assert.match(buildScript, /assets\/icon\.png/);
-  assert.match(buildScript, /firefox-icon\.png/);
+test('Firefox runtime staging packages the active Firefox XPI and project icon', () => {
+  assert.match(runtimeBuilder, /extension\\firefox\\manifest\.json/);
+  assert.match(runtimeBuilder, /firefox-icon\.png/);
+  assert.match(runtimeBuilder, /distribution\\extensions/);
 });

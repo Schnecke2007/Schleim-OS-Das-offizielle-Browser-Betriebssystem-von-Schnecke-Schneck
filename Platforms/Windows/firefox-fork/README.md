@@ -1,66 +1,60 @@
-# Schleim Firefox Browser für Windows – Artifact Build
+# Schleim Browser für Windows – offizielles Gecko-Runtime-Paket
 
-Dieser Ordner baut das Windows-Paket mit Mozillas offiziellem Artifact-Build-Modus. Die vollständigen Gecko-/C++-/Rust-Komponenten werden nicht erneut lokal kompiliert, sondern als kompatible Binärartefakte aus Mozillas CI bezogen. Lokal werden die Schleim-Markenressourcen, Browser-Chrome-CSS, Erweiterung und Windows-Pakete assembliert.
+## Neue Build-Architektur
 
-## Warum dieser Build-Modus?
+Der Windows-Workflow kompiliert Firefox nicht mehr aus dem Quellcode und verwendet auch nicht Mozillas mach-artifact-Buildsystem. Stattdessen lädt er die offiziellen, von Mozilla signierten Firefox-Release-Installer für die festgelegte Version und Architektur herunter, prüft die Signatur und extrahiert die enthaltene Laufzeit mit 7-Zip.
 
-Die vorherigen vollständigen Firefox-Quellbuilds sind auf den Standard-Windows-Runnern wiederholt mit LLVM-/Rust-Fehlern wegen erschöpftem Speicher abgebrochen. Mozilla beschreibt Artifact Builds ausdrücklich als schnelleren Modus für Änderungen, die keine kompilierten C/C++-/Rust-Komponenten betreffen. Dieser Branch ändert Branding, CSS und Ressourcen – keine native Engine-Implementierung.
+Danach werden diese Komponenten als Schleim Browser paketiert:
 
-Artifact Builds haben eine klare Grenze: C, C++, Rust, WebIDL und andere kompilierte Engine-Dateien dürfen mit diesem Verfahren nicht verändert werden. Für solche Änderungen ist ein separater vollständiger Quellbuild auf einem ausreichend großen Windows-Runner erforderlich.
+- nativer .NET-10-Windows-Launcher mit Profilverwaltung;
+- offizielle Firefox-/Gecko-Laufzeit für Windows x64 oder ARM64;
+- vorinstallierte Schleim-Firefox-WebExtension als XPI;
+- Schleim-Browser-Chrometheme pro Firefox-Profil über userChrome.css;
+- Native Messaging Host, DPAPI-Passwortspeicher und Windows-Integration;
+- Inno-Setup-Installer und separates portables ZIP.
 
-## Quelle und Reproduzierbarkeit
+## Transparente Abgrenzung
 
-- Upstream: https://github.com/mozilla-firefox/firefox
-- Firefox-Version: siehe `source-release.txt`
-- Gepinnter Upstream-Commit: siehe `source-revision.txt`
-- Lizenz: Mozilla Public License 2.0 plus weitere Third-Party-Lizenzen
-- Produktname und Markenressourcen: `branding/`
-- Browser-Chrome-Farbschema: `branding/theme/browser-chrome.css`
-- Build-Konfiguration: `mozconfig.win64` und `mozconfig.winarm64`
-- Mozilla-Artefakt-Provenienz: wird dem Runtime-Paket als `MOZILLA-ARTIFACT-PROVENANCE.txt` beigefügt.
+Die Gecko-Engine selbst bleibt die unveränderte, offiziell signierte Mozilla-Binärdatei. Dieses Verfahren erzeugt keinen lokal kompilierten Firefox-Quellfork und verändert keine nativen C++-/Rust-Komponenten. Das Schleim-Branding wird über die native Windows-Anwendung, die WebExtension und das profilbezogene Browser-Chrome-CSS umgesetzt.
 
-Der Vorbereitungsprozess übernimmt die `unofficial`-Branding-Vorlage des gepinnten Firefox-Quellstands und ersetzt sie durch Schleim-Markenressourcen. Das Farbschema wird in die Firefox-Quellressourcen eingebettet. Offizielle Mozilla-Markenressourcen werden nicht als Produktbranding verwendet.
+Damit entfällt der bisherige ressourcenintensive Firefox-Quellbuild vollständig. Es gibt keinen Artifact-Mode-Preflight und keinen MozillaBuild-Bootstrap mehr im aktiven Workflow.
 
-## Host- und Zielarchitektur
+## Gepinnte Upstream-Version
 
-Der Build läuft auf einem Windows-x64-Host. Mozilla unterstützt Windows x64 als Buildhost und Windows ARM64 als Firefox-Zielplattform. Für beide Zielarchitekturen wird zuerst geprüft, ob passende Mozilla-Artefakte für den gepinnten Stand verfügbar sind. Fehlen sie, bricht der Artifact-Preflight früh ab; das Skript startet ausdrücklich keinen vollständigen C++-Fallback-Build.
+- Firefox-Version: source-release.txt
+- Zugehöriger upstream Quellstand: source-revision.txt
+- x64-Quelle: https://ftp.mozilla.org/pub/firefox/releases/<version>/win64/en-US/
+- ARM64-Quelle: https://ftp.mozilla.org/pub/firefox/releases/<version>/win64-aarch64/en-US/
+- Firefox-SBOM und Lizenzmetadaten werden mit dem Runtime-Paket ausgeliefert.
+
+Die ARM64-Binärdatei wird auf dem x64-Runner nur extrahiert und statisch geprüft. Der x64-Runner führt die ARM64-firefox.exe nicht aus. Ein echter ARM64-Starttest muss auf einem Windows-ARM64-Gerät stattfinden.
 
 ## CI-Build
 
-Die GitHub-Actions-Pipeline:
+1. Firefox-Versionspin lesen.
+2. Offiziellen Mozilla-Installer je Architektur herunterladen.
+3. Authenticode-Signatur und Mozilla-Absender prüfen.
+4. Firefox mit 7-Zip extrahieren und die PE-Maschinenarchitektur kontrollieren.
+5. Mozilla-SBOM speichern und JSON validieren.
+6. Firefox-XPI mit Schleim-Manifest und Projektlogo erstellen und unter distribution/extensions installieren.
+7. Native Host und .NET-Launcher für dieselbe Architektur publizieren.
+8. Native Messaging und x64-Firefox-Start inklusive aktiver Erweiterung smoke-testen.
+9. Installer, portable ZIPs und SHA-256-Prüfsummen erzeugen.
+10. Erst nach erfolgreichem x64- und ARM64-Paketbau beide Pakete als Alpha-Release veröffentlichen.
 
-1. lädt den gepinnten Firefox-Quellstand und bereitet das Schleim-Branding vor;
-2. stellt den Mozilla-Artefaktcache wieder her;
-3. führt `mach configure` und `mach artifact install --verbose --no-tests` aus;
-4. assembliert die lokalen Branding-/CSS-/WebExtension-Ressourcen mit `mach build` und `mach package`;
-5. prüft Firefox.exe, die eingebettete XPI und die Native-Messaging-Integration;
-6. erstellt Installer, portable ZIPs und SHA-256-Prüfsummen für x64 und ARM64.
+## Lokal ausführen
 
-## Lokaler Build
+Auf einem Windows-x64-System müssen 7-Zip, .NET 10 SDK, Node.js und Python vorhanden sein:
 
-1. Windows 10/11 x64 und MozillaBuild installieren: https://firefox-source-docs.mozilla.org/setup/windows_build.html
-2. Die Quelle und das Branding vorbereiten:
+~~~powershell
+choco install 7zip -y
+python -m pip install Pillow
+python Platforms/Windows/firefox-fork/generate-brand-assets.py --source Platforms/Windows/assets/icon.png --destination Platforms/Windows/assets/generated-branding
+./Platforms/Windows/firefox-fork/assemble-official-runtime.ps1 -Architecture x64
+~~~
 
-```powershell
-./Platforms/Windows/firefox-fork/prepare-source.ps1 -Architecture x64
-# oder:
-./Platforms/Windows/firefox-fork/prepare-source.ps1 -Architecture arm64
-```
-
-3. Den Build aus der MozillaBuild-Shell starten:
-
-```bash
-./Platforms/Windows/firefox-fork/build-firefox.sh x64
-# oder:
-./Platforms/Windows/firefox-fork/build-firefox.sh arm64
-```
-
-Das Skript prüft, dass Artifact Mode eingeschaltet ist, und führt vor dem Paketbau einen Artefakt-Preflight aus. Es fällt bei fehlenden Artefakten nicht auf die vollständige Engine-Kompilierung zurück.
+Danach können Native Host und Launcher mit dotnet publish für win-x64 bzw. win-arm64 veröffentlicht und mit Inno Setup paketiert werden.
 
 ## Android
 
-Android bleibt von diesem Windows-Paketbau getrennt. Die Android-App verwendet weiterhin GeckoView als eingebettete Gecko-Engine. Gradle-Abhängigkeit, APK-Erstellung und GeckoView-Updates bleiben in `Platforms/Android`.
-
-## Status und Freigabe
-
-Der Artifact-Build muss für x64 und ARM64 in CI erfolgreich sein. Anschließend sind Installer-/Portable-Start auf realen Windows-Geräten sowie Native Messaging, SchleimCloud-Wiederherstellung und WireGuard-Integration separat zu prüfen. Ein erfolgreicher Artifact Build ist kein Nachweis für lokal geänderte native C++-/Rust-Engine-Komponenten.
+Android bleibt separat und verwendet weiterhin GeckoView. Dieser Windows-Paketierungsweg ändert keine Android-Gradle-Abhängigkeit.

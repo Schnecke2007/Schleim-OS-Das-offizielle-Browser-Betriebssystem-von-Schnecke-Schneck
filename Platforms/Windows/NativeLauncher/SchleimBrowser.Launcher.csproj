@@ -10,7 +10,7 @@
     <Product>Schleim Browser</Product>
     <Company>Schnecke Schneck</Company>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon Condition="Exists('..\firefox-fork\source\firefox\browser\branding\schleim\firefox.ico')">..\firefox-fork\source\firefox\browser\branding\schleim\firefox.ico</ApplicationIcon>
+    <ApplicationIcon Condition="Exists('..\assets\generated-branding\firefox.ico')">..\assets\generated-branding\firefox.ico</ApplicationIcon>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>
     <PublishTrimmed>false</PublishTrimmed>
@@ -20,6 +20,12 @@
   <ItemGroup Condition="Exists('..\vendor\firefox\$(RuntimeIdentifier)\firefox.exe')">
     <Content Include="..\vendor\firefox\$(RuntimeIdentifier)\**\*">
       <Link>Firefox\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\firefox-fork\branding\theme\browser-chrome.css">
+      <Link>BrowserTheme\browser-chrome.css</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

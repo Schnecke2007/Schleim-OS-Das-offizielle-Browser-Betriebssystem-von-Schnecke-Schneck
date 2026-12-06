@@ -141,9 +141,9 @@ internal static class FirstRunConsent
         }
 
         var answer = MessageBox.Show(
-            "Schleim Browser verwendet eine eigenständig gebrandete Firefox-Version und ein eigenes Browser-Farbschema. " +
-            "Die Browserdaten werden in getrennten Profilordnern gespeichert.\n\n" +
-            "Möchtest du dieses Design und die lokale Profilverwaltung verwenden?",
+            "Schleim Browser verwendet die offizielle Firefox-Laufzeit mit dem Schleim-Browser-Design und einer eigenen lokalen Profilverwaltung. " +
+            "Die Gecko-Engine stammt aus den unveränderten, von Mozilla signierten Release-Binärdateien.\n\n" +
+            "Möchtest du das Schleim-Design und die lokale Profilverwaltung verwenden?",
             "Schleim Browser – Ersteinrichtung",
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Question,
@@ -445,8 +445,8 @@ internal sealed class ProfileManagerForm : Form
         if (!File.Exists(_paths.FirefoxExecutable))
         {
             MessageBox.Show(this,
-                "Der eigenständig gebrandete Firefox-Unterbau fehlt.\n\n" +
-                "Erstelle zuerst den Firefox-Quellbuild und lege die Laufzeit im Ordner „Firefox“ neben SchleimBrowser.exe ab.",
+                "Die Firefox-Laufzeit fehlt im Paket.\n\n" +
+                "Bitte installiere ein vollständiges Schleim-Browser-Paket mit dem enthaltenen Firefox-Ordner.",
                 "Firefox-Laufzeit fehlt", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
@@ -454,6 +454,7 @@ internal sealed class ProfileManagerForm : Form
         try
         {
             Directory.CreateDirectory(profileDirectory);
+            InstallSchleimProfileTheme(profileDirectory);
             RegisterNativeMessagingHost();
             var startInfo = new ProcessStartInfo
             {
@@ -513,6 +514,47 @@ internal sealed class ProfileManagerForm : Form
             MessageBox.Show(this, exception.Message, "Firefox konnte nicht gestartet werden",
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
+    }
+
+    private void InstallSchleimProfileTheme(string profileDirectory)
+    {
+        var themeSource = Path.Combine(_paths.BaseDirectory, "BrowserTheme", "browser-chrome.css");
+        if (!File.Exists(themeSource))
+        {
+            throw new FileNotFoundException(
+                "Die Schleim-Browser-Designressource fehlt im Installationsordner.",
+                themeSource);
+        }
+
+        var chromeDirectory = Path.Combine(profileDirectory, "chrome");
+        Directory.CreateDirectory(chromeDirectory);
+        var userChromePath = Path.Combine(chromeDirectory, "userChrome.css");
+        const string startMarker = "/* SCHLEIM-BROWSER-THEME-START */";
+        const string endMarker = "/* SCHLEIM-BROWSER-THEME-END */";
+        var existingCss = File.Exists(userChromePath) ? File.ReadAllText(userChromePath) : string.Empty;
+        var startIndex = existingCss.IndexOf(startMarker, StringComparison.Ordinal);
+        if (startIndex >= 0)
+        {
+            var endIndex = existingCss.IndexOf(endMarker, startIndex, StringComparison.Ordinal);
+            if (endIndex >= 0)
+                existingCss = existingCss.Remove(startIndex, endIndex + endMarker.Length - startIndex);
+        }
+
+        var themeCss = File.ReadAllText(themeSource).Trim();
+        var brandedSection = startMarker + Environment.NewLine + themeCss + Environment.NewLine + endMarker;
+        var mergedCss = string.IsNullOrWhiteSpace(existingCss)
+            ? brandedSection + Environment.NewLine
+            : existingCss.TrimEnd() + Environment.NewLine + brandedSection + Environment.NewLine;
+        File.WriteAllText(userChromePath, mergedCss, new UTF8Encoding(false));
+
+        var userJsPath = Path.Combine(profileDirectory, "user.js");
+        var userJsLines = File.Exists(userJsPath) ? File.ReadAllLines(userJsPath).ToList() : new List<string>();
+        const string preferenceName = "toolkit.legacyUserProfileCustomizations.stylesheets";
+        const string preferenceLine = "user_pref(\"toolkit.legacyUserProfileCustomizations.stylesheets\", true);";
+        var preferenceIndex = userJsLines.FindIndex(line => line.Contains(preferenceName, StringComparison.Ordinal));
+        if (preferenceIndex >= 0) userJsLines[preferenceIndex] = preferenceLine;
+        else userJsLines.Add(preferenceLine);
+        File.WriteAllLines(userJsPath, userJsLines, new UTF8Encoding(false));
     }
 
     private void RegisterNativeMessagingHost()

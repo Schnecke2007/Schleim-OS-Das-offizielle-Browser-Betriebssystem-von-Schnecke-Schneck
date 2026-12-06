@@ -1,57 +1,39 @@
-# Windows Firefox Browser Template
+# Windows Firefox/Gecko Browser Template
 
-A starter structure and build guide for a Windows browser based on Mozilla Firefox Desktop/Gecko. It is separate from the legacy Electron template in `Templates/Windows`.
+This template describes the Windows packaging path used by Schleim Browser. It intentionally does not build Firefox from source.
 
 ## Architecture
 
-- Native Windows launcher: .NET 10 (WinForms).
-- Browser engine and browser chrome: Firefox Desktop/Gecko.
-- Browser add-ons: Firefox WebExtensions packaged as XPI.
-- Native integration: separate Native Messaging host.
+- Native Windows launcher and profile manager: .NET 10 / WinForms.
+- Browser engine: official Mozilla Firefox Desktop binaries (Gecko).
+- Browser customization: Firefox WebExtension and per-profile userChrome.css.
+- Native Windows integration: separate Native Messaging host.
 - Android counterpart: GeckoView remains a separate Android application.
 
-## Recommended build strategy
+## Build approach
 
-For branding, CSS, localization, WebExtension and image/resource changes, use Mozilla's documented Artifact Build mode. It downloads compatible precompiled native Firefox components from Mozilla CI and assembles local browser resources without recompiling the full C++/Rust engine.
+The workflow downloads the official Mozilla Firefox release installer for each Windows architecture (x64 and ARM64), verifies its Authenticode signature, extracts the payload using 7-Zip and checks the PE machine type. It then stages the Schleim extension and Windows integration components and creates the installer and portable ZIP.
 
-Do not use artifact mode for C, C++, Rust, WebIDL or other changes that affect compiled native components. Those changes require a full source build on a sufficiently large, supported build host. Do not silently fall back from artifact mode to a full source compile on a small CI runner.
+The pipeline does not run mach bootstrap, mach artifact install, mach build or a local Gecko C++/Rust compilation. This avoids the previous source-build memory failures and removes the MozillaBuild dependency from CI.
 
-## Recommended project layout
+## Important product distinction
 
-```text
-Windows-Firefox/
-├── README.md
-├── source-revision.example.txt
-├── mozconfig.win64.example
-├── mozconfig.winarm64.example
-└── branding/
-    └── README.md
-```
+The resulting distribution is a Schleim-branded Windows browser package using official, unmodified Mozilla Firefox binaries. It is not a locally compiled Gecko source fork. The Schleim identity and UI styling are provided by the native launcher, the bundled Firefox extension and profile-level browser chrome CSS.
 
-## Requirements
+Do not state that the Gecko engine was modified, locally compiled or rebuilt. Keep Mozilla's original executable signature and include the upstream SBOM and applicable third-party license metadata.
 
-- Windows x64 build host (including when targeting ARM64)
-- MozillaBuild matching the selected Firefox source revision
-- Git with long-path support enabled
-- Python and packages required by Mozilla's Firefox build system
-- .NET 10 SDK
-- Adequate free disk space for source checkout, artifact cache and package staging
+## Windows architectures
 
-## Build outline
+- x64 source: https://ftp.mozilla.org/pub/firefox/releases/<version>/win64/en-US/
+- ARM64 source: https://ftp.mozilla.org/pub/firefox/releases/<version>/win64-aarch64/en-US/
 
-1. Choose and pin an exact upstream Firefox commit.
-2. Verify the commit and Firefox version before applying custom branding.
-3. Keep Mozilla trademarks and official Firefox branding separate from your product identity. Follow the Mozilla Public License and applicable trademark/distribution requirements.
-4. Enable `--enable-artifact-builds` in the mozconfig for branding/resource-only work.
-5. Preflight compatible artifacts with `mach artifact install --verbose --no-tests`.
-6. Build/package local resources, then create the WebExtension XPI.
-7. Publish the .NET launcher and Native Messaging host for the same architecture.
-8. Test the packaged browser, extension loading, Native Messaging, installer and portable package before a release.
-9. Publish SHA-256 checksums and retain the exact source revision and Mozilla artifact provenance.
+Both installers are downloaded and extracted on the Windows x64 runner. The ARM64 executable is checked by its PE machine value; it is not launched on the x64 host. A real ARM64 startup test requires an ARM64 Windows device.
 
-## Important
+## Release requirements
 
-- An artifact build uses precompiled Mozilla engine components; do not describe it as a locally recompiled native Gecko fork.
-- Windows x64 and ARM64 artifacts must both pass preflight and package tests.
-- Never ship Mozilla trademarks or official branding as if the fork were an official Mozilla release.
-- The production Schleim Browser implementation and pinned build scripts are in `Platforms/Windows/firefox-fork`.
+- Both architectures pass installer signature and PE checks.
+- Both .NET components publish for their matching runtime identifier.
+- The x64 Firefox smoke test detects an active bundled Schleim WebExtension.
+- Installer and portable ZIP exist for x64 and ARM64.
+- SHA-256 checksums are generated.
+- The release manifest clearly identifies the Mozilla binary-repackage model.
