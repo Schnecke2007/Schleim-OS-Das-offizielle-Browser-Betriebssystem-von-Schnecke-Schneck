@@ -24,7 +24,10 @@ const android = fs.existsSync(androidMetadataFile)
   ? JSON.parse(fs.readFileSync(androidMetadataFile, 'utf8'))
   : null;
 if (!android || !androidName) throw new Error('Android APK and update metadata must be present in the release asset directory.');
-const version = JSON.parse(fs.readFileSync(path.join(packageRoot, 'Platforms', 'Windows', 'package.json'), 'utf8')).version;
+const nativeInfoPath = path.join(assetsDir, 'schleim-build-info.json');
+if (!fs.existsSync(nativeInfoPath)) throw new Error('Native Firefox build metadata is missing.');
+const nativeInfo = JSON.parse(fs.readFileSync(nativeInfoPath, 'utf8'));
+const nativeVersion = nativeInfo.upstream_version || nativeInfo.firefox_version || nativeInfo.browser_version || 'Firefox/Gecko';
 const releaseUrl = `https://github.com/${repo}/releases/tag/${tag}`;
 const latestAsset = name => `https://github.com/${repo}/releases/latest/download/${encodeURIComponent(name)}`;
 const requiredSum = name => {
@@ -48,21 +51,16 @@ const manifest = {
     sha256: requiredSum(androidName)
   },
   windows: {
-    version,
-    x64: {},
-    arm64: {}
+    version: nativeVersion,
+    engine: 'Mozilla Firefox / Gecko',
+    x64: {
+      installerUrl: latestAsset('Schleim-Browser-Windows-x64-Installer.exe'),
+      portableUrl: latestAsset('Schleim-Browser-Windows-x64.zip'),
+      installerSha256: requiredSum('Schleim-Browser-Windows-x64-Installer.exe'),
+      portableSha256: requiredSum('Schleim-Browser-Windows-x64.zip')
+    }
   }
 };
-for (const arch of ['x64', 'arm64']) {
-  const installer = `Schleim-Browser-Windows-${version}-${arch}-Installer.exe`;
-  const portable = `Schleim-Browser-Windows-${version}-${arch}-Portable.exe`;
-  manifest.windows[arch] = {
-    installerUrl: latestAsset(installer),
-    portableUrl: latestAsset(portable),
-    installerSha256: requiredSum(installer),
-    portableSha256: requiredSum(portable)
-  };
-}
 fs.mkdirSync(path.dirname(output), { recursive: true });
 fs.writeFileSync(output, `${JSON.stringify(manifest, null, 2)}\n`);
 if (args['source-output']) {
