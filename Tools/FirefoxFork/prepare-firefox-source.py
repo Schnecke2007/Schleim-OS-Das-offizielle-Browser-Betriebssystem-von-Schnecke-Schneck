@@ -44,6 +44,9 @@ SCHLEIM_PREFS = f'''{PREF_MARKER}
 pref("browser.startup.homepage", "about:newtab");
 pref("browser.startup.page", 1);
 pref("browser.newtabpage.enabled", true);
+// Schleim Browser uses its own account entry and cloud integration, not Mozilla Accounts/Sync.
+pref("identity.fxaccounts.enabled", false);
+pref("services.sync.enabled", false);
 pref("browser.aboutwelcome.enabled", false);
 // Mozilla's default update channel must not replace the branded fork with stock Firefox.
 // The Schleim maintenance panel checks the project's own GitHub releases instead.
@@ -53,6 +56,119 @@ pref("browser.newtabpage.activity-stream.showSponsored", false);
 pref("browser.newtabpage.activity-stream.showSponsoredTopSites", false);
 '''
 
+
+SCHLEIM_CHROME_THEME_MARKER = "/* SCHLEIM BROWSER BROWN CHROME THEME */"
+SCHLEIM_CHROME_THEME_CSS = r"""
+/* SCHLEIM BROWSER BROWN CHROME THEME */
+:root {
+  color-scheme: dark !important;
+  --toolbar-bgcolor: #251205 !important;
+  --toolbar-color: #f5e8d8 !important;
+  --lwt-accent-color: #251205 !important;
+  --lwt-text-color: #f5e8d8 !important;
+  --lwt-toolbar-field-background-color: #1b0e05 !important;
+  --lwt-toolbar-field-color: #fff7ec !important;
+  --lwt-toolbar-field-border-color: #6b4326 !important;
+  --lwt-tab-line-color: #c28a55 !important;
+  --tab-selected-bgcolor: #3b2414 !important;
+  --tab-selected-textcolor: #fff7ec !important;
+  --sidebar-background-color: #1c1008 !important;
+  --sidebar-text-color: #f5e8d8 !important;
+  --panel-background: #29180d !important;
+  --panel-color: #f5e8d8 !important;
+}
+#navigator-toolbox,
+#TabsToolbar,
+#nav-bar,
+#PersonalToolbar,
+#toolbar-menubar,
+.browser-toolbar,
+#sidebar-box,
+#sidebar-header {
+  background-color: #251205 !important;
+  color: #f5e8d8 !important;
+  border-color: #5b3b24 !important;
+}
+#nav-bar {
+  box-shadow: inset 0 -1px #5b3b24 !important;
+}
+#urlbar-background,
+#searchbar,
+.searchbar-textbox {
+  background-color: #1b0e05 !important;
+  color: #fff7ec !important;
+  border-color: #6b4326 !important;
+}
+#urlbar[focused="true"] > #urlbar-background,
+#searchbar:focus-within {
+  border-color: #c28a55 !important;
+  outline-color: #c28a55 !important;
+}
+#urlbar-input,
+#urlbar-input::placeholder,
+.searchbar-textbox input {
+  color: #fff7ec !important;
+}
+.tabbrowser-tab .tab-background {
+  background-color: #251205 !important;
+  border-color: #4a2d19 !important;
+}
+.tabbrowser-tab[selected="true"] .tab-background,
+.tabbrowser-tab[visuallyselected="true"] .tab-background {
+  background-color: #3b2414 !important;
+  box-shadow: inset 0 2px #c28a55 !important;
+}
+.tabbrowser-tab .tab-label {
+  color: #ead7c0 !important;
+}
+.tabbrowser-tab[selected="true"] .tab-label {
+  color: #fff7ec !important;
+}
+toolbarbutton,
+.toolbarbutton-1 {
+  color: #f5e8d8 !important;
+}
+toolbarbutton:hover,
+toolbarbutton[open="true"],
+toolbarbutton[checked="true"],
+.toolbarbutton-1:hover {
+  background-color: #54351f !important;
+  color: #fff7ec !important;
+}
+menupopup,
+panel,
+.panel-arrowcontent,
+#appMenu-popup,
+#urlbar-results {
+  --panel-background: #29180d !important;
+  --panel-color: #f5e8d8 !important;
+  background-color: #29180d !important;
+  color: #f5e8d8 !important;
+  border-color: #6b4326 !important;
+}
+menupopup menu,
+menupopup menuitem,
+panel toolbarbutton {
+  color: #f5e8d8 !important;
+}
+menupopup menu:hover,
+menupopup menuitem:hover,
+panel toolbarbutton:hover {
+  background-color: #54351f !important;
+}
+#statuspanel-label {
+  background: #29180d !important;
+  color: #f5e8d8 !important;
+  border-color: #6b4326 !important;
+}
+/* FxA/Sync is intentionally disabled; Schleim's account button is supplied by the built-in add-on. */
+#fxa-toolbar-menu-button,
+#sync-button,
+#PanelUI-fxa-menu,
+#appMenu-fxa-container {
+  display: none !important;
+}
+"""
 
 def run_git(source: Path, *args: str) -> str:
     return subprocess.check_output(["git", "-C", str(source), *args], text=True).strip()
@@ -114,6 +230,14 @@ def build_gecko_manifest() -> dict:
             }
         },
         "chrome_url_overrides": {"newtab": "pages/newtab.html"},
+        "browser_action": {
+            "default_title": "Schleim-Konto",
+            "default_popup": "pages/account-shortcut.html",
+            "default_icon": {
+                "48": "assets/icons/icon-48.png",
+                "128": "assets/icons/icon-128.png",
+            },
+        },
         "icons": original.get("icons", {}),
         "permissions": permissions,
         "optional_permissions": list(dict.fromkeys(optional_permissions)),
@@ -299,6 +423,21 @@ def make_about_branding(source_icon: Path, content: Path) -> None:
             target.write_text(wordmark, encoding="utf-8", newline="\n")
 
 
+def apply_schleim_chrome_theme(source: Path) -> None:
+    """Apply the Schleim brown palette to Firefox's native browser chrome."""
+    stylesheet = source / "browser/themes/shared/browser-shared.css"
+    if not stylesheet.is_file():
+        raise SystemExit(f"Firefox shared browser theme stylesheet is missing: {stylesheet}")
+    current = stylesheet.read_text(encoding="utf-8")
+    if SCHLEIM_CHROME_THEME_MARKER in current:
+        return
+    stylesheet.write_text(
+        current.rstrip() + "\n\n" + SCHLEIM_CHROME_THEME_CSS,
+        encoding="utf-8",
+        newline="\n",
+    )
+
+
 def apply_schleim_branding(source: Path) -> None:
     template = source / BRANDING_TEMPLATE
     target = source / BRANDING_TARGET
@@ -387,6 +526,7 @@ def main() -> int:
         raise SystemExit(f"Wrong Mozilla revision: expected {expected}, found {actual}. Refusing an unpinned build.")
 
     apply_schleim_branding(source)
+    apply_schleim_chrome_theme(source)
     copied_files = write_builtin_addon(source)
     shutil.copy2(MOZCONFIG, source / "mozconfig")
 
@@ -417,6 +557,10 @@ def main() -> int:
         "uninstall_method": "Windows Settings > Apps > Installed apps > Schleim Browser",
         "update_method": "Schleim GitHub Releases checked by the bundled browser maintenance panel",
         "branding": "browser/branding/schleim",
+        "chrome_theme": "Schleim brown palette (#251205) in browser/themes/shared/browser-shared.css",
+        "mozilla_accounts": "disabled (identity.fxaccounts.enabled=false)",
+        "mozilla_sync": "disabled (services.sync.enabled=false)",
+        "account_entry": "built-in WebExtension browser_action opens Schleim OS account/cloud panel",
         "source_icon": "Platforms/Windows/assets/icon.png",
         "addon_id": ADDON_ID,
         "addon_manifest_version": 2,
