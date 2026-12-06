@@ -17,8 +17,8 @@ this.schleimNative = class extends ExtensionAPI {
       timePasswordChanged: Number(item?.timePasswordChanged) || 0
     });
     const createLogin = entry => {
-      const login = Cc["@mozilla.org/login-manager/loginInfo;1"].createInstance(Ci.nsILoginInfo);
-      login.init(
+      const LoginInfo = new CC("@mozilla.org/login-manager/loginInfo;1", "nsILoginInfo", "init");
+      return new LoginInfo(
         entry.origin,
         entry.formActionOrigin || null,
         entry.httpRealm || null,
@@ -27,7 +27,6 @@ this.schleimNative = class extends ExtensionAPI {
         entry.usernameField,
         entry.passwordField
       );
-      return login;
     };
 
     return {
