@@ -887,6 +887,7 @@
           firstPartyDomain: String(cookie.firstPartyDomain || ''),
           partitionKey: cookie.partitionKey || null,
           container: identity ? { name: String(identity.name), color: String(identity.color), icon: String(identity.icon) } : null,
+          lastAccessed: Number(cookie.lastAccessed) || 0,
           sourceStoreId: String(store.id)
         });
       }
@@ -1039,14 +1040,17 @@
   }
   async function mergeNativeCookies(entries) {
     let restored = 0;
+    let preservedLocal = 0;
     let rejected = 0;
     const storeCache = new Map();
+    const localCookieCache = new Map();
     for (const cookie of entries.slice(0, 100000)) {
       try {
         const domain = String(cookie?.domain || '').replace(/^\./, '');
         const cookiePath = String(cookie?.path || '/');
         if (!domain || !/^[a-z0-9.-]+$/i.test(domain) || /(^|\.)\.\./.test(domain)) { rejected++; continue; }
         const url = (cookie.secure ? 'https://' : 'http://') + domain + (cookiePath.startsWith('/') ? cookiePath : '/');
+        const storeKey = cookie.container?.name ? String(cookie.container.name) : '__default__';
         const details = {
           url,
           name: String(cookie.name || '').slice(0, 4096),
@@ -1058,11 +1062,35 @@
           firstPartyDomain: String(cookie.firstPartyDomain || '')
         };
         if (cookie.container?.name) {
-          const key = String(cookie.container.name);
+          const key = storeKey;
           if (!storeCache.has(key)) storeCache.set(key, await resolveNativeCookieStore(cookie.container));
           const storeId = storeCache.get(key);
           if (!storeId) { rejected++; continue; }
           details.storeId = storeId;
+        }
+        if (!localCookieCache.has(storeKey)) {
+          localCookieCache.set(storeKey, await browser.cookies.getAll({
+            ...(details.storeId ? { storeId: details.storeId } : {}),
+            partitionKey: {}
+          }));
+        }
+        const cookieIdentity = [
+          String(cookie.domain || '').replace(/^\./, '').toLowerCase(),
+          String(cookie.name || ''),
+          cookiePath,
+          String(cookie.firstPartyDomain || ''),
+          String(cookie.partitionKey?.topLevelSite || '')
+        ].join('|');
+        const localCookie = localCookieCache.get(storeKey).find(item => [
+          String(item.domain || '').replace(/^\./, '').toLowerCase(),
+          String(item.name || ''),
+          String(item.path || '/'),
+          String(item.firstPartyDomain || ''),
+          String(item.partitionKey?.topLevelSite || '')
+        ].join('|') === cookieIdentity);
+        if (localCookie && Number(localCookie.lastAccessed) > Number(cookie.lastAccessed || 0)) {
+          preservedLocal++;
+          continue;
         }
         if (cookie.hostOnly === false) details.domain = String(cookie.domain);
         if (Number(cookie.expirationDate) > 0) details.expirationDate = Number(cookie.expirationDate);
@@ -1074,7 +1102,7 @@
         rejected++;
       }
     }
-    return { restored, rejected };
+    return { restored, preservedLocal, rejected };
   }
   async function mergeNativeTabs(entries) {
     const existing = await browser.tabs.query({});
