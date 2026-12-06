@@ -65,6 +65,10 @@
       nativeSyncNow:'Geräte abgleichen',
       nativeSyncWarning:'Wichtig: Cookies können aktive Website-Anmeldungen enthalten. Private Fenster werden nicht gesichert; Firefox-Container werden getrennt zugeordnet. Das Cloud-Passwort wird nicht gespeichert. Ohne dieses Passwort kann die Sicherung nicht entschlüsselt werden. Firefox kann beim Zugriff auf Passwörter zusätzlich sein Hauptpasswort abfragen.',
       nativeSyncSaved:'Die verschlüsselte Firefox-Sicherung wurde gespeichert.',
+      nativeSyncNoBackup:'Es wurde noch keine native Firefox-Sicherung in der Schleim Cloud gefunden.',
+      nativeSyncSaving:'Firefox-Daten werden gelesen und lokal verschlüsselt …',
+      nativeSyncLoading:'Verschlüsselte Firefox-Sicherung wird geladen …',
+      nativeSyncMerging:'Lokale Firefox-Daten werden mit der Cloud abgeglichen …',
       nativeSyncRestored:'Firefox-Daten wurden mit dem lokalen Profil zusammengeführt.',
       nativeSyncCompleted:'Abgleich abgeschlossen. Die zusammengeführten Daten wurden erneut verschlüsselt in der Cloud gespeichert.',
       nativeSyncConfirm:'Firefox-Daten einschließlich Cookies und gespeicherter Passwörter werden verschlüsselt übertragen. Fortfahren?',
@@ -109,6 +113,10 @@
       nativeSyncNow:'Synchronize devices',
       nativeSyncWarning:'Important: Cookies may contain active website sessions. Private windows are excluded; Firefox containers are kept separate where possible. The cloud password is not stored. Without it, the backup cannot be decrypted. Firefox may also request its Primary Password when accessing saved passwords.',
       nativeSyncSaved:'The encrypted Firefox backup was saved.',
+      nativeSyncNoBackup:'No native Firefox backup was found in Schleim Cloud yet.',
+      nativeSyncSaving:'Reading and encrypting Firefox data locally …',
+      nativeSyncLoading:'Loading encrypted Firefox backup …',
+      nativeSyncMerging:'Reconciling local Firefox data with Schleim Cloud …',
       nativeSyncRestored:'Firefox data was merged into the local profile.',
       nativeSyncCompleted:'Synchronization finished. The merged data was encrypted and saved to the cloud again.',
       nativeSyncConfirm:'Firefox data, including cookies and saved passwords, will be transferred in encrypted form. Continue?',
@@ -153,6 +161,10 @@
       nativeSyncNow:'Apparaten synchroniseren',
       nativeSyncWarning:'Belangrijk: cookies kunnen actieve websitesessies bevatten. Privévensters worden uitgesloten; Firefox-containers blijven waar mogelijk gescheiden. Het cloudwachtwoord wordt niet opgeslagen. Zonder dit wachtwoord kan de back-up niet worden ontsleuteld. Firefox kan ook om het hoofdwachtwoord vragen bij toegang tot opgeslagen wachtwoorden.',
       nativeSyncSaved:'De versleutelde Firefox-back-up is opgeslagen.',
+      nativeSyncNoBackup:'Er is nog geen native Firefox-back-up gevonden in Schleim Cloud.',
+      nativeSyncSaving:'Firefox-gegevens lezen en lokaal versleutelen …',
+      nativeSyncLoading:'Versleutelde Firefox-back-up laden …',
+      nativeSyncMerging:'Lokale Firefox-gegevens met Schleim Cloud samenvoegen …',
       nativeSyncRestored:'Firefox-gegevens zijn samengevoegd met het lokale profiel.',
       nativeSyncCompleted:'Synchronisatie voltooid. De samengevoegde gegevens zijn opnieuw versleuteld en opgeslagen in de cloud.',
       nativeSyncConfirm:'Firefox-gegevens, inclusief cookies en opgeslagen wachtwoorden, worden versleuteld verzonden. Doorgaan?',
@@ -1168,9 +1180,14 @@
   }
   async function downloadNativeFirefoxBackup() {
     await verifyPortalRepository();
-    const file = await githubApi(nativeCloudApiPath() + '?ref=' + encodeURIComponent(session.repo.default_branch));
-    if (!file?.content || file.encoding !== 'base64') throw new Error('GitHub hat keine gültige Firefox-Cloud-Sicherung geliefert.');
-    return JSON.parse(decodeBase64Utf8(file.content));
+    // Large GitHub Contents API files may omit the JSON/base64 content field.
+    // Request the raw file representation so backups larger than 1 MiB restore correctly.
+    const raw = await githubApi(
+      nativeCloudApiPath() + '?ref=' + encodeURIComponent(session.repo.default_branch),
+      { responseType: 'text', headers: { Accept: 'application/vnd.github.raw' } }
+    );
+    if (typeof raw !== 'string' || !raw.trim()) throw new Error('GitHub hat keine gültige Firefox-Cloud-Sicherung geliefert.');
+    return JSON.parse(raw);
   }
   async function runNativeFirefoxCloudAction(action) {
     if (!session?.user || !session?.repo?.private) throw new Error(t('authError'));
@@ -1183,7 +1200,7 @@
     if (field) field.value = '';
     try {
       if (action === 'save') {
-        setStatus('Firefox-Daten werden gelesen und lokal verschlüsselt …');
+        setStatus(t('nativeSyncSaving'));
         const payload = await collectNativeFirefoxData();
         const envelope = await encryptNativeFirefoxPayload(payload, passphrase);
         await uploadNativeFirefoxBackup(envelope);
@@ -1191,7 +1208,7 @@
         return;
       }
       if (action === 'restore') {
-        setStatus('Verschlüsselte Firefox-Sicherung wird geladen …');
+        setStatus(t('nativeSyncLoading'));
         let envelope;
         try { envelope = await downloadNativeFirefoxBackup(); }
         catch (error) {
@@ -1204,7 +1221,7 @@
         return;
       }
       if (action === 'sync') {
-        setStatus('Lokale Firefox-Daten werden mit der Cloud abgeglichen …');
+        setStatus(t('nativeSyncMerging'));
         let envelope = null;
         try { envelope = await downloadNativeFirefoxBackup(); }
         catch (error) { if (error.status !== 404) throw error; }
