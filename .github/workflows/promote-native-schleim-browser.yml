@@ -571,6 +571,45 @@ jobs:
               path.write_text(content, encoding="utf-8")
           PY
 
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+
+          repo = "https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck"
+          native_base = f"{repo}/releases/latest/download"
+          legacy_base = f"{repo}/releases/download/schleim-browser-windows-x64-legacy-0.2.2"
+          replacements = {
+              "Platforms/Windows/README.en.md": [
+                  ("[Installer 0.2.2](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.2-x64-Installer.exe)",
+                   f"[Native Gecko installer]({native_base}/Schleim-Browser-Windows-x64-Installer.exe)"),
+                  ("[Portable 0.2.2](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.2-x64-Portable.exe)",
+                   f"[Native Gecko ZIP]({native_base}/Schleim-Browser-Windows-x64.zip)"),
+                  ("[Installer 0.2.2](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.2-arm64-Installer.exe)",
+                   f"[Legacy installer 0.2.2]({legacy_base}/Schleim-Browser-Windows-0.2.2-arm64-Installer.exe)"),
+                  ("[Portable 0.2.2](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.2-arm64-Portable.exe)",
+                   f"[Legacy portable 0.2.2]({legacy_base}/Schleim-Browser-Windows-0.2.2-arm64-Portable.exe)")
+              ],
+              "Platforms/Windows/README.nl.md": [
+                  ("[Installer 0.2.2](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.2-x64-Installer.exe)",
+                   f"[Native Gecko-installatieprogramma]({native_base}/Schleim-Browser-Windows-x64-Installer.exe)"),
+                  ("[Portable 0.2.2](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.2-x64-Portable.exe)",
+                   f"[Native Gecko ZIP]({native_base}/Schleim-Browser-Windows-x64.zip)"),
+                  ("[Installer 0.2.2](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.2-arm64-Installer.exe)",
+                   f"[Legacy-installatieprogramma 0.2.2]({legacy_base}/Schleim-Browser-Windows-0.2.2-arm64-Installer.exe)"),
+                  ("[Portable 0.2.2](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.2-arm64-Portable.exe)",
+                   f"[Legacy portable 0.2.2]({legacy_base}/Schleim-Browser-Windows-0.2.2-arm64-Portable.exe)")
+              ]
+          }
+          for filename, pairs in replacements.items():
+              path = Path(filename)
+              text = path.read_text(encoding="utf-8")
+              for old, new in pairs:
+                  if old not in text:
+                      raise SystemExit(f"Expected download link not found in {filename}: {old}")
+                  text = text.replace(old, new)
+              path.write_text(text, encoding="utf-8")
+          PY
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Updates/manifest.json README.md README.en.md README.nl.md \
