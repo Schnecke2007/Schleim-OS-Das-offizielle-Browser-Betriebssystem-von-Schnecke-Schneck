@@ -33,11 +33,12 @@ permissions:
   contents: write
 
 concurrency:
-  group: schleim-firefox-windows-release-mozbootstrap-v2-${{ github.event_name }}
+  group: schleim-firefox-windows-release-${{ github.head_ref || github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     name: Firefox source build and packages (${{ matrix.architecture }})
     runs-on: windows-latest
     timeout-minutes: 360
