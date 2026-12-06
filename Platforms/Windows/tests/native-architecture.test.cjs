@@ -40,6 +40,8 @@ test('Windows workflow assembles official Mozilla binaries without source or art
   assert.ok(workflowSource.includes('assemble-official-runtime.ps1'));
   assert.ok(workflowSource.includes('matrix:'));
   assert.ok(workflowSource.includes('architecture: [x64, arm64]'));
+  assert.ok(workflowSource.includes('Copy official Firefox runtime and Schleim theme into package'));
+  assert.ok(workflowSource.includes('Copy-Item -Path (Join-Path $runtimeSource'));
   assert.doesNotMatch(workflowSource, /MozillaBuild|mach bootstrap|mach artifact|build-on-mozillabuild|prepare-source\.ps1/i);
   assert.match(runtimeBuilder, /ftp\.mozilla\.org\/pub\/firefox\/releases/);
   assert.match(runtimeBuilder, /Get-AuthenticodeSignature/);
