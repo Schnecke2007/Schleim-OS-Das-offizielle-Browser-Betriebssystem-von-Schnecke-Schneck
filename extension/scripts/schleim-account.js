@@ -24,6 +24,13 @@
   const STORAGE_KEY = 'ssos-schleim-account-session-v1:' + PROFILE_ID;
   const LEGACY_STORAGE_KEY = 'ssos-schleim-account-session-v1';
   const API_VERSION = '2022-11-28';
+  const NATIVE_FIREFOX_BACKUP_PATH = 'schleim-browser/firefox-native-v1.enc';
+  const NATIVE_FIREFOX_BACKUP_FORMAT = 'schleim-browser-native-firefox-data';
+  const NATIVE_ENVELOPE_FORMAT = 'schleim-browser-encrypted-profile';
+  const NATIVE_KDF_ITERATIONS = 180000;
+  const NATIVE_BACKUP_MAX_BYTES = 35 * 1024 * 1024;
+  const NATIVE_HISTORY_LIMIT = 5000;
+  const NATIVE_PASSWORD_LIMIT = 20000;
 
   const TEXT = {
     de: {
@@ -49,7 +56,21 @@
       noPermission:'GitHub-App-Berechtigungen fehlen oder die App wurde nicht auf diesem Konto installiert.',
       ownerMismatch:'Das gefundene Repository gehört nicht zum angemeldeten GitHub-Konto.',
       retry:'Erneut versuchen', help:'Einrichtungsanleitung öffnen', lastBackup:'Letzte Cloud-Sicherung',
-      notYet:'Noch keine Sicherung auf diesem Gerät', account:'Schleim-Konto (GitHub-Anmeldung)', nativeSyncNote:'Firefox Sync und Mozilla-Konten sind deaktiviert. Das Schleim-Konto sichert derzeit Schleim-OS-Einstellungen und Cloud-Dateien. Native Firefox-Daten wie Lesezeichen, Verlauf, Passwörter und geöffnete Tabs werden noch nicht automatisch zwischen Geräten synchronisiert.',
+      notYet:'Noch keine Sicherung auf diesem Gerät', account:'Schleim-Konto (GitHub-Anmeldung)', nativeSyncNote:'Mozilla Sync bleibt deaktiviert. Nach der Anmeldung kannst du native Firefox-Daten mit einem eigenen Cloud-Passwort verschlüsselt sichern, wiederherstellen und zwischen Geräten abgleichen.',
+      nativeSyncTitle:'Native Firefox-Daten',
+      nativeSyncIntro:'Lesezeichen, Verlauf, Cookies, gespeicherte Passwörter und offene Tabs werden direkt aus Firefox gelesen. Der Datenstand wird vor dem Upload lokal verschlüsselt.',
+      nativeSyncPassphrase:'Eigenes Cloud-Passwort (mindestens 12 Zeichen)',
+      nativeSyncSave:'Firefox-Daten sichern',
+      nativeSyncRestore:'Sicherung wiederherstellen',
+      nativeSyncNow:'Geräte abgleichen',
+      nativeSyncWarning:'Wichtig: Cookies können aktive Website-Anmeldungen enthalten. Das Cloud-Passwort wird nicht gespeichert. Ohne dieses Passwort kann die Sicherung nicht entschlüsselt werden. Firefox kann beim Zugriff auf Passwörter zusätzlich sein Hauptpasswort abfragen.',
+      nativeSyncSaved:'Die verschlüsselte Firefox-Sicherung wurde gespeichert.',
+      nativeSyncRestored:'Firefox-Daten wurden mit dem lokalen Profil zusammengeführt.',
+      nativeSyncCompleted:'Abgleich abgeschlossen. Die zusammengeführten Daten wurden erneut verschlüsselt in der Cloud gespeichert.',
+      nativeSyncConfirm:'Firefox-Daten einschließlich Cookies und gespeicherter Passwörter werden verschlüsselt übertragen. Fortfahren?',
+      nativeSyncRestoreConfirm:'Cloud-Daten werden mit dem aktuellen Firefox-Profil zusammengeführt. Vorhandene lokale Daten werden nicht pauschal gelöscht. Fortfahren?',
+      nativeSyncPassphraseRequired:'Gib dein Schleim-Cloud-Passwort mit mindestens 12 Zeichen ein.',
+      nativeSyncUnavailable:'Die native Firefox-Synchronisierung ist in diesem Build nicht verfügbar.',
       storeLoginIntro:'Melde dich mit deinem Schleim-Konto an, um den Schleim-Store freizuschalten.', storeUnlocked:'Der Schleim-Store ist freigeschaltet.', installFirst:'Installiere zuerst die GitHub-App.', installIntro:'Die GitHub-App-Seite wurde geöffnet. Installiere Schleim OS Account in deinem GitHub-Konto und fahre danach hier fort.',
       continueAfterInstall:'Ich habe die App installiert – weiter', checkingInstallation:'Prüfe die GitHub-App-Installation …', waitingForInstallation:'Warte, bis GitHub die Installation deinem Konto zuordnet …',
       installationMissing:'Die GitHub-App wurde noch nicht erkannt. Installiere sie auf deinem GitHub-Konto und versuche es erneut.',
@@ -79,7 +100,21 @@
       noPermission:'GitHub App permissions are missing, or the app has not been installed on this account.',
       ownerMismatch:'The repository found does not belong to the signed-in GitHub account.',
       retry:'Try again', help:'Open setup guide', lastBackup:'Last cloud backup',
-      notYet:'No backup on this device yet', account:'Schleim account (GitHub sign-in)', nativeSyncNote:'Firefox Sync and Mozilla Accounts are disabled. The Schleim account currently backs up Schleim OS settings and cloud files. Native Firefox data such as bookmarks, history, passwords and open tabs is not yet synchronized automatically between devices.',
+      notYet:'No backup on this device yet', account:'Schleim account (GitHub sign-in)', nativeSyncNote:'Mozilla Sync remains disabled. After signing in, you can encrypt native Firefox data with a separate cloud password, back it up, restore it and reconcile it between devices.',
+      nativeSyncTitle:'Native Firefox data',
+      nativeSyncIntro:'Bookmarks, history, cookies, saved passwords and open tabs are read directly from Firefox. The data is encrypted locally before upload.',
+      nativeSyncPassphrase:'Separate cloud password (at least 12 characters)',
+      nativeSyncSave:'Back up Firefox data',
+      nativeSyncRestore:'Restore backup',
+      nativeSyncNow:'Synchronize devices',
+      nativeSyncWarning:'Important: Cookies may contain active website sessions. The cloud password is not stored. Without it, the backup cannot be decrypted. Firefox may also request its Primary Password when accessing saved passwords.',
+      nativeSyncSaved:'The encrypted Firefox backup was saved.',
+      nativeSyncRestored:'Firefox data was merged into the local profile.',
+      nativeSyncCompleted:'Synchronization finished. The merged data was encrypted and saved to the cloud again.',
+      nativeSyncConfirm:'Firefox data, including cookies and saved passwords, will be transferred in encrypted form. Continue?',
+      nativeSyncRestoreConfirm:'Cloud data will be merged into the current Firefox profile. Existing local data will not be cleared wholesale. Continue?',
+      nativeSyncPassphraseRequired:'Enter your Schleim cloud password (at least 12 characters).',
+      nativeSyncUnavailable:'Native Firefox synchronization is unavailable in this build.',
       storeLoginIntro:'Sign in with your Schleim account to unlock the Schleim-Store.', storeUnlocked:'The Schleim-Store is unlocked.', installFirst:'Install the GitHub App first.', installIntro:'The GitHub App page has opened. Install Schleim OS Account in your GitHub account, then continue here.',
       continueAfterInstall:'I installed the app – continue', checkingInstallation:'Checking the GitHub App installation …', waitingForInstallation:'Waiting for GitHub to associate the installation with your account …',
       installationMissing:'The GitHub App has not been detected yet. Install it on your GitHub account and try again.',
@@ -109,7 +144,21 @@
       noPermission:'GitHub-appmachtigingen ontbreken of de app is niet op dit account geïnstalleerd.',
       ownerMismatch:'De gevonden repository is niet van het aangemelde GitHub-account.',
       retry:'Opnieuw proberen', help:'Installatiehandleiding openen', lastBackup:'Laatste cloudback-up',
-      notYet:'Nog geen back-up op dit apparaat', account:'Schleim-account (GitHub-aanmelding)', nativeSyncNote:'Firefox Sync en Mozilla-accounts zijn uitgeschakeld. Het Schleim-account maakt momenteel back-ups van Schleim OS-instellingen en cloudbestanden. Native Firefox-gegevens zoals bladwijzers, geschiedenis, wachtwoorden en geopende tabbladen worden nog niet automatisch tussen apparaten gesynchroniseerd.',
+      notYet:'Nog geen back-up op dit apparaat', account:'Schleim-account (GitHub-aanmelding)', nativeSyncNote:'Mozilla Sync blijft uitgeschakeld. Na het aanmelden kun je native Firefox-gegevens met een apart cloudwachtwoord versleuteld opslaan, herstellen en tussen apparaten samenvoegen.',
+      nativeSyncTitle:'Native Firefox-gegevens',
+      nativeSyncIntro:'Bladwijzers, geschiedenis, cookies, opgeslagen wachtwoorden en geopende tabbladen worden rechtstreeks uit Firefox gelezen. De gegevens worden lokaal versleuteld vóór het uploaden.',
+      nativeSyncPassphrase:'Eigen cloudwachtwoord (minstens 12 tekens)',
+      nativeSyncSave:'Firefox-gegevens opslaan',
+      nativeSyncRestore:'Back-up herstellen',
+      nativeSyncNow:'Apparaten synchroniseren',
+      nativeSyncWarning:'Belangrijk: cookies kunnen actieve websitesessies bevatten. Het cloudwachtwoord wordt niet opgeslagen. Zonder dit wachtwoord kan de back-up niet worden ontsleuteld. Firefox kan ook om het hoofdwachtwoord vragen bij toegang tot opgeslagen wachtwoorden.',
+      nativeSyncSaved:'De versleutelde Firefox-back-up is opgeslagen.',
+      nativeSyncRestored:'Firefox-gegevens zijn samengevoegd met het lokale profiel.',
+      nativeSyncCompleted:'Synchronisatie voltooid. De samengevoegde gegevens zijn opnieuw versleuteld en opgeslagen in de cloud.',
+      nativeSyncConfirm:'Firefox-gegevens, inclusief cookies en opgeslagen wachtwoorden, worden versleuteld verzonden. Doorgaan?',
+      nativeSyncRestoreConfirm:'Cloudgegevens worden samengevoegd met het huidige Firefox-profiel. Bestaande lokale gegevens worden niet volledig verwijderd. Doorgaan?',
+      nativeSyncPassphraseRequired:'Voer je Schleim-cloudwachtwoord in (minstens 12 tekens).',
+      nativeSyncUnavailable:'Native Firefox-synchronisatie is niet beschikbaar in deze build.',
       storeLoginIntro:'Meld je aan met je Schleim-account om de Schleim-Store te ontgrendelen.', storeUnlocked:'De Schleim-Store is ontgrendeld.', installFirst:'Installeer eerst de GitHub-app.', installIntro:'De GitHub-app-pagina is geopend. Installeer Schleim OS Account in je GitHub-account en ga daarna hier verder.',
       continueAfterInstall:'Ik heb de app geïnstalleerd – verder', checkingInstallation:'De GitHub-app-installatie controleren …', waitingForInstallation:'Wachten totdat GitHub de installatie aan je account koppelt …',
       installationMissing:'De GitHub-app is nog niet herkend. Installeer de app in je GitHub-account en probeer het opnieuw.',
@@ -226,8 +275,21 @@
       return;
     }
     const loginOnly = panel.dataset.ssosCloudMode === 'login';
-    const nativeBrowserSyncNote = window.SSOS_PROFILE_BOOTSTRAP?.nativeFirefox === true
+    const isNativeFirefox = window.SSOS_PROFILE_BOOTSTRAP?.nativeFirefox === true;
+    const nativeBrowserSyncNote = isNativeFirefox
       ? '<p class="ssos-cloud-note">'+esc(t('nativeSyncNote'))+'</p>'
+      : '';
+    const nativeBrowserSyncControls = isNativeFirefox && !loginOnly
+      ? '<section class="ssos-cloud-card ssos-native-firefox-sync">'+
+        '<h4>'+esc(t('nativeSyncTitle'))+'</h4>'+
+        '<p class="ssos-cloud-note">'+esc(t('nativeSyncIntro'))+'</p>'+
+        '<label class="ssos-cloud-note" for="ssos-native-firefox-passphrase">'+esc(t('nativeSyncPassphrase'))+'</label>'+
+        '<input id="ssos-native-firefox-passphrase" data-ssos-native-passphrase type="password" minlength="12" maxlength="256" autocomplete="current-password" spellcheck="false" style="box-sizing:border-box;width:100%;padding:11px 12px;border:1px solid #6b4326;border-radius:10px;background:#1b0e05;color:#fff7ec;margin:6px 0 10px">'+
+        '<div class="ssos-cloud-actions">'+
+        '<button class="app-button" type="button" data-ssos-native-save>'+esc(t('nativeSyncSave'))+'</button>'+
+        '<button class="app-button secondary" type="button" data-ssos-native-restore>'+esc(t('nativeSyncRestore'))+'</button>'+
+        '<button class="app-button secondary" type="button" data-ssos-native-sync>'+esc(t('nativeSyncNow'))+'</button>'+
+        '</div><p class="ssos-cloud-note">'+esc(t('nativeSyncWarning'))+'</p></section>'
       : '';
     if (!GITHUB_APP_CLIENT_ID || GITHUB_APP_CLIENT_ID === 'GITHUB_APP_CLIENT_ID_HERE') {
       panel.innerHTML =
@@ -290,7 +352,7 @@
       '<div class="ssos-cloud-actions"><button class="app-button" type="button" data-ssos-cloud-save>☁️ '+esc(t('save'))+'</button><button class="app-button secondary" type="button" data-ssos-cloud-restore>↩ '+esc(t('restore'))+'</button></div>'+
       '<p class="ssos-cloud-note">'+esc(session.lastBackupAt ? t('lastBackup')+': '+new Date(session.lastBackupAt).toLocaleString() : t('notYet'))+'</p>'+
       '<button class="ssos-cloud-logout" type="button" data-ssos-cloud-logout>'+esc(t('logout'))+'</button>'+
-      '<p class="ssos-cloud-note">'+esc(t('privacy'))+'</p>'+nativeBrowserSyncNote+'<p class="ssos-cloud-status" data-ssos-cloud-status role="status" aria-live="polite"></p></div>';
+      '<p class="ssos-cloud-note">'+esc(t('privacy'))+'</p>'+nativeBrowserSyncNote+nativeBrowserSyncControls+'<p class="ssos-cloud-status" data-ssos-cloud-status role="status" aria-live="polite"></p></div>';
   }
   function mountPanels() {
     document.querySelectorAll('[data-ssos-cloud-account]').forEach(renderPanel);
