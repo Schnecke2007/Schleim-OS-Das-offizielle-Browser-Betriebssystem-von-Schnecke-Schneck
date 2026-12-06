@@ -1,6 +1,13 @@
 name: Build native Schleim Firefox for Windows
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'Tools/FirefoxFork/**'
+      - 'Platforms/Windows/README.firefox-fork.md'
+      - 'extension/**'
+      - '.github/workflows/native-firefox-build.yml'
   pull_request:
     branches: [main]
     paths:
@@ -125,3 +132,43 @@ jobs:
 
           "Native Firefox executable started and reported version $expectedVersion." | Write-Host
           if ($output) { Write-Host $output }
+
+  publish-native-release:
+    name: Publish Schleim Browser Windows x64 prerelease
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build-native-firefox
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified native Firefox package
+        uses: actions/download-artifact@v4
+        with:
+          name: Schleim-Firefox-Windows-x64-native
+          path: release-assets
+
+      - name: Publish public Windows x64 prerelease
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: schleim-browser-windows-x64-build-${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: Schleim Browser Windows x64 - Firefox 161.0.1 - Build ${{ github.run_number }}
+          body: |
+            Public preview release of the native Schleim Browser for Windows x64.
+
+            - Browser engine: Mozilla Gecko / Firefox 161.0.1
+            - Includes the native Firefox distribution ZIP and Windows installer
+            - Schleim OS is bundled as a built-in Firefox WebExtension
+            - Package verification and executable version-start test passed in GitHub Actions
+
+            This is a prerelease. The version-start test confirms that the executable starts and reports its expected version; it is not a full interactive Windows UI certification. Please test the new-tab experience and normal browsing on a Windows machine before relying on it as a stable release.
+          draft: false
+          prerelease: true
+          make_latest: false
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            release-assets/Schleim-Browser-Windows-x64.zip
+            release-assets/Schleim-Browser-Windows-x64-Installer.exe
+            release-assets/schleim-build-info.json
+            release-assets/binary-check.json
