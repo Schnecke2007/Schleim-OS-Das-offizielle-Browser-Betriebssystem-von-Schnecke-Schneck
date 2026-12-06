@@ -65,7 +65,7 @@ jobs:
         run: |
           $workspace = $env:GITHUB_WORKSPACE
           $drive = $workspace.Substring(0,1).ToLowerInvariant()
-          $rest = $workspace.Substring(2).Replace('\\','/')
+          $rest = $workspace.Substring(2).Replace('\','/')
           $unixWorkspace = "/$drive$rest"
           $command = "cd '$unixWorkspace' && export SCHLEIM_FIREFOX_SOURCE=/d/mozilla-source/firefox && export SCHLEIM_FIREFOX_ARTIFACTS='$unixWorkspace/artifacts/firefox-windows-x64' && export MOZBUILD_STATE_PATH=/d/mozbuild-state && bash Tools/FirefoxFork/bootstrap-windows.sh && bash Tools/FirefoxFork/build-windows.sh"
           & "$env:MOZILLABUILD\start-shell.bat" -no-start -defterm -c $command
