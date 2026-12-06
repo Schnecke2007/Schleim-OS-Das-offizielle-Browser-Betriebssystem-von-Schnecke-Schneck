@@ -476,6 +476,11 @@ jobs:
           for name in files:
               path = Path(name)
               content = path.read_text(encoding="utf-8")
+              legacy_base = repo + "/releases/download/schleim-browser-windows-x64-legacy-0.2.2"
+              content = content.replace(
+                  repo + "/releases/latest/download/Schleim-Browser-Windows-0.2.2-arm64-",
+                  legacy_base + "/Schleim-Browser-Windows-0.2.2-arm64-"
+              )
               content = content.replace("Schleim-Browser-Windows-0.2.0-x64-Installer.exe", "Schleim-Browser-Windows-x64-Installer.exe")
               content = content.replace("Schleim-Browser-Windows-0.2.2-x64-Installer.exe", "Schleim-Browser-Windows-x64-Installer.exe")
               content = content.replace("Schleim-Browser-Windows-0.2.0-x64-Portable.exe", "Schleim-Browser-Windows-x64.zip")
@@ -613,6 +618,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Updates/manifest.json README.md README.en.md README.nl.md \
+            Platforms/Windows/README.en.md Platforms/Windows/README.nl.md \
             docs/Deutsch/RELEASE-NOTES-3.22.4.md \
             docs/Englisch/RELEASE-NOTES-3.22.4.md \
             docs/Niederländisch/RELEASE-NOTES-3.22.4.md
