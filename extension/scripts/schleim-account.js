@@ -1184,7 +1184,7 @@
     // Request the raw file representation so backups larger than 1 MiB restore correctly.
     const raw = await githubApi(
       nativeCloudApiPath() + '?ref=' + encodeURIComponent(session.repo.default_branch),
-      { responseType: 'text', headers: { Accept: 'application/vnd.github.raw' } }
+      { responseType: 'text', headers: { Accept: 'application/vnd.github.raw+json' } }
     );
     if (typeof raw !== 'string' || !raw.trim()) throw new Error('GitHub hat keine gültige Firefox-Cloud-Sicherung geliefert.');
     return JSON.parse(raw);
