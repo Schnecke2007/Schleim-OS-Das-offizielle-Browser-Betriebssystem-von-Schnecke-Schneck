@@ -201,3 +201,25 @@ body[data-device="desktop"] .language-screen,.device[data-device="desktop"] .lan
 .google-search-button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
 .search-result .search-result-icon{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;overflow:hidden;border-radius:9px;background:#ffffff0b;font-size:19px}.search-result .search-result-icon img{display:block;width:100%;height:100%;object-fit:contain;border-radius:7px}.search-result .search-result-copy{display:block;min-width:0;flex:1}.custom-search-result{border-color:color-mix(in srgb,var(--accent) 25%,transparent)}
+
+
+/* Native Schleim Browser maintenance panel */
+.legal-language-selector{display:grid;gap:8px;margin:12px 0 16px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#ffffff08}
+.ssos-maintenance-card{display:grid;gap:12px;margin:16px 0;padding:16px;border:1px solid rgba(213,166,109,.3);border-radius:16px;background:linear-gradient(145deg,#2c1a0d,#1c120d);color:var(--ink);box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.ssos-maintenance-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ssos-maintenance-heading h3{margin:2px 0 5px;font-size:16px;color:var(--ink)}
+.ssos-maintenance-heading p:not(.eyebrow){margin:0;color:var(--muted);font-size:11px;line-height:1.55}
+.ssos-maintenance-mark{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:#d5a66d20;font-size:24px}
+.ssos-maintenance-version{padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#00000020;color:var(--ink);font-size:11px;font-weight:700}
+.ssos-maintenance-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ssos-maintenance-actions .app-button,.ssos-maintenance-subsection .app-button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.ssos-maintenance-status{min-height:18px;margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+.ssos-maintenance-status.is-success{color:#8fdb9b}
+.ssos-maintenance-status.is-error{color:#ff9b8e}
+.ssos-maintenance-help{margin:0;color:var(--muted);font-size:10px;line-height:1.6}
+.ssos-maintenance-subsection{display:grid;gap:7px;padding-top:12px;border-top:1px solid var(--line)}
+.ssos-maintenance-subsection h4{margin:0;color:var(--ink);font-size:12px}
+.ssos-maintenance-subsection p{margin:0;color:var(--muted);font-size:10px;line-height:1.65}
+.ssos-maintenance-footer{padding-top:2px;font-size:10px}
+.ssos-maintenance-footer a{color:var(--accent);text-decoration:none}
+.ssos-maintenance-card a:focus-visible,.ssos-maintenance-card button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
