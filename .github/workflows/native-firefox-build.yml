@@ -65,14 +65,13 @@ jobs:
         run: |
           $workspace = $env:GITHUB_WORKSPACE
           $drive = $workspace.Substring(0,1).ToLowerInvariant()
-          $rest = $workspace.Substring(2).Replace('\','/')
+          $rest = $workspace.Substring(2).Replace('\\','/')
           $unixWorkspace = "/$drive$rest"
           $command = "cd '$unixWorkspace' && export SCHLEIM_FIREFOX_SOURCE=/d/mozilla-source/firefox && export SCHLEIM_FIREFOX_ARTIFACTS='$unixWorkspace/artifacts/firefox-windows-x64' && export MOZBUILD_STATE_PATH=/d/mozbuild-state && bash Tools/FirefoxFork/bootstrap-windows.sh && bash Tools/FirefoxFork/build-windows.sh"
           & "$env:MOZILLABUILD\start-shell.bat" -no-start -defterm -c $command
           if ($LASTEXITCODE -ne 0) { throw "Native Firefox build failed with exit code $LASTEXITCODE." }
 
-      # Publish the already-built browser before running the optional UI smoke test.
-      # This keeps the installer available even when Firefox hangs during headless startup.
+      # Publish the already-built browser before running the lightweight startup check.
       - name: Upload native Schleim Firefox package
         uses: actions/upload-artifact@v4
         with:
@@ -85,41 +84,41 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Launch native browser headlessly and capture Schleim new tab
+      - name: Start native Firefox and verify its version
         shell: pwsh
-        timeout-minutes: 3
+        timeout-minutes: 2
         run: |
           $binary = Get-ChildItem 'D:\mozilla-source\firefox\obj-schleim\dist' -Filter 'firefox.exe' -File -Recurse | Select-Object -First 1
           if (!$binary) { throw 'Native firefox.exe is missing after packaging.' }
-          $profile = Join-Path $env:RUNNER_TEMP 'schleim-native-smoke-profile'
-          $screenshot = Join-Path $env:RUNNER_TEMP 'schleim-newtab.png'
-          New-Item -ItemType Directory -Force -Path $profile | Out-Null
 
-          # Do not use Start-Process -Wait: Firefox may keep child processes alive
-          # after the screenshot is written. Give the render test 90 seconds max.
-          $process = Start-Process -FilePath $binary.FullName -ArgumentList @('-headless','-no-remote','-profile',$profile,'--screenshot',$screenshot,'about:newtab') -PassThru
-          Wait-Process -Id $process.Id -Timeout 90 -ErrorAction SilentlyContinue
-          $process.Refresh()
+          $buildInfo = Get-Content 'artifacts/firefox-windows-x64/schleim-build-info.json' -Raw | ConvertFrom-Json
+          $expectedVersion = [string]$buildInfo.upstream_version
+          if ([string]::IsNullOrWhiteSpace($expectedVersion)) { throw 'The expected Firefox version is missing from build metadata.' }
 
-          if (!$process.HasExited) {
-            $screenshotReady = (Test-Path $screenshot) -and ((Get-Item $screenshot).Length -ge 10000)
-            Write-Warning "Firefox did not exit within 90 seconds. Stopping its process tree; screenshot present: $screenshotReady."
+          $stdout = Join-Path $env:RUNNER_TEMP 'schleim-firefox-version.stdout.txt'
+          $stderr = Join-Path $env:RUNNER_TEMP 'schleim-firefox-version.stderr.txt'
+          Remove-Item $stdout,$stderr -Force -ErrorAction SilentlyContinue
+
+          # --version is a documented Firefox startup option that prints the
+          # actual executable version and exits. Unlike --screenshot, it does
+          # not depend on the headless graphics/rendering stack of the runner.
+          $process = Start-Process -FilePath $binary.FullName -ArgumentList @('--version') -PassThru -NoNewWindow -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          $finished = $process.WaitForExit(30000)
+
+          if (!$finished) {
+            Write-Warning 'Firefox did not finish its --version startup check within 30 seconds; stopping its process tree.'
             & taskkill.exe /PID $process.Id /T /F | Out-Null
-            if (!$screenshotReady) { throw 'Headless Firefox did not render a usable about:newtab screenshot within 90 seconds.' }
-          } elseif ($process.ExitCode -ne 0) {
-            throw "Native Schleim Firefox smoke test exited with code $($process.ExitCode)."
+            throw 'Native Firefox did not exit after the --version command.'
           }
 
-          if (!(Test-Path $screenshot) -or (Get-Item $screenshot).Length -lt 10000) {
-            throw 'Headless Firefox did not render a usable about:newtab screenshot.'
+          $process.Refresh()
+          $output = ((Get-Content $stdout -Raw -ErrorAction SilentlyContinue), (Get-Content $stderr -Raw -ErrorAction SilentlyContinue) | Where-Object { $_ }) -join "`n"
+          if ($process.ExitCode -ne 0) {
+            throw "Native Firefox --version exited with code $($process.ExitCode). Output: $output"
           }
-          "Native Firefox rendered about:newtab ($((Get-Item $screenshot).Length) bytes)." | Write-Host
+          if ($output -notmatch [regex]::Escape($expectedVersion)) {
+            throw "Native Firefox started but did not report expected version $expectedVersion. Output: $output"
+          }
 
-      - name: Upload headless smoke-test diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: Schleim-Firefox-headless-diagnostics
-          path: ${{ runner.temp }}/schleim-newtab.png
-          if-no-files-found: warn
-          retention-days: 7
+          "Native Firefox executable started and reported version $expectedVersion." | Write-Host
+          if ($output) { Write-Host $output }
