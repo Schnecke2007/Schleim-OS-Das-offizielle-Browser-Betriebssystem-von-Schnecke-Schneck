@@ -1,0 +1,313 @@
+name: Publish verified Schleim Browser builds to the official release
+
+on:
+  workflow_run:
+    workflows:
+      - Build native Schleim Firefox for Windows
+    types:
+      - completed
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: schleim-official-windows-release
+  cancel-in-progress: false
+
+jobs:
+  publish-official-windows:
+    name: Replace Windows downloads and attach native Gecko build
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out release tooling
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Find the successful Windows x64 and ARM64 build for the same commit
+        id: windows-run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Native Firefox build completed for $HEAD_SHA"
+          found=""
+          for attempt in $(seq 1 30); do
+            response="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/windows-browser.yml/runs?head_sha=$HEAD_SHA&per_page=100")"
+            candidate="$(jq -r --arg sha "$HEAD_SHA" --arg repo "$GITHUB_REPOSITORY" '
+              [.workflow_runs[]
+                | select(.head_sha == $sha)
+                | select(.head_repository.full_name == $repo)
+                | select(.conclusion == "success")
+                | select(.event == "pull_request" or .event == "push" or .event == "workflow_dispatch")]
+              | sort_by(.run_started_at // .created_at)
+              | last
+              | .id // empty
+            ' <<< "$response")"
+
+            if [[ -n "$candidate" ]]; then
+              artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$candidate/artifacts")"
+              has_x64="$(jq -r '[.artifacts[] | select(.name == "Schleim-Browser-Windows-x64" and .expired == false)] | length' <<< "$artifacts")"
+              has_arm64="$(jq -r '[.artifacts[] | select(.name == "Schleim-Browser-Windows-arm64" and .expired == false)] | length' <<< "$artifacts")"
+              if [[ "$has_x64" == "1" && "$has_arm64" == "1" ]]; then
+                found="$candidate"
+                break
+              fi
+            fi
+
+            echo "Matching Windows x64/ARM64 artifacts not ready yet (attempt $attempt/30)."
+            sleep 20
+          done
+
+          if [[ -z "$found" ]]; then
+            echo "No successful Windows x64 and ARM64 artifacts were found for commit $HEAD_SHA." >&2
+            exit 1
+          fi
+
+          echo "windows_run_id=$found" >> "$GITHUB_OUTPUT"
+          echo "Using Windows build run $found for commit $HEAD_SHA"
+
+      - name: Download verified Windows x64 packages
+        uses: actions/download-artifact@v4
+        with:
+          name: Schleim-Browser-Windows-x64
+          run-id: ${{ steps.windows-run.outputs.windows_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifacts/windows-x64
+
+      - name: Download verified Windows ARM64 packages
+        uses: actions/download-artifact@v4
+        with:
+          name: Schleim-Browser-Windows-arm64
+          run-id: ${{ steps.windows-run.outputs.windows_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifacts/windows-arm64
+
+      - name: Download verified native Gecko Firefox package
+        uses: actions/download-artifact@v4
+        with:
+          name: Schleim-Firefox-Windows-x64-native
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifacts/native-firefox
+
+      - name: Prepare release files, checksums and update manifest
+        id: prepare
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          NATIVE_RUN_ID: ${{ github.event.workflow_run.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="$(node -p "require('./Updates/manifest.json').release.tag")"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid official release tag: $TAG" >&2
+            exit 1
+          fi
+          VERSION="$(node -p "require('./Platforms/Windows/package.json').version")"
+          WORKDIR="$RUNNER_TEMP/official-release"
+          mkdir -p "$WORKDIR"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "windows_version=$VERSION" >> "$GITHUB_OUTPUT"
+
+          # Preserve Android and extension downloads; refresh Windows packages and metadata.
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern "Schleim-OS-SHA256SUMS.txt" \
+            --pattern "Schleim-Browser-Android-update.json" \
+            --dir "$WORKDIR"
+
+          BASE_SUMS="$WORKDIR/Schleim-OS-SHA256SUMS.txt"
+          ANDROID_UPDATE="$WORKDIR/Schleim-Browser-Android-update.json"
+          test -s "$BASE_SUMS"
+          test -s "$ANDROID_UPDATE"
+          grep -q "Schleim-OS-Extension.zip" "$BASE_SUMS"
+          grep -q "Schleim-Browser-Android-0.1.0-alpha34.apk" "$BASE_SUMS"
+
+          declare -a windows_files=(
+            "Schleim-Browser-Windows-$VERSION-x64-Installer.exe"
+            "Schleim-Browser-Windows-$VERSION-x64-Portable.exe"
+            "Schleim-Browser-Windows-$VERSION-arm64-Installer.exe"
+            "Schleim-Browser-Windows-$VERSION-arm64-Portable.exe"
+          )
+          for file in "${windows_files[@]}"; do
+            source_file="$(find artifacts/windows-x64 artifacts/windows-arm64 -type f -name "$file" -print -quit)"
+            if [[ -z "$source_file" || ! -s "$source_file" ]]; then
+              echo "Missing or empty current Windows package: $file" >&2
+              exit 1
+            fi
+            cp "$source_file" "$WORKDIR/$file"
+          done
+
+          declare -a native_files=(
+            "Schleim-Browser-Windows-x64.zip"
+            "Schleim-Browser-Windows-x64-Installer.exe"
+            "schleim-build-info.json"
+            "binary-check.json"
+          )
+          for file in "${native_files[@]}"; do
+            source_file="$(find artifacts/native-firefox -type f -name "$file" -print -quit)"
+            if [[ -z "$source_file" || ! -s "$source_file" ]]; then
+              echo "Missing or empty native Firefox package file: $file" >&2
+              exit 1
+            fi
+            cp "$source_file" "$WORKDIR/$file"
+          done
+
+          NATIVE_VERSION="$(node -e "const b=require('./artifacts/native-firefox/schleim-build-info.json'); process.stdout.write(String(b.upstream_version || 'unknown'))")"
+          echo "native_version=$NATIVE_VERSION" >> "$GITHUB_OUTPUT"
+
+          sed '/Schleim-Browser-Windows-/d' "$BASE_SUMS" > "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
+          for file in "${windows_files[@]}" "${native_files[@]}"; do
+            (cd "$WORKDIR" && sha256sum "$file") >> "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
+          done
+
+          node Tools/Updates/generate-manifest.mjs \
+            --tag "$TAG" \
+            --repository "$GITHUB_REPOSITORY" \
+            --assets-dir "$WORKDIR" \
+            --output "$WORKDIR/Schleim-OS-Update-Manifest.json"
+
+          echo "workdir=$WORKDIR" >> "$GITHUB_OUTPUT"
+          echo "Prepared current Windows $VERSION files and native Firefox $NATIVE_VERSION."
+
+      - name: Replace official Windows files and add native Gecko package
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.prepare.outputs.tag }}
+          WORKDIR: ${{ steps.prepare.outputs.workdir }}
+          WINDOWS_VERSION: ${{ steps.prepare.outputs.windows_version }}
+          NATIVE_VERSION: ${{ steps.prepare.outputs.native_version }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          NATIVE_RUN_ID: ${{ github.event.workflow_run.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(
+            "Schleim-Browser-Windows-$WINDOWS_VERSION-x64-Installer.exe"
+            "Schleim-Browser-Windows-$WINDOWS_VERSION-x64-Portable.exe"
+            "Schleim-Browser-Windows-$WINDOWS_VERSION-arm64-Installer.exe"
+            "Schleim-Browser-Windows-$WINDOWS_VERSION-arm64-Portable.exe"
+            "Schleim-Browser-Windows-x64.zip"
+            "Schleim-Browser-Windows-x64-Installer.exe"
+            "schleim-build-info.json"
+            "binary-check.json"
+            "Schleim-OS-SHA256SUMS.txt"
+            "Schleim-OS-Update-Manifest.json"
+          )
+          for file in "${files[@]}"; do
+            if [[ ! -s "$WORKDIR/$file" ]]; then
+              echo "Release upload file is missing: $file" >&2
+              exit 1
+            fi
+          done
+
+          upload=()
+          for file in "${files[@]}"; do upload+=("$WORKDIR/$file"); done
+          gh release upload "$TAG" "${upload[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+
+          ASSET_NAMES="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
+          for file in "${files[@]}"; do
+            if ! printf '%s\n' "$ASSET_NAMES" | grep -Fxq "$file"; then
+              echo "Official release asset missing after upload: $file" >&2
+              exit 1
+            fi
+          done
+
+          current_windows=(
+            "Schleim-Browser-Windows-$WINDOWS_VERSION-x64-Installer.exe"
+            "Schleim-Browser-Windows-$WINDOWS_VERSION-x64-Portable.exe"
+            "Schleim-Browser-Windows-$WINDOWS_VERSION-arm64-Installer.exe"
+            "Schleim-Browser-Windows-$WINDOWS_VERSION-arm64-Portable.exe"
+          )
+          while IFS= read -r asset; do
+            if [[ "$asset" =~ ^Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(x64|arm64)-(Installer|Portable)\.exe$ ]]; then
+              keep=0
+              for current in "${current_windows[@]}"; do
+                [[ "$asset" == "$current" ]] && keep=1
+              done
+              if [[ "$keep" -eq 0 ]]; then
+                echo "Removing obsolete Windows asset: $asset"
+                gh release delete-asset "$TAG" "$asset" --repo "$GITHUB_REPOSITORY" --yes
+              fi
+            fi
+          done < <(printf '%s\n' "$ASSET_NAMES")
+
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq '.body // ""' > "$WORKDIR/release-notes.md"
+          python3 - "$WORKDIR/release-notes.md" "$GITHUB_REPOSITORY" "$TAG" "$NATIVE_VERSION" "$HEAD_SHA" "$NATIVE_RUN_ID" <<'PY'
+          import pathlib, sys
+          path, repo, tag, version, sha, run_id = sys.argv[1:]
+          marker = "<!-- SCHLEIM-NATIVE-GECKO-WINDOWS -->"
+          body = pathlib.Path(path).read_text(encoding="utf-8")
+          if marker in body:
+              body = body.split(marker, 1)[0].rstrip()
+          section = f"""<!-- SCHLEIM-NATIVE-GECKO-WINDOWS -->
+
+          ## 🇩🇪 Native Schleim Browser auf Gecko-Basis – Windows x64 (Vorschau)
+
+          Diese native Firefox/Gecko-Ausgabe wurde aus Commit {sha[:12]} erstellt. Firefox {version}; der Build- und Versionsstarttest in GitHub Actions war erfolgreich. Es handelt sich weiterhin um eine Vorschau: Ein vollständiger visueller Desktop-Test ist nicht Bestandteil des CI-Laufs. Die native Synchronisierung von Firefox-Lesezeichen, Verlauf, Cookies, Passwörtern und offenen Tabs ist noch nicht implementiert.
+
+          - [Native Windows-x64-Distribution (ZIP)](https://github.com/{repo}/releases/download/{tag}/Schleim-Browser-Windows-x64.zip)
+          - [Native Windows-x64-Installer (EXE)](https://github.com/{repo}/releases/download/{tag}/Schleim-Browser-Windows-x64-Installer.exe)
+          - [Build-Metadaten](https://github.com/{repo}/releases/download/{tag}/schleim-build-info.json)
+          - [Binärprüfung](https://github.com/{repo}/releases/download/{tag}/binary-check.json)
+          - [GitHub-Actions-Buildlauf #{run_id}](https://github.com/{repo}/actions/runs/{run_id})
+
+          ## 🇬🇧 Native Gecko-based Schleim Browser – Windows x64 (Preview)
+
+          This native Firefox/Gecko build was created from commit {sha[:12]} and uses Firefox {version}. The CI build and executable version-start check passed. It remains a preview: a full visual desktop test is not part of this CI run. Native synchronization of Firefox bookmarks, history, cookies, passwords and open tabs is not implemented yet.
+
+          - [Native Windows x64 distribution (ZIP)](https://github.com/{repo}/releases/download/{tag}/Schleim-Browser-Windows-x64.zip)
+          - [Native Windows x64 installer (EXE)](https://github.com/{repo}/releases/download/{tag}/Schleim-Browser-Windows-x64-Installer.exe)
+          - [Build metadata](https://github.com/{repo}/releases/download/{tag}/schleim-build-info.json)
+          - [Binary verification](https://github.com/{repo}/releases/download/{tag}/binary-check.json)
+          - [GitHub Actions build run #{run_id}](https://github.com/{repo}/actions/runs/{run_id})
+
+          ## 🇳🇱 Native Schleim Browser op basis van Gecko – Windows x64 (Preview)
+
+          Deze native Firefox/Gecko-build is gemaakt vanaf commit {sha[:12]} en gebruikt Firefox {version}. De CI-build en de startcontrole van de programmaversie zijn geslaagd. Het blijft een preview: een volledige visuele desktoptest maakt geen deel uit van deze CI-run. Native synchronisatie van Firefox-bladwijzers, geschiedenis, cookies, wachtwoorden en geopende tabbladen is nog niet geïmplementeerd.
+
+          - [Native Windows x64-distributie (ZIP)](https://github.com/{repo}/releases/download/{tag}/Schleim-Browser-Windows-x64.zip)
+          - [Native Windows x64-installatieprogramma (EXE)](https://github.com/{repo}/releases/download/{tag}/Schleim-Browser-Windows-x64-Installer.exe)
+          - [Buildmetadata](https://github.com/{repo}/releases/download/{tag}/schleim-build-info.json)
+          - [Binaire controle](https://github.com/{repo}/releases/download/{tag}/binary-check.json)
+          - [GitHub Actions-buildrun #{run_id}](https://github.com/{repo}/actions/runs/{run_id})
+          """
+          pathlib.Path(path).write_text(body.rstrip() + "\n\n" + section + "\n", encoding="utf-8")
+          PY
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file "$WORKDIR/release-notes.md"
+
+          RELEASE_ID="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.id')"
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
+            -f prerelease=false -f make_latest=true >/dev/null
+
+          echo "Updated official release $TAG with current Windows $WINDOWS_VERSION files and native Firefox $NATIVE_VERSION."
+          echo "Source commit: $HEAD_SHA"
+
+      - name: Update the repository's shared update manifest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WORKDIR: ${{ steps.prepare.outputs.workdir }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout -B main origin/main
+          cp "$WORKDIR/Schleim-OS-Update-Manifest.json" Updates/manifest.json
+          git add Updates/manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update official release asset checksums"
+            git push origin main
+          else
+            echo "Shared update manifest is already current."
+          fi
