@@ -27,7 +27,7 @@
   const NATIVE_FIREFOX_BACKUP_PATH = 'schleim-browser/firefox-native-v1.enc';
   const NATIVE_FIREFOX_BACKUP_FORMAT = 'schleim-browser-native-firefox-data';
   const NATIVE_ENVELOPE_FORMAT = 'schleim-browser-encrypted-profile';
-  const NATIVE_KDF_ITERATIONS = 180000;
+  const NATIVE_KDF_ITERATIONS = 600000;
   const NATIVE_BACKUP_MAX_BYTES = 35 * 1024 * 1024;
   const NATIVE_HISTORY_LIMIT = 5000;
   const NATIVE_PASSWORD_LIMIT = 20000;
@@ -833,7 +833,7 @@
         envelope.schemaVersion !== 1 || envelope.payloadType !== NATIVE_FIREFOX_BACKUP_FORMAT ||
         envelope.cipher !== 'AES-256-GCM' || envelope.kdf !== 'PBKDF2WithHmacSHA256' ||
         !Number.isInteger(Number(envelope.iterations)) ||
-        Number(envelope.iterations) < 100000 || Number(envelope.iterations) > 500000) {
+        Number(envelope.iterations) < 100000 || Number(envelope.iterations) > 800000) {
       throw new Error('Die native Firefox-Sicherung besitzt ein unbekanntes oder ungültiges Format.');
     }
     if (typeof passphrase !== 'string' || passphrase.length < 12) throw new Error(t('nativeSyncPassphraseRequired'));
