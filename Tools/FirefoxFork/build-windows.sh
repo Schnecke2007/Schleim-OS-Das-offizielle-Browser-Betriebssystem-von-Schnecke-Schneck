@@ -119,10 +119,5 @@ output.write_text(json.dumps({
 }, indent=2) + "\n", encoding="utf-8")
 PY
 
-while IFS= read -r -d '' installer; do
-  cp "$installer" "$ARTIFACT_DIR/Schleim-Browser-Windows-x64-Installer.exe"
-  break
-done < <(find "$DIST_DIR" -type f \( -iname '*setup*.exe' -o -iname '*installer*.exe' \) -print0 2>/dev/null)
-
 printf '\nNative Schleim Firefox artifact: %s\n' "$ARTIFACT_DIR/Schleim-Browser-Windows-x64.zip"
 printf 'Executable: %s\n' "$FIREFOX_EXE"

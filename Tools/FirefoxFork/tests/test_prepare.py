@@ -64,6 +64,18 @@ class BrandingPreparationTest(unittest.TestCase):
             (template / "locales/en-US/brand.properties").write_text(
                 "brandShorterName=Nightly\nbrandShortName=Nightly\nbrandFullName=Nightly\n", encoding="utf-8"
             )
+            (template / "locales/en-US/brand.ftl").write_text(
+                "-brand-shorter-name = Nightly\n-brand-short-name = Nightly\n"
+                "-brand-shortcut-name = Nightly\n-brand-full-name = Nightly\n"
+                "-brand-product-name = Firefox\n-vendor-short-name = Mozilla\n",
+                encoding="utf-8"
+            )
+            (template / "pref").mkdir()
+            (template / "pref/firefox-branding.js").write_text(
+                'pref("app.update.url.manual", "https://nightly.mozilla.org");\n'
+                'pref("app.update.url.details", "https://nightly.mozilla.org");\n',
+                encoding="utf-8"
+            )
             (template / "branding.nsi").write_text(
                 '!define BrandFullNameInternal "Mozilla Developer Preview"\n'
                 '!define BrandFullName "Mozilla Developer Preview"\n'
@@ -94,6 +106,14 @@ class BrandingPreparationTest(unittest.TestCase):
             self.assertIn("MOZ_MACBUNDLE_ID=de.schneckeschneck.schleimbrowser", configure)
             props = (branding / "locales/en-US/brand.properties").read_text(encoding="utf-8")
             self.assertIn("brandFullName=Schleim Browser", props)
+            fluent = (branding / "locales/en-US/brand.ftl").read_text(encoding="utf-8")
+            self.assertIn("-brand-shorter-name = Schleim", fluent)
+            self.assertIn("-brand-short-name = Schleim Browser", fluent)
+            self.assertIn("-brand-product-name = Schleim Browser", fluent)
+            self.assertIn("-vendor-short-name = Schnecke Schneck", fluent)
+            update_prefs = (branding / "pref/firefox-branding.js").read_text(encoding="utf-8")
+            self.assertNotIn("nightly.mozilla.org", update_prefs)
+            self.assertIn("releases/latest", update_prefs)
             nsi = (branding / "branding.nsi").read_text(encoding="utf-8")
             self.assertIn('!define CompanyName "Schnecke Schneck"', nsi)
             self.assertIn("releases/latest", nsi)

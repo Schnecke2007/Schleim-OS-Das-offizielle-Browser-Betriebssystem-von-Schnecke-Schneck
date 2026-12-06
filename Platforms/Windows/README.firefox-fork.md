@@ -4,7 +4,7 @@ Schleim Browser ist ein eigener Desktop-Browser auf Basis des Mozilla-Firefox-Qu
 
 ## Was im nativen Fork integriert ist
 
-- **Eigene Marke:** „Schleim Browser“, Schleim-Symbole, Produkttexte und der Windows-Installer werden aus einem eigenen Branding-Verzeichnis gebaut.
+- **Eigene Marke:** „Schleim Browser“, Schleim-Symbole, Produkttexte und die Browseroberfläche werden aus einem eigenen Branding-Verzeichnis gebaut. Fluent-Produktnamen, About-Dialog und manuelle Update-Hilfelinks verweisen ebenfalls auf Schleim.
 - **Mozilla Gecko als Browser-Engine:** Navigation, Tabs, Webstandards, Sicherheitsmodell, Erweiterungsverwaltung und Browserprofile stammen aus dem Mozilla-Firefox-Quellcode.
 - **Schleim OS als integrierte Startseite:** Der vorhandene Schleim-OS-Frontendcode wird in Mozillas `browser.jar` als eingebautes Firefox-Add-on aufgenommen. Firefox' `chrome_url_overrides.newtab` lädt Schleim OS bei jedem neuen Tab. Der Add-on-Manager registriert das Add-on bereits beim Browserbuild.
 - **Eigenständige Erweiterungsidentität:** Das eingebaute Add-on verwendet `schleim-os-firefox@schneckeschneck.de`, die Firefox-WebExtension-APIs und einen `moz-extension://`-Ursprung. Es läuft nicht als privilegiertes `chrome://`-Dokument.
@@ -64,7 +64,7 @@ Bei erfolgreichem Build wird das native Firefox-Programm als portables Verzeichn
 
 `artifacts/firefox-windows-x64/Schleim-Browser-Windows-x64.zip`
 
-Falls `mach package` zusätzlich den vollständigen Windows-Installer erzeugt, wird dieser als `Schleim-Browser-Windows-x64-Installer.exe` abgelegt.
+Das ZIP enthält die vollständige von Mozilla paketierte Browser-Laufzeit. Es ist ein portables Paket, kein Setup-Installer. Ein eigener Installer wird erst ergänzt, wenn Installation, Deinstallation, Dateizuordnungen und Update-Verhalten separat getestet sind.
 
 Vor dem Verpacken prüft das Skript, dass `firefox.exe` existiert, dass `omni.ja` das eingebaute Schleim-Add-on, seine `pages/newtab.html` und die verschachtelten Symbolressourcen enthält und dass `built_in_addons.json` das Add-on mit seiner festen Firefox-ID registriert. Zusätzlich werden SHA-256-Prüfsummen für Binärdatei und ZIP geschrieben.
 

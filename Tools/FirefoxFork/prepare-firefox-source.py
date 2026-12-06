@@ -228,6 +228,44 @@ def apply_schleim_branding(source: Path) -> None:
         text = re.sub(r"(?m)^brandFullName=.*$", "brandFullName=Schleim Browser", text)
         properties.write_text(text, encoding="utf-8", newline="\n")
 
+    # Firefox 161 uses Fluent brand identifiers throughout modern browser chrome.
+    fluent_names = {
+        "brand-shorter-name": "Schleim",
+        "brand-short-name": "Schleim Browser",
+        "brand-shortcut-name": "Schleim",
+        "brand-full-name": "Schleim Browser",
+        "brand-product-name": "Schleim Browser",
+        "vendor-short-name": "Schnecke Schneck",
+    }
+    for fluent in target.glob("locales/*/brand.ftl"):
+        text = fluent.read_text(encoding="utf-8")
+        for key, value in fluent_names.items():
+            text, count = re.subn(
+                rf"(?m)^-{re.escape(key)}\s*=.*$",
+                f"-{key} = {value}",
+                text,
+                count=1,
+            )
+            if count != 1:
+                raise SystemExit(f"Expected one Fluent brand entry for {key} in {fluent}; found {count}.")
+        fluent.write_text(text, encoding="utf-8", newline="\n")
+
+    # Manual update recovery links must point to Schleim releases, not Mozilla Nightly.
+    release_url = "https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest"
+    update_prefs = target / "pref" / "firefox-branding.js"
+    if update_prefs.is_file():
+        text = update_prefs.read_text(encoding="utf-8")
+        for pref_name in ("app.update.url.manual", "app.update.url.details"):
+            text, count = re.subn(
+                rf'pref\("{re.escape(pref_name)}",\s*"[^"]*"\);',
+                f'pref("{pref_name}", "{release_url}");',
+                text,
+                count=1,
+            )
+            if count != 1:
+                raise SystemExit(f"Expected one {pref_name} entry in {update_prefs}; found {count}.")
+        update_prefs.write_text(text, encoding="utf-8", newline="\n")
+
     installer_branding = target / "branding.nsi"
     if installer_branding.exists():
         text = installer_branding.read_text(encoding="utf-8")
