@@ -45,18 +45,20 @@ jobs:
             "$WORKDIR/Schleim-OS-SHA256SUMS.txt" > "$WORKDIR/Schleim-OS-SHA256SUMS.new"
           mv "$WORKDIR/Schleim-OS-SHA256SUMS.new" "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
 
-          # Keep the repository manifest and release asset manifest in sync.
+          # Keep the repository manifest and correctly named release asset in sync.
+          cp "Updates/manifest.json" "$WORKDIR/Schleim-OS-Update-Manifest.json"
           gh release upload "$TAG" \
             "$WORKDIR/Schleim-OS-SHA256SUMS.txt" \
-            "Updates/manifest.json" \
+            "$WORKDIR/Schleim-OS-Update-Manifest.json" \
             --repo "$REPO" --clobber
 
           deleted=0
           while IFS=$'\t' read -r asset_id asset_name; do
             [[ -n "$asset_id" ]] || continue
-            if [[ "$asset_name" =~ ^Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(x64|arm64)-(Installer|Portable)\.exe$ ]]; then
+            if [[ "$asset_name" =~ ^Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(x64|arm64)-(Installer|Portable)\.exe$ ]] ||
+               [[ "$asset_name" == "manifest.json" ]]; then
               gh api --method DELETE "repos/$REPO/releases/assets/$asset_id" >/dev/null
-              echo "Removed obsolete Windows package: $asset_name"
+              echo "Removed obsolete release asset: $asset_name"
               deleted=$((deleted + 1))
             fi
           done < <(jq -r '.assets[] | [.id, .name] | @tsv' <<< "$RELEASE")
