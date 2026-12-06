@@ -1,73 +1,82 @@
-# Schleim Firefox für Windows – nativer Gecko-Unterbau
+# Schleim Browser – nativer Firefox-/Gecko-Fork für Windows
 
-Dieser Build erzeugt eine eigenständige Windows-Anwendung auf Basis des offiziellen Mozilla-Firefox-Quellcodes. Er startet **keine** bereits installierte Firefox-Kopie und benötigt zur Laufzeit keine externe Firefox-Installation.
+Schleim Browser ist ein eigener Desktop-Browser auf Basis des Mozilla-Firefox-Quellcodes. Er verwendet Mozillas Gecko-Engine und die native Firefox-Browseroberfläche. Schleim OS wird als eingebautes Firefox-Add-on mit fester ID mitgeliefert und übernimmt die Neuer-Tab-Seite. Der native Browser startet weder Electron noch eine separat installierte Firefox-Kopie.
 
-## Aktueller Umfang
+## Was im nativen Fork integriert ist
 
-- Mozilla-Quellstand ist auf `Tools/FirefoxFork/UPSTREAM_REVISION` festgesetzt.
-- Zielplattform des ersten Builds: **Windows x64**.
-- Build-Modus: Mozilla Artifact Build. Gecko-C++-/Rust-Komponenten kommen aus den zu diesem Quellstand passenden Mozilla-Build-Artefakten; die Schleim-Branding-Anpassungen werden lokal in den Firefox-Quellbaum eingespielt.
-- Das Schleim-Symbol aus `Platforms/Windows/assets/icon.png` wird in die Firefox-Branding-Ressourcen übernommen.
-- Android/GeckoView wird durch diesen Windows-Build nicht verändert.
+- **Eigene Marke:** „Schleim Browser“, Schleim-Symbole, Produkttexte und der Windows-Installer werden aus einem eigenen Branding-Verzeichnis gebaut.
+- **Mozilla Gecko als Browser-Engine:** Navigation, Tabs, Webstandards, Sicherheitsmodell, Erweiterungsverwaltung und Browserprofile stammen aus dem Mozilla-Firefox-Quellcode.
+- **Schleim OS als integrierte Startseite:** Der vorhandene Schleim-OS-Frontendcode wird in Mozillas `browser.jar` als eingebautes Firefox-Add-on aufgenommen. Firefox' `chrome_url_overrides.newtab` lädt Schleim OS bei jedem neuen Tab. Der Add-on-Manager registriert das Add-on bereits beim Browserbuild.
+- **Eigenständige Erweiterungsidentität:** Das eingebaute Add-on verwendet `schleim-os-firefox@schneckeschneck.de`, die Firefox-WebExtension-APIs und einen `moz-extension://`-Ursprung. Es läuft nicht als privilegiertes `chrome://`-Dokument.
+- **Direkter Foto-/Video-Upload:** Firefox verwendet für diese Funktion den direkten Uploadpfad der Schleim-OS-Oberfläche und benötigt dafür keinen Chrome-Service-Worker oder Offscreen-Prozess.
+- **Signaturprüfung bleibt aktiv:** Es wird keine unsignierte Erweiterung nachgeladen und Mozillas Add-on-Signaturprüfung wird nicht umgangen.
+- **Android bleibt unverändert:** Der native Desktop-Fork ersetzt oder ändert nicht die Android-Anwendung mit GeckoView. Gemeinsame Frontend-Skripte erkennen die Android- und Firefox-Add-on-IDs getrennt.
 
-Artifact Mode ist nur für Änderungen geeignet, die keine kompilierten Gecko-C++-/Rust-Komponenten verändern. Für Backend-Änderungen muss auf einen vollständigen nativen Firefox-Build umgestellt werden.
+## Noch nicht aus dem bisherigen Electron-Client übernommen
+
+Dieser native Firefox-Fork ersetzt nicht automatisch jede bisherige Windows-Electron-Funktion:
+
+- Die bisherigen separaten VPN-Steuerungen und Windows-spezifischen Native-Messaging-Aktionen sind noch nicht in Gecko portiert.
+- Das bisherige Windows-Profilmenü ist noch nicht mit Mozillas Profilverwaltung verbunden. Verlauf, Cookies, Passwörter, Lesezeichen und andere Browserdaten werden von Firefox verwaltet; zusätzliche Firefox-Profile lassen sich zunächst über `about:profiles` anlegen.
+- Das Schleim-OS-Profilmenü kann weiterhin Schleim-OS-Einstellungen lokal trennen. Es ersetzt keine Isolation vollständiger Firefox-Profile einschließlich Cookies, Verlauf oder Passwörtern.
+- Hintergrund-Uploads, die zwingend den bisherigen MV3-Service-Worker oder Offscreen-Dokumente benötigen, laufen im nativen Gecko-Fork nicht. Die Fotos-/Video-App nutzt ihren synchronen Direkt-Uploadpfad, wenn die Seite innerhalb des Schleim-Firefox-Add-ons läuft.
+- Der erste native Build ist **Windows x64**. ARM64 wird erst freigegeben, wenn MozillaBuild, Toolchain und erzeugtes Paket dafür separat erfolgreich getestet wurden.
 
 ## Voraussetzungen
 
 - Windows 10/11 x64
-- Aktuelles MozillaBuild unter `C:\\mozilla-build`
-- Visual Studio Build Tools und Windows SDK gemäß Mozilla Windows Build Documentation
-- Mindestens 40 GB freier Speicherplatz; 50 GB oder mehr sind für einen problemlosen Arbeitsablauf sinnvoll
-- 8 GB RAM mindestens, 16 GB empfohlen
-- Git und Python aus MozillaBuild
+- Aktuelles MozillaBuild (offizieller Einstieg: `https://firefox-source-docs.mozilla.org/setup/windows_build.html`)
+- Visual Studio Build Tools und Windows SDK gemäß Mozillas Windows-Buildanleitung
+- mindestens 40 GB freier Speicherplatz, empfohlen 50 GB oder mehr
+- mindestens 8 GB RAM, empfohlen 16 GB
 
-## Einmalige Einrichtung
+Mozilla nennt mindestens 40 GB freien Speicher und verlangt für Windows-Builds die Ausführung aus der MozillaBuild-Shell. Artifact Mode ist für Änderungen an Frontend-Code und Ressourcen gedacht, nicht für Änderungen an Gecko-C++- oder Rust-Backendcode.
 
-1. MozillaBuild von Mozilla installieren und `C:\\mozilla-build\\start-shell.bat` öffnen.
-2. Im MozillaBuild-Terminal den Firefox-Quellcode auschecken:
+## Einrichtung und Build
 
-   ```bash
-   mkdir -p ~/mozilla-source
-   git clone https://github.com/mozilla-firefox/firefox.git ~/mozilla-source/firefox
-   cd ~/mozilla-source/firefox
-   git checkout 3e9b55ee9bf86e8de3b35bab1770b9474f9cf6dc
-   ```
+Alle Befehle in der MozillaBuild-Shell ausführen.
 
-3. Mozilla-Abhängigkeiten mit dem offiziellen Bootstrap vorbereiten. Im Firefox-Quellordner ausführen:
+1. MozillaBuild installieren und `C:\\mozilla-build\\start-shell.bat` öffnen.
+2. Im Schleim-OS-Repository den festgesetzten Mozilla-Firefox-Quellstand holen und Mozillas Artifact-Mode-Bootstrap starten:
 
-   ```bash
-   python3 python/mozboot/bin/bootstrap.py
-   ```
+   ~~~bash
+   bash Tools/FirefoxFork/bootstrap-windows.sh
+   ~~~
 
-   Im Dialog Firefox Desktop und eine Artifact-Build-Konfiguration auswählen. Den Bootstrap vollständig abschließen.
-4. In das Schleim-OS-Repository wechseln und den Build starten:
+   Standardmäßig wird der Quellbaum nach `$HOME/mozilla-source/firefox` geholt. Ein anderer Ort kann mit `SCHLEIM_FIREFOX_SOURCE` angegeben werden.
+3. Den nativen Browser bauen und verpacken:
 
-   ```bash
-   cd /pfad/zum/Schleim-OS
+   ~~~bash
    bash Tools/FirefoxFork/build-windows.sh
-   ```
+   ~~~
 
-   Falls der Quellcode an einem anderen Ort liegt:
+   Oder mit einem ausdrücklich gesetzten Quellpfad:
 
-   ```bash
+   ~~~bash
    SCHLEIM_FIREFOX_SOURCE="$HOME/mozilla-source/firefox" bash Tools/FirefoxFork/build-windows.sh
-   ```
+   ~~~
 
-## Ausgabe
+Die Vorbereitung bricht ab, wenn der Mozilla-Quellstand nicht exakt mit `Tools/FirefoxFork/UPSTREAM_REVISION` übereinstimmt. Sie prüft außerdem, ob die erwarteten Mozilla-Quellstellen weiterhin vorhanden sind und die angegebene Mozilla-Version 161.0.1 ist.
 
-Bei erfolgreichem Build liegt das portable Paket unter:
+## Ausgabe und Paketprüfung
+
+Bei erfolgreichem Build wird das native Firefox-Programm als portables Verzeichnis-ZIP ausgegeben:
 
 `artifacts/firefox-windows-x64/Schleim-Browser-Windows-x64.zip`
 
-Das Paket enthält die von Mozilla erzeugte Firefox-Anwendung mit Gecko-Engine. Der Build legt außerdem `schleim-build-info.json` und eine SHA-256-Prüfinformation ab.
+Falls `mach package` zusätzlich den vollständigen Windows-Installer erzeugt, wird dieser als `Schleim-Browser-Windows-x64-Installer.exe` abgelegt.
 
-## Wichtige Abgrenzungen
+Vor dem Verpacken prüft das Skript, dass `firefox.exe` existiert, dass `omni.ja` das eingebaute Schleim-Add-on, seine `pages/newtab.html` und die verschachtelten Symbolressourcen enthält und dass `built_in_addons.json` das Add-on mit seiner festen Firefox-ID registriert. Zusätzlich werden SHA-256-Prüfsummen für Binärdatei und ZIP geschrieben.
 
-- Der bisherige Windows-Electron-Profilmanager ist noch nicht mit dem nativen Firefox-Browser verschmolzen. Diese erste Stufe baut zunächst den echten Browser-Unterbau reproduzierbar; die Integration der Schleim-Oberfläche, Profile, Cloud-Synchronisierung und Gecko-WebExtensions folgt danach.
-- x64 ist das einzige freigegebene Ziel dieser Stufe. Windows ARM64 wird nicht als unterstützt ausgewiesen, bis ein eigener Build erfolgreich durchgelaufen und getestet wurde.
-- Der aktuelle lokale Arbeitscontainer ist Linux und hat nicht die Windows-/MozillaBuild-Toolchain. Hier können Quellvorbereitung und Tests ausgeführt werden, aber kein echtes Windows-`firefox.exe` erzeugt oder als erfolgreich getestet ausgegeben werden.
-- Die Mozilla-Quelle bleibt MPL-2.0-lizenziert. Schleim-eigene Branding-Ressourcen werden getrennt von Mozilla-Marken geführt.
+## Technische Grundlage
 
-## Fehlerdiagnose
+- Mozilla Firefox Quellcode: `https://github.com/mozilla-firefox/firefox`
+- Festgesetzter Commit: `Tools/FirefoxFork/UPSTREAM_REVISION` (Firefox 161.0.1 Release)
+- Quellvorbereitung: `Tools/FirefoxFork/prepare-firefox-source.py`
+- Windows Build: `Tools/FirefoxFork/build-windows.sh`
+- Windows Bootstrap: `Tools/FirefoxFork/bootstrap-windows.sh`
+- Eingebautes Add-on: `browser/extensions/schleim` im vorbereiteten Firefox-Quellbaum
 
-Das Build-Skript prüft vor dem Start, ob der Quellbaum exakt auf der festgelegten Mozilla-Revision steht. Es bricht bei einer falschen Revision, fehlender Quelle oder falschem Betriebssystem ab, statt stillschweigend einen anderen Browserstand zu bauen.
+## Lizenz und Marken
+
+Der Mozilla-Firefox-Quellcode steht unter der Mozilla Public License 2.0. Der Fork verwendet eigenes Schleim-Branding und kennzeichnet Mozilla Firefox als Quellcode- und Engine-Basis. Mozilla- und Firefox-Marken werden nicht als eigene Schleim-Marken ausgegeben.
