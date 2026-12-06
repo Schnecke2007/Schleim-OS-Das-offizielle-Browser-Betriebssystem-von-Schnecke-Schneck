@@ -14,11 +14,14 @@ this.schleimNative = class extends ExtensionAPI {
       password: String(item?.password || ""),
       usernameField: String(item?.usernameField || ""),
       passwordField: String(item?.passwordField || ""),
-      timePasswordChanged: Number(item?.timePasswordChanged) || 0
+      timeCreated: Number(item?.timeCreated) || 0,
+      timeLastUsed: Number(item?.timeLastUsed) || 0,
+      timePasswordChanged: Number(item?.timePasswordChanged) || 0,
+      timesUsed: Number(item?.timesUsed) || 0
     });
     const createLogin = entry => {
       const LoginInfo = new CC("@mozilla.org/login-manager/loginInfo;1", "nsILoginInfo", "init");
-      return new LoginInfo(
+      const login = new LoginInfo(
         entry.origin,
         entry.formActionOrigin || null,
         entry.httpRealm || null,
@@ -27,13 +30,39 @@ this.schleimNative = class extends ExtensionAPI {
         entry.usernameField,
         entry.passwordField
       );
+      const meta = login.QueryInterface(Ci.nsILoginMetaInfo);
+      if (entry.timeCreated > 0) meta.timeCreated = entry.timeCreated;
+      if (entry.timeLastUsed > 0) meta.timeLastUsed = entry.timeLastUsed;
+      if (entry.timePasswordChanged > 0) meta.timePasswordChanged = entry.timePasswordChanged;
+      if (entry.timesUsed > 0) meta.timesUsed = entry.timesUsed;
+      return login;
+    };
+    const getAllLogins = async () => {
+      if (typeof Services.logins.getAllLoginsAsync === "function") {
+        return Services.logins.getAllLoginsAsync();
+      }
+      return Services.logins.getAllLogins();
+    };
+    const addLogin = async login => {
+      if (typeof Services.logins.addLoginAsync === "function") {
+        return Services.logins.addLoginAsync(login);
+      }
+      return Services.logins.addLogin(login);
+    };
+    const modifyLogin = async (oldLogin, newLogin) => {
+      if (typeof Services.logins.modifyLoginAsync === "function") {
+        return Services.logins.modifyLoginAsync(oldLogin, newLogin);
+      }
+      return Services.logins.modifyLogin(oldLogin, newLogin);
     };
 
     return {
       schleimNative: {
         async getPasswords() {
           // getAllLogins may prompt for Firefox's Primary Password. Never bypass it.
-          const entries = Services.logins.getAllLogins();
+          // Firefox's current password store is asynchronous (and may use
+          // the Rust-backed store). Prefer the async API and wait for it.
+          const entries = await getAllLogins();
           return entries
             .map(normalize)
             .filter(entry => isWebOrigin(entry.origin))
@@ -50,6 +79,9 @@ this.schleimNative = class extends ExtensionAPI {
           let unchanged = 0;
           let rejected = 0;
 
+          // Load once; refresh the in-memory snapshot after each successful
+          // change to prevent duplicate imports within a single backup.
+          const localLogins = await getAllLogins();
           for (const raw of entries) {
             const entry = normalize(raw);
             if (!isWebOrigin(entry.origin) || !entry.username && !entry.password ||
@@ -60,18 +92,17 @@ this.schleimNative = class extends ExtensionAPI {
             }
 
             try {
-              const matches = Services.logins.findLogins(
-                {},
-                entry.origin,
-                entry.formActionOrigin || null,
-                entry.httpRealm || null
-              );
-              const existing = matches.find(item =>
+              const existing = localLogins.find(item =>
+                String(item.origin || "") === entry.origin &&
+                String(item.formActionOrigin || "") === entry.formActionOrigin &&
+                String(item.httpRealm || "") === entry.httpRealm &&
                 String(item.username || "") === entry.username
               );
 
               if (!existing) {
-                Services.logins.addLogin(createLogin(entry));
+                const login = createLogin(entry);
+                await addLogin(login);
+                localLogins.push(login);
                 added++;
                 continue;
               }
@@ -82,7 +113,10 @@ this.schleimNative = class extends ExtensionAPI {
                 // A password only replaces a different local value when the
                 // source timestamp is newer. A locally changed credential
                 // therefore survives an older cloud snapshot.
-                Services.logins.modifyLogin(existing, createLogin(entry));
+                const replacement = createLogin(entry);
+                await modifyLogin(existing, replacement);
+                const index = localLogins.indexOf(existing);
+                if (index >= 0) localLogins[index] = replacement;
                 updated++;
               } else {
                 unchanged++;
