@@ -287,11 +287,13 @@ jobs:
                 --repo "$GITHUB_REPOSITORY" --clobber
             else
               gh release create "$LEGACY_TAG" \\
-                "legacy-assets/$OLD_INSTALLER" "legacy-assets/$OLD_PORTABLE" \\
                 --repo "$GITHUB_REPOSITORY" \\
                 --title "Legacy Windows x64 packages – Schleim Browser 0.2.2" \\
                 --notes "Archive of the previous Electron-based Windows x64 installer and portable executable. These files are retained for repair and rollback of existing 0.2.2 installations. New Windows x64 downloads use the native Gecko/Firefox build." \\
                 --prerelease --target "$SOURCE_SHA"
+              gh release upload "$LEGACY_TAG" \\
+                "legacy-assets/$OLD_INSTALLER" "legacy-assets/$OLD_PORTABLE" \\
+                --repo "$GITHUB_REPOSITORY" --clobber
             fi
 
             LEGACY_ASSETS="$(gh release view "$LEGACY_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
