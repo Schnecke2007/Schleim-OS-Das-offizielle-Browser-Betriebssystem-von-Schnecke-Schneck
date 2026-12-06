@@ -112,7 +112,10 @@ jobs:
           }
 
           $process.Refresh()
-          $output = ((Get-Content $stdout -Raw -ErrorAction SilentlyContinue), (Get-Content $stderr -Raw -ErrorAction SilentlyContinue) | Where-Object { $_ }) -join "`n"
+          $outputParts = @()
+          if (Test-Path $stdout) { $outputParts += Get-Content $stdout -Raw }
+          if (Test-Path $stderr) { $outputParts += Get-Content $stderr -Raw }
+          $output = $outputParts -join "`n"
           if ($process.ExitCode -ne 0) {
             throw "Native Firefox --version exited with code $($process.ExitCode). Output: $output"
           }
