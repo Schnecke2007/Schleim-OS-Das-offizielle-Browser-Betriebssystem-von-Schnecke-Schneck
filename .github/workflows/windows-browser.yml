@@ -10,7 +10,7 @@ on:
       - '.github/workflows/windows-browser.yml'
       - '.github/workflows/windows-release.yml'
   push:
-    branches: [feature/unified-profiles-windows-browser]
+    branches: [main, feature/unified-profiles-windows-browser]
     paths:
       - 'Platforms/Windows/**'
       - 'extension/**'
