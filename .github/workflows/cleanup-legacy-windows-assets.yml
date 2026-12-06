@@ -17,102 +17,145 @@ concurrency:
 
 jobs:
   cleanup:
-    name: Remove obsolete Windows installers
+    name: Remove obsolete Windows installers from all releases
     runs-on: ubuntu-latest
     steps:
       - name: Check out release metadata
         uses: actions/checkout@v4
 
-      - name: Verify native Firefox packages and clean the latest stable release
+      - name: Verify native Firefox downloads and retire legacy Windows assets everywhere
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
           REPO="$GITHUB_REPOSITORY"
-          RELEASE="$(gh api "repos/$REPO/releases/latest")"
-          TAG="$(jq -r '.tag_name' <<< "$RELEASE")"
-          [[ "$(jq -r '.draft' <<< "$RELEASE")" == "false" ]]
-          [[ "$(jq -r '.prerelease' <<< "$RELEASE")" == "false" ]]
+          WORKDIR="$RUNNER_TEMP/legacy-windows-cleanup"
+          mkdir -p "$WORKDIR"
 
-          # Never remove old packages until both native Firefox downloads exist.
+          # Protect the new product: never remove legacy packages unless the latest
+          # stable release already contains both native Firefox/Gecko x64 downloads.
+          LATEST="$(gh api "repos/$REPO/releases/latest")"
+          LATEST_TAG="$(jq -r '.tag_name' <<< "$LATEST")"
+          [[ "$(jq -r '.draft' <<< "$LATEST")" == "false" ]]
+          [[ "$(jq -r '.prerelease' <<< "$LATEST")" == "false" ]]
           for required in "Schleim-Browser-Windows-x64.zip" "Schleim-Browser-Windows-x64-Installer.exe"; do
-            if ! jq -e --arg name "$required" '.assets[] | select(.name == $name)' <<< "$RELEASE" >/dev/null; then
-              echo "Required native Firefox asset is missing: $required" >&2
+            if ! jq -e --arg name "$required" '.assets[] | select(.name == $name)' <<< "$LATEST" >/dev/null; then
+              echo "Required native Firefox asset is missing from $LATEST_TAG: $required" >&2
               exit 1
             fi
           done
+          echo "Native Windows x64 downloads verified in stable release $LATEST_TAG."
 
-          WORKDIR="$RUNNER_TEMP/legacy-windows-cleanup"
-          mkdir -p "$WORKDIR"
-          gh release download "$TAG" --repo "$REPO" \
-            --pattern "Schleim-OS-SHA256SUMS.txt" --dir "$WORKDIR"
-          test -s "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
+          # Keep the aggregate latest release's shared manifest and checksums current.
+          if gh release download "$LATEST_TAG" --repo "$REPO" \
+              --pattern "Schleim-OS-SHA256SUMS.txt" --dir "$WORKDIR"; then
+            cp "Updates/manifest.json" "$WORKDIR/Schleim-OS-Update-Manifest.json"
+            sed -E '/^([a-fA-F0-9]{64})[[:space:]]+\*?Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(x64|arm64)-(Installer|Portable)\.exe$/d; /[[:space:]]Schleim-OS-Update-Manifest\.json$/d' \
+              "$WORKDIR/Schleim-OS-SHA256SUMS.txt" > "$WORKDIR/Schleim-OS-SHA256SUMS.new"
+            mv "$WORKDIR/Schleim-OS-SHA256SUMS.new" "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
+            (cd "$WORKDIR" && sha256sum Schleim-OS-Update-Manifest.json) >> "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
+            gh release upload "$LATEST_TAG" \
+              "$WORKDIR/Schleim-OS-SHA256SUMS.txt" \
+              "$WORKDIR/Schleim-OS-Update-Manifest.json" \
+              --repo "$REPO" --clobber
+          else
+            echo "No aggregate checksum file on $LATEST_TAG; continuing with asset cleanup."
+          fi
 
-          # Remove only retired versioned Windows application packages from checksums.
-          sed -E '/^([a-fA-F0-9]{64})[[:space:]]+\*?Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(x64|arm64)-(Installer|Portable)\.exe$/d' \
-            "$WORKDIR/Schleim-OS-SHA256SUMS.txt" > "$WORKDIR/Schleim-OS-SHA256SUMS.new"
-          mv "$WORKDIR/Schleim-OS-SHA256SUMS.new" "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
+          # Fetch every release, including drafts, prereleases and historical releases.
+          gh api --paginate --slurp "repos/$REPO/releases?per_page=100" | jq 'add' > "$WORKDIR/releases.json"
+          mapfile -t TAGS < <(
+            jq -r '
+              .[]
+              | select(any(.assets[]?; .name | test("^Schleim-Browser-Windows-[0-9]+\\.[0-9]+\\.[0-9]+-(x64|arm64)-(Installer|Portable)\\.exe$")))
+              | .tag_name
+            ' "$WORKDIR/releases.json"
+          )
 
-          # Keep the repository update manifest and the release asset in sync.
-          cp "Updates/manifest.json" "$WORKDIR/Schleim-OS-Update-Manifest.json"
-          sed -i '/[[:space:]]Schleim-OS-Update-Manifest\.json$/d' "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
-          (cd "$WORKDIR" && sha256sum Schleim-OS-Update-Manifest.json) >> "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
-          gh release upload "$TAG" \
-            "$WORKDIR/Schleim-OS-SHA256SUMS.txt" \
-            "$WORKDIR/Schleim-OS-Update-Manifest.json" \
-            --repo "$REPO" --clobber
+          echo "Found \${#TAGS[@]} releases with retired Windows installers."
+          total_deleted=0
+          total_updated=0
 
-          deleted=0
-          while IFS=$'\t' read -r asset_id asset_name; do
-            [[ -n "$asset_id" ]] || continue
-            if [[ "$asset_name" =~ ^Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(x64|arm64)-(Installer|Portable)\.exe$ ]] ||
-               [[ "$asset_name" == "manifest.json" ]]; then
+          for TAG in "\${TAGS[@]}"; do
+            echo "::group::Clean release $TAG"
+            RELEASE_JSON="$WORKDIR/release.json"
+            gh api "repos/$REPO/releases/tags/$TAG" > "$RELEASE_JSON"
+
+            # Only remove the old version-numbered Electron-manager EXEs.
+            # Native Firefox assets and the Windows template ZIP do not match.
+            while IFS=$'\t' read -r asset_id asset_name; do
+              [[ -n "$asset_id" ]] || continue
               gh api --method DELETE "repos/$REPO/releases/assets/$asset_id" >/dev/null
-              echo "Removed obsolete release asset: $asset_name"
-              deleted=$((deleted + 1))
-            fi
-          done < <(jq -r '.assets[] | [.id, .name] | @tsv' <<< "$RELEASE")
+              echo "Removed $asset_name"
+              total_deleted=$((total_deleted + 1))
+            done < <(
+              jq -r '
+                .assets[]
+                | select(.name | test("^Schleim-Browser-Windows-[0-9]+\\.[0-9]+\\.[0-9]+-(x64|arm64)-(Installer|Portable)\\.exe$"))
+                | [.id, .name] | @tsv
+              ' "$RELEASE_JSON"
+            )
 
-          # Remove obsolete Windows 0.2.x sections and dead download links from the
-          # latest release description. Keep the native Firefox section and history.
-          gh release view "$TAG" --repo "$REPO" --json body --jq '.body // ""' > "$WORKDIR/release-notes.md"
-          python3 - "$WORKDIR/release-notes.md" <<'PY'
+            # Remove the retired filenames from any checksum list attached to this release.
+            CHECKSUM_DIR="$WORKDIR/checksums-$TAG"
+            mkdir -p "$CHECKSUM_DIR"
+            if gh release download "$TAG" --repo "$REPO" \
+                --pattern "Schleim-OS-SHA256SUMS.txt" --dir "$CHECKSUM_DIR"; then
+              if [[ -s "$CHECKSUM_DIR/Schleim-OS-SHA256SUMS.txt" ]]; then
+                sed -E '/^([a-fA-F0-9]{64})[[:space:]]+\*?Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(x64|arm64)-(Installer|Portable)\.exe$/d' \
+                  "$CHECKSUM_DIR/Schleim-OS-SHA256SUMS.txt" > "$CHECKSUM_DIR/Schleim-OS-SHA256SUMS.new"
+                if ! cmp -s "$CHECKSUM_DIR/Schleim-OS-SHA256SUMS.txt" "$CHECKSUM_DIR/Schleim-OS-SHA256SUMS.new"; then
+                  mv "$CHECKSUM_DIR/Schleim-OS-SHA256SUMS.new" "$CHECKSUM_DIR/Schleim-OS-SHA256SUMS.txt"
+                  gh release upload "$TAG" "$CHECKSUM_DIR/Schleim-OS-SHA256SUMS.txt" \
+                    --repo "$REPO" --clobber
+                fi
+              fi
+            else
+              echo "No SHA256 list attached to $TAG."
+            fi
+
+            # Keep historical notes, but replace dead links with the current download page.
+            gh release view "$TAG" --repo "$REPO" --json body --jq '.body // ""' > "$WORKDIR/release-notes.md"
+            python3 - "$WORKDIR/release-notes.md" "$REPO" <<'PY'
           import pathlib, re, sys
+
           path = pathlib.Path(sys.argv[1])
+          repo = sys.argv[2]
+          latest_url = f"https://github.com/{repo}/releases/latest"
           body = path.read_text(encoding="utf-8")
-          patterns = [
-              r"(?ms)^## Schleim Browser für Windows [0-9.]+\n.*?(?=^## Weitere Release-Pakete\s*$)",
-              r"(?ms)^## Windows-Downloads\s*\n.*?(?=^---\s*$)",
-              r"(?ms)^## Schleim Browser for Windows [0-9.]+\n.*?(?=^## Other release packages\s*$)",
-              r"(?ms)^## Windows downloads\s*\n.*?(?=^---\s*$)",
-              r"(?ms)^## Schleim Browser voor Windows [0-9.]+\n.*?(?=^## Andere releasepakketten\s*$)",
-              r"(?ms)^## Windows-downloads\s*\n.*?(?=^---\s*$)",
-              r"(?ms)^## Windows-Browser [0-9.]+\n.*?(?=^## Weitere Programme\s*$)",
-              r"(?ms)^## Windows Browser [0-9.]+\n.*?(?=^## Other apps\s*$)",
-              r"(?ms)^## Windows-browser [0-9.]+\n.*?(?=^## Andere apps\s*$)",
-              r"(?ms)^## 🇩🇪 Schleim Browser für Windows [0-9.]+\n.*?(?=^<!-- SCHLEIM-NATIVE-GECKO-WINDOWS -->\s*$)",
-          ]
-          for pattern in patterns:
-              body = re.sub(pattern, "", body)
-          replacements = {
-              "Der Katalog wird auf Schleim OS 3.22.4 und Windows 0.2.2 aktualisiert.": "Der gemeinsame Update-Katalog verweist jetzt auf die native Firefox-/Gecko-Version für Windows x64.",
-              "The catalog is updated to Schleim OS 3.22.4 and Windows 0.2.2.": "The shared update catalog now points to the native Firefox/Gecko version for Windows x64.",
-              "De catalogus wordt bijgewerkt naar Schleim OS 3.22.4 en Windows 0.2.2.": "De gedeelde updatecatalogus verwijst nu naar de native Firefox-/Gecko-versie voor Windows x64.",
-              "Die gemeinsame Update-Datei zeigt jetzt Schleim OS 3.22.4 und Windows 0.2.2 an.": "Die gemeinsame Update-Datei verweist jetzt auf den nativen Firefox-/Gecko-Browser für Windows x64.",
-              "The shared update file now lists Schleim OS 3.22.4 and Windows 0.2.2.": "The shared update file now points to the native Firefox/Gecko browser for Windows x64.",
-              "Het gedeelde updatebestand vermeldt nu Schleim OS 3.22.4 en Windows 0.2.2.": "Het gedeelde updatebestand verwijst nu naar de native Firefox-/Gecko-browser voor Windows x64.",
-          }
-          for old, new in replacements.items():
-              body = body.replace(old, new)
-          if "<!-- SCHLEIM-NATIVE-GECKO-WINDOWS -->" not in body:
-              raise SystemExit("Native Firefox section was not found; refusing to overwrite the release notes.")
-          if re.search(r"Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(?:x64|arm64)-(?:Installer|Portable)\.exe", body):
-              raise SystemExit("An obsolete Windows installer link remains in the release notes.")
+
+          # Replace markdown links and bare URLs for retired versioned Windows EXEs.
+          filename = r"Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(?:x64|arm64)-(?:Installer|Portable)\.exe"
+          body = re.sub(
+              r"\[[^\]]*\]\([^)]*" + filename + r"[^)]*\)",
+              f"[Current native Firefox/Gecko Windows downloads]({latest_url})",
+              body,
+              flags=re.IGNORECASE,
+          )
+          body = re.sub(r"https://github\.com/[^)\s]*" + filename, latest_url, body, flags=re.IGNORECASE)
+
+          notice = (
+              f"> **Windows download notice:** The legacy versioned Windows installers in this release have been retired. "
+              f"Use the current native Firefox/Gecko downloads in the [latest release]({latest_url}).\n>\n"
+              f"> **Hinweis zu Windows-Downloads:** Die alten Windows-Installationsdateien mit Versionsnummer wurden aus dieser Veröffentlichung entfernt. "
+              f"Nutze den nativen Firefox-/Gecko-Browser im [aktuellen Release]({latest_url}).\n>\n"
+              f"> **Opmerking over Windows-downloads:** De oude Windows-installatiebestanden met versienummer zijn uit deze release verwijderd. "
+              f"Gebruik de native Firefox-/Gecko-browser in de [nieuwste release]({latest_url})."
+          )
+          if "legacy versioned Windows installers in this release have been retired" not in body:
+              body = notice + "\n\n" + body.lstrip()
+
+          if re.search(filename, body, flags=re.IGNORECASE):
+              raise SystemExit("A retired Windows installer filename remains in the release notes.")
           path.write_text(body.rstrip() + "\n", encoding="utf-8")
           PY
-          gh release edit "$TAG" --repo "$REPO" --notes-file "$WORKDIR/release-notes.md"
+            gh release edit "$TAG" --repo "$REPO" --notes-file "$WORKDIR/release-notes.md"
+            total_updated=$((total_updated + 1))
+            echo "Updated historical release notes for $TAG."
+            echo "::endgroup::"
+          done
 
-          echo "Removed $deleted legacy Windows installer assets from $TAG."
-          echo "Verified native Firefox x64 installer and ZIP were preserved."
-          echo "Android, Extension, templates, checksums and historical release notes were preserved."
+          echo "Removed $total_deleted retired Windows installer assets across \${#TAGS[@]} releases."
+          echo "Updated release notes for $total_updated releases."
+          echo "Native Firefox x64 installer/ZIP, Android, Extension and template assets were preserved."
