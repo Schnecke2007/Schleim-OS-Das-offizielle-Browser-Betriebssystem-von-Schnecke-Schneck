@@ -408,8 +408,7 @@ jobs:
 
           ASSET_NAMES="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
           for file in Schleim-Browser-Windows-x64.zip Schleim-Browser-Windows-x64-Installer.exe schleim-build-info.json binary-check.json; do
-            printf '%s
-' "$ASSET_NAMES" | grep -Fxq "$file" || {
+            printf '%s\n' "$ASSET_NAMES" | grep -Fxq "$file" || {
               echo "Native release is missing required asset: $file" >&2
               exit 1
             }
