@@ -80,9 +80,11 @@ jobs:
             [[ "$SOURCE_BRANCH" == "feature/native-gecko-windows-2026-12" ]]
           fi
 
+          NATIVE_RUN_NUMBER="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$NATIVE_RUN_ID" --jq '.run_number')"
           echo "native_run_id=$NATIVE_RUN_ID" >> "$GITHUB_OUTPUT"
+          echo "native_run_number=$NATIVE_RUN_NUMBER" >> "$GITHUB_OUTPUT"
           echo "head_sha=$HEAD_SHA" >> "$GITHUB_OUTPUT"
-          echo "Using successful native run $NATIVE_RUN_ID for commit $HEAD_SHA"
+          echo "Using successful native run $NATIVE_RUN_ID (build $NATIVE_RUN_NUMBER) for commit $HEAD_SHA"
 
           found=""
           for attempt in $(seq 1 30); do
@@ -350,6 +352,81 @@ jobs:
 
           echo "Updated official release $TAG with current Windows $WINDOWS_VERSION files and native Firefox $NATIVE_VERSION."
           echo "Source commit: $HEAD_SHA"
+
+      - name: Mark the exact native Firefox build as the stable browser download
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUILD_NUMBER: ${{ steps.source.outputs.native_run_number }}
+          FIREFOX_VERSION: ${{ steps.prepare.outputs.native_version }}
+          SOURCE_SHA: ${{ steps.source.outputs.head_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="schleim-browser-windows-x64-build-$BUILD_NUMBER"
+          RELEASE="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG")"
+          RELEASE_ID="$(jq -r '.id' <<< "$RELEASE")"
+
+          cat > "$RUNNER_TEMP/native-browser-notes.md" <<EOF
+          # Schleim Browser – Windows x64 – Build $BUILD_NUMBER
+
+          ## 🇩🇪 Deutsch
+
+          Stabile native Windows-x64-Ausgabe auf Basis der Mozilla-Firefox-/Gecko-Engine.
+
+          - Firefox-/Gecko-Version: **$FIREFOX_VERSION**
+          - Native Windows-x64-Installation und portable ZIP-Distribution
+          - Braunes Schleim-Design, integrierte Schleim-OS-Startseite und Schleim-Konto
+          - Mozilla Accounts und Firefox Sync sind deaktiviert.
+          - Schleim Cloud unterstützt verschlüsselte Sicherung, Wiederherstellung und manuellen Geräteabgleich für Lesezeichen, Verlauf, Cookies, Passwörter und Tabs. Keine Echtzeit-Synchronisierung.
+          - Paketprüfung und Programmstart mit Versionsprüfung waren erfolgreich. Kein vollständiger visueller Desktop-Test.
+
+          ## 🇬🇧 English
+
+          Stable native Windows x64 release based on Mozilla Firefox and the Gecko engine.
+
+          - Firefox/Gecko version: **$FIREFOX_VERSION**
+          - Native Windows x64 installer and portable ZIP distribution
+          - Brown Schleim theme, built-in Schleim OS start page and Schleim Account
+          - Mozilla Accounts and Firefox Sync are disabled.
+          - Schleim Cloud supports encrypted backup, restore and manual device reconciliation for bookmarks, history, cookies, passwords and tabs. It is not real-time sync.
+          - Package verification and executable version-start test passed. This is not a full visual desktop test.
+
+          ## 🇳🇱 Nederlands
+
+          Stabiele native Windows-x64-release op basis van Mozilla Firefox en de Gecko-engine.
+
+          - Firefox-/Gecko-versie: **$FIREFOX_VERSION**
+          - Native Windows-x64-installatieprogramma en draagbare ZIP-distributie
+          - Bruin Schleim-thema, geïntegreerde Schleim OS-startpagina en Schleim-account
+          - Mozilla Accounts en Firefox Sync zijn uitgeschakeld.
+          - Schleim Cloud ondersteunt versleutelde back-up, herstel en handmatige apparaatsynchronisatie voor bladwijzers, geschiedenis, cookies, wachtwoorden en tabbladen. Geen realtime synchronisatie.
+          - Pakketcontrole en starttest met versieverificatie zijn geslaagd. Dit is geen volledige visuele desktoptest.
+
+          Source commit: $SOURCE_SHA
+          GitHub Actions build: $BUILD_NUMBER
+          EOF
+
+          ASSET_NAMES="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
+          for file in Schleim-Browser-Windows-x64.zip Schleim-Browser-Windows-x64-Installer.exe schleim-build-info.json binary-check.json; do
+            printf '%s
+' "$ASSET_NAMES" | grep -Fxq "$file" || {
+              echo "Native release is missing required asset: $file" >&2
+              exit 1
+            }
+          done
+
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
+            -F draft=false -F prerelease=false \
+            -f make_latest=false \
+            -f name="Schleim Browser Windows x64 – Firefox $FIREFOX_VERSION – Build $BUILD_NUMBER" \
+            --raw-field body="$(cat "$RUNNER_TEMP/native-browser-notes.md")" >/dev/null
+
+          VERIFIED="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.prerelease')"
+          [[ "$VERIFIED" == "false" ]] || {
+            echo "Native browser release $TAG is still marked as a prerelease." >&2
+            exit 1
+          }
+          echo "Promoted $TAG to a stable native browser download; it does not replace the Schleim OS latest release."
 
       - name: Update the repository's shared update manifest
         env:
