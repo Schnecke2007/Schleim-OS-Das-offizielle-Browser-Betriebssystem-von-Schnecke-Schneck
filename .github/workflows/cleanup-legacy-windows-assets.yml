@@ -73,11 +73,11 @@ jobs:
             ' "$WORKDIR/releases.json"
           )
 
-          echo "Found \${#TAGS[@]} releases with retired Windows installers."
+          echo "Found ${#TAGS[@]} releases with retired Windows installers."
           total_deleted=0
           total_updated=0
 
-          for TAG in "\${TAGS[@]}"; do
+          for TAG in "${TAGS[@]}"; do
             echo "::group::Clean release $TAG"
             RELEASE_JSON="$WORKDIR/release.json"
             gh api "repos/$REPO/releases/tags/$TAG" > "$RELEASE_JSON"
@@ -156,6 +156,6 @@ jobs:
             echo "::endgroup::"
           done
 
-          echo "Removed $total_deleted retired Windows installer assets across \${#TAGS[@]} releases."
+          echo "Removed $total_deleted retired Windows installer assets across ${#TAGS[@]} releases."
           echo "Updated release notes for $total_updated releases."
           echo "Native Firefox x64 installer/ZIP, Android, Extension and template assets were preserved."
