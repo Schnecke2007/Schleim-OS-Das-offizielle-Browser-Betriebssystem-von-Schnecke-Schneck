@@ -53,7 +53,7 @@ cp "$SOURCE_DIR/LICENSE" "$OUTPUT_DIR/MOZILLA-LICENSE.txt"
 mkdir -p "$OUTPUT_DIR/licenses"
 cp "$SOURCE_DIR/toolkit/content/license.html" "$OUTPUT_DIR/licenses/Firefox-third-party-license.html"
 ARTIFACT_PROVENANCE="$(./mach artifact last 2>&1 || true)"
-printf '%s\\n' "$ARTIFACT_PROVENANCE" > "$OUTPUT_DIR/MOZILLA-ARTIFACT-PROVENANCE.txt"
+printf '%s\n' "$ARTIFACT_PROVENANCE" > "$OUTPUT_DIR/MOZILLA-ARTIFACT-PROVENANCE.txt"
 
 ADDON_STAGE="$(mktemp -d)"
 trap 'rm -rf "$ADDON_STAGE"' EXIT
@@ -84,7 +84,7 @@ with zipfile.ZipFile(target, "r") as archive:
 print(f"Packaged Firefox XPI: {target}")
 PY
 
-VERSION="$(tr -d '\\r\\n' < "$SOURCE_DIR/browser/config/version.txt")"
+VERSION="$(tr -d '\r\n' < "$SOURCE_DIR/browser/config/version.txt")"
 REVISION="$(git -C "$SOURCE_DIR" rev-parse HEAD)"
 cat > "$OUTPUT_DIR/firefox-runtime.json" <<EOF
 {
