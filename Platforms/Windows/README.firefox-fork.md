@@ -60,13 +60,16 @@ Die Vorbereitung bricht ab, wenn der Mozilla-Quellstand nicht exakt mit `Tools/F
 
 ## Ausgabe und Paketprüfung
 
-Bei erfolgreichem Build wird das native Firefox-Programm als portables Verzeichnis-ZIP ausgegeben:
+Bei erfolgreichem Build werden zwei Windows-Pakete und zwei Prüfdateien ausgegeben:
 
-`artifacts/firefox-windows-x64/Schleim-Browser-Windows-x64.zip`
+- `artifacts/firefox-windows-x64/Schleim-Browser-Windows-x64.zip`: das von Mozilla paketierte Browser-Verzeichnis. Das ZIP enthält die Firefox-Laufzeit mit `firefox.exe`, Gecko-/XUL-Bibliotheken, Browserressourcen und das eingebettete Schleim-Add-on. Nach dem Entpacken liegt die Anwendung im Ordner `firefox`; gestartet wird sie über `firefox/firefox.exe`.
+- `artifacts/firefox-windows-x64/Schleim-Browser-Windows-x64-Installer.exe`: der von `mach package` erzeugte Windows-Installer, der aus demselben gebrandeten Distributionspaket stammt und vom Build-Skript unter diesem Namen mitkopiert wird. Die Paketgenerierung ist erfolgreich; Installation, Deinstallation, Dateizuordnungen und Update-Verhalten sind damit noch nicht auf einem normalen Windows-System vollständig abgenommen.
+- `schleim-build-info.json`: Version, Upstream-Revision, Zielplattform und Integrationsinformationen.
+- `binary-check.json`: SHA-256-Prüfsummen für Browser-Binary, ZIP und Installer.
 
-Das ZIP enthält die vollständige von Mozilla paketierte Browser-Laufzeit. Es ist ein portables Paket, kein Setup-Installer. Ein eigener Installer wird erst ergänzt, wenn Installation, Deinstallation, Dateizuordnungen und Update-Verhalten separat getestet sind.
+Der GitHub-Actions-Download ist eine äußere ZIP-Datei, die diese vier Dateien zusammenfasst. Nach dem Entpacken dieser äußeren ZIP kann entweder das innere Browser-Verzeichnis-ZIP entpackt oder der Windows-Installer gestartet werden.
 
-Vor dem Verpacken prüft das Skript, dass `firefox.exe` existiert, dass `omni.ja` das eingebaute Schleim-Add-on, seine `pages/newtab.html` und die verschachtelten Symbolressourcen enthält und dass `built_in_addons.json` das Add-on mit seiner festen Firefox-ID registriert. Zusätzlich werden SHA-256-Prüfsummen für Binärdatei und ZIP geschrieben.
+Vor dem Verpacken prüft das Skript, dass `firefox.exe` existiert, dass `browser/omni.ja` das eingebaute Schleim-Add-on, seine `pages/newtab.html` und die verschachtelten Symbolressourcen enthält und dass `built_in_addons.json` das Add-on mit seiner festen Firefox-ID registriert. Zusätzlich werden SHA-256-Prüfsummen geschrieben und im CI-Artefakt mitgeliefert.
 
 ## Technische Grundlage
 
