@@ -134,6 +134,36 @@ class BuiltinManifestTest(unittest.TestCase):
         self.assertNotIn("offscreen", manifest["permissions"])
         self.assertNotIn("nativeMessaging", manifest["permissions"])
         self.assertNotIn("service_worker", manifest.get("background", {}))
+        self.assertEqual(manifest["browser_action"]["default_title"], "Schleim-Konto")
+        self.assertEqual(manifest["browser_action"]["default_popup"], "pages/account-shortcut.html")
+        self.assertEqual(manifest["browser_action"]["default_icon"]["48"], "assets/icons/icon-48.png")
+
+
+class NativeAccountAndThemeTest(unittest.TestCase):
+    def test_firefox_accounts_and_mozilla_sync_are_disabled(self):
+        self.assertIn('pref("identity.fxaccounts.enabled", false);', module.SCHLEIM_PREFS)
+        self.assertIn('pref("services.sync.enabled", false);', module.SCHLEIM_PREFS)
+
+    def test_native_brown_theme_is_applied_idempotently(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp)
+            stylesheet = source / "browser/themes/shared/browser-shared.css"
+            stylesheet.parent.mkdir(parents=True)
+            stylesheet.write_text("/* upstream Firefox theme */\n", encoding="utf-8")
+            module.apply_schleim_chrome_theme(source)
+            first = stylesheet.read_text(encoding="utf-8")
+            self.assertIn(module.SCHLEIM_CHROME_THEME_MARKER, first)
+            self.assertIn("#251205", first)
+            self.assertIn("#f5e8d8", first)
+            self.assertIn("#3b2414", first)
+            module.apply_schleim_chrome_theme(source)
+            second = stylesheet.read_text(encoding="utf-8")
+            self.assertEqual(first, second)
+
+    def test_native_browser_account_popup_files_are_available(self):
+        self.assertTrue((module.EXTENSION_SOURCE / "pages/account-shortcut.html").is_file())
+        self.assertTrue((module.EXTENSION_SOURCE / "scripts/account-shortcut.js").is_file())
+        self.assertTrue((module.EXTENSION_SOURCE / "styles/account-shortcut.css").is_file())
 
 
 class OfficialLegalAndMaintenanceTest(unittest.TestCase):
