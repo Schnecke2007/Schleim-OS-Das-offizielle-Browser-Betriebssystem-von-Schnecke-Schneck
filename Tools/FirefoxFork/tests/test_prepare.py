@@ -303,6 +303,11 @@ class NativeGeckoIntegrationTest(unittest.TestCase):
         self.assertIn("browser.bookmarks.getTree()", account)
         self.assertIn("browser.history.search", account)
         self.assertIn("browser.tabs.query", account)
+        native_api = (module.EXTENSION_SOURCE / "experiments/schleimNative/parent.js").read_text(encoding="utf-8")
+        for method in ("getAllLoginsAsync", "addLoginAsync", "modifyLoginAsync"):
+            self.assertIn(method, native_api)
+        self.assertIn("nsILoginMetaInfo", native_api)
+        self.assertIn("timePasswordChanged", native_api)
 
     def test_firefox_media_upload_uses_direct_upload_path(self):
         source = (module.ROOT / "extension/scripts/schleim-photos-cloud.js").read_text(encoding="utf-8")
