@@ -12,6 +12,7 @@ on:
 permissions:
   actions: read
   contents: write
+  pull-requests: read
 
 concurrency:
   group: promote-native-schleim-browser-official-release
@@ -29,14 +30,17 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Verify the completed source build is trusted
+      - name: Verify the completed source build is current and trusted
+        id: source-check
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SOURCE_EVENT: ${{ github.event.workflow_run.event }}
           SOURCE_BRANCH: ${{ github.event.workflow_run.head_branch }}
           SOURCE_REPOSITORY: ${{ github.event.workflow_run.head_repository.full_name }}
           TARGET_REPOSITORY: ${{ github.repository }}
           SOURCE_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
           SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
         shell: bash
         run: |
           set -euo pipefail
@@ -46,12 +50,23 @@ jobs:
           echo "Target repository: $TARGET_REPOSITORY"
           echo "Source conclusion: $SOURCE_CONCLUSION"
           echo "Source run ID: $SOURCE_RUN_ID"
+          echo "Source commit: $SOURCE_SHA"
           [[ "$SOURCE_EVENT" == "pull_request" ]]
           [[ "$SOURCE_BRANCH" == "feature/native-gecko-windows-2026-12" ]]
           [[ "$SOURCE_REPOSITORY" == "$TARGET_REPOSITORY" ]]
           [[ "$SOURCE_CONCLUSION" == "success" ]]
 
+          CURRENT_PR_HEAD_SHA="$(gh api "repos/$GITHUB_REPOSITORY/pulls/39" --jq .head.sha)"
+          echo "Current PR #39 head: $CURRENT_PR_HEAD_SHA"
+          if [[ "$SOURCE_SHA" != "$CURRENT_PR_HEAD_SHA" ]]; then
+            echo "This build is for an outdated PR commit. It will not be promoted."
+            echo "promote=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "promote=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Download the artifact from the completed native build
+        if: steps.source-check.outputs.promote == 'true'
         uses: actions/download-artifact@v4
         with:
           name: Schleim-Firefox-Windows-x64-native
@@ -61,6 +76,7 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Validate and prepare native release assets
+        if: steps.source-check.outputs.promote == 'true'
         id: prepare
         shell: bash
         env:
@@ -152,6 +168,7 @@ jobs:
           echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
 
       - name: Create or promote the dedicated native browser release
+        if: steps.source-check.outputs.promote == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BUILD_TAG: ${{ steps.prepare.outputs.build_tag }}
@@ -236,6 +253,7 @@ jobs:
             --jq '{draft:.isDraft, prerelease:.isPrerelease, assets:[.assets[].name]}'
 
       - name: Preserve the previous x64 packages as a legacy archive
+        if: steps.source-check.outputs.promote == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
@@ -289,6 +307,7 @@ jobs:
           fi
 
       - name: Update the official consolidated release and download metadata
+        if: steps.source-check.outputs.promote == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BUILD_TAG: ${{ steps.prepare.outputs.build_tag }}
@@ -446,6 +465,7 @@ jobs:
             --title "Schleim OS 3.22.4" --notes-file release-assets/main-release/release-notes.md
 
       - name: Update download links and shared metadata in the repository
+        if: steps.source-check.outputs.promote == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BUILD_TAG: ${{ steps.prepare.outputs.build_tag }}
@@ -645,6 +665,7 @@ jobs:
           fi
 
       - name: Report the official publication
+        if: steps.source-check.outputs.promote == 'true'
         shell: bash
         env:
           BUILD_TAG: ${{ steps.prepare.outputs.build_tag }}
