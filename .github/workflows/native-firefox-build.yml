@@ -1,0 +1,96 @@
+name: Build native Schleim Firefox for Windows
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Tools/FirefoxFork/**'
+      - 'Platforms/Windows/README.firefox-fork.md'
+      - 'extension/**'
+      - '.github/workflows/native-firefox-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-schleim-firefox-windows-x64-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-native-firefox:
+    name: Native Gecko Firefox build (Windows x64)
+    runs-on: windows-2022
+    timeout-minutes: 360
+    steps:
+      - name: Check out Schleim OS
+        uses: actions/checkout@v4
+
+      - name: Check build volume
+        shell: pwsh
+        run: |
+          $disk = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='D:'"
+          if (!$disk) { throw 'The D: build volume is unavailable.' }
+          $freeGB = [math]::Round($disk.FreeSpace / 1GB, 1)
+          "D: free space: $freeGB GB" | Write-Host
+          if ($freeGB -lt 50) { throw "Firefox requires at least 40 GB free; this runner has only $freeGB GB on D:." }
+
+      - name: Install official MozillaBuild
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP 'MozillaBuildSetup.exe'
+          Invoke-WebRequest -Uri 'https://ftp.mozilla.org/pub/mozilla/libraries/win32/MozillaBuildSetup-Latest.exe' -OutFile $installer
+          $process = Start-Process -FilePath $installer -ArgumentList '/S' -PassThru -Wait
+          if ($process.ExitCode -ne 0) { throw "MozillaBuild installer exited with $($process.ExitCode)." }
+          if (!(Test-Path 'C:\mozilla-build\start-shell.bat')) { throw 'MozillaBuild did not install its start-shell.bat.' }
+          $env:MOZILLABUILD = 'C:\mozilla-build'
+          "MozillaBuild installed." | Write-Host
+
+      - name: Prepare large build directories and Defender exclusions
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path 'D:\mozilla-source','D:\mozbuild-state','D:\mozbuild-state\cache' | Out-Null
+          try {
+            Add-MpPreference -ExclusionPath @('C:\mozilla-build','D:\mozilla-source','D:\mozbuild-state') -ErrorAction Stop
+            'Added Defender exclusions for Mozilla build paths.' | Write-Host
+          } catch {
+            Write-Warning "Could not set Defender exclusions automatically: $($_.Exception.Message)"
+          }
+
+      - name: Bootstrap, compile, package, and verify native Firefox
+        shell: pwsh
+        env:
+          MOZILLABUILD: C:\mozilla-build
+        run: |
+          $workspace = $env:GITHUB_WORKSPACE
+          $drive = $workspace.Substring(0,1).ToLowerInvariant()
+          $rest = $workspace.Substring(2).Replace('\','/')
+          $unixWorkspace = "/$drive$rest"
+          $command = "cd '$unixWorkspace' && export SCHLEIM_FIREFOX_SOURCE=/d/mozilla-source/firefox && export SCHLEIM_FIREFOX_ARTIFACTS='$unixWorkspace/artifacts/firefox-windows-x64' && export MOZBUILD_STATE_PATH=/d/mozbuild-state && bash Tools/FirefoxFork/bootstrap-windows.sh && bash Tools/FirefoxFork/build-windows.sh"
+          & "$env:MOZILLABUILD\start-shell.bat" -no-start -defterm -c $command
+          if ($LASTEXITCODE -ne 0) { throw "Native Firefox build failed with exit code $LASTEXITCODE." }
+
+      - name: Launch native browser headlessly and capture Schleim new tab
+        shell: pwsh
+        run: |
+          $binary = Get-ChildItem 'D:\mozilla-source\firefox\obj-schleim\dist' -Filter 'firefox.exe' -File -Recurse | Select-Object -First 1
+          if (!$binary) { throw 'Native firefox.exe is missing after packaging.' }
+          $profile = Join-Path $env:RUNNER_TEMP 'schleim-native-smoke-profile'
+          $screenshot = Join-Path $env:RUNNER_TEMP 'schleim-newtab.png'
+          New-Item -ItemType Directory -Force -Path $profile | Out-Null
+          $process = Start-Process -FilePath $binary.FullName -ArgumentList @('-headless','-no-remote','-profile',$profile,'--screenshot',$screenshot,'about:newtab') -PassThru -Wait
+          if ($process.ExitCode -ne 0) { throw "Native Schleim Firefox smoke test exited with $($process.ExitCode)." }
+          if (!(Test-Path $screenshot) -or (Get-Item $screenshot).Length -lt 10000) { throw 'Headless Firefox did not render a usable about:newtab screenshot.' }
+          "Native Firefox started and rendered about:newtab ($((Get-Item $screenshot).Length) bytes)." | Write-Host
+
+      - name: Upload native Schleim Firefox package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Schleim-Firefox-Windows-x64-native
+          path: |
+            artifacts/firefox-windows-x64/Schleim-Browser-Windows-x64.zip
+            artifacts/firefox-windows-x64/Schleim-Browser-Windows-x64-Installer.exe
+            artifacts/firefox-windows-x64/schleim-build-info.json
+            artifacts/firefox-windows-x64/binary-check.json
+          if-no-files-found: error
+          retention-days: 14
