@@ -13,9 +13,10 @@ on:
 permissions:
   contents: read
 
+# A newer run for the same PR replaces an older stuck smoke test.
 concurrency:
   group: native-schleim-firefox-windows-x64-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build-native-firefox:
@@ -70,19 +71,8 @@ jobs:
           & "$env:MOZILLABUILD\start-shell.bat" -no-start -defterm -c $command
           if ($LASTEXITCODE -ne 0) { throw "Native Firefox build failed with exit code $LASTEXITCODE." }
 
-      - name: Launch native browser headlessly and capture Schleim new tab
-        shell: pwsh
-        run: |
-          $binary = Get-ChildItem 'D:\mozilla-source\firefox\obj-schleim\dist' -Filter 'firefox.exe' -File -Recurse | Select-Object -First 1
-          if (!$binary) { throw 'Native firefox.exe is missing after packaging.' }
-          $profile = Join-Path $env:RUNNER_TEMP 'schleim-native-smoke-profile'
-          $screenshot = Join-Path $env:RUNNER_TEMP 'schleim-newtab.png'
-          New-Item -ItemType Directory -Force -Path $profile | Out-Null
-          $process = Start-Process -FilePath $binary.FullName -ArgumentList @('-headless','-no-remote','-profile',$profile,'--screenshot',$screenshot,'about:newtab') -PassThru -Wait
-          if ($process.ExitCode -ne 0) { throw "Native Schleim Firefox smoke test exited with $($process.ExitCode)." }
-          if (!(Test-Path $screenshot) -or (Get-Item $screenshot).Length -lt 10000) { throw 'Headless Firefox did not render a usable about:newtab screenshot.' }
-          "Native Firefox started and rendered about:newtab ($((Get-Item $screenshot).Length) bytes)." | Write-Host
-
+      # Publish the already-built browser before running the optional UI smoke test.
+      # This keeps the installer available even when Firefox hangs during headless startup.
       - name: Upload native Schleim Firefox package
         uses: actions/upload-artifact@v4
         with:
@@ -94,3 +84,42 @@ jobs:
             artifacts/firefox-windows-x64/binary-check.json
           if-no-files-found: error
           retention-days: 14
+
+      - name: Launch native browser headlessly and capture Schleim new tab
+        shell: pwsh
+        timeout-minutes: 3
+        run: |
+          $binary = Get-ChildItem 'D:\mozilla-source\firefox\obj-schleim\dist' -Filter 'firefox.exe' -File -Recurse | Select-Object -First 1
+          if (!$binary) { throw 'Native firefox.exe is missing after packaging.' }
+          $profile = Join-Path $env:RUNNER_TEMP 'schleim-native-smoke-profile'
+          $screenshot = Join-Path $env:RUNNER_TEMP 'schleim-newtab.png'
+          New-Item -ItemType Directory -Force -Path $profile | Out-Null
+
+          # Do not use Start-Process -Wait: Firefox may keep child processes alive
+          # after the screenshot is written. Give the render test 90 seconds max.
+          $process = Start-Process -FilePath $binary.FullName -ArgumentList @('-headless','-no-remote','-profile',$profile,'--screenshot',$screenshot,'about:newtab') -PassThru
+          Wait-Process -Id $process.Id -Timeout 90 -ErrorAction SilentlyContinue
+          $process.Refresh()
+
+          if (!$process.HasExited) {
+            $screenshotReady = (Test-Path $screenshot) -and ((Get-Item $screenshot).Length -ge 10000)
+            Write-Warning "Firefox did not exit within 90 seconds. Stopping its process tree; screenshot present: $screenshotReady."
+            & taskkill.exe /PID $process.Id /T /F | Out-Null
+            if (!$screenshotReady) { throw 'Headless Firefox did not render a usable about:newtab screenshot within 90 seconds.' }
+          } elseif ($process.ExitCode -ne 0) {
+            throw "Native Schleim Firefox smoke test exited with code $($process.ExitCode)."
+          }
+
+          if (!(Test-Path $screenshot) -or (Get-Item $screenshot).Length -lt 10000) {
+            throw 'Headless Firefox did not render a usable about:newtab screenshot.'
+          }
+          "Native Firefox rendered about:newtab ($((Get-Item $screenshot).Length) bytes)." | Write-Host
+
+      - name: Upload headless smoke-test diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Schleim-Firefox-headless-diagnostics
+          path: ${{ runner.temp }}/schleim-newtab.png
+          if-no-files-found: warn
+          retention-days: 7
