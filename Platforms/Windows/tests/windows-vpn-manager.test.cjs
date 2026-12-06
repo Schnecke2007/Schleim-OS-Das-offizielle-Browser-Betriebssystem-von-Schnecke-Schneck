@@ -68,22 +68,3 @@ test('VPN profiles are encrypted and connect uses temporary config which is remo
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
-
-
-test('WireGuard profile replacement validates and updates an existing profile without duplicates', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'schleim-vpn-replace-'));
-  try {
-    const manager = new WindowsVpnManager(path.join(dir, 'vpn.enc'), mockSafeStorage(), {
-      resolveExe: () => null
-    });
-    const first = manager.importProfile('Home VPN', config);
-    const changed = config.replace('10.10.0.2/32', '10.10.0.3/32');
-    const updated = await manager.replaceProfile('Home VPN', changed);
-    assert.equal(updated.id, first.id);
-    assert.equal(manager.profileNames().length, 1);
-    assert.match(manager.exportProfile('Home VPN'), /10\.10\.0\.3\/32/);
-    await assert.rejects(manager.replaceProfile('Home VPN', changed.replace('PrivateKey = PRIVATE_KEY_PLACEHOLDER', 'PostUp = powershell.exe')));
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
-});

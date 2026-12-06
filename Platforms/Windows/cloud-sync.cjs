@@ -6,7 +6,6 @@ const crypto = require('node:crypto');
 const zlib = require('node:zlib');
 
 const BACKUP_PATH = 'schleim-browser/profile-v1.enc';
-const FIREFOX_BACKUP_PATH = 'schleim-browser/firefox-profile-v1.enc';
 const REPOSITORY_NAME = 'schleim-os-cloud';
 const GITHUB_API = 'https://api.github.com';
 const DEVICE_CODE_URL = 'https://github.com/login/device/code';
@@ -221,12 +220,6 @@ class SchleimCloudSync {
     this.legacyBackupPath = this.profileName.toLowerCase() === 'standard'
       ? BACKUP_PATH
       : 'schleim-browser/profiles/' + this.profileId + '/profile-v1.enc';
-    this.firefoxBackupPath = this.profileName.toLowerCase() === 'standard'
-      ? FIREFOX_BACKUP_PATH
-      : 'schleim-browser/profiles/' + this.profileSlug + '/firefox-profile-v1.enc';
-    this.legacyFirefoxBackupPath = this.profileName.toLowerCase() === 'standard'
-      ? FIREFOX_BACKUP_PATH
-      : 'schleim-browser/profiles/' + this.profileId + '/firefox-profile-v1.enc';
     this.vpnServerDirectory = this.profileName.toLowerCase() === 'standard'
       ? 'schleim-browser/VPN/Server'
       : 'schleim-browser/profiles/' + this.profileSlug + '/VPN/Server';
@@ -499,40 +492,30 @@ class SchleimCloudSync {
     }
   }
 
-  async uploadEnvelope(envelope, backupPath = this.backupPath) {
-    const targetPath = String(backupPath || '');
-    if (!targetPath.startsWith('schleim-browser/') || targetPath.includes('..')) {
-      throw new Error('Ungültiger Schleim-Cloud-Backup-Pfad.');
-    }
+  async uploadEnvelope(envelope) {
     const session = this._readSecret(this.sessionFile);
     if (!session) throw new Error('Bitte verbinde zuerst dein Schleim-Konto.');
     await this._refreshIfNeeded(session);
     await this._verifyPrivateRepository(session);
-    const existingSha = await this._contentsSha(session, targetPath);
+    const existingSha = await this._contentsSha(session, this.backupPath);
     const body = {
-      message: targetPath === this.firefoxBackupPath
-        ? 'Update encrypted Schleim Firefox profile backup'
-        : 'Update encrypted Schleim Browser profile backup',
+      message: 'Update encrypted Schleim Browser profile backup',
       content: Buffer.from(JSON.stringify(envelope, null, 2) + '\n', 'utf8').toString('base64'),
       branch: session.defaultBranch || 'main',
       ...(existingSha ? { sha: existingSha } : {})
     };
-    await this._oauthApi(session, '/repos/' + session.repository + '/contents/' + targetPath, { method: 'PUT', body });
+    await this._oauthApi(session, '/repos/' + session.repository + '/contents/' + this.backupPath, { method: 'PUT', body });
     session.lastBackupAt = new Date().toISOString();
     this._writeSecret(this.sessionFile, session);
     return session.lastBackupAt;
   }
 
-  async downloadEnvelope(backupPath = this.backupPath, legacyBackupPath = this.legacyBackupPath) {
+  async downloadEnvelope() {
     const session = this._readSecret(this.sessionFile);
     if (!session) throw new Error('Bitte verbinde zuerst dein Schleim-Konto.');
     await this._refreshIfNeeded(session);
     await this._verifyPrivateRepository(session);
-    const targetPath = String(backupPath || '');
-    if (!targetPath.startsWith('schleim-browser/') || targetPath.includes('..')) {
-      throw new Error('Ungültiger Schleim-Cloud-Backup-Pfad.');
-    }
-    const candidates = [...new Set([targetPath, legacyBackupPath].filter(Boolean))];
+    const candidates = [...new Set([this.backupPath, this.legacyBackupPath])];
     for (const candidate of candidates) {
       const pathname = '/repos/' + session.repository + '/contents/' + candidate + '?ref=' + encodeURIComponent(session.defaultBranch);
       try {
@@ -558,8 +541,8 @@ class SchleimCloudSync {
       }
     }
     throw new Error(
-      'Keine verschlüsselte Browsersicherung unter "' + targetPath + '" gefunden. ' +
-      'Die Schleim-OS-Startseiten-Sicherung "schleim-os-backup.json" ist eine separate Datei.'
+      'Keine verschlüsselte Browserprofil-Sicherung unter "' + this.backupPath + '" gefunden. ' +
+      'Die Schleim-OS-Startseiten-Sicherung "schleim-os-backup.json" ist eine separate Datei und wird über die Erweiterung wiederhergestellt.'
     );
   }
 
@@ -685,118 +668,6 @@ class SchleimCloudSync {
       }
     }
     return { downloaded, uploaded, conflicts };
-  }
-
-  async backupVpnProfiles(vpnManager) {
-    if (!vpnManager || typeof vpnManager.profileNames !== 'function' ||
-        typeof vpnManager.exportProfile !== 'function') {
-      throw new Error('Der lokale WireGuard-Profilmanager ist nicht verfügbar.');
-    }
-    const names = vpnManager.profileNames();
-    let uploaded = 0;
-    for (const name of names) {
-      await this.uploadEncryptedVpnProfile(name, vpnManager.exportProfile(name));
-      uploaded += 1;
-    }
-    return { uploaded };
-  }
-
-  async restoreVpnProfiles(vpnManager) {
-    if (!vpnManager || typeof vpnManager.profileNames !== 'function' ||
-        typeof vpnManager.importProfile !== 'function' || typeof vpnManager.replaceProfile !== 'function') {
-      throw new Error('Der lokale WireGuard-Profilmanager ist nicht verfügbar.');
-    }
-    const existing = new Set(vpnManager.profileNames().map(name => name.toLowerCase()));
-    const names = await this.listEncryptedVpnProfiles();
-    let imported = 0;
-    let replaced = 0;
-    for (const name of names) {
-      const config = await this.downloadEncryptedVpnProfile(name);
-      if (existing.has(name.toLowerCase())) {
-        await vpnManager.replaceProfile(name, config);
-        replaced += 1;
-      } else {
-        vpnManager.importProfile(name, config);
-        imported += 1;
-      }
-    }
-    return { imported, replaced };
-  }
-
-  async createFirefoxBackup(profileFiles) {
-    const account = this.getAccount();
-    if (!account) throw new Error('Bitte verbinde zuerst dein Schleim-Konto.');
-    const passphrase = this.getPassphrase();
-    if (!passphrase) throw new Error('Lege zuerst ein Schleim-Cloud-Passwort fest.');
-    if (!Array.isArray(profileFiles) || !profileFiles.length || profileFiles.length > 12000) {
-      throw new Error('Das Firefox-Profil enthält keine gültigen Sicherungsdateien.');
-    }
-    const entries = [{
-      name: 'profile.json',
-      data: Buffer.from(JSON.stringify({
-        format: 'schleim-browser-firefox-profile',
-        schemaVersion: 1,
-        exportedAt: new Date().toISOString(),
-        ownerLogin: account.login,
-        fileCount: profileFiles.length
-      }, null, 2) + '\n', 'utf8')
-    }];
-    let totalBytes = 0;
-    for (const item of profileFiles) {
-      const name = String(item?.name || '');
-      const data = Buffer.isBuffer(item?.data) ? item.data : Buffer.from(item?.data || []);
-      if (!name || name.startsWith('/') || name.includes('\\') || name.split('/').includes('..') ||
-          /^[A-Za-z]:/.test(name) || data.length > MAX_BACKUP_BYTES || totalBytes + data.length > MAX_BACKUP_BYTES) {
-        throw new Error('Das Firefox-Profil enthält einen ungültigen oder zu großen Eintrag.');
-      }
-      totalBytes += data.length;
-      entries.push({ name: 'firefox-profile/' + name, data });
-    }
-    const zipped = createZip(entries);
-    const envelope = encryptBackup(zipped, passphrase);
-    await this.uploadEnvelope(envelope, this.firefoxBackupPath);
-    return {
-      lastBackupAt: this.getAccount()?.lastBackupAt || new Date().toISOString(),
-      bytes: zipped.length,
-      files: profileFiles.length
-    };
-  }
-
-  async restoreFirefoxBackup() {
-    const account = this.getAccount();
-    if (!account) throw new Error('Bitte verbinde zuerst dein Schleim-Konto.');
-    const passphrase = this.getPassphrase();
-    if (!passphrase) throw new Error('Lege zuerst ein Schleim-Cloud-Passwort fest.');
-    const envelope = await this.downloadEnvelope(this.firefoxBackupPath, this.legacyFirefoxBackupPath);
-    const files = readZip(decryptBackup(envelope, passphrase));
-    const profileBytes = files.get('profile.json');
-    if (!profileBytes) throw new Error('Die Firefox-Cloud-Sicherung enthält keine Profildaten.');
-    let profile;
-    try { profile = JSON.parse(profileBytes.toString('utf8')); }
-    catch { throw new Error('Die Firefox-Profildaten in der Sicherung sind ungültig.'); }
-    if (profile.format !== 'schleim-browser-firefox-profile' || profile.schemaVersion !== 1) {
-      throw new Error('Das Firefox-Backup hat ein unbekanntes Format.');
-    }
-    if (!account.login || profile.ownerLogin !== account.login) {
-      throw new Error('Die Firefox-Sicherung gehört nicht zum aktuell angemeldeten GitHub-Konto.');
-    }
-    const profileFiles = [];
-    let totalBytes = 0;
-    for (const [name, data] of files) {
-      if (!name.startsWith('firefox-profile/') || name.endsWith('/')) continue;
-      const relative = name.slice('firefox-profile/'.length);
-      if (!relative || relative.startsWith('/') || relative.includes('\\') ||
-          relative.split('/').includes('..') || /^[A-Za-z]:/.test(relative)) {
-        throw new Error('Die Firefox-Sicherung enthält einen unsicheren Dateipfad.');
-      }
-      totalBytes += data.length;
-      if (totalBytes > MAX_BACKUP_BYTES) throw new Error('Die Firefox-Sicherung ist zu groß.');
-      profileFiles.push({ name: relative, data });
-    }
-    if (!profileFiles.some(item => item.name === 'prefs.js')) {
-      throw new Error('Die Firefox-Sicherung ist unvollständig (prefs.js fehlt).');
-    }
-    return { profileFiles, exportedAt: profile.exportedAt || '', files: profileFiles.length, bytes: totalBytes };
   }
 
   async createBackup({ browserData, passwords, extensionEntries = [] }) {

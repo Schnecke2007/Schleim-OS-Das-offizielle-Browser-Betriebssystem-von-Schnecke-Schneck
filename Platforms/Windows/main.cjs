@@ -7,21 +7,12 @@ const {
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { spawn, execFileSync } = require('node:child_process');
-const { safeHttpUrl, normalizeAddressInput, cleanProfileName, findHttpUrlInArgs } = require('./browser-utils.cjs');
+const { safeHttpUrl, normalizeAddressInput, cleanProfileName } = require('./browser-utils.cjs');
 const { BrowserDataStore } = require('./browser-data.cjs');
 const { PasswordVault } = require('./password-vault.cjs');
 const { WindowsVpnManager } = require('./windows-vpn-manager.cjs');
 const { SchleimCloudSync, collectExtensionFiles } = require('./cloud-sync.cjs');
 const { ExtensionManager } = require('./extension-manager.cjs');
-const { compareVersions, isValidVersion, readFirefoxRuntimeVersion } = require('./firefox-updater.cjs');
-const {
-  findFirefoxExecutable,
-  ensureFirefoxProfile,
-  isFirefoxProfileLocked,
-  collectFirefoxProfileFiles,
-  restoreFirefoxProfileFiles
-} = require('./firefox-profile.cjs');
 
 const APP_ID = 'de.schneckeschneck.schleimbrowser';
 const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/main/Updates/manifest.json';
@@ -33,38 +24,21 @@ const EXTENSION_DIR = app.isPackaged
 
 app.setAppUserModelId(APP_ID);
 
-// A protocol launch must reach the running instance so the requested URL
-// opens in the selected Schleim profile instead of starting another manager.
-const hasSingleInstanceLock = app.requestSingleInstanceLock();
-if (!hasSingleInstanceLock) {
-  app.quit();
-} else {
-  app.on('second-instance', async (_event, commandLine) => {
-    const requestedUrl = findHttpUrlInArgs(commandLine);
-    if (requestedUrl) {
-      try { await openDefaultBrowserUrl(requestedUrl); }
-      catch (error) { console.error('[Schleim Browser URL handler]', error); }
-      return;
-    }
-    const target = [...profileWindows.values()].find(window => window && !window.isDestroyed()) || pickerWindow;
-    if (target && !target.isDestroyed()) target.focus();
-  });
-}
-
 let pickerWindow = null;
 const profileSessions = new Map();
 const profileWindows = new Map();
 const dataStores = new Map();
 const commandHandlers = new Map();
-const accountWindows = new Map();
-const accountWindowByWebContents = new Map();
-let defaultAppRegisteredCache = null;
 
-function getBundledFirefoxVersion() {
-  const runtimeDirectory = app.isPackaged
-    ? path.join(process.resourcesPath, 'firefox')
-    : path.join(__dirname, 'vendor', 'firefox');
-  return readFirefoxRuntimeVersion(path.join(runtimeDirectory, 'firefox-runtime.json'));
+function compareVersions(left, right) {
+  const a = String(left).split('.').map(Number);
+  const b = String(right).split('.').map(Number);
+  if ([...a, ...b].some(part => !Number.isInteger(part) || part < 0)) return 0;
+  for (let index = 0; index < Math.max(a.length, b.length); index += 1) {
+    const difference = (a[index] || 0) - (b[index] || 0);
+    if (difference) return Math.sign(difference);
+  }
+  return 0;
 }
 
 let updateCheckRunning = false;
@@ -83,41 +57,31 @@ async function checkForUpdates({ manual = false, repair = false } = {}) {
       throw new Error('Das Windows-Update-Manifest enthält keine gültige Versionsnummer.');
     }
     const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
-    const isPortable = Boolean(process.env.PORTABLE_EXECUTABLE_DIR);
-    const downloadUrl = isPortable ? update?.[arch]?.portableUrl : update?.[arch]?.installerUrl;
+    const downloadUrl = update?.[arch]?.installerUrl;
     let parsedDownloadUrl;
     try { parsedDownloadUrl = new URL(String(downloadUrl || '')); } catch {}
     if (parsedDownloadUrl?.protocol !== 'https:' || parsedDownloadUrl.hostname !== 'github.com' ||
         !parsedDownloadUrl.pathname.startsWith('/Schnecke2007/')) {
       throw new Error('Im Update-Manifest fehlt ein vertrauenswürdiger Windows-Installer für ' + arch + '.');
     }
-    const installedFirefox = getBundledFirefoxVersion();
-    const latestFirefox = String(update?.firefoxVersion || '');
-    const validFirefoxVersion = isValidVersion(latestFirefox);
-    const hasFirefoxUpdate = validFirefoxVersion && compareVersions(latestFirefox, installedFirefox) > 0;
-    const hasBrowserUpdate = compareVersions(latest, app.getVersion()) > 0;
-    if (!repair && !hasBrowserUpdate && !hasFirefoxUpdate) {
+    const isNewer = compareVersions(latest, app.getVersion()) > 0;
+    if (!repair && !isNewer) {
       if (manual) {
         await dialog.showMessageBox({
           type: 'info',
           title: 'Schleim Browser – Keine Updates',
-          message: 'Schleim Browser und Mozilla Firefox sind aktuell.',
-          detail: 'Schleim Browser: ' + app.getVersion() + ' · Firefox: ' + installedFirefox + ' · Windows ' + arch + '.'
+          message: 'Der Schleim Browser ist aktuell.',
+          detail: 'Installierte Version: ' + app.getVersion() + ' · Windows ' + arch + '.'
         });
       }
       return false;
     }
-    const title = repair ? 'Schleim Browser reparieren' : hasFirefoxUpdate && !hasBrowserUpdate
-      ? 'Mozilla Firefox – Engine-Update verfügbar'
-      : 'Schleim Browser – Update verfügbar';
+    const title = repair ? 'Schleim Browser reparieren' : 'Schleim Browser – Update verfügbar';
     const message = repair
       ? 'Die aktuelle Installationsdatei wird geöffnet.'
-      : hasFirefoxUpdate && !hasBrowserUpdate
-        ? 'Mozilla Firefox ' + latestFirefox + ' ist verfügbar. Die Schleim-Browser-Version bleibt unverändert.'
-        : 'Schleim Browser ' + latest + (hasFirefoxUpdate ? ' mit Mozilla Firefox ' + latestFirefox : '') + ' ist verfügbar.';
-    const detail = 'Schleim Browser: ' + app.getVersion() + ' → ' + latest +
-      ' · Firefox: ' + installedFirefox + (validFirefoxVersion ? ' → ' + latestFirefox : ' · keine Mozilla-Version im Update-Katalog') +
-      ' · Windows ' + arch + '. Die lokalen Browserprofile bleiben bei einer normalen Installation erhalten.';
+      : 'Schleim Browser ' + latest + ' ist verfügbar.';
+    const detail = 'Installiert: ' + app.getVersion() + ' · Verfügbar: ' + latest + ' · Windows ' + arch +
+      '. Die Neuinstallation behält deine lokalen Browserprofile bei.';
     const result = await dialog.showMessageBox({
       type: 'info',
       title,
@@ -605,473 +569,289 @@ async function savePdf(win, webContents) {
   sendToChrome(win, 'browser:toast', 'PDF gespeichert.');
 }
 
-function firefoxProfileDirectory(profileId, guest = false) {
-  const base = guest
-    ? path.join(app.getPath('temp'), 'Schleim-Browser-Guest-' + String(profileId))
-    : path.join(PROFILE_DATA_DIR, String(profileId));
-  return path.join(base, 'firefox-profile');
-}
-
-function getFirefoxExecutable() {
-  const bundledPath = app.isPackaged
-    ? path.join(process.resourcesPath, 'firefox', 'firefox.exe')
-    : path.join(__dirname, 'vendor', 'firefox', 'firefox.exe');
-  if (fs.existsSync(bundledPath)) return bundledPath;
-  // Development fallback only. Packaged builds must never depend on a system Firefox install.
-  return app.isPackaged ? null : findFirefoxExecutable();
-}
-
-function cleanupGuestProfile(state) {
-  if (!state?.guest || !state.firefoxProfileDirectory || !state.profileDirectory || state.guestCleanupInterval) return;
-  const removeIfUnlocked = () => {
-    if (isFirefoxProfileLocked(state.firefoxProfileDirectory)) return;
-    clearInterval(state.guestCleanupInterval);
-    state.guestCleanupInterval = null;
-    fs.rmSync(state.profileDirectory, { recursive: true, force: true });
-  };
-  removeIfUnlocked();
-  if (!state.guestCleanupInterval && fs.existsSync(state.profileDirectory)) {
-    state.guestCleanupInterval = setInterval(removeIfUnlocked, 1500);
-    state.guestCleanupInterval.unref?.();
-  }
-}
-
-function cleanupStaleGuestProfiles() {
-  const tempDirectory = app.getPath('temp');
-  let entries = [];
-  try { entries = fs.readdirSync(tempDirectory, { withFileTypes: true }); } catch { return; }
-  for (const entry of entries) {
-    if (!entry.isDirectory() || !/^Schleim-Browser-Guest-[a-f0-9-]{36}$/i.test(entry.name)) continue;
-    const directory = path.join(tempDirectory, entry.name);
-    const firefoxProfile = path.join(directory, 'firefox-profile');
-    if (!isFirefoxProfileLocked(firefoxProfile)) {
-      fs.rmSync(directory, { recursive: true, force: true });
-    }
-  }
-}
-
-function writeUserRegistryValue(key, name, value) {
-  const args = ['add', key];
-  if (name === '') args.push('/ve');
-  else args.push('/v', name);
-  args.push('/t', 'REG_SZ', '/d', String(value), '/f');
-  execFileSync('reg.exe', args, {
-    encoding: 'utf8',
-    windowsHide: true,
-    stdio: ['ignore', 'ignore', 'pipe'],
-    timeout: 10000
-  });
-}
-
-function isWindowsDefaultAppRegistered() {
-  if (process.platform !== 'win32') return false;
-  if (defaultAppRegisteredCache !== null) return defaultAppRegisteredCache;
-  try {
-    execFileSync('reg.exe', [
-      'query', 'HKCU\\Software\\RegisteredApplications', '/v', 'Schleim Browser'
-    ], { windowsHide: true, stdio: 'ignore', timeout: 5000 });
-    defaultAppRegisteredCache = true;
-    return true;
-  } catch {
-    defaultAppRegisteredCache = false;
-    return false;
-  }
-}
-
-function registerWindowsDefaultBrowser() {
-  if (process.platform !== 'win32') {
-    throw new Error('Die Standardbrowser-Registrierung ist nur unter Windows verfügbar.');
-  }
-  const executable = process.execPath;
-  const commandArguments = app.isPackaged
-    ? ['"%1"']
-    : ['"' + path.resolve(process.argv[1] || __filename) + '"', '"%1"'];
-  const command = '"' + executable + '" ' + commandArguments.join(' ');
-  const icon = '"' + executable + '",0';
-  const classes = 'HKCU\\Software\\Classes\\';
-  const capabilities = 'HKCU\\Software\\SchneckeSchneck\\SchleimBrowser\\Capabilities';
-
-  for (const [scheme, progId] of [['http', 'SchleimBrowserHTTP'], ['https', 'SchleimBrowserHTTPS']]) {
-    const prog = classes + progId;
-    writeUserRegistryValue(prog, '', 'Schleim Browser ' + scheme.toUpperCase());
-    writeUserRegistryValue(prog, 'URL Protocol', '');
-    writeUserRegistryValue(prog + '\\DefaultIcon', '', icon);
-    writeUserRegistryValue(prog + '\\shell\\open\\command', '', command);
-    writeUserRegistryValue(capabilities + '\\URLAssociations', scheme, progId);
-  }
-  writeUserRegistryValue(capabilities, 'ApplicationName', 'Schleim Browser');
-  writeUserRegistryValue(capabilities, 'ApplicationDescription', 'Schleim Browser öffnet Webseiten über das ausgewählte Schleim-Profil in Mozilla Firefox.');
-  writeUserRegistryValue('HKCU\\Software\\RegisteredApplications', 'Schleim Browser',
-    'Software\\SchneckeSchneck\\SchleimBrowser\\Capabilities');
-  defaultAppRegisteredCache = true;
-
-  // Notify the Windows shell that this user now has a browser capable of handling HTTP(S).
-  try {
-    execFileSync('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command',
-      'Add-Type -Namespace Win32 -Name ShellNotify -MemberDefinition \'[System.Runtime.InteropServices.DllImport("shell32.dll")] public static extern void SHChangeNotify(int eventId, uint flags, System.IntPtr item1, System.IntPtr item2);\'; [Win32.ShellNotify]::SHChangeNotify(0x08000000, 0, [System.IntPtr]::Zero, [System.IntPtr]::Zero)'
-    ], { windowsHide: true, stdio: 'ignore', timeout: 10000 });
-  } catch (error) {
-    console.warn('[Schleim Browser] Windows shell refresh notification failed:', error.message || error);
-  }
-  return true;
-}
-
-function getManagerStatus(state) {
-  const firefoxExe = getFirefoxExecutable();
-  const running = Boolean(
-    (state.firefoxProcess && state.firefoxProcess.exitCode === null && !state.firefoxProcess.killed) ||
-    isFirefoxProfileLocked(state.firefoxProfileDirectory)
-  );
-  return {
-    profileId: state.profile.id,
-    profileName: state.profile.name,
-    guest: state.guest,
-    windows: process.platform === 'win32',
-    defaultAppRegistered: isWindowsDefaultAppRegistered(),
-    firefoxInstalled: Boolean(firefoxExe),
-    firefoxRunning: running,
-    firefoxExecutable: firefoxExe || '',
-    account: state.cloudSync?.getAccount() || null,
-    hasPassphrase: Boolean(state.cloudSync?.hasPassphrase()),
-    vpnProfileCount: state.vpnManager ? state.vpnManager.profileNames().length : 0,
-    notificationsSupported: Notification.isSupported(),
-    defaultHttpHandler: process.platform === 'win32' && app.isDefaultProtocolClient('http'),
-    defaultHttpsHandler: process.platform === 'win32' && app.isDefaultProtocolClient('https')
-  };
-}
-
-function notifyProfileWindows(state) {
-  const status = getManagerStatus(state);
-  const manager = state.managerWindow;
-  if (manager && !manager.isDestroyed() && !manager.webContents.isDestroyed()) {
-    manager.webContents.send('manager:status-changed', status);
-  }
-  const account = accountWindows.get(state.profile.id);
-  if (account && !account.window.isDestroyed() && !account.window.webContents.isDestroyed()) {
-    account.window.webContents.send('account:status-changed', getAccountStatus(state));
-  }
-}
-
-function getAccountStatus(state) {
-  return {
-    profileId: state.profile.id,
-    profileName: state.profile.name,
-    account: state.cloudSync?.getAccount() || null,
-    hasPassphrase: Boolean(state.cloudSync?.hasPassphrase()),
-    firefoxRunning: isFirefoxProfileLocked(state.firefoxProfileDirectory) ||
-      Boolean(state.firefoxProcess && state.firefoxProcess.exitCode === null && !state.firefoxProcess.killed),
-    vpnProfileCount: state.vpnManager ? state.vpnManager.profileNames().length : 0
-  };
-}
-
-function getManagerState(event) {
-  const win = BrowserWindow.fromWebContents(event.sender);
-  const state = win && win.__schleimState;
-  if (!state || win !== state.managerWindow) throw new Error('Das Schleim-Browser-Profil ist nicht verfügbar.');
-  return { win, state };
-}
-
-function openAccountWindow(parentWindow) {
-  const state = parentWindow?.__schleimState;
-  if (!state || state.guest || !state.cloudSync) {
-    throw new Error('Das Schleim-Konto ist im Gastmodus nicht verfügbar.');
-  }
-  const existing = accountWindows.get(state.profile.id);
-  if (existing && !existing.window.isDestroyed()) {
-    existing.window.focus();
-    return existing.window;
-  }
-  const window = new BrowserWindow({
-    parent: parentWindow,
-    width: 820,
-    height: 860,
-    minWidth: 680,
-    minHeight: 700,
+async function openProfile(profile, guest = false, openAccount = false) {
+  const profileSession = getProfileSession(profile.id, guest);
+  const extension = await loadExtension(profileSession);
+  const home = 'chrome-extension://' + extension.id + '/pages/newtab.html?desktopProfile=' +
+    encodeURIComponent(profile.id) + '&desktopName=' + encodeURIComponent(profile.name) +
+    (guest ? '&desktopGuest=1' : '') + (openAccount ? '&desktopOpenAccount=1' : '');
+  const win = new BrowserWindow({
+    width: 1500,
+    height: 980,
     icon: path.join(__dirname, 'assets', 'icon.png'),
-    title: 'Schleim-Konto – ' + state.profile.name,
+    minWidth: 980,
+    minHeight: 680,
+    title: 'Schleim Browser',
     backgroundColor: '#251205',
     autoHideMenuBar: true,
+    show: false,
     webPreferences: {
-      preload: path.join(__dirname, 'account-preload.cjs'),
+      preload: path.join(__dirname, 'preload.cjs'),
+      session: profileSession,
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true
     }
   });
-  const record = { window, state };
-  accountWindows.set(state.profile.id, record);
-  accountWindowByWebContents.set(window.webContents.id, record);
-  window.on('closed', () => {
-    accountWindows.delete(state.profile.id);
-    accountWindowByWebContents.delete(window.webContents.id);
-  });
-  window.loadFile(path.join(__dirname, 'account.html'));
-  return window;
-}
-
-function accountStateForSender(event) {
-  const record = accountWindowByWebContents.get(event.sender.id);
-  if (!record || record.window.isDestroyed() || record.state.guest) {
-    throw new Error('Das Schleim-Konto-Fenster ist nicht mehr verfügbar.');
-  }
-  return record;
-}
-
-async function startFirefoxForState(state, url = 'about:home') {
-  if (state.guest === true && !state.firefoxProfileDirectory) {
-    throw new Error('Das temporäre Firefox-Profil ist nicht verfügbar.');
-  }
-  const executable = getFirefoxExecutable();
-  if (!executable) {
-    throw new Error(app.isPackaged ? 'Die mitgelieferte Gecko-Laufzeit fehlt. Installiere Schleim Browser erneut.' : 'Firefox wurde nicht gefunden. Für die Entwicklung kannst du Firefox installieren oder die Runtime unter Platforms/Windows/vendor/firefox ablegen.');
-  }
-  const targetUrl = String(url || 'about:home');
-  if (targetUrl !== 'about:home') {
-    let parsed;
-    try { parsed = new URL(targetUrl); } catch { throw new Error('Die Firefox-Adresse ist ungültig.'); }
-    if (!['https:', 'http:'].includes(parsed.protocol)) throw new Error('Nur HTTP- und HTTPS-Adressen können in Firefox geöffnet werden.');
-  }
-  ensureFirefoxProfile(state.firefoxProfileDirectory);
-  const running = isFirefoxProfileLocked(state.firefoxProfileDirectory);
-  const windowMode = state.guest ? '-private-window' : '-new-window';
-  const args = running
-    ? ['-profile', state.firefoxProfileDirectory, windowMode, targetUrl]
-    : ['-no-remote', '-profile', state.firefoxProfileDirectory, windowMode, targetUrl];
-  const child = spawn(executable, args, { stdio: 'ignore', windowsHide: false });
-  if (!running) state.firefoxProcess = child;
-  child.once('error', error => {
-    state.firefoxProcess = null;
-    const message = 'Die Gecko-Engine konnte nicht gestartet werden: ' + (error.message || error);
-    const manager = state.managerWindow;
-    if (manager && !manager.isDestroyed() && !manager.webContents.isDestroyed()) {
-      manager.webContents.send('manager:error', message);
-    }
-    notifyProfileWindows(state);
-  });
-  child.once('exit', () => {
-    if (state.firefoxProcess === child) state.firefoxProcess = null;
-    cleanupGuestProfile(state);
-    notifyProfileWindows(state);
-  });
-  notifyProfileWindows(state);
-  return { opened: true, attached: running };
-}
-
-async function openDefaultBrowserUrl(value) {
-  const url = safeHttpUrl(value);
-  if (!url || process.platform !== 'win32') return false;
-  let profiles = readProfiles();
-  if (!profiles.length) {
-    profiles = [{ id: crypto.randomUUID(), name: 'Standard', createdAt: new Date().toISOString() }];
-    writeProfiles(profiles);
-  }
-  const profile = profiles[0];
-  const existing = profileWindows.get(profile.id);
-  if (existing && !existing.isDestroyed()) {
-    existing.focus();
-    await startFirefoxForState(existing.__schleimState, url);
-    return true;
-  }
-  const window = await openProfile(profile, false, false, url);
-  if (pickerWindow && !pickerWindow.isDestroyed()) pickerWindow.close();
-  return Boolean(window);
-}
-
-async function openProfile(profile, guest = false, openAccount = false, initialUrl = null) {
-  const profileDirectory = guest
-    ? path.join(app.getPath('temp'), 'Schleim-Browser-Guest-' + String(profile.id))
-    : path.join(PROFILE_DATA_DIR, profile.id);
-  const firefoxProfileDir = firefoxProfileDirectory(profile.id, guest);
-  fs.mkdirSync(profileDirectory, { recursive: true });
+  // Register before loadFile: ready-to-show may fire while the extension and
+  // restored tabs are still loading. Registering after those awaits leaves the
+  // browser permanently hidden, then closing the picker looks like a crash.
+  win.once('ready-to-show', () => win.show());
   const dataStore = getDataStore(profile, guest);
+  const profileDirectory = path.join(PROFILE_DATA_DIR, profile.id);
+  const browserSettings = readBrowserSettings(profileDirectory, guest);
+  const extensionManager = guest ? null : new ExtensionManager(profileDirectory);
   const cloudSync = guest ? null : new SchleimCloudSync({
     profileDirectory,
     profileId: profile.id,
     profileName: profile.name,
     safeStorage
   });
+  if (!guest) await extensionManager.loadEnabled(profileSession.extensions);
   const state = {
     profile,
     guest,
-    profileDirectory,
-    firefoxProfileDirectory: firefoxProfileDir,
+    profileSession,
     dataStore,
+    profileDirectory,
+    desktopMode: browserSettings.desktopMode !== false,
+    extensionManager,
     cloudSync,
-    passwordVault: guest ? null : new PasswordVault(path.join(profileDirectory, 'password-vault.enc'), safeStorage),
-    vpnManager: guest ? null : new WindowsVpnManager(path.join(profileDirectory, 'vpn-profiles.enc'), safeStorage),
-    firefoxProcess: null,
-    managerWindow: null
+    home,
+    tabs: [],
+    activeTabId: null,
+    nextTabId: 1,
+    panel: null,
+    menuOpen: false,
+    downloads: [],
+    passwordVault: guest ? null : new PasswordVault(path.join(PROFILE_DATA_DIR, profile.id, 'password-vault.enc'), safeStorage),
+    vpnManager: guest ? null : new WindowsVpnManager(path.join(PROFILE_DATA_DIR, profile.id, 'vpn-profiles.enc'), safeStorage)
   };
-  const win = new BrowserWindow({
-    width: 820,
-    height: 680,
-    minWidth: 680,
-    minHeight: 560,
-    icon: path.join(__dirname, 'assets', 'icon.png'),
-    title: 'Schleim Browser – ' + (guest ? 'Gast' : profile.name),
-    backgroundColor: '#251205',
-    autoHideMenuBar: true,
-    show: false,
-    webPreferences: {
-      preload: path.join(__dirname, 'manager-preload.cjs'),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true
-    }
-  });
-  state.managerWindow = win;
   win.__schleimState = state;
   profileWindows.set(guest ? 'guest:' + profile.id : profile.id, win);
-  win.once('ready-to-show', () => { if (!win.isDestroyed()) win.show(); });
+  installSessionHandlers(profileSession, { window: win });
+
+  const browserWebContentsId = win.webContents.id;
+  win.on('resize', () => setViewportBounds(win));
+  // Persist while the BrowserWindow and its data store are still alive.
+  win.on('close', () => {
+    if (state.closing) return;
+    state.closing = true;
+    try { persistOpenTabs(win); }
+    catch (error) { console.warn('[Schleim Browser] Tabs konnten beim Schließen nicht gespeichert werden:', error); }
+  });
   win.on('closed', () => {
+    commandHandlers.delete(browserWebContentsId);
     profileWindows.delete(guest ? 'guest:' + profile.id : profile.id);
-    if (guest) cleanupGuestProfile(state);
+    for (const tab of state.tabs) {
+      if (!tab.view.webContents.isDestroyed()) tab.view.webContents.close();
+    }
+    if (guest) {
+      profileSession.clearData().catch(() => {});
+      profileSession.clearCache().catch(() => {});
+      dataStores.delete('guest:' + profile.id);
+    }
   });
-  await win.loadFile(path.join(__dirname, 'manager.html'));
-  if (!guest && openAccount) {
-    openAccountWindow(win);
-  } else if (getManagerStatus(state).firefoxInstalled) {
-    await startFirefoxForState(state, initialUrl || 'https://schnecke2007.github.io/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/');
+
+  await win.loadFile(path.join(__dirname, 'browser.html'));
+  const restored = guest ? [] : dataStore.getTabs();
+  if (restored.length) {
+    for (const item of restored) await createTab(win, null, item.url);
+  } else {
+    await createTab(win, null, home);
   }
-  notifyProfileWindows(state);
-  return win;
+  switchTab(win, state.tabs[0].id);
+  notifyBrowserData(win, dataStore);
+  sendToChrome(win, 'profile:active', { id: profile.id, name: profile.name, guest });
+  if (!win.isVisible() && !win.isDestroyed()) win.show();
+
+  const activeTab = () => state.tabs.find(tab => tab.id === state.activeTabId);
+  const actions = {
+    newTab: () => createTab(win, null, home),
+    closeTab: () => {
+      const current = activeTab();
+      if (current) closeTab(win, current.id);
+    },
+    print: () => activeTab()?.view.webContents.print({ printBackground: true }),
+    switchProfile: () => createPicker(),
+    openAccount: () => createTab(win, null, home + '&desktopOpenAccount=1'),
+    downloads: () => openToolPanel(win, 'downloads'),
+    find: () => openToolPanel(win, 'find'),
+    reload: () => activeTab()?.view.webContents.reload(),
+    home: () => activeTab()?.view.webContents.loadURL(home),
+    zoom: delta => {
+      const contents = activeTab()?.view.webContents;
+      if (!contents) return;
+      const current = contents.getZoomLevel();
+      contents.setZoomLevel(delta === 0 ? 0 : current + delta);
+    },
+    bookmark: () => {
+      const tab = activeTab();
+      if (tab) addBookmark(win, dataStore, tab.url, tab.title);
+    },
+    showBookmarks: () => openToolPanel(win, 'bookmarks'),
+    showHistory: () => openToolPanel(win, 'history'),
+    checkForUpdates: () => checkForUpdates({ manual: true })
+  };
+
+  win.setMenu(createMenu(win, actions));
+  win.webContents.on('before-input-event', (event, input) => {
+    if (input.type === 'keyDown' && input.control && input.key.toLowerCase() === 'l') {
+      event.preventDefault();
+      sendToChrome(win, 'browser:focus-address', true);
+    }
+  });
+  commandHandlers.set(win.webContents.id, async command => {
+    const tab = activeTab();
+    try {
+      switch (command?.type) {
+        case 'navigate': {
+          const target = normalizeAddressInput(command.value);
+          if (target && tab) await tab.view.webContents.loadURL(target);
+          break;
+        }
+        case 'home':
+          if (tab) await tab.view.webContents.loadURL(home);
+          break;
+        case 'back':
+          if (tab?.view.webContents.canGoBack()) tab.view.webContents.goBack();
+          break;
+        case 'forward':
+          if (tab?.view.webContents.canGoForward()) tab.view.webContents.goForward();
+          break;
+        case 'reload':
+          tab?.view.webContents.reload();
+          break;
+        case 'new-tab':
+          await createTab(win, null, home);
+          break;
+        case 'switch-tab':
+          switchTab(win, command.id);
+          break;
+        case 'close-tab':
+          closeTab(win, command.id);
+          break;
+        case 'switch-profile':
+          createPicker();
+          break;
+        case 'find':
+          openToolPanel(win, 'find');
+          break;
+        case 'find-next':
+          if (tab && command.value) tab.view.webContents.findInPage(String(command.value), { findNext: true });
+          break;
+        case 'find-stop':
+          tab?.view.webContents.stopFindInPage('clearSelection');
+          break;
+        case 'print':
+          tab?.view.webContents.print({ printBackground: true });
+          break;
+        case 'save-pdf':
+          if (tab) await savePdf(win, tab.view.webContents);
+          break;
+        case 'zoom-in':
+          actions.zoom(1);
+          break;
+        case 'zoom-out':
+          actions.zoom(-1);
+          break;
+        case 'zoom-reset':
+          actions.zoom(0);
+          break;
+        case 'open-account':
+          await createTab(win, null, home + '&desktopOpenAccount=1');
+          break;
+        case 'show-panel':
+          openToolPanel(win, command.panel);
+          break;
+        case 'close-panel':
+          state.panel = null;
+          sendToChrome(win, 'browser:panel', null);
+          setViewportBounds(win);
+          break;
+        case 'open-url':
+          if (safeHttpUrl(command.url)) await createTab(win, null, command.url);
+          break;
+        case 'bookmark-current':
+          if (tab) addBookmark(win, dataStore, tab.url, tab.title);
+          break;
+        case 'bookmark-remove':
+          sendToChrome(win, 'browser:bookmarks', dataStore.removeBookmark(String(command.id)));
+          break;
+        case 'history-clear':
+          sendToChrome(win, 'browser:history', dataStore.clearHistory());
+          sendToChrome(win, 'browser:toast', 'Der Verlauf wurde gelöscht.');
+          break;
+        case 'download-open':
+          if (typeof command.path === 'string' && path.isAbsolute(command.path)) {
+            const error = await shell.openPath(command.path);
+            if (error) sendToChrome(win, 'browser:error', error);
+          }
+          break;
+        case 'download-show-folder':
+          shell.openPath(app.getPath('downloads'));
+          break;
+        case 'profile-picker':
+          createPicker();
+          break;
+        case 'leave-guest':
+          if (state.guest) { createPicker(); win.close(); }
+          break;
+        case 'test-notification':
+          if (!Notification.isSupported()) throw new Error('Windows-Benachrichtigungen werden auf diesem System nicht unterstützt.');
+          new Notification({ title: 'Schleim OS', body: 'Windows-Benachrichtigungen sind eingerichtet.', icon: path.join(__dirname, 'assets', 'icon.png') }).show();
+          break;
+        case 'open-default-browser-settings':
+          await shell.openExternal('ms-settings:defaultapps');
+          break;
+        case 'toggle-desktop-mode':
+          state.desktopMode = state.desktopMode === false;
+          persistBrowserSettings(state);
+          for (const item of state.tabs) {
+            applyTabUserAgent(item, state.desktopMode);
+            item.view.webContents.reload();
+          }
+          sendToChrome(win, 'browser:toast', state.desktopMode ? 'Desktop-Ansicht aktiviert.' : 'Mobile Website-Ansicht aktiviert.');
+          break;
+        case 'check-for-updates':
+          await checkForUpdates({ manual: true });
+          break;
+        case 'install-extension':
+          if (state.guest || !state.extensionManager) throw new Error('Erweiterungen können im Gastmodus nicht installiert werden.');
+          {
+            const picked = await dialog.showOpenDialog(win, {
+              title: 'Entpackten Erweiterungsordner auswählen',
+              properties: ['openDirectory']
+            });
+            if (!picked.canceled && picked.filePaths[0]) {
+              const list = await state.extensionManager.installFromDirectory(picked.filePaths[0], state.profileSession.extensions);
+              sendToChrome(win, 'browser:extensions', list);
+              sendToChrome(win, 'browser:toast', 'Erweiterung installiert.');
+            }
+          }
+          break;
+        case 'extension-toggle':
+          if (!state.extensionManager) throw new Error('Erweiterungen sind im Gastmodus nicht verfügbar.');
+          {
+            const list = await state.extensionManager.setEnabled(String(command.id || ''), Boolean(command.enabled), state.profileSession.extensions);
+            sendToChrome(win, 'browser:extensions', list);
+          }
+          break;
+        case 'extension-remove':
+          if (!state.extensionManager) throw new Error('Erweiterungen sind im Gastmodus nicht verfügbar.');
+          {
+            const list = await state.extensionManager.remove(String(command.id || ''), state.profileSession.extensions);
+            sendToChrome(win, 'browser:extensions', list);
+          }
+          break;
+      }
+    } catch (error) {
+      sendToChrome(win, 'browser:error', error.message || 'Die Aktion konnte nicht ausgeführt werden.');
+    }
+  });
+
+  // Keyboard shortcuts are handled by the native menu; these update the chrome UI where needed.
 }
-
-ipcMain.handle('manager:status', event => getManagerStatus(getManagerState(event).state));
-ipcMain.handle('manager:test-notification', event => {
-  const { state } = getManagerState(event);
-  if (!Notification.isSupported()) {
-    throw new Error('Windows-Benachrichtigungen werden auf diesem System nicht unterstützt.');
-  }
-  new Notification({
-    title: 'Schleim Browser – Testbenachrichtigung',
-    body: 'Die Testbenachrichtigung für das Profil „' + state.profile.name + '“ wurde ausgelöst.',
-    icon: path.join(__dirname, 'assets', 'icon.png'),
-    silent: false
-  }).show();
-  return true;
-});
-ipcMain.handle('manager:set-default-browser', async event => {
-  getManagerState(event);
-  if (process.platform !== 'win32') {
-    throw new Error('Die Standardbrowser-Einstellung ist nur unter Windows verfügbar.');
-  }
-  registerWindowsDefaultBrowser();
-  const executable = process.execPath;
-  const args = app.isPackaged ? [] : [path.resolve(process.argv[1] || __filename)];
-  app.setAsDefaultProtocolClient('http', executable, args);
-  app.setAsDefaultProtocolClient('https', executable, args);
-  await shell.openExternal('ms-settings:defaultapps?registeredAppUser=Schleim%20Browser');
-  return {
-    registered: isWindowsDefaultAppRegistered(),
-    http: app.isDefaultProtocolClient('http'),
-    https: app.isDefaultProtocolClient('https')
-  };
-});
-ipcMain.handle('manager:open-firefox', async event => {
-  const { state } = getManagerState(event);
-  return startFirefoxForState(state, 'https://schnecke2007.github.io/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/');
-});
-ipcMain.handle('manager:open-addons', async event => {
-  const { state } = getManagerState(event);
-  return startFirefoxForState(state, 'https://addons.mozilla.org/firefox/');
-});
-ipcMain.handle('manager:open-account', event => {
-  const { win } = getManagerState(event);
-  return Boolean(openAccountWindow(win));
-});
-ipcMain.handle('manager:open-profile-folder', async event => {
-  const { state } = getManagerState(event);
-  ensureFirefoxProfile(state.firefoxProfileDirectory);
-  const error = await shell.openPath(state.firefoxProfileDirectory);
-  if (error) throw new Error(error);
-  return true;
-});
-ipcMain.handle('manager:profile-picker', () => { createPicker(); return true; });
-ipcMain.handle('manager:download-firefox', async () => {
-  if (app.isPackaged) return checkForUpdates({ manual: true, repair: true });
-  return shell.openExternal('https://www.mozilla.org/firefox/new/');
-});
-
-ipcMain.handle('account:status', event => getAccountStatus(accountStateForSender(event).state));
-ipcMain.handle('account:begin-login', event => accountStateForSender(event).state.cloudSync.beginDeviceFlow());
-ipcMain.handle('account:poll-login', event => accountStateForSender(event).state.cloudSync.pollDeviceFlow());
-ipcMain.handle('account:set-passphrase', (event, value) => {
-  const { state } = accountStateForSender(event);
-  state.cloudSync.setPassphrase(String(value || ''));
-  notifyProfileWindows(state);
-  return true;
-});
-ipcMain.handle('account:backup', async event => {
-  const { state } = accountStateForSender(event);
-  const browserData = {
-    bookmarks: state.dataStore.getBookmarks(),
-    history: state.dataStore.getHistory(),
-    tabs: state.dataStore.getTabs(),
-    activeTabIndex: Math.max(0, state.dataStore.getTabs().findIndex(item => item.active)),
-    desktopMode: readBrowserSettings(state.profileDirectory).desktopMode !== false
-  };
-  // Use the exact Android profile.json + ZIP + AES-256-GCM/PBKDF2 envelope
-  // and the same profile-v1.enc repository path. Do not upload a Firefox-only archive.
-  const passwords = state.passwordVault.exportAll();
-  const result = await state.cloudSync.createBackup({
-    browserData,
-    passwords,
-    extensionEntries: []
-  });
-  const vpn = await state.cloudSync.backupVpnProfiles(state.vpnManager);
-  notifyProfileWindows(state);
-  return {
-    ...result,
-    files: browserData.bookmarks.length + browserData.history.length + browserData.tabs.length + passwords.length,
-    vpnUploaded: vpn.uploaded
-  };
-});
-ipcMain.handle('account:restore', async event => {
-  const { state } = accountStateForSender(event);
-  // Android-compatible profile-v1.enc is parsed by the same restoreBackup path
-  // used by the Windows browser cloud panel.
-  const restored = await state.cloudSync.restoreBackup();
-  state.dataStore.replaceData(restored.browserData);
-  state.passwordVault.replaceAll(restored.passwords);
-  const vpn = await state.cloudSync.restoreVpnProfiles(state.vpnManager);
-  notifyProfileWindows(state);
-  return {
-    bookmarks: restored.browserData.bookmarks.length,
-    history: restored.browserData.history.length,
-    tabs: restored.browserData.tabs.length,
-    passwords: restored.passwords.length,
-    vpnImported: vpn.imported,
-    vpnReplaced: vpn.replaced
-  };
-});
-ipcMain.handle('account:backup-vpn', async event => {
-  const { state } = accountStateForSender(event);
-  const result = await state.cloudSync.backupVpnProfiles(state.vpnManager);
-  notifyProfileWindows(state);
-  return result;
-});
-ipcMain.handle('account:restore-vpn', async event => {
-  const { state } = accountStateForSender(event);
-  const result = await state.cloudSync.restoreVpnProfiles(state.vpnManager);
-  notifyProfileWindows(state);
-  return result;
-});
-ipcMain.handle('account:sign-out', event => {
-  const { state } = accountStateForSender(event);
-  state.cloudSync.signOut();
-  notifyProfileWindows(state);
-  return true;
-});
-ipcMain.handle('account:open-external', async (event, value) => {
-  accountStateForSender(event);
-  const url = new URL(String(value || ''));
-  if (url.protocol !== 'https:' || url.hostname !== 'github.com' || url.pathname !== '/login/device') {
-    throw new Error('Nur die offizielle GitHub-Gerätefreigabe kann aus diesem Fenster geöffnet werden.');
-  }
-  await shell.openExternal(url.href);
-  return true;
-});
 
 function getWindowStateForSender(event) {
   const win = BrowserWindow.fromWebContents(event.sender);
@@ -1083,10 +863,29 @@ function getWindowStateForSender(event) {
 }
 function getCloudWindowState(event) {
   const { win, state } = getWindowStateForSender(event);
-  if (!state.cloudSync) throw new Error('Schleim Cloud ist im Gastmodus nicht verfügbar.');
+  if (!state.cloudSync || !state.extensionManager) throw new Error('Schleim Cloud ist im Gastmodus nicht verfügbar.');
   return { win, state };
 }
 
+ipcMain.handle('extensions:store-catalog', event => {
+  getCloudWindowState(event);
+  const catalogPath = path.join(__dirname, 'addon-store', 'catalog.json');
+  const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
+  if (!Array.isArray(catalog.categories)) throw new Error('Der Chromium-Add-on-Katalog ist ungültig.');
+  return catalog;
+});
+ipcMain.handle('extensions:store-search', async (event, query = '') => {
+  const { win } = getCloudWindowState(event);
+  const term = String(query || '').trim().slice(0, 120);
+  const url = term
+    ? 'https://chromewebstore.google.com/search/' + encodeURIComponent(term)
+    : 'https://chromewebstore.google.com/';
+  if (!safeHttpUrl(url) || new URL(url).hostname !== 'chromewebstore.google.com') {
+    throw new Error('Ungültige Chrome-Web-Store-Adresse.');
+  }
+  await createTab(win, null, url);
+  return true;
+});
 ipcMain.handle('extensions:list', event => {
   const { state } = getCloudWindowState(event);
   return state.extensionManager.list(state.profileSession.extensions);
@@ -1102,27 +901,27 @@ ipcMain.handle('extensions:install', async event => {
   sendToChrome(win, 'browser:extensions', list);
   return list;
 });
-ipcMain.handle('extensions:install-xpi', async event => {
+ipcMain.handle('extensions:install-zip', async event => {
   const { win, state } = getCloudWindowState(event);
   const picked = await dialog.showOpenDialog(win, {
-    title: 'Mozilla-XPI-Datei auswählen',
+    title: 'Chromium-Erweiterungs-ZIP auswählen',
     properties: ['openFile'],
-    filters: [{ name: 'Firefox Add-on', extensions: ['xpi'] }]
+    filters: [{ name: 'Chromium-Erweiterung (ZIP)', extensions: ['zip'] }]
   });
   if (picked.canceled || !picked.filePaths[0]) return state.extensionManager.list(state.profileSession.extensions);
-  const confirm = await dialog.showMessageBox(win, {
+  const confirmation = await dialog.showMessageBox(win, {
     type: 'warning',
-    title: 'XPI-Erweiterung installieren',
-    message: 'Diese Erweiterung wird mit der Chromium-Engine geladen.',
-    detail: 'Nur XPI-Dateien mit einer zu Chromium/Electron kompatiblen WebExtension-Manifestdatei funktionieren. Firefox-exklusive APIs sind nicht verfügbar. Installiere nur Add-ons, denen du vertraust.',
+    title: 'Chromium-Erweiterung installieren',
+    message: 'Erweiterungen können auf den von ihnen angeforderten Webseiten lesen und Änderungen vornehmen.',
+    detail: 'Installiere nur Erweiterungen aus vertrauenswürdigen Quellen. Electron unterstützt nicht alle Chrome-Erweiterungs-APIs. CRX-Dateien werden nicht direkt geladen; verwende ein ZIP mit manifest.json oder einen entpackten Erweiterungsordner.',
     buttons: ['Abbrechen', 'Installieren'],
     defaultId: 0,
     cancelId: 0
   });
-  if (confirm.response !== 1) return state.extensionManager.list(state.profileSession.extensions);
-  const list = await state.extensionManager.installFromXpiFile(picked.filePaths[0], state.profileSession.extensions);
+  if (confirmation.response !== 1) return state.extensionManager.list(state.profileSession.extensions);
+  const list = await state.extensionManager.installFromZipFile(picked.filePaths[0], state.profileSession.extensions);
   sendToChrome(win, 'browser:extensions', list);
-  sendToChrome(win, 'browser:toast', 'Kompatible XPI-Erweiterung installiert.');
+  sendToChrome(win, 'browser:toast', 'Chromium-Erweiterung aus ZIP installiert.');
   return list;
 });
 ipcMain.handle('extensions:toggle', async (event, id, enabled) => {
@@ -1345,29 +1144,15 @@ ipcMain.handle('profiles:account', async () => {
   return true;
 });
 ipcMain.handle('profiles:guest', async () => {
-  const guestProfile = { id: crypto.randomUUID(), name: 'Gast' };
-  try {
-    await openProfile(guestProfile, true);
-    if (pickerWindow && !pickerWindow.isDestroyed()) pickerWindow.close();
-    return true;
-  } catch (error) {
-    const guestWindow = profileWindows.get('guest:' + guestProfile.id);
-    if (guestWindow && !guestWindow.isDestroyed()) guestWindow.close();
-    const guestDirectory = path.join(app.getPath('temp'), 'Schleim-Browser-Guest-' + guestProfile.id);
-    if (!isFirefoxProfileLocked(path.join(guestDirectory, 'firefox-profile'))) {
-      fs.rmSync(guestDirectory, { recursive: true, force: true });
-    }
-    throw error;
-  }
+  await openProfile({ id: crypto.randomUUID(), name: 'Gast' }, true);
+  if (pickerWindow && !pickerWindow.isDestroyed()) pickerWindow.close();
+  return true;
 });
 ipcMain.handle('profiles:delete', async (_event, id) => {
   const profiles = readProfiles();
+  if (profiles.length <= 1) throw new Error('Das letzte Profil kann nicht gelöscht werden.');
   const target = profiles.find(profile => profile.id === id);
   if (!target) throw new Error('Profil wurde nicht gefunden.');
-  const targetFirefoxProfile = firefoxProfileDirectory(id);
-  if (isFirefoxProfileLocked(targetFirefoxProfile)) {
-    throw new Error('Das Profil kann nicht gelöscht werden, solange Firefox noch mit diesem Profil läuft. Schließe Firefox vollständig und versuche es erneut.');
-  }
   const result = await dialog.showMessageBox(pickerWindow || undefined, {
     type: 'warning',
     buttons: ['Abbrechen', 'Profil und lokale Daten löschen'],
@@ -1375,7 +1160,7 @@ ipcMain.handle('profiles:delete', async (_event, id) => {
     cancelId: 0,
     title: 'Profil löschen',
     message: 'Profil „' + target.name + '“ wirklich löschen?',
-    detail: 'Das Firefox-Profil einschließlich Cookies, Website-Daten, Lesezeichen, Verlauf, gespeicherten Anmeldungen, Add-ons und lokalen Schleim-Browser-Daten wird entfernt.'
+    detail: 'Cookies, Website-Daten, Lesezeichen, Verlauf und lokale Browsereinstellungen dieses Profils werden entfernt.'
   });
   if (result.response !== 1) return profiles;
   writeProfiles(profiles.filter(profile => profile.id !== id));
@@ -1411,8 +1196,6 @@ ipcMain.on('browser:command', (event, command) => {
 });
 
 app.whenReady().then(async () => {
-  if (!hasSingleInstanceLock) return;
-  cleanupStaleGuestProfiles();
   const startupAction = process.argv.includes('--repair')
     ? 'repair'
     : process.argv.includes('--check-for-updates')
@@ -1426,9 +1209,7 @@ app.whenReady().then(async () => {
     }
     return;
   }
-  const requestedUrl = findHttpUrlInArgs(process.argv);
-  if (requestedUrl) await openDefaultBrowserUrl(requestedUrl);
-  else createPicker();
+  createPicker();
   checkForUpdates();
   setInterval(checkForUpdates, 6 * 60 * 60 * 1000).unref();
 });

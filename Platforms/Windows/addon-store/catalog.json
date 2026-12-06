@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "storeName": "Schleim Chromium Add-on Store",
+  "provider": {
+    "name": "Chrome Web Store",
+    "url": "https://chromewebstore.google.com/"
+  },
+  "categories": [
+    {
+      "id": "privacy",
+      "name": "Datenschutz & Sicherheit",
+      "icon": "🛡️",
+      "description": "Werbeblocker, Tracking-Schutz und sichere Browsernutzung.",
+      "search": "privacy security ad blocker"
+    },
+    {
+      "id": "productivity",
+      "name": "Produktivität",
+      "icon": "🧰",
+      "description": "Werkzeuge für Arbeit, Organisation, Notizen und Text.",
+      "search": "productivity notes task manager"
+    },
+    {
+      "id": "developer-tools",
+      "name": "Entwicklertools",
+      "icon": "🧑‍💻",
+      "description": "Hilfen für Webentwicklung, Debugging und technische Analyse.",
+      "search": "developer tools web development"
+    },
+    {
+      "id": "accessibility",
+      "name": "Barrierefreiheit",
+      "icon": "♿",
+      "description": "Lesbarkeit, Vorlesen und barrierearme Webnutzung.",
+      "search": "accessibility read aloud contrast"
+    },
+    {
+      "id": "media",
+      "name": "Medien & Video",
+      "icon": "🎬",
+      "description": "Erweiterungen rund um Medien, Video und Audio.",
+      "search": "video audio media extensions"
+    },
+    {
+      "id": "shopping",
+      "name": "Shopping",
+      "icon": "🛍️",
+      "description": "Preisvergleich, Wunschlisten und Einkaufshilfen.",
+      "search": "shopping price comparison coupons"
+    },
+    {
+      "id": "communication",
+      "name": "Kommunikation",
+      "icon": "💬",
+      "description": "Nachrichten, E-Mail und Kommunikation im Browser.",
+      "search": "communication email messaging"
+    }
+  ]
+}

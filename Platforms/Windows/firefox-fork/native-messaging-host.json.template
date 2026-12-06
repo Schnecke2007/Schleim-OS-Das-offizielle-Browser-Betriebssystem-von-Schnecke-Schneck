@@ -1,9 +1,0 @@
-{
-  "name": "schleim-browser",
-  "description": "Schleim Browser Windows Native Host",
-  "path": "C:\\Program Files\\Schleim Browser\\NativeHost\\SchleimBrowser.NativeHost.exe",
-  "type": "stdio",
-  "allowed_extensions": [
-    "schleim-browser@schnecke-schneck"
-  ]
-}

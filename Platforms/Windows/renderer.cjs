@@ -155,68 +155,159 @@ if ($('#profiles')) {
     });
   }
 
-  function renderExtensionPanel(items) {
+  async function renderExtensionPanel(items) {
     const host = $('#panel-content');
     host.replaceChildren();
-    $('#panel-title').textContent = 'Erweiterungen';
-    const actions = document.createElement('div');
-    actions.className = 'panel-actions';
-    actions.append(
-      createActionButton('Chromium Web Store öffnen', () => command('open-url', { url: 'https://chromewebstore.google.com/' }), 'small-button'),
-      createActionButton('XPI-Datei installieren', async () => {
+    $('#panel-title').textContent = 'Chromium Add-on Store';
+
+    const entries = Array.isArray(items) ? items : [];
+    let catalog;
+    try {
+      catalog = await api.getExtensionStoreCatalog();
+    } catch (error) {
+      report(error.message || 'Der Add-on-Katalog konnte nicht geladen werden.');
+      catalog = { categories: [] };
+    }
+
+    const tabs = document.createElement('div');
+    tabs.className = 'extension-tabs';
+    const storePane = document.createElement('div');
+    storePane.className = 'extension-view';
+    const installedPane = document.createElement('div');
+    installedPane.className = 'extension-view';
+    installedPane.hidden = true;
+
+    const storeTab = createActionButton('Store entdecken', () => showPane('store'), 'small-button');
+    const installedTab = createActionButton('Installiert (' + entries.length + ')', () => showPane('installed'), 'small-button secondary');
+    tabs.append(storeTab, installedTab);
+    host.append(tabs, storePane, installedPane);
+
+    function showPane(name) {
+      const storeActive = name === 'store';
+      storePane.hidden = !storeActive;
+      installedPane.hidden = storeActive;
+      storeTab.className = storeActive ? 'small-button' : 'small-button secondary';
+      installedTab.className = storeActive ? 'small-button secondary' : 'small-button';
+      if (!storeActive) renderInstalled();
+    }
+
+    const intro = document.createElement('p');
+    intro.className = 'muted';
+    intro.textContent = 'Entdecke Erweiterungen im offiziellen Chrome Web Store. Du kannst kompatible Add-ons als ZIP oder aus einem entpackten Ordner in dein aktuelles Schleim-Profil installieren.';
+    storePane.append(intro);
+
+    const searchRow = document.createElement('div');
+    searchRow.className = 'extension-search';
+    const search = document.createElement('input');
+    search.type = 'search';
+    search.className = 'extension-search-input';
+    search.placeholder = 'Erweiterungen suchen …';
+    search.setAttribute('aria-label', 'Chrome-Erweiterungen suchen');
+    const searchButton = createActionButton('Suchen', () => api.searchExtensionStore(search.value).catch(error => report(error.message)), 'small-button');
+    search.addEventListener('keydown', event => {
+      if (event.key === 'Enter') searchButton.click();
+    });
+    searchRow.append(search, searchButton);
+    storePane.append(searchRow);
+
+    const storeActions = document.createElement('div');
+    storeActions.className = 'panel-actions';
+    storeActions.append(
+      createActionButton('Chrome Web Store öffnen', () => api.searchExtensionStore('').catch(error => report(error.message)), 'small-button'),
+      createActionButton('ZIP installieren', async () => {
         try {
-          const updated = await api.installExtensionXpi();
-          renderExtensionPanel(updated);
+          const updated = await api.installExtensionZip();
+          await renderExtensionPanel(updated);
+          showPane('installed');
         } catch (error) { report(error.message); }
       }, 'small-button'),
-      createActionButton('Erweiterungsordner installieren', async () => {
+      createActionButton('Ordner installieren', async () => {
         try {
           const updated = await api.installExtension();
-          renderExtensionPanel(updated);
+          await renderExtensionPanel(updated);
+          showPane('installed');
         } catch (error) { report(error.message); }
       }, 'small-button secondary')
     );
-    const note = document.createElement('p');
-    note.className = 'muted';
-    note.textContent = 'Der Chromium Web Store wird in einem neuen Tab geöffnet. Installiere nur Erweiterungen, die mit Chromium und Electron kompatibel sind. Firefox-exklusive Add-ons und GeckoView-spezifische APIs werden nicht unterstützt.';
-    host.append(actions, note);
-    const entries = Array.isArray(items) ? items : [];
-    if (!entries.length) {
-      const empty = document.createElement('p');
-      empty.className = 'muted';
-      empty.textContent = 'Noch keine zusätzlichen Erweiterungen installiert.';
-      host.append(empty);
-      return;
-    }
-    entries.forEach(item => {
-      const row = document.createElement('div');
-      row.className = 'panel-row';
-      const details = document.createElement('div');
-      details.className = 'panel-row-details';
+    storePane.append(storeActions);
+
+    const categoryHeading = document.createElement('b');
+    categoryHeading.textContent = 'Kategorien';
+    storePane.append(categoryHeading);
+    const categoryGrid = document.createElement('div');
+    categoryGrid.className = 'extension-store-grid';
+    for (const category of (Array.isArray(catalog.categories) ? catalog.categories : [])) {
+      const card = document.createElement('section');
+      card.className = 'extension-store-card';
       const title = document.createElement('b');
-      title.textContent = item.name || 'Erweiterung';
-      const subtitle = document.createElement('small');
-      subtitle.textContent = 'Version ' + (item.version || '—') + ' · Manifest V' + (item.manifestVersion || '—') +
-        (item.lastError ? ' · ' + item.lastError : '');
-      details.append(title, subtitle);
-      const toggle = createActionButton(item.enabled ? 'Deaktivieren' : 'Aktivieren', async () => {
-        try {
-          const updated = await api.toggleExtension(item.id, !item.enabled);
-          renderExtensionPanel(updated);
-        } catch (error) { report(error.message); }
-      }, 'small-button');
-      const remove = createActionButton('Entfernen', async () => {
-        try {
-          const updated = await api.removeExtension(item.id);
-          renderExtensionPanel(updated);
-        } catch (error) { report(error.message); }
+      title.textContent = (category.icon ? category.icon + ' ' : '') + (category.name || category.id || 'Kategorie');
+      const description = document.createElement('p');
+      description.className = 'muted';
+      description.textContent = category.description || '';
+      const open = createActionButton('Ansehen', () => api.searchExtensionStore(category.search || category.name || '').catch(error => report(error.message)), 'small-button secondary');
+      card.append(title, description, open);
+      categoryGrid.append(card);
+    }
+    storePane.append(categoryGrid);
+
+    const note = document.createElement('p');
+    note.className = 'muted extension-store-note';
+    note.textContent = 'Hinweis: Der Chrome Web Store lässt sich durchsuchen. Electron kann aber nicht den Chrome-Installationsdialog verwenden und lädt nur entpackte Erweiterungen mit einem Teil der Chrome-APIs. Deshalb werden hier ZIP-Pakete und Erweiterungsordner installiert; CRX-Dateien und nicht unterstützte APIs sind nicht kompatibel.';
+    storePane.append(note);
+
+    function renderInstalled() {
+      installedPane.replaceChildren();
+      const heading = document.createElement('div');
+      heading.className = 'extension-installed-heading';
+      const count = document.createElement('b');
+      count.textContent = entries.length + (entries.length === 1 ? ' installierte Erweiterung' : ' installierte Erweiterungen');
+      const refresh = createActionButton('Aktualisieren', async () => {
+        try { await renderExtensionPanel(await api.listExtensions()); }
+        catch (error) { report(error.message); }
       }, 'small-button secondary');
-      row.append(details, toggle, remove);
-      host.append(row);
-    });
+      heading.append(count, refresh);
+      installedPane.append(heading);
+      if (!entries.length) {
+        const empty = document.createElement('p');
+        empty.className = 'muted';
+        empty.textContent = 'In diesem Profil sind noch keine zusätzlichen Erweiterungen installiert.';
+        installedPane.append(empty);
+        return;
+      }
+      for (const item of entries) {
+        const row = document.createElement('div');
+        row.className = 'panel-row extension-installed-row';
+        const details = document.createElement('div');
+        details.className = 'panel-row-details';
+        const title = document.createElement('b');
+        title.textContent = item.name || 'Erweiterung';
+        const subtitle = document.createElement('small');
+        subtitle.textContent = 'Version ' + (item.version || '—') + ' · Manifest V' + (item.manifestVersion || '—') +
+          (item.lastError ? ' · ' + item.lastError : '');
+        details.append(title, subtitle);
+        const toggle = createActionButton(item.enabled ? 'Deaktivieren' : 'Aktivieren', async () => {
+          try {
+            const updated = await api.toggleExtension(item.id, !item.enabled);
+            await renderExtensionPanel(updated);
+            showPane('installed');
+          } catch (error) { report(error.message); }
+        }, 'small-button');
+        const remove = createActionButton('Entfernen', async () => {
+          try {
+            const updated = await api.removeExtension(item.id);
+            await renderExtensionPanel(updated);
+            showPane('installed');
+          } catch (error) { report(error.message); }
+        }, 'small-button secondary');
+        row.append(details, toggle, remove);
+        installedPane.append(row);
+      }
+    }
+
+    showPane('store');
   }
 
-  async function beginCloudLogin() {
+async function beginCloudLogin() {
     try {
       const flow = await api.beginCloudLogin();
       const host = $('#panel-content');

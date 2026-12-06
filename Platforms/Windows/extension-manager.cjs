@@ -130,33 +130,69 @@ class ExtensionManager {
     return registry;
   }
 
-  async installFromXpiFile(xpiPath, extensionsApi) {
-    const source = path.resolve(String(xpiPath || ''));
+  async installFromZipFile(zipPath, extensionsApi) {
+    const source = path.resolve(String(zipPath || ''));
     const stat = await fs.promises.stat(source);
     if (!stat.isFile() || stat.size < 1 || stat.size > 45 * 1024 * 1024) {
-      throw new Error('Die XPI-Datei ist leer oder überschreitet 45 MB.');
+      throw new Error('Die ZIP-Datei ist leer oder überschreitet 45 MB.');
     }
+
     const files = readZip(await fs.promises.readFile(source));
-    if (!files.has('manifest.json')) {
-      throw new Error('Die XPI-Datei enthält keine manifest.json im Stammverzeichnis.');
+    if (!(files instanceof Map) || files.size === 0 || files.size > MAX_EXTENSION_FILES) {
+      throw new Error('Die ZIP-Datei enthält keine gültigen Erweiterungsdateien oder zu viele Einträge.');
     }
-    if (files.size > MAX_EXTENSION_FILES) throw new Error('Die XPI-Datei enthält zu viele Dateien.');
-    const staging = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'schleim-xpi-'));
-    try {
-      let totalBytes = 0;
-      for (const [name, data] of files) {
-        if (!name || name.startsWith('/') || name.includes('\\\\') || /^[A-Za-z]:/.test(name) || name.split('/').includes('..')) {
-          throw new Error('Die XPI-Datei enthält einen unsicheren Dateipfad.');
-        }
-        totalBytes += data.length;
-        if (totalBytes > 45 * 1024 * 1024) throw new Error('Die entpackte XPI-Datei überschreitet 45 MB.');
-        const target = path.resolve(staging, name);
-        if (!target.startsWith(staging + path.sep)) throw new Error('Ungültiger XPI-Dateipfad.');
-        await fs.promises.mkdir(path.dirname(target), { recursive: true });
-        await fs.promises.writeFile(target, data, { mode: 0o600 });
+
+    const normalized = [];
+    let totalBytes = 0;
+    for (const [rawName, data] of files) {
+      let name = String(rawName || '');
+      if (name.endsWith('/')) continue;
+      if (!name || name.startsWith('/') || name.includes('\\') || /^[A-Za-z]:/.test(name) ||
+          name.split('/').some(part => part === '..' || part === '')) {
+        throw new Error('Die ZIP-Datei enthält einen unsicheren Dateipfad.');
       }
-      // Electron/Chromium can load only the subset of Firefox WebExtensions
-      // whose manifest and APIs are compatible with Chromium.
+      while (name.startsWith('./')) name = name.slice(2);
+      if (!name) continue;
+      const buffer = Buffer.from(data || []);
+      totalBytes += buffer.length;
+      if (totalBytes > 45 * 1024 * 1024) {
+        throw new Error('Die entpackte Erweiterung überschreitet 45 MB.');
+      }
+      normalized.push({ name, data: buffer });
+    }
+    if (!normalized.length) throw new Error('Die ZIP-Datei enthält keine Dateien.');
+
+    let rootPrefix = '';
+    if (!normalized.some(item => item.name === 'manifest.json')) {
+      const firstFolders = new Set(normalized.map(item => item.name.split('/')[0]));
+      if (firstFolders.size === 1) {
+        const onlyFolder = [...firstFolders][0];
+        if (normalized.some(item => item.name === onlyFolder + '/manifest.json')) {
+          rootPrefix = onlyFolder + '/';
+        }
+      }
+    }
+    const rootFiles = normalized.filter(item => rootPrefix ? item.name.startsWith(rootPrefix) : true);
+    if (!rootFiles.some(item => (rootPrefix ? item.name.slice(rootPrefix.length) : item.name) === 'manifest.json')) {
+      throw new Error('Die ZIP-Datei enthält keine manifest.json im Erweiterungs-Stammordner.');
+    }
+
+    const staging = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'schleim-chromium-addon-'));
+    try {
+      for (const item of rootFiles) {
+        const relative = rootPrefix ? item.name.slice(rootPrefix.length) : item.name;
+        if (!relative || relative.startsWith('/') || relative.includes('\\') ||
+            /^[A-Za-z]:/.test(relative) || relative.split('/').some(part => part === '..' || part === '')) {
+          throw new Error('Die ZIP-Datei enthält einen ungültigen Dateipfad.');
+        }
+        const target = path.resolve(staging, ...relative.split('/'));
+        if (target !== staging && !target.startsWith(staging + path.sep)) {
+          throw new Error('Die ZIP-Datei versucht, außerhalb des Erweiterungsordners zu schreiben.');
+        }
+        await fs.promises.mkdir(path.dirname(target), { recursive: true });
+        await fs.promises.writeFile(target, item.data, { mode: 0o600 });
+      }
+      readExtensionManifest(staging);
       return await this.installFromDirectory(staging, extensionsApi);
     } finally {
       await fs.promises.rm(staging, { recursive: true, force: true });

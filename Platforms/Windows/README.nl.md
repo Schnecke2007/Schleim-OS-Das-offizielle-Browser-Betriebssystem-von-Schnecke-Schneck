@@ -1,77 +1,55 @@
 # Schleim Browser voor Windows
 
-**Ontwikkelstatus – de Firefox-fork, installer en portable pakketten worden via GitHub Actions gebouwd.**
+**Versie 0.1.6 – huidige Windows-release**
 
-De Windows-editie gebruikt een native .NET 10-launcher en een zelfstandig gebrandmerkte Firefox-sourcebuild. Webpagina's, tabbladen, add-ons en browserinterface draaien in Firefox/Gecko. De actieve Windows-runtime gebruikt geen Electron, Chromium of WebView2.
+Schleim Browser is de Windows-desktopversie van Schleim OS. De app gebruikt Electron en Chromium en laadt de gedeelde Schleim OS-extensie uit de map `extension/` van de repository.
 
-## Architectuur
+## Functies
+- Maximaal twaalf gescheiden browserprofielen en een tijdelijke gastsessie
+- Tabbladen, navigatie, adres-/zoekbalk, opgeslagen tabbladen, bladwijzers en geschiedenis
+- Bladwijzerbalk onder de navigatie; browserhulpmiddelen staan gegroepeerd in het menu naast de profielknop
+- Wachtwoordbeheer per profiel, versleuteld met Windows DPAPI via Electron `safeStorage`
+- Downloads, Windows-bestandsvensters, contextmenu's, afdrukken, PDF-export, zoeken op pagina, zoom en volledig scherm
+- Compatibele uitgepakte Chromium-extensies per profiel installeren, activeren, deactiveren en verwijderen
+- Versleutelde Schleim Cloud-back-up en herstel met het Android-compatibele `schleim-browser-profile`-formaat
+- Actieve tabselectie wordt bij tabwissel en direct vóór cloudback-ups opgeslagen
+- Afzonderlijke versleutelde synchronisatie van WireGuard-profielen
+- Instellingen voor desktop-/mobiele websiteweergave, Windows-appinstellingen, testmelding en updatecontrole
+- Onderhoudsvenster bij deïnstallatie: reparatie-installer openen, updates controleren of verwijderen
+- Het Android-browserpictogram wordt gebruikt voor venster, installer en portable versie
 
-- **Windows:** Firefox Desktop gebouwd uit Mozilla-broncode met eigen Schleim-branding en Gecko-engine
-- **Native interface:** .NET-profielbeheer; Firefox levert tabbladen, adresbalk, add-onbeheer en browserinterface
-- **Native Messaging:** afzonderlijk Windows-proces voor GitHub-account, cloud, wachtwoordbeheer en WireGuard
-- **Android:** de bestaande Android-app blijft GeckoView gebruiken en wordt afzonderlijk gebouwd/bijgewerkt
-- **Engineversie:** wordt uit `firefox-runtime.json` gelezen en afzonderlijk van de Schleim Extension-versie getoond
+## Cloudback-up en herstel
+Windows gebruikt hetzelfde cloudbestand als Android: `schleim-browser/profile-v1.enc`.
 
-## Geïmplementeerde functies
+Het archief bevat `profile.json` met Android-compatibele velden voor bladwijzers, geschiedenis, opgeslagen tabbladen, actieve tab, desktopmodus en wachtwoorden. De versleutelingsenvelop gebruikt hetzelfde AES-256-GCM/PBKDF2-formaat. WireGuard-profielen worden afzonderlijk gesynchroniseerd onder `schleim-browser/VPN/Server/*.conf.enc`.
 
-- Maximaal twaalf lokale browserprofielen met afzonderlijke Firefox-profielmappen
-- Tijdelijke privé-gaststart
-- Toestemming bij de eerste start; bij weigering wordt de browser gesloten. Er vindt geen automatische zelfde-installatie plaats.
-- Eigen productbranding en een Schleim-thema dat in Firefox wordt ingebouwd
-- Native Firefox WebExtensions/XPI-add-ons; de Schleim WebExtension wordt onder `distribution/extensions` meegeleverd
-- GitHub-apparaatverificatie en toegang tot de privé-Schleim-Cloudrepository
-- Gedeelde platformonafhankelijke profielback-up met PBKDF2-HMAC-SHA256 en AES-256-GCM
-- Back-up van bladwijzers, geschiedenis en tabbladen; Firefox-bladwijzers worden in een Android-compatibel formaat geëxporteerd
-- Lokaal wachtwoordbeheer met DPAPI-versleuteling en expliciete acties voor opslaan/invullen op websites
-- WireGuard-configuraties importeren, versleuteld opslaan, verbinden, verbreken, verwijderen, back-uppen en herstellen
-- Registratie als Windows-standaardbrowseroptie; de definitieve keuze gebeurt in Windows-instellingen
-- Testmelding via het Windows-systeemvak
-- Portable gegevensmap onder `Data`
+Windows-extensies worden in een extra Windows-specifiek archiefgedeelte opgeslagen. Android kan Chromium-extensies niet als GeckoView-XPI-add-ons installeren; bij herstel van een Windows-back-up blijven bestaande Android-XPI-add-ons behouden.
 
-## Beveiliging en privacy
+## Extensies
+Open **Extensies** via het browsermenu en selecteer een map met een uitgepakte compatibele Chromium-extensie en `manifest.json`. Electron ondersteunt alleen de extensie-API's die het implementeert. Directe installatie vanuit de Chrome Web Store of van `.crx`-bestanden is niet beschikbaar.
 
-GitHub-toegangstokens, het cloudwachtwoord, lokale wachtwoorden en WireGuard-configuraties worden door de Windows Native Host met DPAPI versleuteld. Back-ups tussen apparaten worden bovendien met het gedeelde cloudwachtwoord versleuteld. Gebruik op alle apparaten hetzelfde wachtwoord.
+## Windows-downloads
+| Architectuur | Installer | Portable |
+|---|---|---|
+| x64 | [Installer 0.1.6](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-x64-Installer.exe) | [Portable 0.1.6](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-x64-Portable.exe) |
+| ARM64 | [Installer 0.1.6](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-arm64-Installer.exe) | [Portable 0.1.6](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.6-arm64-Portable.exe) |
 
-De lokale DPAPI-opslag is gekoppeld aan het Windows-gebruikersaccount. Gebruik de versleutelde cloudback-up bij een overstap naar een ander apparaat. Cookies, actieve websitesessies en geheimen van het besturingssysteem worden niet gesynchroniseerd.
+De pakketten worden na validatie via de gezamenlijke GitHub-release gepubliceerd. De portable versie vereist geen installatie. Niet-ondertekende pakketten kunnen een Windows SmartScreen-waarschuwing tonen.
 
-## Firefox-broncode en build
-
-- Upstream: https://github.com/mozilla-firefox/firefox
-- Vastgepinde Firefox-versie: **161.0.1**
-- Bronrevisie: zie `firefox-fork/source-revision.txt`
-- Licentie- en third-partyvermeldingen worden aan de runtime toegevoegd
-- MozillaBuild: 4.2.1
-- Windows x64 en ARM64 worden als aparte doelen vanaf een Windows-x64-buildhost gebouwd
-
-Lokale build op Windows 10/11 x64:
+## Bouwen uit de broncode
+Vanaf de repository-root:
 
 ```powershell
-# Broncode ophalen, Schleim-branding toepassen en mozconfig instellen:
-.\Platforms\Windows\firefox-fork\prepare-source.ps1 -Architecture x64
-
-# MozillaBuild-bootstrap, de juiste Rust-/Windows App SDK-toolchain,
-# de Firefox-sourcebuild en het verpakken uitvoeren:
-.\Platforms\Windows\firefox-fork\build-on-mozillabuild.ps1 -Architecture x64
+cd Platforms/Windows
+npm install
+npm test
+npm run dist:win
 ```
 
-Voer voor ARM64 beide opdrachten uit met `-Architecture arm64`. Het buildscript start MozillaBuild zelf, voert de niet-interactieve Firefox-bootstrap uit en downloadt de Windows App SDK-toolchain voor de gekozen doelarchitectuur. Een afzonderlijke interactieve bootstrapstap is niet nodig.
+Installer- en portable-EXE's worden in `dist/` geplaatst. De release-workflow bouwt x64 en ARM64 afzonderlijk.
 
-De GitHub Actions-pipeline maakt per architectuur:
-- een Windows-installer voor één gebruiker (EXE)
-- een portable ZIP met Firefox-runtime, Schleim-XPI, Native Host en launcher
-
-Een volledige Firefox-sourcebuild vereist veel meer schijfruimte en bouwtijd dan een gewone .NET-compile. De release wordt pas gepubliceerd nadat beide builds en smoke-tests succesvol zijn.
-
-## CI-validatie
-
-De snelle Windows-CI compileert Native Host en launcher voor x64 en ARM64 en controleert de JavaScript-syntaxis van de Firefox-extensie. De volledige releasepipeline bouwt ook Firefox zelf, controleert het laden van de XPI in een headless test en test het Native Messaging-protocol.
-
-## Nog niet als release bewezen
-
-- volledige Firefox-sourcebuilds voor beide architecturen
-- installatie en start van installer en portable pakket op echte x64- en ARM64-apparaten
-- end-to-end profielherstel tussen de echte Android-app en de Windows-fork
-- WireGuard-tunnelwerking met een echte Windows WireGuard-installatie
-- Firefox-add-onwerking op gangbare websites en alle bestaande Schleim OS-webapps
-
-Automatische in-app-updates voor de Firefox-engine zijn nog niet actief. De engineversie wordt afzonderlijk getoond; nieuwe enginebuilds worden als aparte Firefox-fork-releases gepubliceerd. De oude Electron-implementatie blijft als inactieve legacycode in de repository staan en wordt niet in de nieuwe Windows-distributie opgenomen.
+## Documentatie
+- [Windows-browserhandleiding](../../docs/Niederländisch/WINDOWS-BROWSER.md)
+- [Duitse handleiding](../../docs/Deutsch/WINDOWS-BROWSER.md)
+- [Engelse handleiding](../../docs/Englisch/WINDOWS-BROWSER.md)
+- [Windows-browsertemplate](../../Templates/Windows/README.md)
