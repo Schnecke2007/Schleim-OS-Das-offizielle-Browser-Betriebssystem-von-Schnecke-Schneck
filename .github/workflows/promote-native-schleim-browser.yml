@@ -20,11 +20,7 @@ concurrency:
 jobs:
   promote:
     name: Promote verified native Windows x64 build
-    if: >-
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'pull_request' &&
-      github.event.workflow_run.head_repository.full_name == github.repository &&
-      github.event.workflow_run.head_branch == 'feature/native-gecko-windows-2026-12'
+    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Check out the default branch
@@ -32,6 +28,28 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+
+      - name: Verify the completed source build is trusted
+        env:
+          SOURCE_EVENT: ${{ github.event.workflow_run.event }}
+          SOURCE_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SOURCE_REPOSITORY: ${{ github.event.workflow_run.head_repository.full_name }}
+          TARGET_REPOSITORY: ${{ github.repository }}
+          SOURCE_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Source workflow event: $SOURCE_EVENT"
+          echo "Source branch: $SOURCE_BRANCH"
+          echo "Source repository: $SOURCE_REPOSITORY"
+          echo "Target repository: $TARGET_REPOSITORY"
+          echo "Source conclusion: $SOURCE_CONCLUSION"
+          echo "Source run ID: $SOURCE_RUN_ID"
+          [[ "$SOURCE_EVENT" == "pull_request" ]]
+          [[ "$SOURCE_BRANCH" == "feature/native-gecko-windows-2026-12" ]]
+          [[ "$SOURCE_REPOSITORY" == "$TARGET_REPOSITORY" ]]
+          [[ "$SOURCE_CONCLUSION" == "success" ]]
 
       - name: Download the artifact from the completed native build
         uses: actions/download-artifact@v4
