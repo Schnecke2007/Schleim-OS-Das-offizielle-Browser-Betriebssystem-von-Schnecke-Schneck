@@ -1,0 +1,592 @@
+name: Promote native Schleim Browser to official Windows release
+
+on:
+  workflow_run:
+    workflows:
+      - Build native Schleim Firefox for Windows
+    types:
+      - completed
+    branches:
+      - feature/native-gecko-windows-2026-12
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: promote-native-schleim-browser-official-release
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    name: Promote verified native Windows x64 build
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch == 'feature/native-gecko-windows-2026-12'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Download the artifact from the completed native build
+        uses: actions/download-artifact@v4
+        with:
+          name: Schleim-Firefox-Windows-x64-native
+          path: native-package
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Validate and prepare native release assets
+        id: prepare
+        shell: bash
+        env:
+          BUILD_NUMBER: ${{ github.event.workflow_run.run_number }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          for file in \
+            Schleim-Browser-Windows-x64.zip \
+            Schleim-Browser-Windows-x64-Installer.exe \
+            schleim-build-info.json \
+            binary-check.json; do
+            test -s "native-package/$file" || {
+              echo "The successful native workflow did not upload required asset: $file" >&2
+              exit 1
+            }
+          done
+
+          FIREFOX_VERSION="$(jq -r '.upstream_version // .firefox_version // .browser_version // empty' native-package/schleim-build-info.json)"
+          if [[ -z "$FIREFOX_VERSION" ]]; then
+            echo "Native build metadata has no upstream Firefox version." >&2
+            exit 1
+          fi
+
+          mkdir -p release-assets
+          cp native-package/Schleim-Browser-Windows-x64.zip release-assets/
+          cp native-package/Schleim-Browser-Windows-x64-Installer.exe release-assets/
+          cp native-package/schleim-build-info.json release-assets/
+          cp native-package/binary-check.json release-assets/
+
+          BUILD_TAG="schleim-browser-windows-x64-build-$BUILD_NUMBER"
+          BASE_URL="https://github.com/$REPOSITORY/releases/download/$BUILD_TAG"
+          INSTALLER_SHA="$(sha256sum release-assets/Schleim-Browser-Windows-x64-Installer.exe | awk '{print $1}')"
+          PORTABLE_SHA="$(sha256sum release-assets/Schleim-Browser-Windows-x64.zip | awk '{print $1}')"
+
+          jq -n \
+            --arg product "Schleim Browser" \
+            --arg engine "Mozilla Gecko / Firefox" \
+            --arg platform "Windows" \
+            --arg architecture "x64" \
+            --arg firefoxVersion "$FIREFOX_VERSION" \
+            --argjson buildNumber "$BUILD_NUMBER" \
+            --arg tag "$BUILD_TAG" \
+            --arg installerUrl "$BASE_URL/Schleim-Browser-Windows-x64-Installer.exe" \
+            --arg portableUrl "$BASE_URL/Schleim-Browser-Windows-x64.zip" \
+            --arg installerSha256 "$INSTALLER_SHA" \
+            --arg portableSha256 "$PORTABLE_SHA" \
+            '{
+              schemaVersion: 1,
+              product: $product,
+              engine: $engine,
+              platform: $platform,
+              architecture: $architecture,
+              firefoxVersion: $firefoxVersion,
+              buildNumber: $buildNumber,
+              releaseTag: $tag,
+              installer: {
+                file: "Schleim-Browser-Windows-x64-Installer.exe",
+                url: $installerUrl,
+                sha256: $installerSha256
+              },
+              portable: {
+                file: "Schleim-Browser-Windows-x64.zip",
+                url: $portableUrl,
+                sha256: $portableSha256
+              }
+            }' > release-assets/Schleim-Browser-Windows-x64-update.json
+
+          (
+            cd release-assets
+            sha256sum \
+              Schleim-Browser-Windows-x64-Installer.exe \
+              Schleim-Browser-Windows-x64.zip \
+              schleim-build-info.json \
+              binary-check.json \
+              Schleim-Browser-Windows-x64-update.json \
+              > Schleim-Browser-Windows-x64-SHA256SUMS.txt
+          )
+
+          echo "build_tag=$BUILD_TAG" >> "$GITHUB_OUTPUT"
+          echo "firefox_version=$FIREFOX_VERSION" >> "$GITHUB_OUTPUT"
+          echo "installer_sha=$INSTALLER_SHA" >> "$GITHUB_OUTPUT"
+          echo "portable_sha=$PORTABLE_SHA" >> "$GITHUB_OUTPUT"
+          echo "source_sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+          echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+
+      - name: Create or promote the dedicated native browser release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUILD_TAG: ${{ steps.prepare.outputs.build_tag }}
+          FIREFOX_VERSION: ${{ steps.prepare.outputs.firefox_version }}
+          BUILD_NUMBER: ${{ steps.prepare.outputs.build_number }}
+          SOURCE_SHA: ${{ steps.prepare.outputs.source_sha }}
+          RUN_ID: ${{ steps.prepare.outputs.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          cat > release-assets/native-release-notes.md <<EOF
+          # Schleim Browser – Windows x64 – Build $BUILD_NUMBER
+
+          ## 🇩🇪 Deutsch
+
+          Diese stabile Windows-x64-Veröffentlichung enthält den nativen Schleim-Browser auf Basis des Mozilla-Firefox-Quellcodes und der Gecko-Engine.
+
+          - Firefox-/Gecko-Version: **$FIREFOX_VERSION**
+          - Native Windows-x64-Installation: `Schleim-Browser-Windows-x64-Installer.exe`
+          - Portable Browser-Distribution: `Schleim-Browser-Windows-x64.zip`
+          - Enthält die integrierte Schleim-OS-Oberfläche, das braune Schleim-Theme und die Schleim-Konto-Werkzeugleistenaktion.
+          - Mozilla Accounts und Firefox Sync sind deaktiviert.
+          - Das Schleim-Konto sichert derzeit Schleim-OS-Einstellungen und Cloud-Dateien. Die automatische Synchronisierung nativer Firefox-Lesezeichen, des Verlaufs, der Cookies, Passwörter und offenen Tabs ist noch nicht implementiert.
+          - Der Build wurde paketverifiziert und der Firefox-Programmstart mit Versionsprüfung wurde erfolgreich getestet. Das ist kein vollständiger visueller Desktop- oder Browser-Kompatibilitätstest.
+
+          ## 🇬🇧 English
+
+          Stable native Windows x64 release of Schleim Browser, built from Mozilla Firefox source code and the Gecko engine.
+
+          - Firefox/Gecko version: **$FIREFOX_VERSION**
+          - Native Windows x64 installer: `Schleim-Browser-Windows-x64-Installer.exe`
+          - Portable browser distribution: `Schleim-Browser-Windows-x64.zip`
+          - Includes the integrated Schleim OS interface, brown Schleim theme and Schleim Account toolbar action.
+          - Mozilla Accounts and Firefox Sync are disabled.
+          - Schleim Account currently backs up Schleim OS settings and cloud files. Automatic sync of native Firefox bookmarks, history, cookies, passwords and open tabs is not implemented yet.
+          - Package verification and the executable version-start test passed. This is not a full visual desktop or browser compatibility test.
+
+          ## 🇳🇱 Nederlands
+
+          Stabiele native Windows-x64-release van Schleim Browser, gebouwd op basis van de Mozilla Firefox-broncode en de Gecko-engine.
+
+          - Firefox-/Gecko-versie: **$FIREFOX_VERSION**
+          - Native Windows-x64-installatieprogramma: `Schleim-Browser-Windows-x64-Installer.exe`
+          - Draagbare browserdistributie: `Schleim-Browser-Windows-x64.zip`
+          - Bevat de geïntegreerde Schleim OS-interface, het bruine Schleim-thema en de Schleim-accountactie in de werkbalk.
+          - Mozilla Accounts en Firefox Sync zijn uitgeschakeld.
+          - Schleim Account maakt momenteel back-ups van Schleim OS-instellingen en cloudbestanden. Automatische synchronisatie van native Firefox-bladwijzers, geschiedenis, cookies, wachtwoorden en geopende tabbladen is nog niet geïmplementeerd.
+          - De pakketcontrole en de starttest met versieverificatie zijn geslaagd. Dit is geen volledige visuele desktop- of browsercompatibiliteitstest.
+
+          Build source: $SOURCE_SHA
+          GitHub Actions run: $RUN_ID
+          EOF
+
+          RELEASE_ID="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$BUILD_TAG" --jq .id 2>/dev/null || true)"
+          if [[ -n "$RELEASE_ID" ]]; then
+            jq -n \
+              --arg name "Schleim Browser Windows x64 – Firefox $FIREFOX_VERSION – Build $BUILD_NUMBER" \
+              --rawfile body release-assets/native-release-notes.md \
+              '{name:$name, body:$body, draft:false, prerelease:false, make_latest:"false"}' \
+              | gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --input - >/dev/null
+          else
+            jq -n \
+              --arg tag "$BUILD_TAG" \
+              --arg target "$SOURCE_SHA" \
+              --arg name "Schleim Browser Windows x64 – Firefox $FIREFOX_VERSION – Build $BUILD_NUMBER" \
+              --rawfile body release-assets/native-release-notes.md \
+              '{tag_name:$tag, target_commitish:$target, name:$name, body:$body, draft:false, prerelease:false, make_latest:"false"}' \
+              | gh api --method POST "repos/$GITHUB_REPOSITORY/releases" --input - >/dev/null
+          fi
+
+          gh release upload "$BUILD_TAG" \
+            release-assets/Schleim-Browser-Windows-x64-Installer.exe \
+            release-assets/Schleim-Browser-Windows-x64.zip \
+            release-assets/schleim-build-info.json \
+            release-assets/binary-check.json \
+            release-assets/Schleim-Browser-Windows-x64-update.json \
+            release-assets/Schleim-Browser-Windows-x64-SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --clobber
+
+          gh release view "$BUILD_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,assets \
+            --jq '{draft:.isDraft, prerelease:.isPrerelease, assets:[.assets[].name]}'
+
+      - name: Preserve the previous x64 packages as a legacy archive
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          MAIN_TAG="v3.22.4"
+          LEGACY_TAG="schleim-browser-windows-x64-legacy-0.2.2"
+          OLD_INSTALLER="Schleim-Browser-Windows-0.2.2-x64-Installer.exe"
+          OLD_PORTABLE="Schleim-Browser-Windows-0.2.2-x64-Portable.exe"
+
+          ASSETS="$(gh release view "$MAIN_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
+          HAS_INSTALLER=0
+          HAS_PORTABLE=0
+          printf '%s\n' "$ASSETS" | grep -Fxq "$OLD_INSTALLER" && HAS_INSTALLER=1 || true
+          printf '%s\n' "$ASSETS" | grep -Fxq "$OLD_PORTABLE" && HAS_PORTABLE=1 || true
+
+          if [[ "$HAS_INSTALLER" -eq 1 || "$HAS_PORTABLE" -eq 1 ]]; then
+            if [[ "$HAS_INSTALLER" -ne 1 || "$HAS_PORTABLE" -ne 1 ]]; then
+              echo "The previous x64 package set is incomplete; refusing to remove only part of it." >&2
+              exit 1
+            fi
+
+            mkdir -p legacy-assets
+            gh release download "$MAIN_TAG" --repo "$GITHUB_REPOSITORY" \
+              --pattern "$OLD_INSTALLER" --pattern "$OLD_PORTABLE" --dir legacy-assets
+
+            LEGACY_ID="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$LEGACY_TAG" --jq .id 2>/dev/null || true)"
+            if [[ -z "$LEGACY_ID" ]]; then
+              jq -n \
+                --arg tag "$LEGACY_TAG" \
+                --arg target "${{ github.event.workflow_run.head_sha }}" \
+                --arg name "Legacy Windows x64 packages – Schleim Browser 0.2.2" \
+                --arg body "Archive of the previous Electron-based Windows x64 installer and portable executable. These files are retained for repair and rollback of existing 0.2.2 installations. New Windows x64 downloads use the native Gecko/Firefox build." \
+                '{tag_name:$tag, target_commitish:$target, name:$name, body:$body, draft:false, prerelease:true, make_latest:"false"}' \
+                | gh api --method POST "repos/$GITHUB_REPOSITORY/releases" --input - >/dev/null
+            fi
+
+            gh release upload "$LEGACY_TAG" \
+              "legacy-assets/$OLD_INSTALLER" "legacy-assets/$OLD_PORTABLE" \
+              --repo "$GITHUB_REPOSITORY" --clobber
+
+            LEGACY_ASSETS="$(gh release view "$LEGACY_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
+            printf '%s\n' "$LEGACY_ASSETS" | grep -Fxq "$OLD_INSTALLER"
+            printf '%s\n' "$LEGACY_ASSETS" | grep -Fxq "$OLD_PORTABLE"
+
+            gh release delete-asset "$MAIN_TAG" "$OLD_INSTALLER" --repo "$GITHUB_REPOSITORY" --yes
+            gh release delete-asset "$MAIN_TAG" "$OLD_PORTABLE" --repo "$GITHUB_REPOSITORY" --yes
+          else
+            LEGACY_ASSETS="$(gh release view "$LEGACY_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null || true)"
+            printf '%s\n' "$LEGACY_ASSETS" | grep -Fxq "$OLD_INSTALLER"
+            printf '%s\n' "$LEGACY_ASSETS" | grep -Fxq "$OLD_PORTABLE"
+          fi
+
+      - name: Update the official consolidated release and download metadata
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUILD_TAG: ${{ steps.prepare.outputs.build_tag }}
+          FIREFOX_VERSION: ${{ steps.prepare.outputs.firefox_version }}
+          BUILD_NUMBER: ${{ steps.prepare.outputs.build_number }}
+          INSTALLER_SHA: ${{ steps.prepare.outputs.installer_sha }}
+          PORTABLE_SHA: ${{ steps.prepare.outputs.portable_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          MAIN_TAG="v3.22.4"
+          LEGACY_TAG="schleim-browser-windows-x64-legacy-0.2.2"
+          LEGACY_BASE="https://github.com/$GITHUB_REPOSITORY/releases/download/$LEGACY_TAG"
+          NATIVE_BASE="https://github.com/$GITHUB_REPOSITORY/releases/download/$BUILD_TAG"
+
+          mkdir -p release-assets/main-release
+          gh release download "$MAIN_TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern "Schleim-OS-SHA256SUMS.txt" \
+            --pattern "Schleim-OS-Update-Manifest.json" \
+            --dir release-assets/main-release
+
+          jq \
+            --arg legacyInstaller "$LEGACY_BASE/Schleim-Browser-Windows-0.2.2-x64-Installer.exe" \
+            --arg legacyPortable "$LEGACY_BASE/Schleim-Browser-Windows-0.2.2-x64-Portable.exe" \
+            --arg nativeVersion "$FIREFOX_VERSION" \
+            --argjson buildNumber "$BUILD_NUMBER" \
+            --arg nativeInstaller "$NATIVE_BASE/Schleim-Browser-Windows-x64-Installer.exe" \
+            --arg nativePortable "$NATIVE_BASE/Schleim-Browser-Windows-x64.zip" \
+            --arg installerSha "$INSTALLER_SHA" \
+            --arg portableSha "$PORTABLE_SHA" \
+            '.windows.x64.installerUrl=$legacyInstaller
+             | .windows.x64.portableUrl=$legacyPortable
+             | .windowsNative = {
+                 version:$nativeVersion,
+                 buildNumber:$buildNumber,
+                 architecture:"x64",
+                 engine:"Mozilla Gecko / Firefox",
+                 installerUrl:$nativeInstaller,
+                 portableUrl:$nativePortable,
+                 installerSha256:$installerSha,
+                 portableSha256:$portableSha
+               }' \
+            Updates/manifest.json > release-assets/Updates-manifest.json
+
+          jq \
+            --arg legacyInstaller "$LEGACY_BASE/Schleim-Browser-Windows-0.2.2-x64-Installer.exe" \
+            --arg legacyPortable "$LEGACY_BASE/Schleim-Browser-Windows-0.2.2-x64-Portable.exe" \
+            --arg nativeVersion "$FIREFOX_VERSION" \
+            --argjson buildNumber "$BUILD_NUMBER" \
+            --arg nativeInstaller "$NATIVE_BASE/Schleim-Browser-Windows-x64-Installer.exe" \
+            --arg nativePortable "$NATIVE_BASE/Schleim-Browser-Windows-x64.zip" \
+            --arg installerSha "$INSTALLER_SHA" \
+            --arg portableSha "$PORTABLE_SHA" \
+            '.windows.x64.installerUrl=$legacyInstaller
+             | .windows.x64.portableUrl=$legacyPortable
+             | .windowsNative = {
+                 version:$nativeVersion,
+                 buildNumber:$buildNumber,
+                 architecture:"x64",
+                 engine:"Mozilla Gecko / Firefox",
+                 installerUrl:$nativeInstaller,
+                 portableUrl:$nativePortable,
+                 installerSha256:$installerSha,
+                 portableSha256:$portableSha
+               }' \
+            release-assets/main-release/Schleim-OS-Update-Manifest.json \
+            > release-assets/Schleim-OS-Update-Manifest.json
+
+          # Keep the existing checksums for Android, the Extension, templates and ARM64.
+          # Remove only the previous x64 Electron packages and replace them with native x64 files.
+          grep -Ev 'Schleim-Browser-Windows-0\.2\.2-x64-(Installer|Portable)\.exe$|Schleim-Browser-Windows-x64-(Installer\.exe|\.zip|update\.json)$|Schleim-Browser-Windows-x64-SHA256SUMS\.txt$|Schleim-OS-Update-Manifest\.json$' \
+            release-assets/main-release/Schleim-OS-SHA256SUMS.txt \
+            > release-assets/Schleim-OS-SHA256SUMS.txt || true
+
+          for file in \
+            Schleim-Browser-Windows-x64-Installer.exe \
+            Schleim-Browser-Windows-x64.zip \
+            schleim-build-info.json \
+            binary-check.json \
+            Schleim-Browser-Windows-x64-update.json; do
+            sha256sum "release-assets/$file" | sed 's#  release-assets/#  #' \
+              >> release-assets/Schleim-OS-SHA256SUMS.txt
+          done
+          sha256sum release-assets/Schleim-OS-Update-Manifest.json | \
+            sed 's#  release-assets/#  #' >> release-assets/Schleim-OS-SHA256SUMS.txt
+
+          cp release-assets/main-release/Schleim-OS-SHA256SUMS.txt release-assets/main-release/Schleim-OS-SHA256SUMS.previous.txt
+
+          gh release upload "$MAIN_TAG" \
+            release-assets/Schleim-Browser-Windows-x64-Installer.exe \
+            release-assets/Schleim-Browser-Windows-x64.zip \
+            release-assets/schleim-build-info.json \
+            release-assets/binary-check.json \
+            release-assets/Schleim-Browser-Windows-x64-update.json \
+            release-assets/Schleim-Browser-Windows-x64-SHA256SUMS.txt \
+            release-assets/Schleim-OS-Update-Manifest.json \
+            release-assets/Schleim-OS-SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --clobber
+
+          # Add the same native download and verification files to the per-build release.
+          gh release upload "$BUILD_TAG" \
+            release-assets/Schleim-Browser-Windows-x64-update.json \
+            release-assets/Schleim-Browser-Windows-x64-SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --clobber
+
+          gh release view "$MAIN_TAG" --repo "$GITHUB_REPOSITORY" --json assets \
+            --jq '.assets[].name' > release-assets/main-release/final-assets.txt
+          for file in \
+            Schleim-Browser-Windows-x64-Installer.exe \
+            Schleim-Browser-Windows-x64.zip \
+            schleim-build-info.json \
+            binary-check.json \
+            Schleim-Browser-Windows-x64-update.json \
+            Schleim-Browser-Windows-x64-SHA256SUMS.txt \
+            Schleim-OS-Update-Manifest.json \
+            Schleim-OS-SHA256SUMS.txt; do
+            grep -Fxq "$file" release-assets/main-release/final-assets.txt || {
+              echo "Official release is missing required asset: $file" >&2
+              exit 1
+            }
+          done
+
+          gh release view "$MAIN_TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body \
+            > release-assets/main-release/release-notes.md
+          sed -i \
+            -e 's/Schleim-Browser-Windows-0\.2\.2-x64-Installer\.exe/Schleim-Browser-Windows-x64-Installer.exe/g' \
+            -e 's/Schleim-Browser-Windows-0\.2\.2-x64-Portable\.exe/Schleim-Browser-Windows-x64.zip/g' \
+            release-assets/main-release/release-notes.md
+
+          if ! grep -Fq '<!-- SCHLEIM-NATIVE-FIREFOX-WINDOWS-X64 -->' release-assets/main-release/release-notes.md; then
+            cat >> release-assets/main-release/release-notes.md <<EOF
+
+          <!-- SCHLEIM-NATIVE-FIREFOX-WINDOWS-X64 -->
+          ## 🇩🇪 Native Schleim Browser für Windows x64 – Build $BUILD_NUMBER
+
+          Die x64-Downloads wurden auf den nativen Firefox-/Gecko-Fork umgestellt. Enthalten sind der Windows-Installer, die portable ZIP-Distribution, Build-Metadaten, Binärprüfung, Update-Informationen und SHA-256-Prüfsummen. Der Browser verwendet das braune Schleim-Theme und die integrierte Schleim-OS-Oberfläche. Mozilla Accounts und Firefox Sync sind deaktiviert. Die automatische Synchronisierung nativer Firefox-Lesezeichen, des Verlaufs, der Cookies, Passwörter und offenen Tabs ist noch nicht implementiert.
+
+          **Windows ARM64:** Für ARM64 gibt es noch keinen nativen Gecko-Build. Die bisherige Windows-0.2.2-Version bleibt daher vorerst als Legacy-Download verfügbar.
+
+          ## 🇬🇧 Native Schleim Browser for Windows x64 – Build $BUILD_NUMBER
+
+          The x64 downloads now use the native Firefox/Gecko fork. The release includes the Windows installer, portable ZIP distribution, build metadata, binary verification, update metadata and SHA-256 checksums. It includes the brown Schleim theme and integrated Schleim OS interface. Mozilla Accounts and Firefox Sync are disabled. Automatic synchronization of native Firefox bookmarks, history, cookies, passwords and open tabs is not implemented yet.
+
+          **Windows ARM64:** A native Gecko build is not available for ARM64 yet. The previous Windows 0.2.2 version therefore remains available as a legacy download for now.
+
+          ## 🇳🇱 Native Schleim Browser voor Windows x64 – Build $BUILD_NUMBER
+
+          De x64-downloads gebruiken nu de native Firefox-/Gecko-fork. De release bevat het Windows-installatieprogramma, de draagbare ZIP-distributie, buildmetadata, binaire controle, updatemetadata en SHA-256-controlesommen. De bruine Schleim-huisstijl en de geïntegreerde Schleim OS-interface zijn inbegrepen. Mozilla Accounts en Firefox Sync zijn uitgeschakeld. Automatische synchronisatie van native Firefox-bladwijzers, geschiedenis, cookies, wachtwoorden en geopende tabbladen is nog niet geïmplementeerd.
+
+          **Windows ARM64:** Er is nog geen native Gecko-build voor ARM64. De vorige Windows 0.2.2-versie blijft daarom voorlopig als legacy-download beschikbaar.
+          EOF
+          fi
+
+          gh release edit "$MAIN_TAG" --repo "$GITHUB_REPOSITORY" \
+            --title "Schleim OS 3.22.4" --notes-file release-assets/main-release/release-notes.md
+
+      - name: Update download links and shared metadata in the repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUILD_TAG: ${{ steps.prepare.outputs.build_tag }}
+          FIREFOX_VERSION: ${{ steps.prepare.outputs.firefox_version }}
+          BUILD_NUMBER: ${{ steps.prepare.outputs.build_number }}
+          INSTALLER_SHA: ${{ steps.prepare.outputs.installer_sha }}
+          PORTABLE_SHA: ${{ steps.prepare.outputs.portable_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          LEGACY_TAG="schleim-browser-windows-x64-legacy-0.2.2"
+          LEGACY_BASE="https://github.com/$GITHUB_REPOSITORY/releases/download/$LEGACY_TAG"
+          NATIVE_BASE="https://github.com/$GITHUB_REPOSITORY/releases/download/$BUILD_TAG"
+
+          jq \
+            --arg legacyInstaller "$LEGACY_BASE/Schleim-Browser-Windows-0.2.2-x64-Installer.exe" \
+            --arg legacyPortable "$LEGACY_BASE/Schleim-Browser-Windows-0.2.2-x64-Portable.exe" \
+            --arg nativeVersion "$FIREFOX_VERSION" \
+            --argjson buildNumber "$BUILD_NUMBER" \
+            --arg nativeInstaller "$NATIVE_BASE/Schleim-Browser-Windows-x64-Installer.exe" \
+            --arg nativePortable "$NATIVE_BASE/Schleim-Browser-Windows-x64.zip" \
+            --arg installerSha "$INSTALLER_SHA" \
+            --arg portableSha "$PORTABLE_SHA" \
+            '.windows.x64.installerUrl=$legacyInstaller
+             | .windows.x64.portableUrl=$legacyPortable
+             | .windowsNative = {
+                 version:$nativeVersion,
+                 buildNumber:$buildNumber,
+                 architecture:"x64",
+                 engine:"Mozilla Gecko / Firefox",
+                 installerUrl:$nativeInstaller,
+                 portableUrl:$nativePortable,
+                 installerSha256:$installerSha,
+                 portableSha256:$portableSha
+               }' \
+            Updates/manifest.json > Updates/manifest.json.tmp
+          mv Updates/manifest.json.tmp Updates/manifest.json
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          repo = "https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck"
+          files = ["README.md", "README.en.md", "README.nl.md"]
+          for name in files:
+              path = Path(name)
+              content = path.read_text(encoding="utf-8")
+              content = content.replace("Schleim-Browser-Windows-0.2.0-x64-Installer.exe", "Schleim-Browser-Windows-x64-Installer.exe")
+              content = content.replace("Schleim-Browser-Windows-0.2.2-x64-Installer.exe", "Schleim-Browser-Windows-x64-Installer.exe")
+              content = content.replace("Schleim-Browser-Windows-0.2.0-x64-Portable.exe", "Schleim-Browser-Windows-x64.zip")
+              content = content.replace("Schleim-Browser-Windows-0.2.2-x64-Portable.exe", "Schleim-Browser-Windows-x64.zip")
+              content = content.replace("Schleim-Browser-Windows-0.2.0-arm64-", "Schleim-Browser-Windows-0.2.2-arm64-")
+              if name == "README.md":
+                  content = content.replace(
+                      "Schleim Browser für Windows 0.2.0, der den nativen Mozilla Firefox mit eigenen Profilen startet. Die Windows-Version nutzt Electron nur für Profilverwaltung und das separate Schleim-Konto-Fenster.",
+                      "Schleim Browser für Windows mit einem nativen Firefox-/Gecko-Fork für x64. Die bisherige Electron-basierte Windows-Version 0.2.2 bleibt vorerst für ARM64 verfügbar und benötigt weiterhin eine separat installierte Firefox-Version."
+                  )
+                  content = content.replace(
+                      "Windows x64 Installer (EXE)**]",
+                      "Windows x64 Installer (EXE, nativer Gecko-Fork)**]"
+                  ).replace(
+                      "Windows x64 Portable-Version (EXE)**]",
+                      "Windows x64 Portable-ZIP (nativer Gecko-Fork)**]"
+                  )
+                  content = content.replace(
+                      "– Windows x64, Mozilla Firefox muss separat installiert sein.",
+                      "– nativer Firefox-/Gecko-Browser; Mozilla Firefox muss nicht separat installiert werden."
+                  ).replace(
+                      "– portable Windows-Version ohne Installation; Firefox wird separat benötigt.",
+                      "– portable ZIP-Distribution des nativen Browsers; Firefox ist bereits enthalten."
+                  )
+                  content = content.replace(
+                      "Windows ARM64 Installer (EXE)**]",
+                      "Windows ARM64 Installer (Legacy, EXE)**]"
+                  ).replace(
+                      "Windows ARM64 Portable-Version (EXE)**]",
+                      "Windows ARM64 Portable-Version (Legacy, EXE)**]"
+                  )
+              elif name == "README.en.md":
+                  content = content.replace(
+                      "Schleim Browser for Windows 0.2.0, which launches native Mozilla Firefox with isolated profiles. The Windows app uses Electron only for profile management and the separate Schleim Account window.",
+                      "Schleim Browser for Windows with a native Firefox/Gecko fork for x64. The previous Electron-based Windows 0.2.2 package remains available for ARM64 for now and still requires a separately installed Firefox version."
+                  )
+                  content = content.replace("Windows x64 installer (EXE)**]", "Windows x64 native Gecko installer (EXE)**]")
+                  content = content.replace("Windows x64 portable EXE**]", "Windows x64 portable ZIP (native Gecko)**]")
+                  content = content.replace("– Windows x64; Mozilla Firefox must be installed separately.", "– native Firefox/Gecko browser; a separate Firefox installation is not required.")
+                  content = content.replace("– run without installation; Firefox is a separate prerequisite.", "– portable ZIP distribution of the native browser; Firefox is included.")
+                  content = content.replace("Windows ARM64 installer (EXE)**]", "Windows ARM64 legacy installer (EXE)**]")
+                  content = content.replace("Windows ARM64 portable EXE**]", "Windows ARM64 legacy portable EXE**]")
+              else:
+                  content = content.replace(
+                      "Schleim Browser voor Windows 0.2.0, die de native Mozilla Firefox met afzonderlijke profielen start. De Windows-app gebruikt Electron alleen voor profielbeheer en het aparte Schleim-accountvenster.",
+                      "Schleim Browser voor Windows met een native Firefox-/Gecko-fork voor x64. Het vorige Electron-pakket voor Windows 0.2.2 blijft voorlopig beschikbaar voor ARM64 en vereist nog steeds een afzonderlijk geïnstalleerde Firefox-versie."
+                  )
+                  content = content.replace("Windows x64-installer (EXE)**]", "Windows x64 native Gecko-installatieprogramma (EXE)**]")
+                  content = content.replace("Windows x64 portable EXE**]", "Windows x64 portable ZIP (native Gecko)**]")
+                  content = content.replace("– Windows x64; Mozilla Firefox moet apart zijn geïnstalleerd.", "– native Firefox-/Gecko-browser; een aparte Firefox-installatie is niet nodig.")
+                  content = content.replace("– starten zonder installatie; Firefox is afzonderlijk vereist.", "– portable ZIP-distributie van de native browser; Firefox is inbegrepen.")
+                  content = content.replace("Windows ARM64-installer (EXE)**]", "Windows ARM64 legacy-installatieprogramma (EXE)**]")
+                  content = content.replace("Windows ARM64 portable EXE**]", "Windows ARM64 legacy portable EXE**]")
+                  content = content.replace("version-3.22.3-806040", "version-3.22.4-806040")
+              path.write_text(content, encoding="utf-8")
+          PY
+
+          python3 - <<'PY'
+          from pathlib import Path
+          marker = "<!-- SCHLEIM-NATIVE-FIREFOX-WINDOWS-X64 -->"
+          sections = {
+            "docs/Deutsch/RELEASE-NOTES-3.22.4.md": """
+          ## Native Schleim Browser für Windows x64
+
+          Die Windows-x64-Downloads verwenden jetzt den nativen Firefox-/Gecko-Fork. Das Paket enthält den Browser, die integrierte Schleim-OS-Oberfläche, das braune Theme, die Schleim-Konto-Werkzeugleistenaktion, Build-Metadaten und SHA-256-Prüfsummen. Mozilla Accounts und Firefox Sync sind deaktiviert. Die automatische Synchronisierung nativer Firefox-Lesezeichen, des Verlaufs, der Cookies, Passwörter und offenen Tabs ist noch nicht implementiert.
+
+          Windows ARM64 verwendet vorerst weiterhin die bisherige Electron-basierte Version 0.2.2. Ein nativer Gecko-Build für ARM64 ist noch nicht verfügbar.
+          """,
+            "docs/Englisch/RELEASE-NOTES-3.22.4.md": """
+          ## Native Schleim Browser for Windows x64
+
+          Windows x64 downloads now use the native Firefox/Gecko fork. The package includes the browser, integrated Schleim OS interface, brown theme, Schleim Account toolbar action, build metadata and SHA-256 checksums. Mozilla Accounts and Firefox Sync are disabled. Automatic synchronization of native Firefox bookmarks, history, cookies, passwords and open tabs is not implemented yet.
+
+          Windows ARM64 continues to use the previous Electron-based 0.2.2 version for now. A native Gecko build for ARM64 is not available yet.
+          """,
+            "docs/Niederländisch/RELEASE-NOTES-3.22.4.md": """
+          ## Native Schleim Browser voor Windows x64
+
+          De Windows-x64-downloads gebruiken nu de native Firefox-/Gecko-fork. Het pakket bevat de browser, de geïntegreerde Schleim OS-interface, het bruine thema, de Schleim-accountactie in de werkbalk, buildmetadata en SHA-256-controlesommen. Mozilla Accounts en Firefox Sync zijn uitgeschakeld. Automatische synchronisatie van native Firefox-bladwijzers, geschiedenis, cookies, wachtwoorden en geopende tabbladen is nog niet geïmplementeerd.
+
+          Windows ARM64 blijft voorlopig de vorige Electron-versie 0.2.2 gebruiken. Een native Gecko-build voor ARM64 is nog niet beschikbaar.
+          """
+          }
+          for filename, section in sections.items():
+              path = Path(filename)
+              if not path.exists():
+                  continue
+              content = path.read_text(encoding="utf-8")
+              content = content.replace("Schleim-Browser-Windows-0.2.2-x64-Installer.exe", "Schleim-Browser-Windows-x64-Installer.exe")
+              content = content.replace("Schleim-Browser-Windows-0.2.2-x64-Portable.exe", "Schleim-Browser-Windows-x64.zip")
+              if marker not in content:
+                  content += "\n\n" + marker + "\n" + section.strip() + "\n"
+              path.write_text(content, encoding="utf-8")
+          PY
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Updates/manifest.json README.md README.en.md README.nl.md \
+            docs/Deutsch/RELEASE-NOTES-3.22.4.md \
+            docs/Englisch/RELEASE-NOTES-3.22.4.md \
+            docs/Niederländisch/RELEASE-NOTES-3.22.4.md
+          if ! git diff --cached --quiet; then
+            git commit -m "release: promote native Schleim Browser Windows x64"
+            git push origin HEAD:main
+          fi
+
+      - name: Report the official publication
+        shell: bash
+        env:
+          BUILD_TAG: ${{ steps.prepare.outputs.build_tag }}
+        run: |
+          echo "Native Schleim Browser promoted to a stable GitHub Release: $BUILD_TAG"
+          echo "The official Schleim OS release v3.22.4 now contains the native Windows x64 downloads."
+          echo "The old Windows x64 0.2.2 packages were moved to the legacy archive. ARM64 remains unchanged."
