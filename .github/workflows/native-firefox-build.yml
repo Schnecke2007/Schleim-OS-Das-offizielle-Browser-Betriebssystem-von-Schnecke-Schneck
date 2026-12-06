@@ -26,7 +26,7 @@ permissions:
 # Keep a running native build alive through its large artifact upload.
 # New runs for the same PR are queued instead of cancelling the active job.
 concurrency:
-  group: native-schleim-firefox-windows-x64-${{ github.event.pull_request.number || github.ref }}
+  group: native-schleim-firefox-windows-x64-prerelease-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
