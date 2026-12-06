@@ -29,12 +29,18 @@
   }
   getNativeProfile().then(async profile => {
     window.SSOS_PROFILE_BOOTSTRAP=profile;
+    // The native Firefox build generates this file from the repository's three AGB originals.
+    // It is optional for the regular Chromium extension package.
+    try { await load('../locales/official-terms.js'); }
+    catch (error) { console.info('[Schleim OS] Bundled source AGB file is not present in this browser package.', error); }
+
     const scripts=[
       '../locales/legal-translations.js',
       '../scripts/profile-manager.js',
       '../scripts/app.js',
       '../scripts/personalization.js',
       '../scripts/update-center.js',
+      '../scripts/native-browser-maintenance.js',
       '../scripts/schleim-account.js',
       '../scripts/schleim-photos-cloud.js',
       '../scripts/schleim-photo-ai.js',
