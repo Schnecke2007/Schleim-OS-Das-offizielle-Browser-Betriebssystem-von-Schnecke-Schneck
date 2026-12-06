@@ -18,6 +18,8 @@
       latest: 'Du verwendest bereits den neuesten veröffentlichten Schleim-Browser-Build.',
       available: 'Ein neuerer Schleim-Browser-Build ist verfügbar:',
       download: 'Browser-Update herunterladen',
+      downloadStarted: 'Der Installer wurde an den Firefox-Download-Manager übergeben.',
+      downloadFailure: 'Der Installer konnte nicht gestartet werden. Prüfe den Firefox-Download-Manager und versuche es erneut.',
       noRelease: 'Es wurde noch kein passender Windows-x64-Release gefunden. Bitte prüfe die Releases später erneut.',
       failure: 'Die Update-Prüfung ist fehlgeschlagen. Prüfe deine Internetverbindung und versuche es erneut.',
       repair: 'Installation reparieren / neu installieren',
@@ -38,6 +40,8 @@
       latest: 'You are already using the latest published Schleim Browser build.',
       available: 'A newer Schleim Browser build is available:',
       download: 'Download browser update',
+      downloadStarted: 'The installer was handed to the Firefox download manager.',
+      downloadFailure: 'The installer download could not be started. Check Firefox downloads and try again.',
       noRelease: 'No matching Windows x64 release was found yet. Please check the releases again later.',
       failure: 'The update check failed. Check your internet connection and try again.',
       repair: 'Repair / reinstall browser',
@@ -58,6 +62,8 @@
       latest: 'Je gebruikt al de nieuwste gepubliceerde Schleim Browser-build.',
       available: 'Er is een nieuwere Schleim Browser-build beschikbaar:',
       download: 'Browserupdate downloaden',
+      downloadStarted: 'Het installatieprogramma is aan Firefox Downloadbeheer overgedragen.',
+      downloadFailure: 'De download van het installatieprogramma kon niet worden gestart. Controleer Firefox-downloads en probeer het opnieuw.',
       noRelease: 'Er is nog geen overeenkomende Windows-x64-release gevonden. Controleer de releases later opnieuw.',
       failure: 'De updatecontrole is mislukt. Controleer je internetverbinding en probeer het opnieuw.',
       repair: 'Browser repareren / opnieuw installeren',
@@ -106,7 +112,7 @@
     if (!Array.isArray(releases)) throw new Error('invalid-releases');
 
     const candidates = releases
-      .filter(release => release && !release.draft && release.tag_name)
+      .filter(release => release && !release.draft && !release.prerelease && release.tag_name)
       .map(release => ({ release, build: releaseBuildNumber(release.tag_name) }))
       .filter(item => item.build > 0)
       .sort((left, right) => right.build - left.build);
@@ -114,8 +120,12 @@
     for (const item of candidates) {
       const assets = Array.isArray(item.release.assets) ? item.release.assets : [];
       const installer = assets.find(asset =>
-        asset && asset.name === 'Schleim-Browser-Windows-x64-Installer.exe' &&
-        /^https:\/\/github\.com\//.test(String(asset.browser_download_url || ''))
+        asset &&
+        asset.name === 'Schleim-Browser-Windows-x64-Installer.exe' &&
+        asset.state === 'uploaded' &&
+        Number(asset.size) > 5 * 1024 * 1024 &&
+        asset.content_type === 'application/octet-stream' &&
+        /^https:\/\/github\.com\/Schnecke2007\/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck\/releases\/download\/schleim-browser-windows-x64-build-\d+\/Schleim-Browser-Windows-x64-Installer\.exe$/.test(String(asset.browser_download_url || ''))
       );
       if (installer) return { ...item, installer };
     }
@@ -160,6 +170,51 @@
     const repairLink = root.querySelector('[data-maintenance-repair]');
     const status = root.querySelector('[data-maintenance-status]');
     let buildInfo = null;
+    let currentInstallerUrl = null;
+
+    const beginInstallerDownload = async event => {
+      event.preventDefault();
+      if (!currentInstallerUrl) {
+        globalThis.browser?.tabs?.create?.({ url: RELEASES_PAGE });
+        return;
+      }
+
+      const downloads = globalThis.browser?.downloads;
+      if (!downloads || typeof downloads.download !== 'function') {
+        status.textContent = text.downloadFailure;
+        status.classList.add('is-error');
+        return;
+      }
+
+      try {
+        const parsed = new URL(currentInstallerUrl);
+        if (parsed.protocol !== 'https:' ||
+            parsed.hostname !== 'github.com' ||
+            !/^\/Schnecke2007\/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck\/releases\/download\/schleim-browser-windows-x64-build-\d+\/Schleim-Browser-Windows-x64-Installer\.exe$/.test(parsed.pathname)) {
+          throw new Error('Rejected non-release installer URL');
+        }
+        event.currentTarget.setAttribute('aria-busy', 'true');
+        status.classList.remove('is-error');
+        status.textContent = text.checking;
+        const downloadId = await downloads.download({
+          url: currentInstallerUrl,
+          filename: 'Schleim-Browser-Windows-x64-Installer.exe',
+          conflictAction: 'uniquify',
+          saveAs: true
+        });
+        if (!Number.isInteger(downloadId) || downloadId < 0) {
+          throw new Error('Firefox did not return a valid download ID');
+        }
+        status.textContent = text.downloadStarted;
+        status.classList.add('is-success');
+      } catch (error) {
+        console.warn('[Schleim Browser maintenance] Installer download failed.', error);
+        status.textContent = text.downloadFailure;
+        status.classList.add('is-error');
+      } finally {
+        event.currentTarget.removeAttribute('aria-busy');
+      }
+    };
 
     const runCheck = async () => {
       if (!checkButton || !status || !updateLink || !repairLink) return;
@@ -173,13 +228,15 @@
         if (!latest) {
           status.textContent = text.noRelease;
           status.classList.add('is-error');
+          currentInstallerUrl = null;
           repairLink.href = RELEASES_PAGE;
           return;
         }
 
         const installedBuild = Number(buildInfo.build_number);
         const remoteBuild = latest.build;
-        repairLink.href = latest.installer.browser_download_url;
+        currentInstallerUrl = latest.installer.browser_download_url;
+        repairLink.href = currentInstallerUrl;
 
         let browserVersion = buildInfo.browser_version || 'Firefox';
         try {
@@ -194,7 +251,7 @@
           status.textContent = text.available + ' ' + remoteBuild + ' · ' +
             text.latestBuild + ': ' + remoteBuild;
           status.classList.add('is-success');
-          updateLink.href = latest.installer.browser_download_url;
+          updateLink.href = currentInstallerUrl;
           updateLink.hidden = false;
         } else {
           status.textContent = text.latest + ' · ' + text.latestBuild + ': ' + remoteBuild;
@@ -215,6 +272,8 @@
     };
 
     checkButton?.addEventListener('click', runCheck);
+    updateLink?.addEventListener('click', beginInstallerDownload);
+    repairLink?.addEventListener('click', beginInstallerDownload);
     getBuildInfo(api).then(info => {
       buildInfo = info;
       if (versionLabel) {
