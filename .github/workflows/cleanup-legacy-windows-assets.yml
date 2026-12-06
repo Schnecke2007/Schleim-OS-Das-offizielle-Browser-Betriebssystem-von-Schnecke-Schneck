@@ -1,0 +1,65 @@
+name: Retire legacy Windows installer assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/cleanup-legacy-windows-assets.yml"
+      - "Updates/manifest.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cleanup-legacy-windows-assets
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    name: Remove obsolete versioned Windows installers
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out release metadata
+        uses: actions/checkout@v4
+
+      - name: Remove legacy Windows assets from the latest stable release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          REPO="$GITHUB_REPOSITORY"
+          RELEASE="$(gh api "repos/$REPO/releases/latest")"
+          TAG="$(jq -r '.tag_name' <<< "$RELEASE")"
+          [[ "$(jq -r '.draft' <<< "$RELEASE")" == "false" ]]
+          [[ "$(jq -r '.prerelease' <<< "$RELEASE")" == "false" ]]
+          WORKDIR="$RUNNER_TEMP/legacy-windows-cleanup"
+          mkdir -p "$WORKDIR"
+          gh release download "$TAG" --repo "$REPO" \
+            --pattern "Schleim-OS-SHA256SUMS.txt" --dir "$WORKDIR"
+
+          # Remove only retired versioned Windows application packages.
+          # The native Gecko x64 installer/ZIP and Windows template are preserved.
+          sed -E '/^([a-fA-F0-9]{64})[[:space:]]+\*?Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(x64|arm64)-(Installer|Portable)\.exe$/d' \
+            "$WORKDIR/Schleim-OS-SHA256SUMS.txt" > "$WORKDIR/Schleim-OS-SHA256SUMS.new"
+          mv "$WORKDIR/Schleim-OS-SHA256SUMS.new" "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
+
+          # Keep the repository manifest and release asset manifest in sync.
+          gh release upload "$TAG" \
+            "$WORKDIR/Schleim-OS-SHA256SUMS.txt" \
+            "Updates/manifest.json" \
+            --repo "$REPO" --clobber
+
+          deleted=0
+          while IFS=$'\t' read -r asset_id asset_name; do
+            [[ -n "$asset_id" ]] || continue
+            if [[ "$asset_name" =~ ^Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(x64|arm64)-(Installer|Portable)\.exe$ ]]; then
+              gh api --method DELETE "repos/$REPO/releases/assets/$asset_id" >/dev/null
+              echo "Removed obsolete Windows package: $asset_name"
+              deleted=$((deleted + 1))
+            fi
+          done < <(jq -r '.assets[] | [.id, .name] | @tsv' <<< "$RELEASE")
+
+          echo "Removed $deleted legacy Windows installer assets from $TAG."
+          echo "Native Firefox x64 assets, Android assets, extensions, templates and other files were preserved."
