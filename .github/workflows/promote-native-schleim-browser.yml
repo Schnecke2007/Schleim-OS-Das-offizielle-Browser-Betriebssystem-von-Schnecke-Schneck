@@ -325,8 +325,7 @@ jobs:
 
           mkdir -p release-assets/main-release
           gh release download "$MAIN_TAG" --repo "$GITHUB_REPOSITORY" \
-            --pattern "Schleim-OS-SHA256SUMS.txt" \
-            --pattern "Schleim-OS-Update-Manifest.json" \
+            --pattern "Schleim-OS-*" \
             --dir release-assets/main-release
 
           jq \
