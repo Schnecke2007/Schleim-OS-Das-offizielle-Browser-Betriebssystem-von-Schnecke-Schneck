@@ -231,7 +231,8 @@ class NativeGeckoIntegrationTest(unittest.TestCase):
             self.assertIn('pref("browser.newtabpage.activity-stream.showSponsored", false);', prefs)
             self.assertEqual(prefs.count(module.PREF_MARKER), 1)
             self.assertTrue((addon / "assets/icons/icon-128.png").is_file())
-            self.assertEqual(copied, len(module.COPY_EXTENSION_DIRS) + 2)
+            # Eight fixture files from the six extension folders plus the generated AGB and build-info files.
+            self.assertEqual(copied, 10)
             self.assertEqual(second_pass_copied, copied)
 
     def test_firefox_media_upload_uses_direct_upload_path(self):
