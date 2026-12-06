@@ -1,81 +1,42 @@
 # Schleim Browser for Windows
 
-**Schleim Browser for Windows 0.2.2** uses the installed **Mozilla Firefox** as its actual browser engine. Electron is used only for profile management and the separate Schleim Account windows. Web pages are rendered by a native Firefox process, not Chromium or an Electron WebView.
+**Native Firefox/Gecko version – Windows x64**
 
-## Requirements
+The current Schleim Browser is a standalone native browser based on **Firefox 161.0.1 and Gecko**. You do not need to install Mozilla Firefox separately. The Windows release contains the native browser, not the former Electron profile manager.
 
-- Windows x64 or Windows ARM64
-- Mozilla Firefox for Windows installed separately. Firefox is not bundled with the Schleim Browser installer.
-- Optional: WireGuard for Windows for VPN features.
+## Downloads
 
-Download Firefox: https://www.mozilla.org/firefox/new/
+- [Windows x64 installer (EXE)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe)
+- [Windows x64 distribution (ZIP)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64.zip)
+- [Latest release notes](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest)
 
-## Windows packages
+The current native Windows build is available for x64. This release does not include a native ARM64 package.
 
-The GitHub Release workflow builds an installer and portable EXE for both architectures:
+## Installation
 
-| Architecture | Installer | Portable edition |
-|---|---|---|
-| Windows x64 | Installer 0.2.2 | Portable EXE 0.2.2 |
-| Windows ARM64 | Installer 0.2.2 | Portable EXE 0.2.2 |
+1. Download the Windows x64 installer.
+2. Run the EXE file and follow the Windows installation steps.
+3. Start Schleim Browser from the Start menu or desktop shortcut.
 
-After a successful build, packages are attached to [GitHub Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest). Firefox must already be installed.
+Alternatively, download the ZIP distribution and extract it to a folder of your choice.
 
-## Install and launch
+## Schleim Account and cloud backup
 
-Install Firefox from Mozilla, then start Schleim Browser. The manager locates Firefox and creates a dedicated profile directory for the selected Schleim profile. Select **Open Firefox** to launch the native Firefox process.
+Schleim Account supports encrypted backup, restore and manual device reconciliation. The backup can include:
 
-If Firefox is not found, the **Install Firefox** button opens Mozilla's official download page.
+- Bookmarks
+- History
+- Cookies
+- Saved passwords
+- Open tabs
 
-## Firefox and add-ons
+Data is not synchronized automatically in real time. Start backup and restore manually through Schleim Account.
 
-Schleim Browser launches the actual Firefox desktop browser. Firefox's user interface, web platform and supported WebExtensions are therefore provided by Firefox itself.
+## Notes
 
-The **Mozilla Add-ons** button opens https://addons.mozilla.org/firefox/ in Firefox. Install and manage add-ons there using Firefox's native flow. There is no Chromium XPI loader.
+- Firefox is part of the native browser package. A separate Mozilla Firefox installation is not required.
+- The existing Chromium version of the Schleim OS extension is not automatically transferred to the native Firefox browser.
+- Automated CI checks verified the package and executable startup. A full visual desktop test was not part of this CI run.
+- The old Windows 0.2.x Electron-manager installers have been retired. The old source files remain in the repository for historical reference.
 
-The existing Chromium Schleim OS extension is not automatically installed in Firefox. It uses Manifest V3 service workers and Chromium-specific APIs; a Firefox edition must be adapted, tested and published separately.
-
-## Profiles
-
-Each Schleim profile receives its own Firefox profile directory under the local application data. Firefox stores its own cookies, website data, bookmarks, history, saved logins, add-ons and settings there. Schleim Browser profiles stay isolated from each other.
-
-Guest mode uses a temporary Firefox profile. It is removed after the Firefox process exits and its profile lock is released.
-
-## Separate Schleim Account window
-
-Choose **Schleim Account & Backup** in the manager. This is a separate desktop window, not the Cloud page embedded in the Schleim OS extension.
-
-Sign in to the private schleim-os-cloud repository using GitHub Device Flow. Then set a Schleim Cloud password of at least 12 characters. The password is protected locally using Windows DPAPI and is never sent to GitHub.
-
-### Shared Android/Windows browser backup
-
-Windows now uses the exact same backup file and data format as Android: `schleim-browser/profile-v1.enc`. The ZIP contains `profile.json` with shared browser preferences, bookmarks, history, open tabs and saved Schleim password-vault entries. Encryption is identical: AES-256-GCM with PBKDF2-HMAC-SHA256, 180,000 iterations, a 16-byte salt and a 12-byte IV. Native Firefox profile databases, cookies and Firefox-internal add-on data are not part of Android's data model and are not included. WireGuard profiles remain separate under `schleim-browser/VPN/Server/*.conf.enc`. The old Firefox-only backup `schleim-browser/firefox-profile-v1.enc` is no longer written; existing copies remain untouched.
-
-### VPN backup
-
-WireGuard profiles are backed up separately as encrypted files at schleim-browser/VPN/Server/*.conf.enc. Restore imports new profiles and updates local profiles with the same name using the cloud copy. Active tunnels are disconnected before replacement.
-
-### Other separate backup files
-
-- `schleim-browser/firefox-profile-v1.enc` – any existing legacy Windows Firefox archive is left untouched.
-- `schleim-os-backup.json` – Schleim OS start-page/extension settings remain separate.
-
-## Windows settings
-
-The **Show test notification** action sends a Windows notification through Electron. **Set as default browser** registers Schleim Browser for HTTP and HTTPS and opens Windows Default Apps. Select Schleim Browser for both protocols there. Windows 10/11 requires this explicit user confirmation; the application cannot silently change the protected default-app selection. Incoming web links are then forwarded to Firefox using the first/default Schleim profile.
-
-## Security notes
-
-- Use only a private GitHub repository owned by the signed-in account.
-- Keep the Schleim Cloud password safe. Encrypted backups cannot be decrypted without it.
-- Firefox does not need to be closed for this shared data backup. Native Firefox profile files are not included in the Android-compatible archive.
-- Windows packages are not signed with a public code-signing certificate; SmartScreen may show a warning.
-
-## Build from source
-
-~~~powershell
-cd Platforms/Windows
-npm install
-npm test
-npm run dist:win
-~~~
+[Back to the project README](../../README.en.md)
