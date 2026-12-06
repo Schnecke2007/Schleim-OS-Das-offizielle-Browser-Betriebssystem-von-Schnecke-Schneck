@@ -243,7 +243,7 @@ jobs:
 
             mkdir -p legacy-assets
             gh release download "$MAIN_TAG" --repo "$GITHUB_REPOSITORY" \\
-              --pattern "$OLD_INSTALLER" --pattern "$OLD_PORTABLE" --dir legacy-assets
+              --pattern "Schleim-Browser-Windows-0.2.2-x64-*" --dir legacy-assets
 
             if gh release view "$LEGACY_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
               gh release upload "$LEGACY_TAG" \\
