@@ -7,13 +7,16 @@ on:
       - 'Tools/FirefoxFork/**'
       - 'Platforms/Windows/README.firefox-fork.md'
       - 'extension/**'
+      - 'legal/**'
       - '.github/workflows/native-firefox-build.yml'
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'Tools/FirefoxFork/**'
       - 'Platforms/Windows/README.firefox-fork.md'
       - 'extension/**'
+      - 'legal/**'
       - '.github/workflows/native-firefox-build.yml'
   workflow_dispatch:
 
@@ -136,7 +139,11 @@ jobs:
 
   publish-native-release:
     name: Publish Schleim Browser Windows x64 prerelease
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.draft == false &&
+       github.event.pull_request.head.repo.full_name == github.repository)
     needs: build-native-firefox
     runs-on: ubuntu-latest
     permissions:
@@ -152,10 +159,12 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: schleim-browser-windows-x64-build-${{ github.run_number }}
-          target_commitish: ${{ github.sha }}
+          target_commitish: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           name: Schleim Browser Windows x64 - Firefox 161.0.1 - Build ${{ github.run_number }}
           body: |
             Public preview release of the native Schleim Browser for Windows x64.
+
+            This prerelease was built from the verified Schleim Firefox branch and is published only after the native build, package verification, and executable version-start test succeed.
 
             - Browser engine: Mozilla Gecko / Firefox 161.0.1
             - Includes the native Firefox distribution ZIP and Windows installer
