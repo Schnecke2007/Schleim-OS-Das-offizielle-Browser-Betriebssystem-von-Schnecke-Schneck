@@ -646,6 +646,7 @@
   function renderSettings(){return `${appHero('OBERFLÄCHE ANPASSEN','Einstellungen.','Passe das Erscheinungsbild dieser Besucher-App an. Die Änderungen werden lokal in diesem Browser gespeichert.','⚙️')}
     <div class="link-list">${linkCard('🎛️','Kontrollzentrum','Wische vom oberen Bildschirmrand nach unten oder tippe auf die Uhr.','#control')}${linkCard('🌙','Darstellung wechseln','Zwischen heller und dunkler Oberfläche wechseln','#theme')}${linkCard('🔒','Sperrbildschirm','Die Smartphone-Ansicht sperren','#lock')}</div>
     <div class="notice">WLAN, Bluetooth, mobile Daten, Taschenlampe und Rotation werden in dieser Webapp nur optisch simuliert. Ein Browser darf diese Systemfunktionen des Galaxy S24 nicht selbstständig umschalten.</div>
+    <section class="ssos-browser-maintenance" data-schleim-browser-maintenance></section>
     <div class="language-settings"><h3 class="content-heading">Sprache ändern</h3><div class="language-options setting-language-options"><button class="language-option" type="button" data-set-language="de"><span>🇩🇪</span><b>Deutsch</b></button><button class="language-option" type="button" data-set-language="en"><span>🇬🇧</span><b>English</b></button><button class="language-option" type="button" data-set-language="nl"><span>🇳🇱</span><b>Nederlands</b></button></div></div><button class="app-button" id="resetSettings" type="button">Einstellungen zurücksetzen</button>`;}
 
   function renderCloud(){
