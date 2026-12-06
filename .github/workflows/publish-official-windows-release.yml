@@ -52,32 +52,49 @@ jobs:
         run: |
           set -euo pipefail
 
+          native_runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/native-firefox-build.yml/runs?branch=feature/native-gecko-windows-2026-12&per_page=50")"
+          latest_native="$(jq -c --arg repo "$GITHUB_REPOSITORY" '
+            [.workflow_runs[]
+              | select(.head_repository.full_name == $repo)
+              | select(.event == "pull_request")]
+            | sort_by(.created_at)
+            | last // empty
+          ' <<< "$native_runs")"
+
+          if [[ -z "$latest_native" ]]; then
+            echo "should_publish=false" >> "$GITHUB_OUTPUT"
+            echo "No native Firefox PR build is recorded; skipping publication."
+            exit 0
+          fi
+
+          latest_native_id="$(jq -r '.id' <<< "$latest_native")"
+          latest_native_status="$(jq -r '.status' <<< "$latest_native")"
+          latest_native_conclusion="$(jq -r '.conclusion // ""' <<< "$latest_native")"
+          latest_native_sha="$(jq -r '.head_sha' <<< "$latest_native")"
+
           if [[ "$EVENT_NAME" == "workflow_run" ]]; then
             [[ "$SOURCE_REPOSITORY" == "$GITHUB_REPOSITORY" ]]
-            [[ "$SOURCE_CONCLUSION" == "success" ]]
             [[ "$SOURCE_BRANCH" == "feature/native-gecko-windows-2026-12" ]]
+            if [[ "$SOURCE_RUN_ID" != "$latest_native_id" ||
+                  "$SOURCE_CONCLUSION" != "success" ||
+                  "$latest_native_status" != "completed" ||
+                  "$latest_native_conclusion" != "success" ]]; then
+              echo "should_publish=false" >> "$GITHUB_OUTPUT"
+              echo "Native run $SOURCE_RUN_ID is stale; latest branch run is $latest_native_id ($latest_native_status/$latest_native_conclusion). Skipping it."
+              exit 0
+            fi
             NATIVE_RUN_ID="$SOURCE_RUN_ID"
             HEAD_SHA="$SOURCE_SHA"
           else
-            # Reuse an already verified artifact pair after release tooling fixes.
-            native_runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/native-firefox-build.yml/runs?branch=feature/native-gecko-windows-2026-12&per_page=50")"
-            NATIVE_RUN_ID="$(jq -r --arg repo "$GITHUB_REPOSITORY" '
-              [.workflow_runs[]
-                | select(.head_repository.full_name == $repo)
-                | select(.event == "pull_request")
-                | select(.conclusion == "success")]
-              | sort_by(.run_started_at // .created_at)
-              | last
-              | .id // empty
-            ' <<< "$native_runs")"
-            if [[ -z "$NATIVE_RUN_ID" ]]; then
-              echo "No successful native Firefox build was found on the Schleim Browser feature branch." >&2
-              exit 1
+            # On release-tooling pushes, reuse only the newest native PR build.
+            # Do not publish an older successful build while a newer one is queued.
+            if [[ "$latest_native_status" != "completed" || "$latest_native_conclusion" != "success" ]]; then
+              echo "should_publish=false" >> "$GITHUB_OUTPUT"
+              echo "Latest native run $latest_native_id is $latest_native_status/$latest_native_conclusion; waiting for its result."
+              exit 0
             fi
-            native_run="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$NATIVE_RUN_ID")"
-            HEAD_SHA="$(jq -r '.head_sha' <<< "$native_run")"
-            SOURCE_BRANCH="$(jq -r '.head_branch' <<< "$native_run")"
-            [[ "$SOURCE_BRANCH" == "feature/native-gecko-windows-2026-12" ]]
+            NATIVE_RUN_ID="$latest_native_id"
+            HEAD_SHA="$latest_native_sha"
           fi
 
           NATIVE_RUN_NUMBER="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$NATIVE_RUN_ID" --jq '.run_number')"
@@ -127,9 +144,11 @@ jobs:
             exit 1
           fi
           echo "native_artifact_id=$native_artifact_id" >> "$GITHUB_OUTPUT"
+          echo "should_publish=true" >> "$GITHUB_OUTPUT"
           echo "Using Windows run $found and native artifact $native_artifact_id for commit $HEAD_SHA"
 
       - name: Download verified Windows x64 packages
+        if: steps.source.outputs.should_publish == 'true'
         uses: actions/download-artifact@v4
         with:
           artifact-ids: ${{ steps.source.outputs.windows_x64_artifact_id }}
@@ -138,6 +157,7 @@ jobs:
           path: artifacts/windows-x64
 
       - name: Download verified Windows ARM64 packages
+        if: steps.source.outputs.should_publish == 'true'
         uses: actions/download-artifact@v4
         with:
           artifact-ids: ${{ steps.source.outputs.windows_arm64_artifact_id }}
@@ -146,6 +166,7 @@ jobs:
           path: artifacts/windows-arm64
 
       - name: Download verified native Gecko Firefox package
+        if: steps.source.outputs.should_publish == 'true'
         uses: actions/download-artifact@v4
         with:
           artifact-ids: ${{ steps.source.outputs.native_artifact_id }}
@@ -154,6 +175,7 @@ jobs:
           path: artifacts/native-firefox
 
       - name: Prepare release files, checksums and update manifest
+        if: steps.source.outputs.should_publish == 'true'
         id: prepare
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -242,6 +264,7 @@ jobs:
           echo "Prepared current Windows $VERSION files and native Firefox $NATIVE_VERSION."
 
       - name: Replace official Windows files and add native Gecko package
+        if: steps.source.outputs.should_publish == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.prepare.outputs.tag }}
@@ -355,6 +378,7 @@ jobs:
           echo "Source commit: $HEAD_SHA"
 
       - name: Mark the exact native Firefox build as the stable browser download
+        if: steps.source.outputs.should_publish == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BUILD_NUMBER: ${{ steps.source.outputs.native_run_number }}
@@ -429,6 +453,7 @@ jobs:
           echo "Promoted $TAG to a stable native browser download; it does not replace the Schleim OS latest release."
 
       - name: Update the repository's shared update manifest
+        if: steps.source.outputs.should_publish == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WORKDIR: ${{ steps.prepare.outputs.workdir }}
