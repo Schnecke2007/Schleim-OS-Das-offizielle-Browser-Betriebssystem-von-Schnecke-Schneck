@@ -58,3 +58,13 @@ Danach können Native Host und Launcher mit dotnet publish für win-x64 bzw. win
 ## Android
 
 Android bleibt separat und verwendet weiterhin GeckoView. Dieser Windows-Paketierungsweg ändert keine Android-Gradle-Abhängigkeit.
+
+
+## Mozilla-AMO-Signierung
+
+Firefox-Release-Builds akzeptieren nur Mozilla-signierte Erweiterungen. Der Release-Workflow signiert die Schleim-Erweiterung daher als selbst verteilte (unlisted) Erweiterung über `web-ext sign`. Dafür müssen im Repository unter Settings → Secrets and variables → Actions zwei Secrets angelegt werden:
+
+- `AMO_JWT_ISSUER`: AMO-JWT-Issuer/API-Key aus dem AMO Developer Hub.
+- `AMO_JWT_SECRET`: dazugehöriges AMO-JWT-Secret.
+
+Die Werte werden nicht in den Quellcode geschrieben. Pull-Request-Builds ohne Release-Signatur testen die Paketierung und das Native Messaging; der vollständige Firefox-Extension-Smoke-Test und die Veröffentlichung laufen nur nach erfolgreicher AMO-Signierung auf Push.
