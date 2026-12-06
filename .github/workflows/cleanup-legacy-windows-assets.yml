@@ -80,7 +80,10 @@ jobs:
           for TAG in "${TAGS[@]}"; do
             echo "::group::Clean release $TAG"
             RELEASE_JSON="$WORKDIR/release.json"
-            gh api "repos/$REPO/releases/tags/$TAG" > "$RELEASE_JSON"
+            RELEASE_ID="$(jq -r --arg tag "$TAG" '.[] | select(.tag_name == $tag) | .id' "$WORKDIR/releases.json")"
+            IS_DRAFT="$(jq -r --arg tag "$TAG" '.[] | select(.tag_name == $tag) | .draft' "$WORKDIR/releases.json")"
+            jq --arg tag "$TAG" '.[] | select(.tag_name == $tag)' "$WORKDIR/releases.json" > "$RELEASE_JSON"
+            [[ -n "$RELEASE_ID" && "$RELEASE_ID" != "null" ]]
 
             # Only remove the old version-numbered Electron-manager EXEs.
             # Native Firefox assets and the Windows template ZIP do not match.
@@ -100,7 +103,7 @@ jobs:
             # Remove the retired filenames from any checksum list attached to this release.
             CHECKSUM_DIR="$WORKDIR/checksums-$TAG"
             mkdir -p "$CHECKSUM_DIR"
-            if gh release download "$TAG" --repo "$REPO" \
+            if [[ "$IS_DRAFT" != "true" ]] && gh release download "$TAG" --repo "$REPO" \
                 --pattern "Schleim-OS-SHA256SUMS.txt" --dir "$CHECKSUM_DIR"; then
               if [[ -s "$CHECKSUM_DIR/Schleim-OS-SHA256SUMS.txt" ]]; then
                 sed -E '/^([a-fA-F0-9]{64})[[:space:]]+\*?Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(x64|arm64)-(Installer|Portable)\.exe$/d' \
@@ -116,7 +119,7 @@ jobs:
             fi
 
             # Keep historical notes, but replace dead links with the current download page.
-            gh release view "$TAG" --repo "$REPO" --json body --jq '.body // ""' > "$WORKDIR/release-notes.md"
+            jq -r --arg tag "$TAG" '.[] | select(.tag_name == $tag) | (.body // "")' "$WORKDIR/releases.json" > "$WORKDIR/release-notes.md"
             python3 - "$WORKDIR/release-notes.md" "$REPO" <<'PY'
           import pathlib, re, sys
 
@@ -150,7 +153,7 @@ jobs:
               raise SystemExit("A retired Windows installer filename remains in the release notes.")
           path.write_text(body.rstrip() + "\n", encoding="utf-8")
           PY
-            gh release edit "$TAG" --repo "$REPO" --notes-file "$WORKDIR/release-notes.md"
+            gh api --method PATCH "repos/$REPO/releases/$RELEASE_ID" -f body="$(cat "$WORKDIR/release-notes.md")" >/dev/null
             total_updated=$((total_updated + 1))
             echo "Updated historical release notes for $TAG."
             echo "::endgroup::"
