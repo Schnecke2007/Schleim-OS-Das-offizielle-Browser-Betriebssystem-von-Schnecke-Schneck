@@ -123,9 +123,13 @@ jobs:
             exit 1
           fi
 
-          # The preceding Windows publisher has already replaced only Windows
-          # application files in this source release. Copy every asset here.
+          # Copy non-Windows assets unchanged and retain only the native Gecko
+          # Windows x64 distribution. Legacy versioned Electron EXEs are retired.
           gh release download "$SOURCE_TAG" --repo "$GITHUB_REPOSITORY" --dir "$ASSET_DIR"
+          find "$ASSET_DIR" -maxdepth 1 -type f \
+            -regextype posix-extended \
+            -regex '.*/Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(x64|arm64)-(Installer|Portable)\.exe' \
+            -delete
 
           required=(
             "Browser-OS-Extension-Template.zip"
@@ -134,10 +138,6 @@ jobs:
             "Schleim-Browser-Android-update.json"
             "Schleim-Browser-Windows-Template.zip"
             "Schleim-OS-Extension.zip"
-            "Schleim-Browser-Windows-0.2.2-x64-Installer.exe"
-            "Schleim-Browser-Windows-0.2.2-x64-Portable.exe"
-            "Schleim-Browser-Windows-0.2.2-arm64-Installer.exe"
-            "Schleim-Browser-Windows-0.2.2-arm64-Portable.exe"
             "Schleim-Browser-Windows-x64.zip"
             "Schleim-Browser-Windows-x64-Installer.exe"
             "schleim-build-info.json"
@@ -309,6 +309,169 @@ jobs:
           set -euo pipefail
           upload=("$ASSET_DIR"/*)
           gh release upload "$TAG" "${upload[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+
+          # Remove stale assets from a resumed draft so it cannot retain retired EXEs.
+          remote_assets="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG")"
+          while IFS=
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | sort > "$WORKDIR/remote-assets.txt"
+          diff -u "$WORKDIR/local-assets.txt" "$WORKDIR/remote-assets.txt"
+
+          RELEASE_ID="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.id')"
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
+            -F draft=false -F prerelease=false -f make_latest=true >/dev/null
+          echo "Published stable Schleim OS $TAG."
+
+      - name: Update the repository version and release notes
+        if: steps.latest-native.outputs.finalize == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.prepare.outputs.version }}
+          ASSET_DIR: ${{ steps.prepare.outputs.assets_dir }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git checkout -B main origin/main
+          cp "$ASSET_DIR/Schleim-OS-Update-Manifest.json" Updates/manifest.json
+
+          mkdir -p docs/Deutsch docs/Englisch docs/Niederländisch
+          cat > "docs/Deutsch/RELEASE-NOTES-$VERSION.md" <<EOF
+          # Schleim OS $VERSION
+
+          ## Native Schleim Browser für Windows
+
+          - Native Firefox-/Gecko-Version mit braunem Schleim-Design.
+          - Schleim OS startet als Browser-Startseite und in jedem neuen Tab.
+          - Schleim-Konto ersetzt Mozilla Accounts; Firefox Sync bleibt deaktiviert.
+          - Schleim Cloud bietet verschlüsselte Sicherung, Wiederherstellung und manuellen Geräteabgleich für Lesezeichen, Verlauf, Cookies, Passwörter und Tabs.
+          - Private Fenster werden nicht gesichert; der Geräteabgleich erfolgt manuell und nicht in Echtzeit.
+
+          ## Weitere Plattformen
+
+          Android-App, Extension und Templates wurden unverändert übernommen. Nur Windows-Anwendungsdateien wurden durch die geprüften neuen Pakete ersetzt. Prüfsummen und Update-Manifest wurden aktualisiert.
+          EOF
+          cat > "docs/Englisch/RELEASE-NOTES-$VERSION.md" <<EOF
+          # Schleim OS $VERSION
+
+          ## Native Schleim Browser for Windows
+
+          - Native Firefox/Gecko version with the brown Schleim theme.
+          - Schleim OS opens on browser startup and every new tab.
+          - Schleim Account replaces Mozilla Accounts; Firefox Sync remains disabled.
+          - Schleim Cloud provides encrypted backup, restore and manual device reconciliation for bookmarks, history, cookies, passwords and tabs.
+          - Private windows are excluded; device reconciliation is manual, not real-time.
+
+          ## Other platforms
+
+          The Android app, extension and templates were carried over unchanged. Only Windows application files were replaced by verified new packages. Checksums and the update manifest were refreshed.
+          EOF
+          cat > "docs/Niederländisch/RELEASE-NOTES-$VERSION.md" <<EOF
+          # Schleim OS $VERSION
+
+          ## Native Schleim Browser voor Windows
+
+          - Native Firefox-/Gecko-versie met het bruine Schleim-thema.
+          - Schleim OS opent bij het starten van de browser en in elk nieuw tabblad.
+          - Schleim Account vervangt Mozilla Accounts; Firefox Sync blijft uitgeschakeld.
+          - Schleim Cloud biedt versleutelde back-up, herstel en handmatige apparaatsynchronisatie voor bladwijzers, geschiedenis, cookies, wachtwoorden en tabbladen.
+          - Privévensters worden uitgesloten; apparaatsynchronisatie is handmatig en niet realtime.
+
+          ## Andere platforms
+
+          De Android-app, extensie en templates zijn ongewijzigd overgenomen. Alleen Windows-applicatiebestanden zijn vervangen door geverifieerde nieuwe pakketten. Controlesommen en het updatemanifest zijn vernieuwd.
+          EOF
+
+          python3 - "$VERSION" <<'PY'
+          import pathlib, sys
+          version = sys.argv[1]
+          for filename in ("README.md", "README.en.md", "README.nl.md"):
+              path = pathlib.Path(filename)
+              text = path.read_text(encoding="utf-8")
+              text = text.replace("version-3.22.4-806040", f"version-{version}-806040")
+              text = text.replace("version-3.22.3-806040", f"version-{version}-806040")
+              text = text.replace("RELEASE-NOTES-3.22.4.md", f"RELEASE-NOTES-{version}.md")
+
+              # Point x64 downloads at the native Gecko build in the consolidated release.
+              # Keep ARM64 downloads on the existing Electron ARM64 packages.
+              repo_base = "https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/"
+              text = text.replace(
+                  repo_base + "Schleim-Browser-Windows-0.2.0-x64-Installer.exe",
+                  repo_base + "Schleim-Browser-Windows-x64-Installer.exe"
+              )
+              text = text.replace(
+                  repo_base + "Schleim-Browser-Windows-0.2.0-x64-Portable.exe",
+                  repo_base + "Schleim-Browser-Windows-x64.zip"
+              )
+              text = text.replace(
+                  repo_base + "Schleim-Browser-Windows-0.2.0-arm64-Installer.exe",
+                  repo_base + "Schleim-Browser-Windows-0.2.2-arm64-Installer.exe"
+              )
+              text = text.replace(
+                  repo_base + "Schleim-Browser-Windows-0.2.0-arm64-Portable.exe",
+                  repo_base + "Schleim-Browser-Windows-0.2.2-arm64-Portable.exe"
+              )
+
+              text = text.replace("Windows x64 Installer (EXE)", "Native Windows x64 Installer (EXE)")
+              text = text.replace("Windows x64 installer (EXE)", "Native Windows x64 installer (EXE)")
+              text = text.replace("Windows x64-installer (EXE)", "Native Windows x64-installer (EXE)")
+              text = text.replace("Windows x64 Portable-Version (EXE)", "Native Windows x64 Distribution (ZIP)")
+              text = text.replace("Windows x64 Portable-Version herunterladen", "Native Windows x64 ZIP-Distribution herunterladen")
+              text = text.replace("Windows x64 Installer herunterladen", "Native Windows x64 Installer herunterladen")
+              text = text.replace("Download Windows x64 installer", "Download native Windows x64 installer")
+              text = text.replace("Download Windows x64 portable edition", "Download native Windows x64 ZIP distribution")
+              if filename == "README.nl.md":
+                  text = text.replace("Windows x64 portable EXE", "Native Windows x64-distributie (ZIP)")
+                  text = text.replace("Windows x64-portable versie downloaden", "Native Windows x64 ZIP-distributie downloaden")
+              else:
+                  text = text.replace("Windows x64 portable EXE", "Native Windows x64 distribution (ZIP)")
+              text = text.replace("Windows x64 portable EXE", "Native Windows x64-distributie (ZIP)")
+
+              text = text.replace(
+                  "Die Windows-Version nutzt Electron nur für Profilverwaltung und das separate Schleim-Konto-Fenster. Die vorhandene Chromium-Extension wird nicht automatisch in Firefox installiert.",
+                  "Die native Windows-x64-Ausgabe basiert direkt auf Mozilla Firefox/Gecko und enthält die Browser-Engine. Sie integriert Schleim OS als Start- und Neuer-Tab-Seite sowie das Schleim-Konto. Die separat angebotenen ARM64-Pakete verwenden weiterhin den Windows-Desktop-Wrapper und benötigen eine vorhandene Firefox-Installation. Die vorhandene Chromium-Extension wird nicht automatisch in Firefox installiert."
+              )
+              text = text.replace(
+                  "The Windows app uses Electron only for profile management and the separate Schleim Account window. The existing Chromium extension is not automatically installed in Firefox.",
+                  "The native Windows x64 edition runs directly on Mozilla Firefox/Gecko and includes the browser engine. Schleim OS is integrated as the startup and new-tab page with the Schleim Account. The separately offered ARM64 packages still use the Windows desktop wrapper and require an existing Firefox installation. The existing Chromium extension is not automatically installed in Firefox."
+              )
+              text = text.replace(
+                  "De Windows-app gebruikt Electron alleen voor profielbeheer en het aparte Schleim-accountvenster. De bestaande Chromium-extensie wordt niet automatisch in Firefox geïnstalleerd.",
+                  "De native Windows-x64-versie draait rechtstreeks op Mozilla Firefox/Gecko en bevat de browserengine. Schleim OS is geïntegreerd als start- en nieuw-tabbladpagina met het Schleim-account. De afzonderlijk aangeboden ARM64-pakketten gebruiken nog de Windows-desktopwrapper en vereisen een bestaande Firefox-installatie. De bestaande Chromium-extensie wordt niet automatisch in Firefox geïnstalleerd."
+              )
+
+              text = text.replace(
+                  "Der Schleim Browser für Windows 0.2.0 startet den installierten Mozilla Firefox als tatsächlichen Browser. Electron verwaltet nur Profile und die separaten Schleim-Konto-Fenster. Firefox muss separat installiert werden.",
+                  "Der native Schleim Browser für Windows x64 basiert direkt auf Mozilla Firefox/Gecko; die Browser-Engine ist enthalten. Schleim OS ist als Start- und Neuer-Tab-Seite integriert. Die separat angebotenen ARM64-Pakete nutzen weiterhin den Windows-Desktop-Wrapper und benötigen eine vorhandene Firefox-Installation."
+              )
+              text = text.replace(
+                  "Schleim Browser for Windows 0.2.0 launches the installed Mozilla Firefox as the actual browser. Electron is used only for profile management and the separate Schleim Account windows. Firefox must be installed separately.",
+                  "The native Schleim Browser for Windows x64 runs directly on Mozilla Firefox/Gecko and includes the browser engine. Schleim OS is integrated as the startup and new-tab page. The separately offered ARM64 packages still use the Windows desktop wrapper and require an existing Firefox installation."
+              )
+              text = text.replace(
+                  "Schleim Browser voor Windows 0.2.0 start de geïnstalleerde Mozilla Firefox als daadwerkelijke browser. Electron wordt alleen gebruikt voor profielbeheer en de afzonderlijke Schleim-accountvensters. Firefox moet apart worden geïnstalleerd.",
+                  "De native Schleim Browser voor Windows x64 draait rechtstreeks op Mozilla Firefox/Gecko en bevat de browserengine. Schleim OS is geïntegreerd als start- en nieuw-tabbladpagina. De afzonderlijk aangeboden ARM64-pakketten gebruiken nog de Windows-desktopwrapper en vereisen een bestaande Firefox-installatie."
+              )
+              path.write_text(text, encoding="utf-8")
+          PY
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Updates/manifest.json README.md README.en.md README.nl.md \
+            "docs/Deutsch/RELEASE-NOTES-$VERSION.md" \
+            "docs/Englisch/RELEASE-NOTES-$VERSION.md" \
+            "docs/Niederländisch/RELEASE-NOTES-$VERSION.md"
+          if ! git diff --cached --quiet; then
+            git commit -m "release: publish Schleim OS $VERSION"
+            git push origin main
+          else
+            echo "Repository release metadata already matches $VERSION."
+          fi
+\t' read -r asset_id asset_name; do
+            [[ -n "$asset_id" ]] || continue
+            if [[ "$asset_name" =~ ^Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(x64|arm64)-(Installer|Portable)\.exe$ ]]; then
+              gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$asset_id" >/dev/null
+            fi
+          done < <(jq -r '.assets[] | [.id, .name] | @tsv' <<< "$remote_assets")
 
           find "$ASSET_DIR" -maxdepth 1 -type f -printf '%f\n' | sort > "$WORKDIR/local-assets.txt"
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | sort > "$WORKDIR/remote-assets.txt"
