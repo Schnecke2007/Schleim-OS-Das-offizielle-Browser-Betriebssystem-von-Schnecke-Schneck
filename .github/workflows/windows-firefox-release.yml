@@ -215,7 +215,6 @@ jobs:
           } else {
             .\Platforms\Windows\tests\smoke-firefox-bundle.ps1 -BundleDirectory 'artifacts/stage/win-x64' -Architecture x64 -SkipBrowserSmoke
           }
-          if ($LASTEXITCODE -ne 0) { throw 'Native Messaging/browser smoke test failed.' }
 
       - name: Build installer and portable ZIP
         shell: pwsh
