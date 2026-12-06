@@ -13,7 +13,6 @@ on:
       - 'extension/firefox/**'
       - 'extension/scripts/profile-bootstrap.js'
       - 'extension/scripts/media-upload-worker.js'
-      - '.github/workflows/windows-firefox-release.yml'
   push:
     branches: [fix/windows-profile-picker-account-dns]
     paths:
@@ -32,12 +31,13 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: schleim-firefox-windows-release-${{ github.event_name == 'pull_request' && format('pr-{0}', github.head_ref) || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-    concurrency:
-      group: schleim-firefox-build-${{ github.ref }}
-      cancel-in-progress: true
     name: Firefox source build and packages (${{ matrix.architecture }})
     runs-on: windows-latest
     timeout-minutes: 360
