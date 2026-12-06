@@ -26,7 +26,7 @@ What excites me most is turning an idea into something that actually works! I lo
 
 Schleim OS is a browser extension that replaces the browser's regular new-tab page with its own interface. Instead of an empty or default tab page, a personal home screen with apps and shortcuts opens.
 
-Schleim OS is available in three variants: the browser extension for compatible Chromium browsers, the standalone Android app **Schleim Browser** based on Mozilla GeckoView, and **Schleim Browser for Windows 0.2.0**, which launches native Mozilla Firefox with isolated profiles. The Windows app uses Electron only for profile management and the separate Schleim Account window. The existing Chromium extension is not automatically installed in Firefox.
+Schleim OS is available in three variants: the browser extension for compatible Chromium browsers, the standalone Android app **Schleim Browser** based on Mozilla GeckoView, and the native **Schleim Browser for Windows** based on Firefox/Gecko. The Windows version is a standalone browser; you do not need to install Firefox separately. The current native Windows release supports x64.
 
 ## ⭐ Features
 
@@ -40,6 +40,8 @@ Schleim OS is available in three variants: the browser extension for compatible 
 - Schleim account with GitHub sign-in and private cloud backup of the home screen
 - Sonos as a regular web app in the Schleim-Store: opens the official Sonos web app in a new browser tab
 - Shared update catalog for the Extension, Android and Windows at `Updates/manifest.json`, kept in sync with release versions, download links and checksums
+- [**Windows x64 installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe) – native Firefox/Gecko browser for Windows x64.
+- [**Windows x64 distribution (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64.zip) – ZIP package of the native browser.
 - Settings update center automatically checks the Extension version when opened and downloads its release ZIP directly; start the ZIP import and confirmation in the browser afterwards
 - Multilingual interface: German, English and Dutch
 - Separate standalone HTML file included in the project package
@@ -73,10 +75,6 @@ The [GitHub Releases page](https://github.com/Schnecke2007/Schleim-OS-Das-offizi
 - [**Download Schleim Browser for Android (APK)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha34.apk) – the standalone Android browser.
 - [**Download the Android Studio project template (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip) – the ZIP contains the **Android-App Template** project folder.
 - [**Shared update catalog (JSON)**](Updates/manifest.json) – version and download information for the Extension, Android and Windows.
-- [**Windows x64 installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-x64-Installer.exe) – Windows x64; Mozilla Firefox must be installed separately.
-- [**Windows ARM64 installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-arm64-Installer.exe) – Windows ARM64; Mozilla Firefox must be installed separately.
-- [**Windows x64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-x64-Portable.exe) – run without installation; Firefox is a separate prerequisite.
-- [**Windows ARM64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-arm64-Portable.exe) – run without installation.
 - [**Windows browser template (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip) – separate Electron starter template for custom browser managers.
 - [**SHA-256 checksums (TXT)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-SHA256SUMS.txt) – checksums to verify the integrity of release files.
 
@@ -253,29 +251,22 @@ Would you prefer short sentences and simple explanations? Read the [English plai
 
 ## 🖥️ Schleim Browser for Windows
 
-**Schleim Browser for Windows 0.2.0** launches the installed Mozilla Firefox as the actual browser. Electron is used only for profile management and the separate Schleim Account windows. Firefox must be installed separately.
+The current Schleim Browser for Windows is a native browser based on **Firefox 161.0.1 and Gecko**. It is not the old Electron profile manager. You do not need to install Firefox separately.
 
-**Features**
-- Up to twelve isolated Firefox profiles and a temporary guest profile.
-- Native Firefox interface and support for regular Firefox WebExtensions.
-- Install and manage add-ons through the native Mozilla Add-ons catalog.
-- Separate Schleim Account window with GitHub sign-in.
-- Encrypted backup and restore of the complete Firefox profile.
-- Separate encrypted backup and restore of WireGuard VPN profiles.
-- Firefox profiles, website data and add-ons remain isolated per Schleim profile.
-
-The existing Chromium Schleim OS extension is not automatically installed in Firefox; a Firefox port is a separate project.
+- Native Firefox/Gecko browser interface.
+- Current public Windows build for **Windows x64**.
+- Schleim Account supports encrypted backup, restore and manual device reconciliation.
+- The backup can include bookmarks, history, cookies, passwords and tabs.
+- Cloud data is not synchronized automatically in real time. You start backup and restore yourself.
+- The existing Chromium version of the Schleim OS extension is not automatically installed in Firefox.
 
 **Windows downloads**
-- [Download Windows x64 installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-x64-Installer.exe)
-- [Download Windows ARM64 installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-arm64-Installer.exe)
-- [Download Windows x64 portable edition](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-x64-Portable.exe)
-- [Download Windows ARM64 portable edition](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-arm64-Portable.exe)
+- [Download Windows x64 installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe)
+- [Download Windows x64 distribution ZIP](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64.zip)
 
-Choose an installer for a standard Windows installation. The portable executable can run without installation. Both package types are provided for x64 and ARM64.
+The current native release does not yet include an ARM64 package. Automated checks verified the package and executable startup; a full visual desktop test was not part of the CI run.
 
-[Windows guide](docs/Englisch/WINDOWS-BROWSER.md) · [Windows 0.2.0 release notes](docs/Englisch/RELEASE-NOTES-WINDOWS-0.2.0.md) · [Windows source code](Platforms/Windows/) · [Template for custom Windows browsers](Templates/Windows/README.md) · [Download Windows browser template](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip)
-
+[Windows guide](docs/Englisch/WINDOWS-BROWSER.md) · [Legacy Electron manager source](Platforms/Windows/README.en.md) · [Template for custom Windows browsers](Templates/Windows/README.md)
 
 ## 🧩 Build your own Browser OS
 
