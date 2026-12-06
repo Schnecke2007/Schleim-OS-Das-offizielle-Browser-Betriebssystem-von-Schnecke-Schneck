@@ -308,7 +308,7 @@ class NativeGeckoIntegrationTest(unittest.TestCase):
         self.assertIn("browser.bookmarks.getTree()", account)
         self.assertIn("browser.history.search", account)
         self.assertIn("browser.tabs.query", account)
-        self.assertIn("entry.container?.name", account)
+        self.assertIn("entry?.container?.name", account)
         self.assertIn("details.cookieStoreId = cookieStoreId", account)
         native_api = (module.EXTENSION_SOURCE / "experiments/schleimNative/parent.js").read_text(encoding="utf-8")
         for method in ("getAllLoginsAsync", "addLoginAsync", "modifyLoginAsync"):
