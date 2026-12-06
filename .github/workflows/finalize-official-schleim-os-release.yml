@@ -402,9 +402,12 @@ jobs:
               text = text.replace("Windows x64-installer (EXE)", "Native Windows x64-installer (EXE)")
               text = text.replace("Windows x64 Portable-Version (EXE)", "Native Windows x64 Distribution (ZIP)")
               text = text.replace("Windows x64 portable EXE", "Native Windows x64 distribution (ZIP)")
-              text = text.replace("Windows x64-portable EXE", "Native Windows x64-distributie (ZIP)")
               text = text.replace("Windows x64 Portable-Version herunterladen", "Native Windows x64 ZIP-Distribution herunterladen")
-              text = text.replace("Windows x64 portable edition herunterladen", "Native Windows x64 ZIP distribution downloaden")
+              text = text.replace("Windows x64 Installer herunterladen", "Native Windows x64 Installer herunterladen")
+              text = text.replace("Download Windows x64 installer", "Download native Windows x64 installer")
+              text = text.replace("Download Windows x64 portable edition", "Download native Windows x64 ZIP distribution")
+              text = text.replace("Windows x64-portable versie downloaden", "Native Windows x64 ZIP-distributie downloaden")
+              text = text.replace("Windows x64 portable EXE", "Native Windows x64-distributie (ZIP)")
 
               text = text.replace(
                   "Die Windows-Version nutzt Electron nur für Profilverwaltung und das separate Schleim-Konto-Fenster. Die vorhandene Chromium-Extension wird nicht automatisch in Firefox installiert.",
