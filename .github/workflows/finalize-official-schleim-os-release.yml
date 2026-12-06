@@ -375,6 +375,26 @@ jobs:
               text = path.read_text(encoding="utf-8")
               text = text.replace("version-3.22.4-806040", f"version-{version}-806040")
               text = text.replace("RELEASE-NOTES-3.22.4.md", f"RELEASE-NOTES-{version}.md")
+
+              # Point x64 downloads at the native Gecko build in the consolidated release.
+              # Keep ARM64 downloads on the existing Electron ARM64 packages.
+              repo_base = "https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/"
+              text = text.replace(
+                  repo_base + "Schleim-Browser-Windows-0.2.0-x64-Installer.exe",
+                  repo_base + "Schleim-Browser-Windows-x64-Installer.exe"
+              )
+              text = text.replace(
+                  repo_base + "Schleim-Browser-Windows-0.2.0-x64-Portable.exe",
+                  repo_base + "Schleim-Browser-Windows-x64.zip"
+              )
+              text = text.replace(
+                  repo_base + "Schleim-Browser-Windows-0.2.0-arm64-Installer.exe",
+                  repo_base + "Schleim-Browser-Windows-0.2.2-arm64-Installer.exe"
+              )
+              text = text.replace(
+                  repo_base + "Schleim-Browser-Windows-0.2.0-arm64-Portable.exe",
+                  repo_base + "Schleim-Browser-Windows-0.2.2-arm64-Portable.exe"
+              )
               path.write_text(text, encoding="utf-8")
           PY
 
