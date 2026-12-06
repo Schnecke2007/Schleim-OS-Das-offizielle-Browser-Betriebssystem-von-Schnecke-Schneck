@@ -6,6 +6,11 @@ on:
       - Build native Schleim Firefox for Windows
     types:
       - completed
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/publish-official-windows-release.yml
 
 permissions:
   actions: read
@@ -19,9 +24,12 @@ jobs:
   publish-official-windows:
     name: Replace Windows downloads and attach native Gecko build
     if: >-
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_repository.full_name == github.repository &&
-      (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'push')
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'push') &&
+       github.event.workflow_run.head_branch == 'feature/native-gecko-windows-2026-12')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -30,15 +38,52 @@ jobs:
         with:
           ref: main
 
-      - name: Find the successful Windows x64 and ARM64 build for the same commit
-        id: windows-run
+      - name: Resolve the successful native build and matching Windows build
+        id: source
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          SOURCE_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SOURCE_REPOSITORY: ${{ github.event.workflow_run.head_repository.full_name }}
+          SOURCE_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          EVENT_NAME: ${{ github.event_name }}
         shell: bash
         run: |
           set -euo pipefail
-          echo "Native Firefox build completed for $HEAD_SHA"
+
+          if [[ "$EVENT_NAME" == "workflow_run" ]]; then
+            [[ "$SOURCE_REPOSITORY" == "$GITHUB_REPOSITORY" ]]
+            [[ "$SOURCE_CONCLUSION" == "success" ]]
+            [[ "$SOURCE_BRANCH" == "feature/native-gecko-windows-2026-12" ]]
+            NATIVE_RUN_ID="$SOURCE_RUN_ID"
+            HEAD_SHA="$SOURCE_SHA"
+          else
+            # Reuse an already verified artifact pair after release tooling fixes.
+            native_runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/native-firefox-build.yml/runs?branch=feature/native-gecko-windows-2026-12&per_page=50")"
+            NATIVE_RUN_ID="$(jq -r --arg repo "$GITHUB_REPOSITORY" '
+              [.workflow_runs[]
+                | select(.head_repository.full_name == $repo)
+                | select(.event == "pull_request")
+                | select(.conclusion == "success")]
+              | sort_by(.run_started_at // .created_at)
+              | last
+              | .id // empty
+            ' <<< "$native_runs")"
+            if [[ -z "$NATIVE_RUN_ID" ]]; then
+              echo "No successful native Firefox build was found on the Schleim Browser feature branch." >&2
+              exit 1
+            fi
+            native_run="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$NATIVE_RUN_ID")"
+            HEAD_SHA="$(jq -r '.head_sha' <<< "$native_run")"
+            SOURCE_BRANCH="$(jq -r '.head_branch' <<< "$native_run")"
+            [[ "$SOURCE_BRANCH" == "feature/native-gecko-windows-2026-12" ]]
+          fi
+
+          echo "native_run_id=$NATIVE_RUN_ID" >> "$GITHUB_OUTPUT"
+          echo "head_sha=$HEAD_SHA" >> "$GITHUB_OUTPUT"
+          echo "Using successful native run $NATIVE_RUN_ID for commit $HEAD_SHA"
+
           found=""
           for attempt in $(seq 1 30); do
             response="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/windows-browser.yml/runs?head_sha=$HEAD_SHA&per_page=100")"
@@ -62,8 +107,7 @@ jobs:
                 break
               fi
             fi
-
-            echo "Matching Windows x64/ARM64 artifacts not ready yet (attempt $attempt/30)."
+            echo "Matching Windows x64/ARM64 artifacts are not ready yet (attempt $attempt/30)."
             sleep 20
           done
 
@@ -71,9 +115,8 @@ jobs:
             echo "No successful Windows x64 and ARM64 artifacts were found for commit $HEAD_SHA." >&2
             exit 1
           fi
-
           echo "windows_run_id=$found" >> "$GITHUB_OUTPUT"
-          echo "Using Windows build run $found for commit $HEAD_SHA"
+          echo "Using Windows run $found for commit $HEAD_SHA"
 
       - name: Download verified Windows x64 packages
         uses: actions/download-artifact@v4
@@ -95,7 +138,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: Schleim-Firefox-Windows-x64-native
-          run-id: ${{ github.event.workflow_run.id }}
+          run-id: ${{ steps.source.outputs.native_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: artifacts/native-firefox
 
@@ -103,8 +146,8 @@ jobs:
         id: prepare
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
-          NATIVE_RUN_ID: ${{ github.event.workflow_run.id }}
+          HEAD_SHA: ${{ steps.source.outputs.head_sha }}
+          NATIVE_RUN_ID: ${{ steps.source.outputs.native_run_id }}
         shell: bash
         run: |
           set -euo pipefail
@@ -123,6 +166,7 @@ jobs:
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
             --pattern "Schleim-OS-SHA256SUMS.txt" \
             --pattern "Schleim-Browser-Android-update.json" \
+            --pattern "Schleim-Browser-Android-0.1.0-alpha34.apk" \
             --dir "$WORKDIR"
 
           BASE_SUMS="$WORKDIR/Schleim-OS-SHA256SUMS.txt"
@@ -165,7 +209,7 @@ jobs:
           NATIVE_VERSION="$(node -e "const b=require('./artifacts/native-firefox/schleim-build-info.json'); process.stdout.write(String(b.upstream_version || 'unknown'))")"
           echo "native_version=$NATIVE_VERSION" >> "$GITHUB_OUTPUT"
 
-          sed '/Schleim-Browser-Windows-/d' "$BASE_SUMS" > "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
+          sed -E '/Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(x64|arm64)-(Installer|Portable)\.exe$/d; /Schleim-OS-Update-Manifest\.json$/d' "$BASE_SUMS" > "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
           for file in "${windows_files[@]}" "${native_files[@]}"; do
             (cd "$WORKDIR" && sha256sum "$file") >> "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
           done
@@ -175,6 +219,7 @@ jobs:
             --repository "$GITHUB_REPOSITORY" \
             --assets-dir "$WORKDIR" \
             --output "$WORKDIR/Schleim-OS-Update-Manifest.json"
+          (cd "$WORKDIR" && sha256sum Schleim-OS-Update-Manifest.json) >> "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
 
           echo "workdir=$WORKDIR" >> "$GITHUB_OUTPUT"
           echo "Prepared current Windows $VERSION files and native Firefox $NATIVE_VERSION."
@@ -186,8 +231,8 @@ jobs:
           WORKDIR: ${{ steps.prepare.outputs.workdir }}
           WINDOWS_VERSION: ${{ steps.prepare.outputs.windows_version }}
           NATIVE_VERSION: ${{ steps.prepare.outputs.native_version }}
-          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
-          NATIVE_RUN_ID: ${{ github.event.workflow_run.id }}
+          HEAD_SHA: ${{ steps.source.outputs.head_sha }}
+          NATIVE_RUN_ID: ${{ steps.source.outputs.native_run_id }}
         shell: bash
         run: |
           set -euo pipefail
@@ -251,9 +296,9 @@ jobs:
               body = body.split(marker, 1)[0].rstrip()
           section = f"""<!-- SCHLEIM-NATIVE-GECKO-WINDOWS -->
 
-          ## 🇩🇪 Native Schleim Browser auf Gecko-Basis – Windows x64 (Vorschau)
+          ## 🇩🇪 Native Schleim Browser auf Gecko-Basis – Windows x64
 
-          Diese native Firefox/Gecko-Ausgabe wurde aus Commit {sha[:12]} erstellt. Firefox {version}; der Build- und Versionsstarttest in GitHub Actions war erfolgreich. Es handelt sich weiterhin um eine Vorschau: Ein vollständiger visueller Desktop-Test ist nicht Bestandteil des CI-Laufs. Die native Synchronisierung von Firefox-Lesezeichen, Verlauf, Cookies, Passwörtern und offenen Tabs ist noch nicht implementiert.
+          Diese native Firefox/Gecko-Ausgabe wurde aus Commit {sha[:12]} erstellt. Firefox {version}; Paketprüfung und Versionsstarttest in GitHub Actions waren erfolgreich. Im Schleim-Konto sind verschlüsselte Sicherung, Wiederherstellung und manueller Geräteabgleich für Lesezeichen, Verlauf, Cookies, Passwörter und Tabs verfügbar. Das ist keine Echtzeit-Synchronisierung. Ein vollständiger visueller Desktop-Test ist nicht Bestandteil des CI-Laufs.
 
           - [Native Windows-x64-Distribution (ZIP)](https://github.com/{repo}/releases/download/{tag}/Schleim-Browser-Windows-x64.zip)
           - [Native Windows-x64-Installer (EXE)](https://github.com/{repo}/releases/download/{tag}/Schleim-Browser-Windows-x64-Installer.exe)
@@ -261,9 +306,9 @@ jobs:
           - [Binärprüfung](https://github.com/{repo}/releases/download/{tag}/binary-check.json)
           - [GitHub-Actions-Buildlauf #{run_id}](https://github.com/{repo}/actions/runs/{run_id})
 
-          ## 🇬🇧 Native Gecko-based Schleim Browser – Windows x64 (Preview)
+          ## 🇬🇧 Native Gecko-based Schleim Browser – Windows x64
 
-          This native Firefox/Gecko build was created from commit {sha[:12]} and uses Firefox {version}. The CI build and executable version-start check passed. It remains a preview: a full visual desktop test is not part of this CI run. Native synchronization of Firefox bookmarks, history, cookies, passwords and open tabs is not implemented yet.
+          This native Firefox/Gecko build was created from commit {sha[:12]} and uses Firefox {version}. Package verification and the executable version-start check passed in CI. The Schleim Account provides encrypted backup, restore and manual device reconciliation for bookmarks, history, cookies, passwords and tabs. This is not real-time synchronization. A full visual desktop test is not part of the CI run.
 
           - [Native Windows x64 distribution (ZIP)](https://github.com/{repo}/releases/download/{tag}/Schleim-Browser-Windows-x64.zip)
           - [Native Windows x64 installer (EXE)](https://github.com/{repo}/releases/download/{tag}/Schleim-Browser-Windows-x64-Installer.exe)
@@ -271,9 +316,9 @@ jobs:
           - [Binary verification](https://github.com/{repo}/releases/download/{tag}/binary-check.json)
           - [GitHub Actions build run #{run_id}](https://github.com/{repo}/actions/runs/{run_id})
 
-          ## 🇳🇱 Native Schleim Browser op basis van Gecko – Windows x64 (Preview)
+          ## 🇳🇱 Native Schleim Browser op basis van Gecko – Windows x64
 
-          Deze native Firefox/Gecko-build is gemaakt vanaf commit {sha[:12]} en gebruikt Firefox {version}. De CI-build en de startcontrole van de programmaversie zijn geslaagd. Het blijft een preview: een volledige visuele desktoptest maakt geen deel uit van deze CI-run. Native synchronisatie van Firefox-bladwijzers, geschiedenis, cookies, wachtwoorden en geopende tabbladen is nog niet geïmplementeerd.
+          Deze native Firefox/Gecko-build is gemaakt vanaf commit {sha[:12]} en gebruikt Firefox {version}. De pakketcontrole en de starttest met versieverificatie zijn geslaagd. Schleim Account biedt versleutelde back-up, herstel en handmatige apparaatsynchronisatie voor bladwijzers, geschiedenis, cookies, wachtwoorden en tabbladen. Dit is geen realtime synchronisatie. Een volledige visuele desktoptest maakt geen deel uit van deze CI-run.
 
           - [Native Windows x64-distributie (ZIP)](https://github.com/{repo}/releases/download/{tag}/Schleim-Browser-Windows-x64.zip)
           - [Native Windows x64-installatieprogramma (EXE)](https://github.com/{repo}/releases/download/{tag}/Schleim-Browser-Windows-x64-Installer.exe)
