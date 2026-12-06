@@ -27,10 +27,10 @@
 
   const TEXT = {
     de: {
-      title:'Schleim-Konto', intro:'Verbinde dein GitHub-Konto und sichere deine Schleim-OS-Einstellungen in einem privaten Repository.',
-      login:'Mit GitHub verbinden', connected:'Verbunden als', email:'Verifizierte E-Mail', repository:'Privates Cloud-Repository',
+      title:'Schleim-Konto', intro:'Verbinde dein Schleim-Konto (Anmeldung über GitHub) und sichere deine Schleim-OS-Einstellungen in einem privaten Cloud-Repository.',
+      login:'Mit Schleim-Konto verbinden', connected:'Schleim-Konto verbunden als', email:'Verifizierte E-Mail', repository:'Privates Schleim-Cloud-Repository',
       save:'Jetzt in der Cloud sichern', restore:'Cloud-Sicherung wiederherstellen', logout:'Abmelden',
-      notConfigured:'Die Schleim-OS-GitHub-App ist noch nicht eingerichtet. Die Client-ID fehlt.',
+      notConfigured:'Die sichere Anmeldung für das Schleim-Konto ist noch nicht eingerichtet. Die GitHub-App-Client-ID fehlt.',
       setup:'GitHub-App installieren', installApp:'GitHub-App bei GitHub installieren', setupNote:'Für Nutzerkonten anderer Personen muss deine App öffentlich sein. Aktiviere Device Flow und richte die Berechtigungen laut Anleitung ein.',
       device:'Öffne GitHub und gib diesen einmaligen Code ein:', openGitHub:'GitHub-Gerätefreigabe öffnen', cancel:'Abbrechen', waiting:'Warte auf die Bestätigung bei GitHub …',
       created:'Schleim-Konto verbunden. Dein privates Backup-Repository ist bereit.',
@@ -42,14 +42,14 @@
       repoPermission:'GitHub hat den Zugriff verweigert. Prüfe die App-Berechtigungen: Repository creation (write), Contents (read/write) und Email addresses (read).',
       cancelled:'Anmeldung abgebrochen.', expired:'Der GitHub-Code ist abgelaufen. Starte die Anmeldung erneut.',
       authError:'GitHub-Anmeldung fehlgeschlagen.', backupError:'Cloud-Sicherung fehlgeschlagen.',
-      accountNotice:'Dein GitHub-Passwort gibst du nur direkt bei GitHub ein. Schleim OS fragt es nicht ab und speichert es nicht. Prüfe bei der Gerätefreigabe, dass GitHub tatsächlich „Schleim OS Account“ anzeigt.',
+      accountNotice:'Die Anmeldung für dein Schleim-Konto wird sicher über GitHub bestätigt. Dein GitHub-Passwort gibst du ausschließlich direkt bei GitHub ein. Schleim OS fragt es nicht ab und speichert es nicht. Prüfe bei der Gerätefreigabe, dass GitHub „Schleim OS Account“ anzeigt.',
       privacy:'Das Backup-Repository ist privat. Zugriffstokens werden lokal in den Erweiterungsdaten gespeichert und niemals in das Backup-Repository geschrieben. Du kannst die App-Berechtigung jederzeit in deinen GitHub-Einstellungen widerrufen.',
       signOutConfirm:'Möchtest du dich vom Schleim-Konto abmelden? Die private Sicherung auf GitHub bleibt erhalten.',
       signingIn:'GitHub-Anmeldung wird vorbereitet …', creating:'Privates Backup-Repository wird gesucht oder erstellt …',
       noPermission:'GitHub-App-Berechtigungen fehlen oder die App wurde nicht auf diesem Konto installiert.',
       ownerMismatch:'Das gefundene Repository gehört nicht zum angemeldeten GitHub-Konto.',
       retry:'Erneut versuchen', help:'Einrichtungsanleitung öffnen', lastBackup:'Letzte Cloud-Sicherung',
-      notYet:'Noch keine Sicherung auf diesem Gerät', account:'GitHub-Konto',
+      notYet:'Noch keine Sicherung auf diesem Gerät', account:'Schleim-Konto (GitHub-Anmeldung)', nativeSyncNote:'Firefox Sync und Mozilla-Konten sind deaktiviert. Das Schleim-Konto sichert derzeit Schleim-OS-Einstellungen und Cloud-Dateien. Native Firefox-Daten wie Lesezeichen, Verlauf, Passwörter und geöffnete Tabs werden noch nicht automatisch zwischen Geräten synchronisiert.',
       storeLoginIntro:'Melde dich mit deinem Schleim-Konto an, um den Schleim-Store freizuschalten.', storeUnlocked:'Der Schleim-Store ist freigeschaltet.', installFirst:'Installiere zuerst die GitHub-App.', installIntro:'Die GitHub-App-Seite wurde geöffnet. Installiere Schleim OS Account in deinem GitHub-Konto und fahre danach hier fort.',
       continueAfterInstall:'Ich habe die App installiert – weiter', checkingInstallation:'Prüfe die GitHub-App-Installation …', waitingForInstallation:'Warte, bis GitHub die Installation deinem Konto zuordnet …',
       installationMissing:'Die GitHub-App wurde noch nicht erkannt. Installiere sie auf deinem GitHub-Konto und versuche es erneut.',
@@ -57,8 +57,8 @@
       installAgain:'GitHub-App öffnen', installPendingTitle:'Installation wird geprüft', installPendingIntro:'GitHub hat die Anmeldung bestätigt. Schleim OS wartet jetzt darauf, dass die GitHub-App in deinem Konto erkannt wird.'
     },
     en: {
-      title:'Schleim account', intro:'Connect your GitHub account and back up your Schleim OS settings in a private repository.',
-      login:'Connect with GitHub', connected:'Connected as', email:'Verified email', repository:'Private cloud repository',
+      title:'Schleim account', intro:'Connect your Schleim account (authentication through GitHub) and back up your Schleim OS settings in a private cloud repository.',
+      login:'Connect Schleim account', connected:'Schleim account connected as', email:'Verified email', repository:'Private Schleim cloud repository',
       save:'Back up to cloud now', restore:'Restore cloud backup', logout:'Sign out',
       notConfigured:'The Schleim OS GitHub App has not been configured yet. The client ID is missing.',
       setup:'Install GitHub App', installApp:'Install GitHub App on GitHub', setupNote:'Your app must be public for other users to connect. Enable Device Flow and configure the permissions in the setup guide.',
@@ -72,14 +72,14 @@
       repoPermission:'GitHub denied access. Check the app permissions: Repository creation (write), Contents (read/write), and Email addresses (read).',
       cancelled:'Sign-in cancelled.', expired:'The GitHub code expired. Start sign-in again.',
       authError:'GitHub sign-in failed.', backupError:'Cloud backup failed.',
-      accountNotice:'Enter your GitHub password only on GitHub. Schleim OS never asks for or stores it. When approving the device code, verify that GitHub identifies the app as “Schleim OS Account”.',
+      accountNotice:'Your Schleim account sign-in is securely confirmed through GitHub. Enter your GitHub password only on GitHub; Schleim OS never asks for or stores it. When approving the device code, verify that GitHub identifies the app as “Schleim OS Account”.',
       privacy:'The backup repository is private. Access tokens are stored locally in the extension data and are never written to the backup repository. You can revoke the app authorization in your GitHub settings at any time.',
       signOutConfirm:'Sign out of the Schleim account? Your private GitHub backup will remain.',
       signingIn:'Preparing GitHub sign-in …', creating:'Looking for or creating your private backup repository …',
       noPermission:'GitHub App permissions are missing, or the app has not been installed on this account.',
       ownerMismatch:'The repository found does not belong to the signed-in GitHub account.',
       retry:'Try again', help:'Open setup guide', lastBackup:'Last cloud backup',
-      notYet:'No backup on this device yet', account:'GitHub account',
+      notYet:'No backup on this device yet', account:'Schleim account (GitHub sign-in)', nativeSyncNote:'Firefox Sync and Mozilla Accounts are disabled. The Schleim account currently backs up Schleim OS settings and cloud files. Native Firefox data such as bookmarks, history, passwords and open tabs is not yet synchronized automatically between devices.',
       storeLoginIntro:'Sign in with your Schleim account to unlock the Schleim-Store.', storeUnlocked:'The Schleim-Store is unlocked.', installFirst:'Install the GitHub App first.', installIntro:'The GitHub App page has opened. Install Schleim OS Account in your GitHub account, then continue here.',
       continueAfterInstall:'I installed the app – continue', checkingInstallation:'Checking the GitHub App installation …', waitingForInstallation:'Waiting for GitHub to associate the installation with your account …',
       installationMissing:'The GitHub App has not been detected yet. Install it on your GitHub account and try again.',
@@ -87,8 +87,8 @@
       installAgain:'Open GitHub App', installPendingTitle:'Checking installation', installPendingIntro:'GitHub confirmed the sign-in. Schleim OS is now waiting for the GitHub App to be detected in your account.'
     },
     nl: {
-      title:'Schleim-account', intro:'Verbind je GitHub-account en maak een back-up van je Schleim OS-instellingen in een privérepository.',
-      login:'Verbinden met GitHub', connected:'Verbonden als', email:'Geverifieerd e-mailadres', repository:'Privé-cloudrepository',
+      title:'Schleim-account', intro:'Verbind je Schleim-account (aanmelding via GitHub) en maak een back-up van je Schleim OS-instellingen in een privécloudrepository.',
+      login:'Schleim-account verbinden', connected:'Schleim-account verbonden als', email:'Geverifieerd e-mailadres', repository:'Privé Schleim-cloudrepository',
       save:'Nu opslaan in de cloud', restore:'Cloudback-up herstellen', logout:'Afmelden',
       notConfigured:'De Schleim OS GitHub-app is nog niet ingesteld. De client-ID ontbreekt.',
       setup:'GitHub-app installeren', installApp:'GitHub-app op GitHub installeren', setupNote:'Je app moet openbaar zijn zodat andere gebruikers kunnen verbinden. Schakel Device Flow in en stel de machtigingen uit de handleiding in.',
@@ -102,14 +102,14 @@
       repoPermission:'GitHub heeft de toegang geweigerd. Controleer de app-machtigingen: Repository creation (write), Contents (read/write) en Email addresses (read).',
       cancelled:'Aanmelding geannuleerd.', expired:'De GitHub-code is verlopen. Start de aanmelding opnieuw.',
       authError:'GitHub-aanmelding mislukt.', backupError:'Cloudback-up mislukt.',
-      accountNotice:'Voer je GitHub-wachtwoord alleen op GitHub in. Schleim OS vraagt het niet en slaat het niet op. Controleer bij het goedkeuren van de apparaatcode of GitHub de app „Schleim OS Account“ toont.',
+      accountNotice:'De aanmelding voor je Schleim-account wordt veilig via GitHub bevestigd. Voer je GitHub-wachtwoord uitsluitend bij GitHub in. Schleim OS vraagt het niet en slaat het niet op. Controleer bij de apparaatbevestiging of GitHub „Schleim OS Account“ toont.',
       privacy:'De back-uprepository is privé. Toegangstokens worden lokaal in de extensiegegevens opgeslagen en nooit in de back-uprepository geplaatst. Je kunt de app-machtiging op elk moment intrekken in je GitHub-instellingen.',
       signOutConfirm:'Afmelden bij het Schleim-account? Je privéback-up op GitHub blijft behouden.',
       signingIn:'GitHub-aanmelding voorbereiden …', creating:'Privéback-uprepository zoeken of maken …',
       noPermission:'GitHub-appmachtigingen ontbreken of de app is niet op dit account geïnstalleerd.',
       ownerMismatch:'De gevonden repository is niet van het aangemelde GitHub-account.',
       retry:'Opnieuw proberen', help:'Installatiehandleiding openen', lastBackup:'Laatste cloudback-up',
-      notYet:'Nog geen back-up op dit apparaat', account:'GitHub-account',
+      notYet:'Nog geen back-up op dit apparaat', account:'Schleim-account (GitHub-aanmelding)', nativeSyncNote:'Firefox Sync en Mozilla-accounts zijn uitgeschakeld. Het Schleim-account maakt momenteel back-ups van Schleim OS-instellingen en cloudbestanden. Native Firefox-gegevens zoals bladwijzers, geschiedenis, wachtwoorden en geopende tabbladen worden nog niet automatisch tussen apparaten gesynchroniseerd.',
       storeLoginIntro:'Meld je aan met je Schleim-account om de Schleim-Store te ontgrendelen.', storeUnlocked:'De Schleim-Store is ontgrendeld.', installFirst:'Installeer eerst de GitHub-app.', installIntro:'De GitHub-app-pagina is geopend. Installeer Schleim OS Account in je GitHub-account en ga daarna hier verder.',
       continueAfterInstall:'Ik heb de app geïnstalleerd – verder', checkingInstallation:'De GitHub-app-installatie controleren …', waitingForInstallation:'Wachten totdat GitHub de installatie aan je account koppelt …',
       installationMissing:'De GitHub-app is nog niet herkend. Installeer de app in je GitHub-account en probeer het opnieuw.',
@@ -226,6 +226,9 @@
       return;
     }
     const loginOnly = panel.dataset.ssosCloudMode === 'login';
+    const nativeBrowserSyncNote = window.SSOS_PROFILE_BOOTSTRAP?.nativeFirefox === true
+      ? '<p class="ssos-cloud-note">'+esc(t('nativeSyncNote'))+'</p>'
+      : '';
     if (!GITHUB_APP_CLIENT_ID || GITHUB_APP_CLIENT_ID === 'GITHUB_APP_CLIENT_ID_HERE') {
       panel.innerHTML =
         '<div class="ssos-cloud-card"><div class="ssos-cloud-title"><span>☁️</span><div><h3>'+esc(t('title'))+'</h3><p>'+esc(loginOnly?t('storeLoginIntro'):t('intro'))+'</p></div></div>'+
@@ -271,6 +274,7 @@
         '<button class="app-button" type="button" data-ssos-cloud-login>🐙 '+esc(t('login'))+'</button>'+
         '<a class="ssos-cloud-help" href="'+esc(GITHUB_APP_INSTALL_URL)+'" target="_blank" rel="noopener noreferrer">'+esc(t('installApp'))+' ↗</a>'+
         '<p class="ssos-cloud-note">'+esc(t('accountNotice'))+'</p>'+
+        nativeBrowserSyncNote+
         (loginOnly?'':'<p class="ssos-cloud-note">'+esc(t('privacy'))+'</p>')+
         '<p class="ssos-cloud-status" data-ssos-cloud-status role="status" aria-live="polite"></p></div>';
       return;
@@ -286,7 +290,7 @@
       '<div class="ssos-cloud-actions"><button class="app-button" type="button" data-ssos-cloud-save>☁️ '+esc(t('save'))+'</button><button class="app-button secondary" type="button" data-ssos-cloud-restore>↩ '+esc(t('restore'))+'</button></div>'+
       '<p class="ssos-cloud-note">'+esc(session.lastBackupAt ? t('lastBackup')+': '+new Date(session.lastBackupAt).toLocaleString() : t('notYet'))+'</p>'+
       '<button class="ssos-cloud-logout" type="button" data-ssos-cloud-logout>'+esc(t('logout'))+'</button>'+
-      '<p class="ssos-cloud-note">'+esc(t('privacy'))+'</p><p class="ssos-cloud-status" data-ssos-cloud-status role="status" aria-live="polite"></p></div>';
+      '<p class="ssos-cloud-note">'+esc(t('privacy'))+'</p>'+nativeBrowserSyncNote+'<p class="ssos-cloud-status" data-ssos-cloud-status role="status" aria-live="polite"></p></div>';
   }
   function mountPanels() {
     document.querySelectorAll('[data-ssos-cloud-account]').forEach(renderPanel);
