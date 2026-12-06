@@ -134,6 +134,15 @@ class BuiltinManifestTest(unittest.TestCase):
         self.assertNotIn("offscreen", manifest["permissions"])
         self.assertNotIn("nativeMessaging", manifest["permissions"])
         self.assertNotIn("service_worker", manifest.get("background", {}))
+        for permission in ("bookmarks", "history", "cookies", "tabs", "<all_urls>"):
+            self.assertIn(permission, manifest["permissions"])
+        self.assertEqual(manifest["background"]["scripts"], ["scripts/native-firefox-startup.js"])
+        self.assertTrue(manifest["background"]["persistent"])
+        experiment = manifest["experiment_apis"]["schleimNative"]
+        self.assertEqual(experiment["schema"], "experiments/schleimNative/schema.json")
+        self.assertEqual(experiment["parent"]["scopes"], ["addon_parent"])
+        self.assertEqual(experiment["parent"]["paths"], [["schleimNative"]])
+        self.assertEqual(experiment["parent"]["script"], "experiments/schleimNative/parent.js")
         self.assertEqual(manifest["browser_action"]["default_title"], "Schleim-Konto")
         self.assertEqual(manifest["browser_action"]["default_area"], "navbar")
         self.assertEqual(manifest["browser_action"]["default_popup"], "pages/account-shortcut.html")
@@ -207,6 +216,9 @@ class OfficialLegalAndMaintenanceTest(unittest.TestCase):
     def test_fork_uses_its_own_homepage_and_update_channel(self):
         self.assertIn('pref("browser.startup.homepage", "about:newtab");', module.SCHLEIM_PREFS)
         self.assertIn('pref("browser.startup.page", 1);', module.SCHLEIM_PREFS)
+        self.assertIn('pref("browser.startup.homepage_override_url", "about:newtab");', module.SCHLEIM_PREFS)
+        self.assertIn('pref("startup.homepage_welcome_url", "");', module.SCHLEIM_PREFS)
+        self.assertIn('pref("extensions.experiments.enabled", true);', module.SCHLEIM_PREFS)
         self.assertIn('pref("app.update.enabled", false);', module.SCHLEIM_PREFS)
         self.assertIn("GitHub releases instead", module.SCHLEIM_PREFS)
 
@@ -245,6 +257,9 @@ class NativeGeckoIntegrationTest(unittest.TestCase):
             self.assertEqual(manifest["manifest_version"], 2)
             self.assertEqual(manifest["browser_specific_settings"]["gecko"]["id"], module.ADDON_ID)
             self.assertEqual(manifest["chrome_url_overrides"]["newtab"], "pages/newtab.html")
+            self.assertEqual(manifest["background"]["scripts"], ["scripts/native-firefox-startup.js"])
+            self.assertIn("schleimNative", manifest["experiment_apis"])
+            self.assertTrue((addon / "experiments" / "sample.txt").is_file())
             self.assertTrue((addon / "assets/sample.txt").is_file())
             self.assertTrue((addon / "pages/newtab.html").is_file())
             self.assertTrue((addon / "moz.build").is_file())
@@ -253,18 +268,39 @@ class NativeGeckoIntegrationTest(unittest.TestCase):
             self.assertIn("builtin-addons/schleim/manifest.json", jar)
             self.assertIn("builtin-addons/schleim/assets/icons/icon-128.png (./assets/icons/icon-128.png)", jar)
             self.assertIn("builtin-addons/schleim/pages/newtab.html (./pages/newtab.html)", jar)
+            self.assertIn("builtin-addons/schleim/experiments/sample.txt (./experiments/sample.txt)", jar)
             self.assertNotIn("assets/*", jar)
 
             parent_build = (source / module.GECKO_EXTENSION_PARENT).read_text(encoding="utf-8")
             self.assertEqual(parent_build.count('    "schleim",'), 1)
             prefs = (source / module.GECKO_DEFAULT_PREFS).read_text(encoding="utf-8")
             self.assertIn('pref("browser.startup.homepage", "about:newtab");', prefs)
+            self.assertIn('pref("browser.startup.homepage_override_url", "about:newtab");', prefs)
+            self.assertIn('pref("extensions.experiments.enabled", true);', prefs)
             self.assertIn('pref("browser.newtabpage.activity-stream.showSponsored", false);', prefs)
             self.assertEqual(prefs.count(module.PREF_MARKER), 1)
             self.assertTrue((addon / "assets/icons/icon-128.png").is_file())
-            # Eight fixture files from the six extension folders plus the generated AGB and build-info files.
-            self.assertEqual(copied, 10)
+            # Nine fixture resources from seven extension folders plus generated AGB and build-info files.
+            self.assertEqual(copied, 11)
             self.assertEqual(second_pass_copied, copied)
+
+    def test_native_firefox_cloud_and_startup_resources_exist(self):
+        self.assertIn("experiments", module.COPY_EXTENSION_DIRS)
+        self.assertTrue((module.EXTENSION_SOURCE / "experiments/schleimNative/schema.json").is_file())
+        self.assertTrue((module.EXTENSION_SOURCE / "experiments/schleimNative/parent.js").is_file())
+        self.assertTrue((module.EXTENSION_SOURCE / "scripts/native-firefox-startup.js").is_file())
+        account = (module.EXTENSION_SOURCE / "scripts/schleim-account.js").read_text(encoding="utf-8")
+        self.assertIn("firefox-native-v1.enc", account)
+        self.assertIn("AES-GCM", account)
+        self.assertIn("PBKDF2", account)
+        self.assertIn("data-ssos-native-save", account)
+        self.assertIn("data-ssos-native-restore", account)
+        self.assertIn("data-ssos-native-sync", account)
+        self.assertIn("browser.schleimNative.getPasswords()", account)
+        self.assertIn("browser.cookies.getAll", account)
+        self.assertIn("browser.bookmarks.getTree()", account)
+        self.assertIn("browser.history.search", account)
+        self.assertIn("browser.tabs.query", account)
 
     def test_firefox_media_upload_uses_direct_upload_path(self):
         source = (module.ROOT / "extension/scripts/schleim-photos-cloud.js").read_text(encoding="utf-8")
