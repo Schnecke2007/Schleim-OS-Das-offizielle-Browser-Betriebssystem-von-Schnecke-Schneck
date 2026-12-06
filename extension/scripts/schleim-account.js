@@ -885,7 +885,7 @@
     // has been granted. We intentionally never request or include private stores.
     for (const store of cookieStores.filter(item => item && item.incognito !== true && !/private/i.test(String(item.id)))) {
       const identity = identities.find(item => item.cookieStoreId === store.id);
-      const storeCookies = await browser.cookies.getAll({ storeId: store.id, partitionKey: {} });
+      const storeCookies = await browser.cookies.getAll({ storeId: store.id });
       for (const cookie of storeCookies) {
         if (!cookie || !cookie.domain || !cookie.name) continue;
         cookieRecords.push({
@@ -1085,8 +1085,7 @@
         }
         if (!localCookieCache.has(storeKey)) {
           localCookieCache.set(storeKey, await browser.cookies.getAll({
-            ...(details.storeId ? { storeId: details.storeId } : {}),
-            partitionKey: {}
+            ...(details.storeId ? { storeId: details.storeId } : {})
           }));
         }
         const cookieIdentity = [
@@ -1121,22 +1120,34 @@
   }
   async function mergeNativeTabs(entries) {
     const existing = await browser.tabs.query({});
-    const urls = new Set((existing || []).filter(tab => !tab.incognito).map(tab => String(tab.url || '')));
+    const identities = await browser.contextualIdentities.query({}).catch(() => []);
     const storeCache = new Map();
+    const tabKey = (url, containerName) => String(containerName || '__default__') + '|' + String(url || '');
+    const urls = new Set((existing || [])
+      .filter(tab => !tab.incognito)
+      .map(tab => {
+        const identity = identities.find(item => item.cookieStoreId === tab.cookieStoreId);
+        return tabKey(tab.url, identity?.name || '');
+      }));
     let opened = 0;
     let skipped = 0;
     for (const entry of entries.slice(0, 1000)) {
       const url = String(entry?.url || '');
-      if (!nativeSafeUrl(url) || urls.has(url)) { skipped++; continue; }
+      const containerName = String(entry?.container?.name || '');
+      const key = tabKey(url, containerName);
+      if (!nativeSafeUrl(url) || urls.has(key)) { skipped++; continue; }
       const details = { url, active: false };
-      if (entry.container?.name) {
-        const key = String(entry.container.name);
-        if (!storeCache.has(key)) storeCache.set(key, await resolveNativeCookieStore(entry.container));
-        const cookieStoreId = storeCache.get(key);
-        if (cookieStoreId) details.cookieStoreId = cookieStoreId;
+      if (containerName) {
+        if (!storeCache.has(containerName)) {
+          storeCache.set(containerName, await resolveNativeCookieStore(entry.container));
+        }
+        const cookieStoreId = storeCache.get(containerName);
+        // Do not silently restore a container tab in the default cookie store.
+        if (!cookieStoreId) { skipped++; continue; }
+        details.cookieStoreId = cookieStoreId;
       }
       await browser.tabs.create(details);
-      urls.add(url);
+      urls.add(key);
       opened++;
     }
     return { opened, skipped };
