@@ -1,0 +1,255 @@
+import importlib.util
+import json
+import os
+import shutil
+import tempfile
+import unittest
+from unittest.mock import patch
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "prepare-firefox-source.py"
+spec = importlib.util.spec_from_file_location("prepare_firefox_source", SCRIPT)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+
+
+class BrandingAssetsTest(unittest.TestCase):
+    def test_icon_set_creates_valid_png_and_ico_files(self):
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as temp:
+            branding = Path(temp)
+            for size in (16, 22, 24, 32, 48, 64, 128, 256):
+                (branding / f"default{size}.png").write_bytes(b"placeholder")
+            module.make_icon_set(module.ICON_SOURCE, branding)
+            for name in (
+                "default16.png", "default256.png", "VisualElements_70.png",
+                "VisualElements_150.png", "PrivateBrowsing_70.png", "PrivateBrowsing_150.png",
+            ):
+                with Image.open(branding / name) as image:
+                    image.verify()
+            for name in ("firefox.ico", "firefox64.ico", "newtab.ico", "newwindow.ico", "pbmode.ico"):
+                with Image.open(branding / name) as image:
+                    self.assertEqual(image.format, "ICO")
+
+    def test_about_dialog_uses_schleim_identity(self):
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as temp:
+            content = Path(temp)
+            Image.new("RGBA", (96, 96), (255, 0, 0, 255)).save(content / "about-logo.png")
+            Image.new("RGBA", (192, 192), (255, 0, 0, 255)).save(content / "about-logo@2x.png")
+            (content / "about-logo.svg").write_text("<svg/>", encoding="utf-8")
+            (content / "about-wordmark.svg").write_text("<svg/>", encoding="utf-8")
+            (content / "firefox-wordmark.svg").write_text("<svg/>", encoding="utf-8")
+            module.make_about_branding(module.ICON_SOURCE, content)
+            with Image.open(content / "about-logo.png") as image:
+                self.assertEqual(image.size, (96, 96))
+                image.verify()
+            self.assertIn("data:image/png;base64,", (content / "about-logo.svg").read_text(encoding="utf-8"))
+            self.assertIn("Schleim Browser", (content / "about-wordmark.svg").read_text(encoding="utf-8"))
+            self.assertIn("Schleim Browser", (content / "firefox-wordmark.svg").read_text(encoding="utf-8"))
+
+
+class BrandingPreparationTest(unittest.TestCase):
+    def test_branding_sets_quoted_display_name_and_company(self):
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp)
+            template = source / "template-source"
+            (template / "locales/en-US").mkdir(parents=True)
+            (template / "content").mkdir()
+            (template / "configure.sh").write_text(
+                "MOZ_APP_DISPLAYNAME=Nightly\nMOZ_MACBUNDLE_ID=nightlyunofficial\n", encoding="utf-8"
+            )
+            (template / "locales/en-US/brand.properties").write_text(
+                "brandShorterName=Nightly\nbrandShortName=Nightly\nbrandFullName=Nightly\n", encoding="utf-8"
+            )
+            (template / "locales/en-US/brand.ftl").write_text(
+                "-brand-shorter-name = Nightly\n-brand-short-name = Nightly\n"
+                "-brand-shortcut-name = Nightly\n-brand-full-name = Nightly\n"
+                "-brand-product-name = Firefox\n-vendor-short-name = Mozilla\n",
+                encoding="utf-8"
+            )
+            (template / "pref").mkdir()
+            (template / "pref/firefox-branding.js").write_text(
+                'pref("app.update.url.manual", "https://nightly.mozilla.org");\n'
+                'pref("app.update.url.details", "https://nightly.mozilla.org");\n',
+                encoding="utf-8"
+            )
+            (template / "branding.nsi").write_text(
+                '!define BrandFullNameInternal "Mozilla Developer Preview"\n'
+                '!define BrandFullName "Mozilla Developer Preview"\n'
+                '!define CompanyName "mozilla.org"\n'
+                '!define URLInfoAbout "https://www.mozilla.org"\n'
+                '!define HelpLink "https://support.mozilla.org"\n'
+                '!define URLManualDownload "https://www.mozilla.org"\n', encoding="utf-8"
+            )
+            icon = source / "icon.png"
+            Image.new("RGBA", (128, 128), (30, 20, 10, 255)).save(icon)
+
+            original_template = module.BRANDING_TEMPLATE
+            original_target = module.BRANDING_TARGET
+            original_icon = module.ICON_SOURCE
+            module.BRANDING_TEMPLATE = Path("template-source")
+            module.BRANDING_TARGET = Path("branding-schleim")
+            module.ICON_SOURCE = icon
+            try:
+                module.apply_schleim_branding(source)
+            finally:
+                module.BRANDING_TEMPLATE = original_template
+                module.BRANDING_TARGET = original_target
+                module.ICON_SOURCE = original_icon
+
+            branding = source / "branding-schleim"
+            configure = (branding / "configure.sh").read_text(encoding="utf-8")
+            self.assertIn('MOZ_APP_DISPLAYNAME="Schleim Browser"', configure)
+            self.assertIn("MOZ_MACBUNDLE_ID=de.schneckeschneck.schleimbrowser", configure)
+            props = (branding / "locales/en-US/brand.properties").read_text(encoding="utf-8")
+            self.assertIn("brandFullName=Schleim Browser", props)
+            fluent = (branding / "locales/en-US/brand.ftl").read_text(encoding="utf-8")
+            self.assertIn("-brand-shorter-name = Schleim", fluent)
+            self.assertIn("-brand-short-name = Schleim Browser", fluent)
+            self.assertIn("-brand-product-name = Schleim Browser", fluent)
+            self.assertIn("-vendor-short-name = Schnecke Schneck", fluent)
+            update_prefs = (branding / "pref/firefox-branding.js").read_text(encoding="utf-8")
+            self.assertNotIn("nightly.mozilla.org", update_prefs)
+            self.assertIn("releases/latest", update_prefs)
+            nsi = (branding / "branding.nsi").read_text(encoding="utf-8")
+            self.assertIn('!define CompanyName "Schnecke Schneck"', nsi)
+            self.assertIn("releases/latest", nsi)
+
+
+class BuiltinManifestTest(unittest.TestCase):
+    def test_firefox_manifest_uses_supported_mv2_webextension_apis(self):
+        manifest = module.build_gecko_manifest()
+        self.assertEqual(manifest["manifest_version"], 2)
+        self.assertEqual(manifest["browser_specific_settings"]["gecko"]["id"], module.ADDON_ID)
+        self.assertEqual(manifest["browser_specific_settings"]["gecko"]["strict_min_version"], "161.0")
+        self.assertEqual(manifest["chrome_url_overrides"]["newtab"], "pages/newtab.html")
+        self.assertIn("storage", manifest["permissions"])
+        self.assertIn("https://api.github.com/*", manifest["permissions"])
+        self.assertIn("https://*/*", manifest["optional_permissions"])
+        self.assertNotIn("offscreen", manifest["permissions"])
+        self.assertNotIn("nativeMessaging", manifest["permissions"])
+        self.assertNotIn("service_worker", manifest.get("background", {}))
+
+
+class OfficialLegalAndMaintenanceTest(unittest.TestCase):
+    def test_authoritative_agb_sources_exist_in_all_three_languages(self):
+        expected_titles = {
+            "de": "Allgemeine Geschäftsbedingungen",
+            "en": "General Terms and Conditions",
+            "nl": "Algemene voorwaarden",
+        }
+        for language, path in module.LEGAL_TERMS_SOURCES.items():
+            document = module.parse_legal_markdown(path)
+            self.assertTrue(document["title"].startswith(expected_titles[language]))
+            self.assertTrue(document["intro"])
+            self.assertEqual(len(document["sections"]), 8)
+            self.assertIn("8.", document["sections"][-1][0])
+
+    def test_generated_legal_script_contains_all_languages_and_sections(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            module.write_official_terms(root)
+            output = (root / "locales/official-terms.js").read_text(encoding="utf-8")
+            self.assertIn('"de":', output)
+            self.assertIn('"en":', output)
+            self.assertIn('"nl":', output)
+            self.assertIn("WhatsApp-KI-Agent", output)
+            self.assertIn("WhatsApp AI agent", output)
+            self.assertIn("WhatsApp AI-agent", output)
+
+    def test_browser_build_info_contains_ci_build_number_and_commit(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            with patch.dict(os.environ, {"GITHUB_RUN_NUMBER": "42", "GITHUB_SHA": "abc123"}):
+                info = module.write_browser_build_info(root)
+            self.assertEqual(info["build_number"], 42)
+            self.assertEqual(info["build_commit"], "abc123")
+            self.assertEqual(info["release_tag"], "schleim-browser-windows-x64-build-42")
+            saved = json.loads((root / "browser-build-info.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved, info)
+
+    def test_fork_uses_its_own_homepage_and_update_channel(self):
+        self.assertIn('pref("browser.startup.homepage", "about:newtab");', module.SCHLEIM_PREFS)
+        self.assertIn('pref("browser.startup.page", 1);', module.SCHLEIM_PREFS)
+        self.assertIn('pref("app.update.enabled", false);', module.SCHLEIM_PREFS)
+        self.assertIn("GitHub releases instead", module.SCHLEIM_PREFS)
+
+
+class NativeGeckoIntegrationTest(unittest.TestCase):
+    def test_registers_schleim_as_builtin_webextension(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            extension = root / "extension"
+            source = root / "firefox"
+            for directory in module.COPY_EXTENSION_DIRS:
+                (extension / directory).mkdir(parents=True, exist_ok=True)
+                (extension / directory / "sample.txt").write_text("asset", encoding="utf-8")
+            (extension / "pages" / "newtab.html").write_text("<!doctype html><title>Schleim</title>\n", encoding="utf-8")
+            (extension / "assets" / "icons").mkdir()
+            (extension / "assets" / "icons" / "icon-128.png").write_bytes(b"png-placeholder")
+            shutil.copy2(module.EXTENSION_SOURCE / "manifest.json", extension / "manifest.json")
+
+            (source / "browser/extensions").mkdir(parents=True)
+            (source / "browser/extensions/moz.build").write_text(
+                'DIRS += [\n    "formautofill",\n    "newtab",\n]\n', encoding="utf-8"
+            )
+            (source / "browser/app/profile").mkdir(parents=True)
+            (source / "browser/app/profile/firefox.js").write_text("// Firefox defaults\n", encoding="utf-8")
+
+            previous = module.EXTENSION_SOURCE
+            module.EXTENSION_SOURCE = extension
+            try:
+                copied = module.write_builtin_addon(source)
+                second_pass_copied = module.write_builtin_addon(source)
+            finally:
+                module.EXTENSION_SOURCE = previous
+
+            addon = source / module.GECKO_EXTENSION_TARGET
+            manifest = json.loads((addon / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["manifest_version"], 2)
+            self.assertEqual(manifest["browser_specific_settings"]["gecko"]["id"], module.ADDON_ID)
+            self.assertEqual(manifest["chrome_url_overrides"]["newtab"], "pages/newtab.html")
+            self.assertTrue((addon / "assets/sample.txt").is_file())
+            self.assertTrue((addon / "pages/newtab.html").is_file())
+            self.assertTrue((addon / "moz.build").is_file())
+
+            jar = (addon / "addon-jar.mn").read_text(encoding="utf-8")
+            self.assertIn("builtin-addons/schleim/manifest.json", jar)
+            self.assertIn("builtin-addons/schleim/assets/icons/icon-128.png (./assets/icons/icon-128.png)", jar)
+            self.assertIn("builtin-addons/schleim/pages/newtab.html (./pages/newtab.html)", jar)
+            self.assertNotIn("assets/*", jar)
+
+            parent_build = (source / module.GECKO_EXTENSION_PARENT).read_text(encoding="utf-8")
+            self.assertEqual(parent_build.count('    "schleim",'), 1)
+            prefs = (source / module.GECKO_DEFAULT_PREFS).read_text(encoding="utf-8")
+            self.assertIn('pref("browser.startup.homepage", "about:newtab");', prefs)
+            self.assertIn('pref("browser.newtabpage.activity-stream.showSponsored", false);', prefs)
+            self.assertEqual(prefs.count(module.PREF_MARKER), 1)
+            self.assertTrue((addon / "assets/icons/icon-128.png").is_file())
+            # Eight fixture files from the six extension folders plus the generated AGB and build-info files.
+            self.assertEqual(copied, 10)
+            self.assertEqual(second_pass_copied, copied)
+
+    def test_firefox_media_upload_uses_direct_upload_path(self):
+        source = (module.ROOT / "extension/scripts/schleim-photos-cloud.js").read_text(encoding="utf-8")
+        self.assertIn("schleim-os-firefox@schneckeschneck.de", source)
+        self.assertIn("addonId==='schleim-os-firefox@schneckeschneck.de'", source)
+        self.assertIn("if (usesInlineUploadMode())", source)
+
+    def test_firefox_profile_bootstrap_uses_desktop_backup_compatibility(self):
+        bootstrap = (module.ROOT / "extension/scripts/profile-bootstrap.js").read_text(encoding="utf-8")
+        self.assertIn("schleim-os-firefox@schneckeschneck.de", bootstrap)
+        self.assertIn("managed: false, desktop: true, nativeFirefox: true", bootstrap)
+
+    def test_firefox_vpn_action_does_not_show_android_only_message(self):
+        app = (module.ROOT / "extension/scripts/app.js").read_text(encoding="utf-8")
+        self.assertIn("Die Schleim-VPN-Steuerung ist in diesem nativen Firefox-Fork noch nicht integriert.", app)
+
+
+if __name__ == "__main__":
+    unittest.main()

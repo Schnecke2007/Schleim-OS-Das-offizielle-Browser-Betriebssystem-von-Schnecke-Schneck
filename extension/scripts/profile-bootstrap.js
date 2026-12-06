@@ -8,6 +8,10 @@
   async function getNativeProfile() {
     if (desktopId) return { profileId: desktopId, profileName: desktopName || (desktopGuest ? 'Gast' : 'Windows-Profil'), guest: desktopGuest, managed: true, desktop: true };
     try {
+      const manifest = globalThis.browser?.runtime?.getManifest?.() || globalThis.chrome?.runtime?.getManifest?.();
+      if (manifest?.browser_specific_settings?.gecko?.id === 'schleim-os-firefox@schneckeschneck.de') {
+        return { managed: false, desktop: true, nativeFirefox: true };
+      }
       if (globalThis.browser?.runtime?.sendNativeMessage) {
         const response = await browser.runtime.sendNativeMessage('browser', { action: 'profile.current' });
         if (response?.ok && response.profileId) return { profileId: response.profileId, profileName: response.profileName || 'Android-Profil', guest: !!response.guest, managed: true, desktop: false };
@@ -25,12 +29,18 @@
   }
   getNativeProfile().then(async profile => {
     window.SSOS_PROFILE_BOOTSTRAP=profile;
+    // The native Firefox build generates this file from the repository's three AGB originals.
+    // It is optional for the regular Chromium extension package.
+    try { await load('../locales/official-terms.js'); }
+    catch (error) { console.info('[Schleim OS] Bundled source AGB file is not present in this browser package.', error); }
+
     const scripts=[
       '../locales/legal-translations.js',
       '../scripts/profile-manager.js',
       '../scripts/app.js',
       '../scripts/personalization.js',
       '../scripts/update-center.js',
+      '../scripts/native-browser-maintenance.js',
       '../scripts/schleim-account.js',
       '../scripts/schleim-photos-cloud.js',
       '../scripts/schleim-photo-ai.js',
