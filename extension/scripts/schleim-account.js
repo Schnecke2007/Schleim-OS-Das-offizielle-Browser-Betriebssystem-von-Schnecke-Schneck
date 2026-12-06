@@ -296,7 +296,7 @@
         '<h4>'+esc(t('nativeSyncTitle'))+'</h4>'+
         '<p class="ssos-cloud-note">'+esc(t('nativeSyncIntro'))+'</p>'+
         '<label class="ssos-cloud-note" for="ssos-native-firefox-passphrase">'+esc(t('nativeSyncPassphrase'))+'</label>'+
-        '<input id="ssos-native-firefox-passphrase" data-ssos-native-passphrase type="password" minlength="12" maxlength="256" autocomplete="current-password" spellcheck="false" style="box-sizing:border-box;width:100%;padding:11px 12px;border:1px solid #6b4326;border-radius:10px;background:#1b0e05;color:#fff7ec;margin:6px 0 10px">'+
+        '<input id="ssos-native-firefox-passphrase" data-ssos-native-passphrase type="password" minlength="12" maxlength="256" autocomplete="new-password" spellcheck="false" style="box-sizing:border-box;width:100%;padding:11px 12px;border:1px solid #6b4326;border-radius:10px;background:#1b0e05;color:#fff7ec;margin:6px 0 10px">'+
         '<div class="ssos-cloud-actions">'+
         '<button class="app-button" type="button" data-ssos-native-save>'+esc(t('nativeSyncSave'))+'</button>'+
         '<button class="app-button secondary" type="button" data-ssos-native-restore>'+esc(t('nativeSyncRestore'))+'</button>'+
