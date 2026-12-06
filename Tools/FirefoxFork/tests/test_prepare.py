@@ -296,6 +296,8 @@ class NativeGeckoIntegrationTest(unittest.TestCase):
         self.assertIn("firefox-native-v1.enc", account)
         self.assertIn("AES-GCM", account)
         self.assertIn("PBKDF2", account)
+        self.assertIn("const NATIVE_KDF_ITERATIONS = 600000;", account)
+        self.assertIn("Number(envelope.iterations) > 800000", account)
         self.assertIn("data-ssos-native-save", account)
         self.assertIn("data-ssos-native-restore", account)
         self.assertIn("data-ssos-native-sync", account)
