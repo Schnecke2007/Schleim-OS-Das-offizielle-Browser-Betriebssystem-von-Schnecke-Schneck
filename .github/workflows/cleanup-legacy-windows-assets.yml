@@ -47,6 +47,8 @@ jobs:
 
           # Keep the repository manifest and correctly named release asset in sync.
           cp "Updates/manifest.json" "$WORKDIR/Schleim-OS-Update-Manifest.json"
+          sed -i '/[[:space:]]Schleim-OS-Update-Manifest\.json$/d' "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
+          (cd "$WORKDIR" && sha256sum Schleim-OS-Update-Manifest.json) >> "$WORKDIR/Schleim-OS-SHA256SUMS.txt"
           gh release upload "$TAG" \
             "$WORKDIR/Schleim-OS-SHA256SUMS.txt" \
             "$WORKDIR/Schleim-OS-Update-Manifest.json" \
