@@ -115,10 +115,10 @@ def verify_package(package_root: Path, distribution_zip: Path, addon_id: str) ->
                     name.endswith("builtin-addons/schleim/scripts/native-firefox-startup.js") for name in names
                 )
                 found_native_experiment_schema |= any(
-                    name.endswith("builtin-addons/schleim/experiments/schleimNative/schema.json") for name in names
+                    name.endswith("builtin-addons/schleim/experiments/schleimnative/schema.json") for name in names
                 )
                 found_native_experiment_parent |= any(
-                    name.endswith("builtin-addons/schleim/experiments/schleimNative/parent.js") for name in names
+                    name.endswith("builtin-addons/schleim/experiments/schleimnative/parent.js") for name in names
                 )
 
                 for name in archive.namelist():
