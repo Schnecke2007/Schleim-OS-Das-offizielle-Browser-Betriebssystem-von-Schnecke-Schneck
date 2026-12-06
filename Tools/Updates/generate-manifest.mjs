@@ -26,7 +26,7 @@ const android = fs.existsSync(androidMetadataFile)
 if (!android || !androidName) throw new Error('Android APK and update metadata must be present in the release asset directory.');
 const windowsPackage = JSON.parse(fs.readFileSync(path.join(packageRoot, 'Platforms', 'Windows', 'package.json'), 'utf8'));
 const version = windowsPackage.version;
-const electronVersion = windowsPackage.devDependencies?.electron || null;
+const electronVersionRange = windowsPackage.devDependencies?.electron || null;
 const releaseUrl = `https://github.com/${repo}/releases/tag/${tag}`;
 const latestAsset = name => `https://github.com/${repo}/releases/latest/download/${encodeURIComponent(name)}`;
 const requiredSum = name => {
@@ -53,7 +53,7 @@ const manifest = {
   windows: {
     version,
     engine: 'Chromium / Electron',
-    electronVersion,
+    electronVersionRange,
     addonStore: 'Chrome Web Store discovery with profile-scoped compatible Chromium extension imports',
     x64: {},
     arm64: {}
