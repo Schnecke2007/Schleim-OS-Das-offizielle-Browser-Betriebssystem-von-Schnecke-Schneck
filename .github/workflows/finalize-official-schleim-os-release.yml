@@ -39,6 +39,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+
+          SOURCE_TAG="$(node -p "require('./Updates/manifest.json').release.tag")"
+          LATEST_TAG="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')"
+          if [[ "$LATEST_TAG" == "$SOURCE_TAG" ]]; then
+            latest_body="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$LATEST_TAG" --jq '.body // ""')"
+            if grep -q '<!-- SCHLEIM-STABLE-RELEASE -->' <<< "$latest_body"; then
+              echo "finalize=false" >> "$GITHUB_OUTPUT"
+              echo "Stable Schleim OS $LATEST_TAG has already been published; skipping duplicate finalization."
+              exit 0
+            fi
+          fi
+
           runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/native-firefox-build.yml/runs?branch=feature/native-gecko-windows-2026-12&per_page=50")"
           latest="$(jq -c --arg repo "$GITHUB_REPOSITORY" '
             [.workflow_runs[]
