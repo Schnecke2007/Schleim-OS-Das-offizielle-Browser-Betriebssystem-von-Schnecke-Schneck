@@ -22,8 +22,8 @@
               "passwordField": { "type": "string" },
               "timeCreated": { "type": "number" },
               "timeLastUsed": { "type": "number" },
-              "timePasswordChanged": { "type": "number" },
-              "updatedAt": { "type": "number" },
+                "timePasswordChanged": { "type": "number" },
+                "updatedAt": { "type": "number" },
               "timesUsed": { "type": "number" }
             }
           }
