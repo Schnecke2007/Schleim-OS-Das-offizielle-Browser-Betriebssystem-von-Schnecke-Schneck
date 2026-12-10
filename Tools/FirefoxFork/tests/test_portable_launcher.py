@@ -35,6 +35,12 @@ class PortableLauncherTest(unittest.TestCase):
         self.assertNotIn('RMDir /r "$INSTDIR"', source)
         self.assertNotIn('Delete "$INSTDIR\\profile', source)
 
+    def test_agb_acceptance_page_precedes_extraction_page(self):
+        source = SCRIPT.read_text(encoding="utf-8")
+        license_page = source.index('!insertmacro MUI_PAGE_LICENSE "${AGB_FILE}"')
+        extraction_page = source.index('!insertmacro MUI_PAGE_INSTFILES')
+        self.assertLess(license_page, extraction_page)
+
 
 if __name__ == "__main__":
     unittest.main()
