@@ -446,5 +446,18 @@ class NativeGeckoIntegrationTest(unittest.TestCase):
         self.assertIn("Die Schleim-VPN-Steuerung ist in diesem nativen Firefox-Fork noch nicht integriert.", app)
 
 
+class PortableWorkflowRegressionTest(unittest.TestCase):
+    def test_powershell_nsis_smoke_test_does_not_pass_unix_style_verbosity_path(self):
+        workflow = (module.ROOT / ".github/workflows/native-firefox-build.yml").read_text(encoding="utf-8")
+        step = workflow.split("- name: Test portable EXE extraction and adjacent profile", 1)[1].split(
+            "- name: Upload native Schleim Firefox package", 1
+        )[0]
+        invocation = step.split("& $compiler", 1)[1].split("if ($LASTEXITCODE", 1)[0]
+        self.assertIn('"/DBROWSER_DIR=$payload"', invocation)
+        self.assertIn('"/DOUTPUT_FILE=$portableExe"', invocation)
+        self.assertNotIn("'/V2'", invocation)
+        self.assertNotIn('" /V2 "', invocation)
+
+
 if __name__ == "__main__":
     unittest.main()
