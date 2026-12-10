@@ -49,11 +49,22 @@ jobs:
           if ($freeGB -lt 50) { throw "Firefox requires at least 40 GB free; this runner has only $freeGB GB on D:." }
 
       - name: Install official MozillaBuild
+        timeout-minutes: 8
         shell: pwsh
         run: |
           $installer = Join-Path $env:RUNNER_TEMP 'MozillaBuildSetup.exe'
-          Invoke-WebRequest -Uri 'https://ftp.mozilla.org/pub/mozilla/libraries/win32/MozillaBuildSetup-Latest.exe' -OutFile $installer
-          $process = Start-Process -FilePath $installer -ArgumentList '/S' -PassThru -Wait
+          Invoke-WebRequest -Uri 'https://ftp.mozilla.org/pub/mozilla/libraries/win32/MozillaBuildSetup-Latest.exe' -OutFile $installer -TimeoutSec 240
+          if (!(Test-Path $installer) -or (Get-Item $installer).Length -lt 1MB) {
+            throw 'MozillaBuild download was incomplete or empty.'
+          }
+
+          $process = Start-Process -FilePath $installer -ArgumentList '/S' -PassThru
+          if (!$process.WaitForExit(180000)) {
+            Write-Warning 'MozillaBuild installer exceeded its 3-minute limit; stopping the installer process tree.'
+            & taskkill.exe /PID $process.Id /T /F | Out-Null
+            throw 'MozillaBuild installer timed out after 3 minutes.'
+          }
+          $process.Refresh()
           if ($process.ExitCode -ne 0) { throw "MozillaBuild installer exited with $($process.ExitCode)." }
           if (!(Test-Path 'C:\mozilla-build\start-shell.bat')) { throw 'MozillaBuild did not install its start-shell.bat.' }
           $env:MOZILLABUILD = 'C:\mozilla-build'
