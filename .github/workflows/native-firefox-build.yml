@@ -23,10 +23,11 @@ on:
 permissions:
   contents: read
 
-# Keep a running native build alive through its large artifact upload.
-# New runs for the same PR are queued instead of cancelling the active job.
+# Isolate builds by commit. A stale workflow-run record for an older
+# commit must not keep the newest Windows browser build pending indefinitely.
+# Do not auto-cancel a compiling Firefox build or its large artifact upload.
 concurrency:
-  group: native-schleim-firefox-windows-x64-prerelease-${{ github.event.pull_request.number || github.ref }}
+  group: native-schleim-firefox-windows-x64-prerelease-${{ github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: false
 
 jobs:
