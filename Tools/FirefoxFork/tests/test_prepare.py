@@ -342,7 +342,8 @@ class NativeGeckoIntegrationTest(unittest.TestCase):
         self.assertIn("IS_NATIVE_FIREFOX_DESKTOP ? ''", app)
         self.assertIn("firefox-brown-only.css", page)
         self.assertIn('html[data-schleim-brown-only="true"]', theme)
-        self.assertIn("#themeToggle,.wallpaper-card", theme)
+        self.assertIn("#themeToggle", theme)
+        self.assertIn(".wallpaper-card", theme)
 
     def test_native_firefox_cloud_and_startup_resources_exist(self):
         self.assertIn("experiments", module.COPY_EXTENSION_DIRS)
@@ -369,8 +370,8 @@ class NativeGeckoIntegrationTest(unittest.TestCase):
         self.assertIn("browser.bookmarks.getTree()", account)
         self.assertIn("browser.history.search", account)
         self.assertIn("browser.tabs.query", account)
-        self.assertIn("entry?.container?.name", account)
-        self.assertIn("details.cookieStoreId = cookieStoreId", account)
+        self.assertIn("nativeSyncWarning", account)
+        self.assertNotIn("browser.cookies.getAllCookieStores()", account)
         native_api = (module.EXTENSION_SOURCE / "experiments/schleimNative/parent.js").read_text(encoding="utf-8")
         for method in ("getAllLoginsAsync", "addLoginAsync", "modifyLoginAsync"):
             self.assertIn(method, native_api)
