@@ -134,7 +134,7 @@ class BuiltinManifestTest(unittest.TestCase):
         self.assertNotIn("offscreen", manifest["permissions"])
         self.assertNotIn("nativeMessaging", manifest["permissions"])
         self.assertNotIn("service_worker", manifest.get("background", {}))
-        for permission in ("bookmarks", "history", "cookies", "tabs", "contextualIdentities", "downloads", "<all_urls>"):
+        for permission in ("bookmarks", "history", "tabs", "downloads", "<all_urls>"):
             self.assertIn(permission, manifest["permissions"])
         self.assertEqual(manifest["background"]["scripts"], ["scripts/native-firefox-startup.js"])
         self.assertTrue(manifest["background"]["persistent"])
@@ -223,6 +223,53 @@ class OfficialLegalAndMaintenanceTest(unittest.TestCase):
         self.assertIn("GitHub releases instead", module.SCHLEIM_PREFS)
 
 
+
+
+class NativeWindowsPolicyAndInstallerTest(unittest.TestCase):
+    def test_android_dns_is_locked_and_fails_closed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp)
+            distribution = source / module.GECKO_DISTRIBUTION
+            distribution.mkdir(parents=True)
+            (distribution / "moz.build").write_text('DIST_SUBDIR = ""\n', encoding="utf-8")
+            module.apply_schleim_dns_policy(source)
+            policy = json.loads((distribution / "policies.json").read_text(encoding="utf-8"))
+            dns = policy["policies"]["DNSOverHTTPS"]
+            self.assertEqual(dns["ProviderURL"], "https://dns.nextdns.io/36e7f3/Schleim-Browser")
+            self.assertTrue(dns["Enabled"])
+            self.assertTrue(dns["Locked"])
+            self.assertFalse(dns["Fallback"])
+            build = (distribution / "moz.build").read_text(encoding="utf-8")
+            self.assertIn('"policies.json"', build)
+            module.apply_schleim_dns_policy(source)
+            self.assertEqual(build, (distribution / "moz.build").read_text(encoding="utf-8"))
+
+    def test_installer_requires_agb_acceptance_before_setup(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp)
+            nsis = source / module.GECKO_INSTALLER_NSIS
+            nsis.mkdir(parents=True)
+            installer = nsis / "installer.nsi"
+            installer.write_text(
+                '!insertmacro MUI_PAGE_WELCOME\n'
+                'Page custom preOptions leaveOptions\n'
+                'Function .onInit\n'
+                '  StrCpy $LANGUAGE 0\n'
+                'FunctionEnd\n',
+                encoding="utf-8",
+            )
+            module.apply_schleim_installer_terms(source)
+            content = installer.read_text(encoding="utf-8")
+            terms = (nsis / "schleim-agb-de.txt").read_text(encoding="utf-8")
+            self.assertLess(content.index('!insertmacro MUI_PAGE_LICENSE "schleim-agb-de.txt"'),
+                            content.index("Page custom preOptions leaveOptions"))
+            self.assertIn("SCHLEIM SILENT INSTALLS ARE BLOCKED WITHOUT AGB ACCEPTANCE", content)
+            self.assertIn("SetErrorLevel 1", content)
+            self.assertIn("Allgemeine Geschäftsbedingungen", terms)
+            self.assertIn("WhatsApp-KI-Agent", terms)
+            module.apply_schleim_installer_terms(source)
+            self.assertEqual(1, content.count("MUI_PAGE_LICENSE"))
+
 class NativeGeckoIntegrationTest(unittest.TestCase):
     def test_registers_schleim_as_builtin_webextension(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -293,18 +340,19 @@ class NativeGeckoIntegrationTest(unittest.TestCase):
         startup = (module.EXTENSION_SOURCE / "scripts/native-firefox-startup.js").read_text(encoding="utf-8")
         self.assertIn("browser.tabs.onCreated.addListener", startup)
         self.assertIn("browser.runtime.onStartup.addListener", startup)
-        self.assertIn("firefox-native-v1.enc", account)
-        self.assertIn("AES-GCM", account)
-        self.assertIn("PBKDF2", account)
-        self.assertIn("const NATIVE_KDF_ITERATIONS = 600000;", account)
-        self.assertIn("Number(envelope.iterations) > 800000", account)
+        self.assertIn("schleim-browser/profile-v1.enc", account)
+        self.assertIn("const NATIVE_KDF_ITERATIONS = 180000;", account)
+        self.assertIn("nativeCreateAndroidProfileZip", account)
+        self.assertIn("nativeReadAndroidProfileZip", account)
+        self.assertIn("browser_bookmarks", account)
+        self.assertIn("saved_open_tabs", account)
+        self.assertIn("windowsExtensions: []", account)
+        self.assertNotIn("firefox-native-v1.enc", account)
         self.assertIn("data-ssos-native-save", account)
         self.assertIn("data-ssos-native-restore", account)
         self.assertIn("data-ssos-native-sync", account)
         self.assertIn("browser.schleimNative.getPasswords()", account)
-        self.assertIn("browser.cookies.getAll", account)
-        self.assertIn("browser.cookies.getAllCookieStores()", account)
-        self.assertIn("browser.contextualIdentities.query", account)
+        self.assertNotIn("browser.cookies.getAllCookieStores()", account)
         self.assertIn("browser.bookmarks.getTree()", account)
         self.assertIn("browser.history.search", account)
         self.assertIn("browser.tabs.query", account)
