@@ -1,6 +1,16 @@
 (() => {
   'use strict';
 
+  // The native Windows Firefox fork always uses Schleim's brown appearance.
+  // Android and ordinary browser installs keep their existing appearance controls.
+  const IS_NATIVE_FIREFOX_DESKTOP = (() => {
+    try {
+      const runtime = globalThis.browser?.runtime || globalThis.chrome?.runtime;
+      const manifest = runtime?.getManifest?.();
+      return manifest?.browser_specific_settings?.gecko?.id === 'schleim-os-firefox@schneckeschneck.de';
+    } catch { return false; }
+  })();
+
   const SITE = 'https://schnecke1.wixsite.com/schnecke-schneck';
   const URLS = {
     home: SITE,
@@ -82,6 +92,13 @@
     wifi:saved('wifi',true), bluetooth:saved('bluetooth',true), mobile:saved('mobile',true), rotation:saved('rotation',true),
     flashlight:saved('flashlight',false), reduceMotion:saved('reduceMotion',false)
   };
+  if (IS_NATIVE_FIREFOX_DESKTOP) {
+    state.theme = 'dark';
+    state.wallpaper = 'midnight';
+    document.documentElement.dataset.schleimBrownOnly = 'true';
+    const colorScheme = document.querySelector('meta[name="color-scheme"]');
+    if (colorScheme) colorScheme.setAttribute('content', 'dark');
+  }
   const els = {
     language:$('#languageScreen'), intro:$('#introScreen'), home:$('#homeScreen'), app:$('#appScreen'), panel:$('#controlPanel'), search:$('#searchScreen'), lock:$('#lockScreen'),
     appContent:$('#appContent'), toast:$('#toast'), title:$('#appWindowTitle'), emoji:$('#appWindowEmoji'),
@@ -644,7 +661,7 @@
   }
 
   function renderSettings(){return `${appHero('OBERFLÄCHE ANPASSEN','Einstellungen.','Passe das Erscheinungsbild dieser Besucher-App an. Die Änderungen werden lokal in diesem Browser gespeichert.','⚙️')}
-    <div class="link-list">${linkCard('🎛️','Kontrollzentrum','Wische vom oberen Bildschirmrand nach unten oder tippe auf die Uhr.','#control')}${linkCard('🌙','Darstellung wechseln','Zwischen heller und dunkler Oberfläche wechseln','#theme')}${linkCard('🔒','Sperrbildschirm','Die Smartphone-Ansicht sperren','#lock')}</div>
+    <div class="link-list">${linkCard('🎛️','Kontrollzentrum','Wische vom oberen Bildschirmrand nach unten oder tippe auf die Uhr.','#control')}${IS_NATIVE_FIREFOX_DESKTOP ? '' : linkCard('🌙','Darstellung wechseln','Zwischen heller und dunkler Oberfläche wechseln','#theme')}${linkCard('🔒','Sperrbildschirm','Die Smartphone-Ansicht sperren','#lock')}</div>
     <div class="notice">WLAN, Bluetooth, mobile Daten, Taschenlampe und Rotation werden in dieser Webapp nur optisch simuliert. Ein Browser darf diese Systemfunktionen des Galaxy S24 nicht selbstständig umschalten.</div>
     <section class="ssos-browser-maintenance" data-schleim-browser-maintenance></section>
     <div class="language-settings"><h3 class="content-heading">Sprache ändern</h3><div class="language-options setting-language-options"><button class="language-option" type="button" data-set-language="de"><span>🇩🇪</span><b>Deutsch</b></button><button class="language-option" type="button" data-set-language="en"><span>🇬🇧</span><b>English</b></button><button class="language-option" type="button" data-set-language="nl"><span>🇳🇱</span><b>Nederlands</b></button></div></div><button class="app-button" id="resetSettings" type="button">Einstellungen zurücksetzen</button>`;}
@@ -750,8 +767,24 @@
     const markup=builtInMarkup+customMarkup;
     els.searchResults.innerHTML=markup || `<p class="body-copy">${localize('Keine passende App gefunden. Probiere einen anderen Suchbegriff.')}</p>`;
   }
-  function setWallpaper(wall){persist('wallpaper',wall);applySettings();showToast(localize('Hintergrund geändert'));}
-  function toggleTheme(){persist('theme',state.theme==='dark'?'light':'dark');applySettings();showToast(localize(state.theme==='dark'?'Dunkle Darstellung':'Helle Darstellung'));}
+  function setWallpaper(wall){
+    if (IS_NATIVE_FIREFOX_DESKTOP) {
+      state.wallpaper = 'midnight';
+      persist('wallpaper','midnight');
+      applySettings();
+      return;
+    }
+    persist('wallpaper',wall);applySettings();showToast(localize('Hintergrund geändert'));
+  }
+  function toggleTheme(){
+    if (IS_NATIVE_FIREFOX_DESKTOP) {
+      state.theme = 'dark';
+      persist('theme','dark');
+      applySettings();
+      return;
+    }
+    persist('theme',state.theme==='dark'?'light':'dark');applySettings();showToast(localize(state.theme==='dark'?'Dunkle Darstellung':'Helle Darstellung'));
+  }
   function resetSettings(){
     ['wallpaper','theme','brightness','glass','volume','quiet','sounds','wifi','bluetooth','mobile','rotation','flashlight','reduceMotion'].forEach(k=>{try{localStorage.removeItem('ssos-'+k);}catch{}});
     Object.assign(state,{wallpaper:'midnight',theme:'dark',brightness:90,glass:78,volume:35,quiet:false,sounds:true,wifi:true,bluetooth:true,mobile:true,rotation:true,flashlight:false,reduceMotion:false});
