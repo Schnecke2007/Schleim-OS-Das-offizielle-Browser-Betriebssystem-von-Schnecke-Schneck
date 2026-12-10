@@ -16,7 +16,7 @@ this.schleimNative = class extends ExtensionAPI {
       passwordField: String(item?.passwordField || ""),
       timeCreated: Number(item?.timeCreated) || 0,
       timeLastUsed: Number(item?.timeLastUsed) || 0,
-      timePasswordChanged: Number(item?.timePasswordChanged) || 0,
+      timePasswordChanged: Number(item?.timePasswordChanged) || (Number(item?.updatedAt) > 0 ? Number(item.updatedAt) * 1000 : 0),
       timesUsed: Number(item?.timesUsed) || 0
     });
     const createLogin = entry => {
