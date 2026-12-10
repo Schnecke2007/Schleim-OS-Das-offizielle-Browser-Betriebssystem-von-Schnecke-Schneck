@@ -1,6 +1,7 @@
 name: Finalize official Schleim OS release
 
 on:
+  workflow_dispatch:
   workflow_run:
     workflows:
       - Publish verified Schleim Browser builds to the official release
@@ -20,8 +21,9 @@ jobs:
   publish-stable-release:
     name: Create the next stable Schleim OS version
     if: >-
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_repository.full_name == github.repository
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -65,10 +67,10 @@ jobs:
           status="$(jq -r '.status' <<< "$latest")"
           conclusion="$(jq -r '.conclusion // ""' <<< "$latest")"
           sha="$(jq -r '.head_sha' <<< "$latest")"
-          pr_sha="$(gh api "repos/$GITHUB_REPOSITORY/pulls/39" --jq '.head.sha')"
-          if [[ -z "$pr_sha" || "$pr_sha" == "null" ]]; then
+          pr_sha="$(git ls-remote origin "refs/heads/feature/native-gecko-windows-2026-12" | awk 'NR == 1 {print $1}')"
+          if [[ -z "$pr_sha" ]]; then
             echo "finalize=false" >> "$GITHUB_OUTPUT"
-            echo "Could not resolve PR #39 head; stable publication is skipped."
+            echo "Could not resolve the native Firefox source branch; stable publication is skipped."
             exit 0
           fi
           echo "Latest native run: $id ($status/$conclusion), SHA $sha; PR #39 head SHA $pr_sha"
