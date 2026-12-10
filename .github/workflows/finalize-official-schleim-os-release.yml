@@ -10,6 +10,7 @@ on:
 permissions:
   actions: read
   contents: write
+  pull-requests: read
 
 concurrency:
   group: finalize-official-schleim-os-release
@@ -64,16 +65,16 @@ jobs:
           status="$(jq -r '.status' <<< "$latest")"
           conclusion="$(jq -r '.conclusion // ""' <<< "$latest")"
           sha="$(jq -r '.head_sha' <<< "$latest")"
-          current_branch_sha="$(gh api "repos/$GITHUB_REPOSITORY/commits?sha=feature%2Fnative-gecko-windows-2026-12&per_page=1" --jq '.[0].sha')"
-          if [[ -z "$current_branch_sha" || "$current_branch_sha" == "null" ]]; then
+          pr_sha="$(gh api "repos/$GITHUB_REPOSITORY/pulls/39" --jq '.head.sha')"
+          if [[ -z "$pr_sha" || "$pr_sha" == "null" ]]; then
             echo "finalize=false" >> "$GITHUB_OUTPUT"
-            echo "Could not resolve the current native Windows branch head; stable publication is skipped."
+            echo "Could not resolve PR #39 head; stable publication is skipped."
             exit 0
           fi
-          echo "Latest native run: $id ($status/$conclusion), SHA $sha; branch head SHA $current_branch_sha"
-          if [[ "$status" != "completed" || "$conclusion" != "success" || "$sha" != "$current_branch_sha" ]]; then
+          echo "Latest native run: $id ($status/$conclusion), SHA $sha; PR #39 head SHA $pr_sha"
+          if [[ "$status" != "completed" || "$conclusion" != "success" || "$sha" != "$pr_sha" ]]; then
             echo "finalize=false" >> "$GITHUB_OUTPUT"
-            echo "The newest native build is still running, failed, or does not match the branch head. Stable publication is skipped."
+            echo "The newest native build is still running, failed, or does not match PR #39. Stable publication is skipped."
             exit 0
           fi
           echo "finalize=true" >> "$GITHUB_OUTPUT"
