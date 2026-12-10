@@ -25,6 +25,10 @@ EXTENSION_SOURCE = ROOT / "extension"
 GECKO_EXTENSION_TARGET = Path("browser/extensions/schleim")
 GECKO_EXTENSION_PARENT = Path("browser/extensions/moz.build")
 GECKO_DEFAULT_PREFS = Path("browser/app/profile/firefox.js")
+GECKO_DISTRIBUTION = Path("browser/app/distribution")
+GECKO_DISTRIBUTION_MOZBUILD = GECKO_DISTRIBUTION / "moz.build"
+GECKO_INSTALLER_NSIS = Path("browser/installer/windows/nsis")
+PRIMARY_DNS_URL = "https://dns.nextdns.io/36e7f3/Schleim-Browser"
 ADDON_ID = "schleim-os-firefox@schneckeschneck.de"
 GECKO_MIN_VERSION = "161.0"
 EXPECTED_UPSTREAM_VERSION = "161.0.1"
@@ -53,6 +57,9 @@ pref("extensions.experiments.enabled", true);
 // Schleim Browser uses its own account entry and cloud integration, not Mozilla Accounts/Sync.
 pref("identity.fxaccounts.enabled", false);
 pref("services.sync.enabled", false);
+// Mirror Android: NextDNS over HTTPS only. The enterprise policy below locks these values.
+pref("network.trr.mode", 3);
+pref("network.trr.uri", "{PRIMARY_DNS_URL}");
 pref("browser.aboutwelcome.enabled", false);
 // Mozilla's default update channel must not replace the branded fork with stock Firefox.
 // The Schleim maintenance panel checks the project's own GitHub releases instead.
@@ -218,10 +225,10 @@ def build_gecko_manifest() -> dict:
     original = json.loads((EXTENSION_SOURCE / "manifest.json").read_text(encoding="utf-8"))
     permissions = list(original.get("permissions", []))
     permissions.extend(original.get("host_permissions", []))
-    # These are intentionally granted only in the native Firefox build, not in
-    # the general Chromium extension package. They enable explicit user-driven
-    # export/import of bookmarks, history, cookies and open tabs.
-    permissions.extend(["bookmarks", "history", "cookies", "tabs", "contextualIdentities", "downloads", "<all_urls>"])
+    # Native Firefox requests only the permissions needed for Android-compatible
+    # bookmarks, history, saved passwords and open-tab backup. Website cookies are excluded,
+    # matching the Android backup format and avoiding transfer of active website sessions.
+    permissions.extend(["bookmarks", "history", "tabs", "downloads", "<all_urls>"])
     permissions = [value for value in dict.fromkeys(permissions) if value not in {
         "offscreen", "nativeMessaging", "notifications"
     }]
@@ -448,6 +455,94 @@ def make_about_branding(source_icon: Path, content: Path) -> None:
             target.write_text(wordmark, encoding="utf-8", newline="\n")
 
 
+
+
+def apply_schleim_dns_policy(source: Path) -> None:
+    """Install a locked, fail-closed NextDNS-over-HTTPS enterprise policy."""
+    distribution = source / GECKO_DISTRIBUTION
+    if not distribution.is_dir():
+        raise SystemExit(f"Firefox distribution policy directory is missing: {distribution}")
+    policy = {
+        "policies": {
+            "DNSOverHTTPS": {
+                "Enabled": True,
+                "ProviderURL": PRIMARY_DNS_URL,
+                "Locked": True,
+                "Fallback": False,
+            }
+        }
+    }
+    policy_file = distribution / "policies.json"
+    policy_file.write_text(json.dumps(policy, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    moz_build = source / GECKO_DISTRIBUTION_MOZBUILD
+    if not moz_build.is_file():
+        raise SystemExit(f"Firefox distribution moz.build is missing: {moz_build}")
+    marker = "# Schleim Browser: ship the locked NextDNS enterprise policy."
+    text = moz_build.read_text(encoding="utf-8")
+    if marker not in text:
+        anchor = 'DIST_SUBDIR = ""'
+        if text.count(anchor) != 1:
+            raise SystemExit(f"Could not locate the distribution build marker in {moz_build}.")
+        block = (
+            anchor + "\n\n" + marker + "\n"
+            'FINAL_TARGET_FILES.distribution += [\n'
+            '    "policies.json",\n'
+            "]\n"
+        )
+        text = text.replace(anchor, block, 1)
+        moz_build.write_text(text, encoding="utf-8", newline="\n")
+
+
+def apply_schleim_installer_terms(source: Path) -> None:
+    """Require acceptance of the official German AGB before the NSIS install pages."""
+    nsis = source / GECKO_INSTALLER_NSIS
+    installer = nsis / "installer.nsi"
+    if not installer.is_file():
+        raise SystemExit(f"Firefox NSIS installer source is missing: {installer}")
+    document = parse_legal_markdown(LEGAL_TERMS_SOURCES["de"])
+    lines = [document["title"], "", document["intro"], ""]
+    for heading, body in document["sections"]:
+        lines.extend([heading, "", body, ""])
+    terms_text = "\n".join(lines)
+    terms_text = re.sub(r"\*\*(.*?)\*\*", r"\1", terms_text)
+    terms_text = re.sub(r"(?m)^\s*[-*]\s+", "• ", terms_text)
+    (nsis / "schleim-agb-de.txt").write_text(terms_text.strip() + "\n", encoding="utf-8")
+
+    text = installer.read_text(encoding="utf-8")
+    marker = "; SCHLEIM REQUIRED TERMS ACCEPTANCE"
+    license_line = '!insertmacro MUI_PAGE_LICENSE "schleim-agb-de.txt"'
+    if marker not in text:
+        anchor = "!insertmacro MUI_PAGE_WELCOME"
+        if text.count(anchor) != 1:
+            raise SystemExit(f"Could not locate the Firefox welcome page in {installer}.")
+        block = (
+            anchor + "\n\n"
+            "; Clear the welcome-page callbacks before creating the independent AGB page.\n"
+            "!undef MUI_PAGE_CUSTOMFUNCTION_PRE\n"
+            "!undef MUI_PAGE_CUSTOMFUNCTION_SHOW\n"
+            "!undef MUI_PAGE_CUSTOMFUNCTION_LEAVE\n"
+            + marker + "\n"
+            + license_line
+        )
+        text = text.replace(anchor, block, 1)
+    if "SCHLEIM SILENT INSTALLS ARE BLOCKED WITHOUT AGB ACCEPTANCE" not in text:
+        init_anchor = "Function .onInit\n"
+        if text.count(init_anchor) != 1:
+            raise SystemExit(f"Could not locate the Firefox installer initialization function in {installer}.")
+        init_block = (
+            init_anchor
+            + "  ; SCHLEIM SILENT INSTALLS ARE BLOCKED WITHOUT AGB ACCEPTANCE\n"
+            + "  " + chr(36) + "{If} " + chr(36) + "{Silent}\n"
+            + "    SetErrorLevel 1\n"
+            + "    Quit\n"
+            + "  " + chr(36) + "{EndIf}\n\n"
+        )
+        text = text.replace(init_anchor, init_block, 1)
+    if license_line not in text or text.index(license_line) > text.index("Page custom preOptions leaveOptions"):
+        raise SystemExit("The required Schnecke Schneck AGB page is not before the Firefox install options.")
+    installer.write_text(text, encoding="utf-8", newline="\n")
+
+
 def apply_schleim_chrome_theme(source: Path) -> None:
     """Apply the Schleim brown palette to Firefox's native browser chrome."""
     stylesheet = source / "browser/themes/shared/browser-shared.css"
@@ -551,6 +646,8 @@ def main() -> int:
         raise SystemExit(f"Wrong Mozilla revision: expected {expected}, found {actual}. Refusing an unpinned build.")
 
     apply_schleim_branding(source)
+    apply_schleim_dns_policy(source)
+    apply_schleim_installer_terms(source)
     apply_schleim_chrome_theme(source)
     copied_files = write_builtin_addon(source)
     shutil.copy2(MOZCONFIG, source / "mozconfig")
@@ -578,7 +675,9 @@ def main() -> int:
         "build_commit": os.environ.get("GITHUB_SHA", "").strip(),
         "startup_homepage": "about:newtab plus startup routing from about:home/about:welcome to the built-in Schleim OS page",
         "native_sync_adapter": "Gecko WebExtension experiment API for Login Manager; WebExtension APIs for bookmarks, history, cookies and tabs",
-        "native_cloud_backup": "user-triggered encrypted AES-256-GCM/PBKDF2 backup and merge restore in the private schleim-os-cloud repository",
+        "native_cloud_backup": "Android-compatible profile.json ZIP and AES-256-GCM/PBKDF2-HMAC-SHA256 (180000 iterations) in schleim-browser/profile-v1.enc",
+        "dns_policy": {"provider": PRIMARY_DNS_URL, "locked": True, "fallback": False},
+        "installer_terms": "mandatory Schnecke Schneck AGB acceptance; silent installation is blocked",
         "legal_terms_languages": ["de", "en", "nl"],
         "repair_method": "download and rerun the Schleim Windows installer over the existing installation",
         "uninstall_method": "Windows Settings > Apps > Installed apps > Schleim Browser",
