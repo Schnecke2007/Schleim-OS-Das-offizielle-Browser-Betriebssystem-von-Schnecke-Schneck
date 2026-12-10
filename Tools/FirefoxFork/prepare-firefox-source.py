@@ -28,6 +28,7 @@ GECKO_DEFAULT_PREFS = Path("browser/app/profile/firefox.js")
 GECKO_DISTRIBUTION = Path("browser/app/distribution")
 GECKO_DISTRIBUTION_MOZBUILD = GECKO_DISTRIBUTION / "moz.build"
 GECKO_INSTALLER_NSIS = Path("browser/installer/windows/nsis")
+GECKO_BROWSER_CONFIGURE = Path("browser/moz.configure")
 PRIMARY_DNS_URL = "https://dns.nextdns.io/36e7f3/Schleim-Browser"
 ADDON_ID = "schleim-os-firefox@schneckeschneck.de"
 GECKO_MIN_VERSION = "161.0"
@@ -543,6 +544,31 @@ def apply_schleim_installer_terms(source: Path) -> None:
     installer.write_text(text, encoding="utf-8", newline="\n")
 
 
+def apply_schleim_nsis_agb_staging(source: Path) -> None:
+    """Add the generated German AGB file to Firefox's real NSIS staging manifest."""
+    configure = source / GECKO_BROWSER_CONFIGURE
+    if not configure.is_file():
+        raise SystemExit(f"Firefox browser moz.configure is missing: {configure}")
+
+    marker = "# Schleim Browser: stage Schnecke Schneck AGB with the NSIS installer files."
+    anchor = "    return list(installer_files(maintenance_service=bool(maintenance_service)))"
+    current = configure.read_text(encoding="utf-8")
+    if marker in current:
+        return
+    if current.count(anchor) != 1:
+        raise SystemExit(f"Could not locate NSIS_INSTALLER_FILES in {configure}.")
+
+    replacement = (
+        "    # Keep the generated AGB in NSIS_INSTALLER_FILES so nsis_stage.py\n"
+        "    # copies it into instgen before MUI_PAGE_LICENSE is compiled.\n"
+        f"    {marker}\n"
+        "    files = list(installer_files(maintenance_service=bool(maintenance_service)))\n"
+        '    files.append("nsis/schleim-agb-de.txt")\n'
+        "    return files"
+    )
+    configure.write_text(current.replace(anchor, replacement, 1), encoding="utf-8", newline="\n")
+
+
 def apply_schleim_chrome_theme(source: Path) -> None:
     """Apply the Schleim brown palette to Firefox's native browser chrome."""
     stylesheet = source / "browser/themes/shared/browser-shared.css"
@@ -648,6 +674,7 @@ def main() -> int:
     apply_schleim_branding(source)
     apply_schleim_dns_policy(source)
     apply_schleim_installer_terms(source)
+    apply_schleim_nsis_agb_staging(source)
     apply_schleim_chrome_theme(source)
     copied_files = write_builtin_addon(source)
     shutil.copy2(MOZCONFIG, source / "mozconfig")
