@@ -50,26 +50,41 @@ FIREFOX_INSTALLER="$(find "$DIST_DIR" -maxdepth 1 -type f -iname 'firefox-*.win6
 [[ -n "$FIREFOX_INSTALLER" && -s "$FIREFOX_INSTALLER" ]] || fail "mach package did not produce the expected Firefox Windows installer in $DIST_DIR."
 
 python3 "$SCRIPT_DIR/verify_package.py" "$BIN_DIR" "$FIREFOX_PACKAGE" "$ADDON_ID"
+python3 "$SCRIPT_DIR/tests/test_portable_launcher.py"
 
 [[ -s "$SOURCE_DIR/schleim-build-info.json" ]] || fail "The generated Schleim build metadata file is missing."
 
 mkdir -p "$ARTIFACT_DIR"
 rm -f \
   "$ARTIFACT_DIR/Schleim-Browser-Windows-x64.zip" \
+  "$ARTIFACT_DIR/Schleim-Browser-Windows-x64-Portable.exe" \
   "$ARTIFACT_DIR/Schleim-Browser-Windows-x64-Installer.exe" \
   "$ARTIFACT_DIR/schleim-build-info.json" \
   "$ARTIFACT_DIR/binary-check.json"
 
-# Keep Mozilla's complete, verified distribution intact instead of rebuilding
-# a ZIP from dist/bin. The matching official installer is shipped alongside it.
-cp "$FIREFOX_PACKAGE" "$ARTIFACT_DIR/Schleim-Browser-Windows-x64.zip"
+# Build a self-extracting portable EXE. Its browser files and profile are kept
+# in a sibling folder, so the user can move the EXE and that folder together.
+MOZBUILD_STATE_PATH="${MOZBUILD_STATE_PATH:-/d/mozbuild-state}"
+MAKENSIS="$MOZBUILD_STATE_PATH/nsis/bin/makensis.exe"
+[[ -s "$MAKENSIS" ]] || fail "MozillaBuild NSIS compiler is missing: $MAKENSIS"
+PORTABLE_EXE="$ARTIFACT_DIR/Schleim-Browser-Windows-x64-Portable.exe"
+BROWSER_DIR_WIN="$(cygpath -aw "$BIN_DIR")"
+PORTABLE_EXE_WIN="$(cygpath -aw "$PORTABLE_EXE")"
+BUILD_ID="${GITHUB_SHA:-$(git -C "$REPO_ROOT" rev-parse HEAD)}"
+"$MAKENSIS" /V2 \
+  "/DBROWSER_DIR=$BROWSER_DIR_WIN" \
+  "/DOUTPUT_FILE=$PORTABLE_EXE_WIN" \
+  "/DPORTABLE_BUILD_ID=$BUILD_ID" \
+  "$SCRIPT_DIR/portable-launcher.nsi"
+[[ -s "$PORTABLE_EXE" ]] || fail "NSIS did not create the portable Schleim Browser EXE."
+
 cp "$FIREFOX_INSTALLER" "$ARTIFACT_DIR/Schleim-Browser-Windows-x64-Installer.exe"
 cp "$SOURCE_DIR/schleim-build-info.json" "$ARTIFACT_DIR/schleim-build-info.json"
 
-python3 - "$FIREFOX_EXE" "$ARTIFACT_DIR/Schleim-Browser-Windows-x64.zip" "$ARTIFACT_DIR/Schleim-Browser-Windows-x64-Installer.exe" "$ARTIFACT_DIR/binary-check.json" <<'PY'
+python3 - "$FIREFOX_EXE" "$PORTABLE_EXE" "$ARTIFACT_DIR/Schleim-Browser-Windows-x64-Installer.exe" "$ARTIFACT_DIR/binary-check.json" <<'PY'
 import hashlib, json, sys
 from pathlib import Path
-binary, package, installer, output = map(Path, sys.argv[1:])
+binary, portable, installer, output = map(Path, sys.argv[1:])
 def digest(path):
     h = hashlib.sha256()
     with path.open("rb") as stream:
@@ -79,13 +94,13 @@ def digest(path):
 output.write_text(json.dumps({
     "binary": binary.name,
     "binary_sha256": digest(binary),
-    "package": package.name,
-    "package_sha256": digest(package),
+    "portable": portable.name,
+    "portable_sha256": digest(portable),
     "installer": installer.name,
     "installer_sha256": digest(installer),
 }, indent=2) + "\n", encoding="utf-8")
 PY
 
-printf '\nNative Schleim Firefox artifact: %s\n' "$ARTIFACT_DIR/Schleim-Browser-Windows-x64.zip"
+printf '\nPortable Schleim Firefox artifact: %s\n' "$PORTABLE_EXE"
 printf 'Installer: %s\n' "$ARTIFACT_DIR/Schleim-Browser-Windows-x64-Installer.exe"
 printf 'Executable: %s\n' "$FIREFOX_EXE"
