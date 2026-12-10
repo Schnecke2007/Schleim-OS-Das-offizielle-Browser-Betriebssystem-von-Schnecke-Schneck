@@ -79,6 +79,7 @@ jobs:
           fi
           echo "finalize=true" >> "$GITHUB_OUTPUT"
           echo "final_native_run_id=$id" >> "$GITHUB_OUTPUT"
+          echo "pr_head_sha=$pr_sha" >> "$GITHUB_OUTPUT"
 
       - name: Prepare release assets and checksums
         if: steps.latest-native.outputs.finalize == 'true'
@@ -163,7 +164,7 @@ jobs:
           TAG: ${{ steps.prepare.outputs.tag }}
           VERSION: ${{ steps.prepare.outputs.version }}
           NATIVE_VERSION: ${{ steps.prepare.outputs.native_version }}
-          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          SOURCE_SHA: ${{ steps.latest-native.outputs.pr_head_sha }}
           PUBLISH_RUN_ID: ${{ github.event.workflow_run.id }}
         shell: bash
         run: |
@@ -254,18 +255,20 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.prepare.outputs.version }}
           ASSET_DIR: ${{ steps.prepare.outputs.assets_dir }}
+          PR_HEAD_SHA: ${{ steps.latest-native.outputs.pr_head_sha }}
         shell: bash
         run: |
           set -euo pipefail
           git fetch origin main
           git checkout -B main origin/main
           cp "$ASSET_DIR/Schleim-OS-Update-Manifest.json" Updates/manifest.json
-          git fetch origin feature/native-gecko-windows-2026-12
-          SOURCE_BRANCH="origin/feature/native-gecko-windows-2026-12"
+          # Use the exact PR commit that was used for the native Firefox build.
+          # The PR branch may be auto-deleted after merge; the commit itself remains
+          # reachable from the release tag/main merge.
           for file in README.md README.en.md README.nl.md \
             Platforms/Windows/README.md Platforms/Windows/README.en.md Platforms/Windows/README.nl.md \
             docs/Deutsch/WINDOWS-BROWSER.md docs/Englisch/WINDOWS-BROWSER.md docs/Niederländisch/WINDOWS-BROWSER.md; do
-            git show "$SOURCE_BRANCH:$file" > "$file"
+            git show "$PR_HEAD_SHA:$file" > "$file"
           done
 
           mkdir -p docs/Deutsch docs/Englisch docs/Niederländisch
