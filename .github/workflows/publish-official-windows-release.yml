@@ -311,7 +311,7 @@ jobs:
 
           Diese native Firefox/Gecko-Ausgabe wurde aus Commit {sha[:12]} erstellt. Firefox {version}; Paketprüfung und Versionsstarttest in GitHub Actions waren erfolgreich. Im Schleim-Konto sind verschlüsselte Sicherung, Wiederherstellung und manueller Geräteabgleich für Lesezeichen, Verlauf, Cookies, Passwörter und Tabs verfügbar. Das ist keine Echtzeit-Synchronisierung. Ein vollständiger visueller Desktop-Test ist nicht Bestandteil des CI-Laufs.
 
-          - [Native Windows-x64-Distribution (ZIP)](https://github.com/{repo}/releases/download/{tag}/Schleim-Browser-Windows-x64-Portable.exe)
+          - [Native Windows-x64-Portable (EXE)](https://github.com/{repo}/releases/download/{tag}/Schleim-Browser-Windows-x64-Portable.exe)
           - [Native Windows-x64-Installer (EXE)](https://github.com/{repo}/releases/download/{tag}/Schleim-Browser-Windows-x64-Installer.exe)
           - [Build-Metadaten](https://github.com/{repo}/releases/download/{tag}/schleim-build-info.json)
           - [Binärprüfung](https://github.com/{repo}/releases/download/{tag}/binary-check.json)
@@ -319,7 +319,7 @@ jobs:
 
           ## 🇬🇧 Native Gecko-based Schleim Browser – Windows x64
 
-          This native Firefox/Gecko build was created from commit {sha[:12]} and uses Firefox {version}. Package verification and the executable version-start check passed in CI. The Schleim Account provides encrypted backup, restore and manual device reconciliation for bookmarks, history, cookies, passwords and tabs. This is not real-time synchronization. A full visual desktop test is not part of the CI run.
+          This native Firefox/Gecko build was created from commit {sha[:12]} and uses Firefox {version}. Package verification and the executable version-start check passed in CI. The Schleim Account provides encrypted backup, restore and manual device reconciliation for bookmarks, history, passwords and regular open tabs. Cookies, active website sessions and private windows are not transferred. This is not real-time synchronization. A full visual desktop test is not part of the CI run.
 
           - [Native Windows x64 portable (EXE)](https://github.com/{repo}/releases/download/{tag}/Schleim-Browser-Windows-x64-Portable.exe)
           - [Native Windows x64 installer (EXE)](https://github.com/{repo}/releases/download/{tag}/Schleim-Browser-Windows-x64-Installer.exe)
@@ -329,7 +329,7 @@ jobs:
 
           ## 🇳🇱 Native Schleim Browser op basis van Gecko – Windows x64
 
-          Deze native Firefox/Gecko-build is gemaakt vanaf commit {sha[:12]} en gebruikt Firefox {version}. De pakketcontrole en de starttest met versieverificatie zijn geslaagd. Schleim Account biedt versleutelde back-up, herstel en handmatige apparaatsynchronisatie voor bladwijzers, geschiedenis, cookies, wachtwoorden en tabbladen. Dit is geen realtime synchronisatie. Een volledige visuele desktoptest maakt geen deel uit van deze CI-run.
+          Deze native Firefox/Gecko-build is gemaakt vanaf commit {sha[:12]} en gebruikt Firefox {version}. De pakketcontrole en de starttest met versieverificatie zijn geslaagd. Schleim Account biedt versleutelde back-up, herstel en handmatige apparaatsynchronisatie voor bladwijzers, geschiedenis, wachtwoorden en normaal geopende tabbladen. Cookies, actieve websitesessies en privévensters worden niet overgedragen. Dit is geen realtime synchronisatie. Een volledige visuele desktoptest maakt geen deel uit van deze CI-run.
 
           - [Native Windows x64 portable EXE](https://github.com/{repo}/releases/download/{tag}/Schleim-Browser-Windows-x64-Portable.exe)
           - [Native Windows x64-installatieprogramma (EXE)](https://github.com/{repo}/releases/download/{tag}/Schleim-Browser-Windows-x64-Installer.exe)
