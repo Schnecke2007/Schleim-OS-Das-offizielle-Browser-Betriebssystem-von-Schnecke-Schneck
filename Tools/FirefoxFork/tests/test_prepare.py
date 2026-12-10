@@ -331,6 +331,19 @@ class NativeGeckoIntegrationTest(unittest.TestCase):
             self.assertEqual(copied, 11)
             self.assertEqual(second_pass_copied, copied)
 
+
+    def test_native_firefox_homepage_uses_fixed_brown_theme(self):
+        app = (module.EXTENSION_SOURCE / "scripts/app.js").read_text(encoding="utf-8")
+        page = (module.EXTENSION_SOURCE / "pages/newtab.html").read_text(encoding="utf-8")
+        theme = (module.EXTENSION_SOURCE / "styles/firefox-brown-only.css").read_text(encoding="utf-8")
+        self.assertIn("schleim-os-firefox@schneckeschneck.de", app)
+        self.assertIn("state.theme = 'dark'", app)
+        self.assertIn("state.wallpaper = 'midnight'", app)
+        self.assertIn("IS_NATIVE_FIREFOX_DESKTOP ? ''", app)
+        self.assertIn("firefox-brown-only.css", page)
+        self.assertIn('html[data-schleim-brown-only="true"]', theme)
+        self.assertIn("#themeToggle,.wallpaper-card", theme)
+
     def test_native_firefox_cloud_and_startup_resources_exist(self):
         self.assertIn("experiments", module.COPY_EXTENSION_DIRS)
         self.assertTrue((module.EXTENSION_SOURCE / "experiments/schleimNative/schema.json").is_file())
@@ -346,7 +359,7 @@ class NativeGeckoIntegrationTest(unittest.TestCase):
         self.assertIn("nativeReadAndroidProfileZip", account)
         self.assertIn("browser_bookmarks", account)
         self.assertIn("saved_open_tabs", account)
-        self.assertIn("windowsExtensions: []", account)
+        self.assertIn("windowsExtensions:[]", account)
         self.assertNotIn("firefox-native-v1.enc", account)
         self.assertIn("data-ssos-native-save", account)
         self.assertIn("data-ssos-native-restore", account)
