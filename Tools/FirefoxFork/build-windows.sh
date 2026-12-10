@@ -27,18 +27,16 @@ export MOZCONFIG="$SOURCE_DIR/mozconfig"
 cd "$SOURCE_DIR"
 ./mach build
 
-# Mozilla's NSIS step runs from obj-schleim/browser/installer/windows.
-# The custom AGB text is generated in the source nsis directory, but Firefox
-# does not stage that extra file automatically. Copy it next to installer.nsi
-# before packaging so MUI_PAGE_LICENSE can embed the actual Schnecke-Schneck AGB.
+# The NSIS staging manifest is patched by prepare-firefox-source.py.
+# Confirm the file was copied into instgen by Mozilla's nsis_stage.py before
+# accepting the installer package as complete.
 NSIS_AGB_SOURCE="$SOURCE_DIR/browser/installer/windows/nsis/schleim-agb-de.txt"
-NSIS_OBJECT_DIR="$SOURCE_DIR/obj-schleim/browser/installer/windows"
+NSIS_CONFIG_DIR="$SOURCE_DIR/obj-schleim/browser/installer/windows/instgen"
 [[ -s "$NSIS_AGB_SOURCE" ]] || fail "The generated Schnecke-Schneck AGB text is missing: $NSIS_AGB_SOURCE"
-mkdir -p "$NSIS_OBJECT_DIR"
-cp "$NSIS_AGB_SOURCE" "$NSIS_OBJECT_DIR/schleim-agb-de.txt"
-cmp -s "$NSIS_AGB_SOURCE" "$NSIS_OBJECT_DIR/schleim-agb-de.txt" || fail "The Schnecke-Schneck AGB text was not staged for NSIS."
 
 ./mach package
+[[ -s "$NSIS_CONFIG_DIR/schleim-agb-de.txt" ]] || fail "Mozilla NSIS staging did not copy the Schnecke-Schneck AGB into instgen."
+cmp -s "$NSIS_AGB_SOURCE" "$NSIS_CONFIG_DIR/schleim-agb-de.txt" || fail "The staged Schnecke-Schneck AGB file differs from the generated legal text."
 
 DIST_DIR="$SOURCE_DIR/obj-schleim/dist"
 FIREFOX_EXE="$(find "$DIST_DIR" -type f -iname firefox.exe -print -quit 2>/dev/null || true)"
