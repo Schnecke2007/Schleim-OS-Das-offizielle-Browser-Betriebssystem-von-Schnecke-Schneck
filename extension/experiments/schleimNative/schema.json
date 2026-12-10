@@ -1,0 +1,71 @@
+[
+  {
+    "namespace": "schleimNative",
+    "description": "Privileged Firefox password-manager access for encrypted Schleim Cloud profile synchronization.",
+    "functions": [
+      {
+        "name": "getPasswords",
+        "type": "function",
+        "async": true,
+        "parameters": [],
+        "returns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "origin": { "type": "string" },
+              "formActionOrigin": { "type": "string" },
+              "httpRealm": { "type": "string" },
+              "username": { "type": "string" },
+              "password": { "type": "string" },
+              "usernameField": { "type": "string" },
+              "passwordField": { "type": "string" },
+              "timeCreated": { "type": "number" },
+              "timeLastUsed": { "type": "number" },
+                "timePasswordChanged": { "type": "number" },
+                "updatedAt": { "type": "number" },
+              "timesUsed": { "type": "number" }
+            }
+          }
+        }
+      },
+      {
+        "name": "mergePasswords",
+        "type": "function",
+        "async": true,
+        "parameters": [
+          {
+            "name": "entries",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "origin": { "type": "string" },
+                "formActionOrigin": { "type": "string" },
+                "httpRealm": { "type": "string" },
+                "username": { "type": "string" },
+                "password": { "type": "string" },
+                "usernameField": { "type": "string" },
+                "passwordField": { "type": "string" },
+                "timeCreated": { "type": "number" },
+                "timeLastUsed": { "type": "number" },
+                "timePasswordChanged": { "type": "number" },
+              "updatedAt": { "type": "number" },
+                "timesUsed": { "type": "number" }
+              }
+            }
+          }
+        ],
+        "returns": {
+          "type": "object",
+          "properties": {
+            "added": { "type": "integer" },
+            "updated": { "type": "integer" },
+            "unchanged": { "type": "integer" },
+            "rejected": { "type": "integer" }
+          }
+        }
+      }
+    ]
+  }
+]

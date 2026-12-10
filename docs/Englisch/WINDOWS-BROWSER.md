@@ -1,42 +1,41 @@
 # Schleim Browser for Windows
 
-**Native Firefox/Gecko version – Windows x64**
+**Schleim OS 3.22.6 – native Firefox/Gecko browser for Windows x64.**
 
-The current Schleim Browser is a standalone native browser based on **Firefox 161.0.1 and Gecko**. You do not need to install Mozilla Firefox separately. The Windows release contains the native browser, not the former Electron profile manager.
+Schleim Browser is based on Mozilla Firefox 161.0.1. The Gecko browser engine is included; Firefox does not need to be installed separately.
 
 ## Downloads
 
 - [Windows x64 installer (EXE)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe)
-- [Windows x64 distribution (ZIP)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64.zip)
-- [Latest release notes](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest)
+- [Windows x64 portable (EXE)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Portable.exe)
+- [Schleim OS releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest)
 
-The current native Windows build is available for x64. This release does not include a native ARM64 package.
+## Installation and portable use
 
-## Installation
+The installer displays Schnecke Schneck's official terms and conditions before installation. Acceptance is required; silent installation without consent is blocked.
 
-1. Download the Windows x64 installer.
-2. Run the EXE file and follow the Windows installation steps.
-3. Start Schleim Browser from the Start menu or desktop shortcut.
+The portable EXE also displays the terms on first launch. After acceptance, it extracts the browser into a sibling folder named `Schleim-Browser-Portable`. The portable Firefox profile is stored in its `profile` subfolder. The application files are not extracted again when the build is unchanged. A newer build updates the browser files while preserving the existing profile.
 
-Alternatively, download the ZIP distribution and extract it to a folder of your choice.
+To move the portable browser, move the EXE and the `Schleim-Browser-Portable` folder together. A separate Firefox installation is not required.
 
-## Schleim Account and cloud backup
+## Browser features
 
-Schleim Account supports encrypted backup, restore and manual device reconciliation. The backup can include:
+- Native Mozilla Firefox/Gecko engine.
+- Brown browser theme based on `#251205`, with no light/dark switch.
+- Schleim OS opens on browser startup and in every new tab.
+- Mozilla Accounts and Firefox Sync are disabled.
+- Schleim Account uses GitHub Device Flow for external sign-in.
+- NextDNS-over-HTTPS is fixed by a locked enterprise policy and cannot be changed in the browser UI.
+- The built-in legal section contains the supplied German, English and Dutch legal texts.
 
-- Bookmarks
-- History
-- Cookies
-- Saved passwords
-- Open tabs
+## Schleim Account and shared backup
 
-Data is not synchronized automatically in real time. Start backup and restore manually through Schleim Account.
+Windows uses the same encrypted backup path, `schleim-browser/profile-v1.enc`, and the same shared profile format as Android. Encryption uses AES-256-GCM and PBKDF2-HMAC-SHA256 with 180,000 iterations.
 
-## Notes
+Supported data includes bookmarks, history (up to 5,000 entries), saved passwords, regular open HTTP(S) tabs and supported profile preferences. The cloud password must be entered by the user on each device; it is not stored.
 
-- Firefox is part of the native browser package. A separate Mozilla Firefox installation is not required.
-- The existing Chromium version of the Schleim OS extension is not automatically transferred to the native Firefox browser.
-- Automated CI checks verified the package and executable startup. A full visual desktop test was not part of this CI run.
-- The old Windows 0.2.x Electron-manager installers have been retired. The old source files remain in the repository for historical reference.
+Reconciliation is started manually and is not real-time synchronization. Website cookies, active website sessions, private windows and complete Firefox profile databases are not part of the shared Windows/Android backup. Private windows, cache and downloads are not transferred.
 
-[Back to the project README](../../README.en.md)
+## Known limitations
+
+CI verifies the package and starts the Firefox executable to confirm its version. This does not replace a full visual desktop and real-world browsing test on a regular Windows PC. Windows binaries are not signed with a public code-signing certificate, so SmartScreen may display a warning.

@@ -1,0 +1,18 @@
+:root {
+  color-scheme: dark;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #251205;
+  color: #f5e8d8;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 310px; max-width: 360px; background: #251205; }
+.account-popup { padding: 18px; }
+.brand-row { display: flex; align-items: center; gap: 12px; }
+.brand-row img { width: 42px; height: 42px; object-fit: contain; }
+.eyebrow { margin: 0 0 3px; color: #c99a67; font-size: 9px; font-weight: 800; letter-spacing: .16em; }
+h1 { margin: 0; color: #fff7ec; font-size: 17px; }
+.intro { margin: 16px 0; color: #ead7c0; font-size: 12px; line-height: 1.55; }
+button { width: 100%; padding: 11px 14px; border: 1px solid #c28a55; border-radius: 10px; background: #8d5d35; color: #fff7ec; font-size: 12px; font-weight: 800; cursor: pointer; }
+button:hover { background: #a87345; }
+button:disabled { opacity: .6; cursor: progress; }
+.footnote { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid #5b3b24; color: #cbb59b; font-size: 10px; line-height: 1.5; }

@@ -1,0 +1,6 @@
+# Schleim Firefox - Windows x64, frontend/artifact build.
+# Gecko C++/Rust components are taken from Mozilla's matching CI artifacts.
+# Switch to a full native build before changing Gecko backend code.
+ac_add_options --enable-artifact-builds
+ac_add_options --with-branding=browser/branding/schleim
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-schleim

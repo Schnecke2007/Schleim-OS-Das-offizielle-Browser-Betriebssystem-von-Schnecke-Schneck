@@ -9,3 +9,7 @@
 # Local encrypted Schleim-Store admin credentials
 /schleim-store-admin-key.json
 /extension/admin/schleim-store-admin-key.json
+
+# Python build-tool caches
+__pycache__/
+*.py[cod]

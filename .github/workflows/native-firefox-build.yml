@@ -1,0 +1,236 @@
+name: Build native Schleim Firefox for Windows
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Tools/FirefoxFork/**'
+      - 'Platforms/Windows/README.firefox-fork.md'
+      - 'extension/**'
+      - 'legal/**'
+      - '.github/workflows/native-firefox-build.yml'
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'Tools/FirefoxFork/**'
+      - 'Platforms/Windows/README.firefox-fork.md'
+      - 'extension/**'
+      - 'legal/**'
+      - '.github/workflows/native-firefox-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Isolate builds by commit. A stale workflow-run record for an older
+# commit must not keep the newest Windows browser build pending indefinitely.
+# Do not auto-cancel a compiling Firefox build or its large artifact upload.
+concurrency:
+  group: native-schleim-firefox-windows-x64-prerelease-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  build-native-firefox:
+    name: Native Gecko Firefox build (Windows x64)
+    runs-on: windows-2022
+    timeout-minutes: 360
+    steps:
+      - name: Check out Schleim OS
+        uses: actions/checkout@v4
+
+      - name: Check build volume
+        shell: pwsh
+        run: |
+          $disk = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='D:'"
+          if (!$disk) { throw 'The D: build volume is unavailable.' }
+          $freeGB = [math]::Round($disk.FreeSpace / 1GB, 1)
+          "D: free space: $freeGB GB" | Write-Host
+          if ($freeGB -lt 50) { throw "Firefox requires at least 40 GB free; this runner has only $freeGB GB on D:." }
+
+      - name: Install official MozillaBuild
+        timeout-minutes: 8
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP 'MozillaBuildSetup.exe'
+          Invoke-WebRequest -Uri 'https://ftp.mozilla.org/pub/mozilla/libraries/win32/MozillaBuildSetup-Latest.exe' -OutFile $installer -TimeoutSec 240
+          if (!(Test-Path $installer) -or (Get-Item $installer).Length -lt 1MB) {
+            throw 'MozillaBuild download was incomplete or empty.'
+          }
+
+          $process = Start-Process -FilePath $installer -ArgumentList '/S' -PassThru
+          if (!$process.WaitForExit(180000)) {
+            Write-Warning 'MozillaBuild installer exceeded its 3-minute limit; stopping the installer process tree.'
+            & taskkill.exe /PID $process.Id /T /F | Out-Null
+            throw 'MozillaBuild installer timed out after 3 minutes.'
+          }
+          $process.Refresh()
+          if ($process.ExitCode -ne 0) { throw "MozillaBuild installer exited with $($process.ExitCode)." }
+          if (!(Test-Path 'C:\mozilla-build\start-shell.bat')) { throw 'MozillaBuild did not install its start-shell.bat.' }
+          $env:MOZILLABUILD = 'C:\mozilla-build'
+          "MozillaBuild installed." | Write-Host
+
+      - name: Prepare large build directories and Defender exclusions
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path 'D:\mozilla-source','D:\mozbuild-state','D:\mozbuild-state\cache' | Out-Null
+          try {
+            Add-MpPreference -ExclusionPath @('C:\mozilla-build','D:\mozilla-source','D:\mozbuild-state') -ErrorAction Stop
+            'Added Defender exclusions for Mozilla build paths.' | Write-Host
+          } catch {
+            Write-Warning "Could not set Defender exclusions automatically: $($_.Exception.Message)"
+          }
+
+      - name: Bootstrap, compile, package, and verify native Firefox
+        shell: pwsh
+        env:
+          MOZILLABUILD: C:\mozilla-build
+        run: |
+          $workspace = $env:GITHUB_WORKSPACE
+          $drive = $workspace.Substring(0,1).ToLowerInvariant()
+          $rest = $workspace.Substring(2).Replace('\','/')
+          $unixWorkspace = "/$drive$rest"
+          $command = "cd '$unixWorkspace' && export SCHLEIM_FIREFOX_SOURCE=/d/mozilla-source/firefox && export SCHLEIM_FIREFOX_ARTIFACTS='$unixWorkspace/artifacts/firefox-windows-x64' && export MOZBUILD_STATE_PATH=/d/mozbuild-state && bash Tools/FirefoxFork/bootstrap-windows.sh && bash Tools/FirefoxFork/build-windows.sh"
+          & "$env:MOZILLABUILD\start-shell.bat" -no-start -defterm -c $command
+          if ($LASTEXITCODE -ne 0) { throw "Native Firefox build failed with exit code $LASTEXITCODE." }
+
+      - name: Test portable EXE extraction and adjacent profile
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $testRoot = Join-Path $env:RUNNER_TEMP 'Schleim-Portable-Smoke-Test'
+          $payload = Join-Path $testRoot 'payload'
+          New-Item -ItemType Directory -Force -Path (Join-Path $payload 'browser') | Out-Null
+          Set-Content -Path (Join-Path $payload 'firefox.exe') -Value 'portable smoke test'
+          Set-Content -Path (Join-Path $payload 'application.ini') -Value '[App]'
+          Set-Content -Path (Join-Path $payload 'browser\omni.ja') -Value 'test archive'
+
+          $portableExe = Join-Path $testRoot 'portable-launcher-smoke.exe'
+          $extractRoot = Join-Path $testRoot 'extracted'
+          $extractDir = Join-Path $extractRoot 'Schleim-Browser-Portable'
+          $compiler = 'D:\mozbuild-state\nsis\bin\makensis.exe'
+          $script = Join-Path $env:GITHUB_WORKSPACE 'Tools\FirefoxFork\portable-launcher.nsi'
+          if (!(Test-Path $compiler)) { throw "NSIS compiler was not found: $compiler" }
+
+          & $compiler "/DBROWSER_DIR=$payload" "/DOUTPUT_FILE=$portableExe" '/DPORTABLE_BUILD_ID=portable-smoke-test' '/DPORTABLE_TESTMODE=1' $script
+          if ($LASTEXITCODE -ne 0) { throw "Portable launcher smoke build failed with code $LASTEXITCODE." }
+          if (!(Test-Path $portableExe)) { throw 'NSIS did not create its portable smoke-test executable.' }
+
+          New-Item -ItemType Directory -Force -Path $extractRoot | Out-Null
+          $process = Start-Process -FilePath $portableExe -ArgumentList @('/S','/extract-only',"/D=$extractDir") -PassThru
+          if (!$process.WaitForExit(60000)) {
+            & taskkill.exe /PID $process.Id /T /F | Out-Null
+            throw 'Portable EXE extraction exceeded 60 seconds.'
+          }
+          $process.Refresh()
+          if ($process.ExitCode -ne 0) { throw "Portable EXE extraction exited with code $($process.ExitCode)." }
+
+          foreach ($relative in @('firefox.exe','browser\omni.ja','application.ini','portable.ini')) {
+            $path = Join-Path $extractDir $relative
+            if (!(Test-Path $path -PathType Leaf)) { throw "Portable extraction is missing $relative." }
+          }
+          if (!(Test-Path (Join-Path $extractDir 'profile') -PathType Container)) {
+            throw 'Portable extraction did not create the adjacent profile directory.'
+          }
+          'Portable launcher extraction and adjacent-profile smoke test passed.' | Write-Host
+
+      # Publish only the already-verified installer and self-extracting portable EXE.
+      - name: Upload native Schleim Firefox package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Schleim-Firefox-Windows-x64-native
+          path: |
+            artifacts/firefox-windows-x64/Schleim-Browser-Windows-x64-Portable.exe
+            artifacts/firefox-windows-x64/Schleim-Browser-Windows-x64-Installer.exe
+            artifacts/firefox-windows-x64/schleim-build-info.json
+            artifacts/firefox-windows-x64/binary-check.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Start native Firefox and verify its version
+        shell: pwsh
+        timeout-minutes: 2
+        run: |
+          $binary = Get-ChildItem 'D:\mozilla-source\firefox\obj-schleim\dist' -Filter 'firefox.exe' -File -Recurse | Select-Object -First 1
+          if (!$binary) { throw 'Native firefox.exe is missing after packaging.' }
+
+          $buildInfo = Get-Content 'artifacts/firefox-windows-x64/schleim-build-info.json' -Raw | ConvertFrom-Json
+          $expectedVersion = [string]$buildInfo.upstream_version
+          if ([string]::IsNullOrWhiteSpace($expectedVersion)) { throw 'The expected Firefox version is missing from build metadata.' }
+
+          $stdout = Join-Path $env:RUNNER_TEMP 'schleim-firefox-version.stdout.txt'
+          $stderr = Join-Path $env:RUNNER_TEMP 'schleim-firefox-version.stderr.txt'
+          Remove-Item $stdout,$stderr -Force -ErrorAction SilentlyContinue
+
+          # --version is a documented Firefox startup option that prints the
+          # actual executable version and exits. Unlike --screenshot, it does
+          # not depend on the headless graphics/rendering stack of the runner.
+          $process = Start-Process -FilePath $binary.FullName -ArgumentList @('--version') -PassThru -NoNewWindow -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          $finished = $process.WaitForExit(30000)
+
+          if (!$finished) {
+            Write-Warning 'Firefox did not finish its --version startup check within 30 seconds; stopping its process tree.'
+            & taskkill.exe /PID $process.Id /T /F | Out-Null
+            throw 'Native Firefox did not exit after the --version command.'
+          }
+
+          $process.Refresh()
+          $outputParts = @()
+          if (Test-Path $stdout) { $outputParts += Get-Content $stdout -Raw }
+          if (Test-Path $stderr) { $outputParts += Get-Content $stderr -Raw }
+          $output = $outputParts -join "`n"
+          if ($process.ExitCode -ne 0) {
+            throw "Native Firefox --version exited with code $($process.ExitCode). Output: $output"
+          }
+          if ($output -notmatch [regex]::Escape($expectedVersion)) {
+            throw "Native Firefox started but did not report expected version $expectedVersion. Output: $output"
+          }
+
+          "Native Firefox executable started and reported version $expectedVersion." | Write-Host
+          if ($output) { Write-Host $output }
+
+  publish-native-release:
+    name: Publish Schleim Browser Windows x64 prerelease
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.draft == false &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    needs: build-native-firefox
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified native Firefox package
+        uses: actions/download-artifact@v4
+        with:
+          name: Schleim-Firefox-Windows-x64-native
+          path: release-assets
+
+      - name: Publish public Windows x64 prerelease
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: schleim-browser-windows-x64-build-${{ github.run_number }}
+          target_commitish: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+          name: Schleim Browser Windows x64 - Firefox 161.0.1 - Build ${{ github.run_number }}
+          body: |
+            Public preview release of the native Schleim Browser for Windows x64.
+
+            This prerelease was built from the verified Schleim Firefox branch and is published only after the native build, package verification, and executable version-start test succeed.
+
+            - Browser engine: Mozilla Gecko / Firefox 161.0.1
+            - Includes a self-extracting portable EXE and the Windows installer
+            - Schleim OS is bundled as a built-in Firefox WebExtension
+            - Package verification and executable version-start test passed in GitHub Actions
+
+            This is a prerelease. The version-start test confirms that the executable starts and reports its expected version; it is not a full interactive Windows UI certification. Please test the new-tab experience and normal browsing on a Windows machine before relying on it as a stable release.
+          draft: false
+          prerelease: true
+          make_latest: false
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            release-assets/Schleim-Browser-Windows-x64-Portable.exe
+            release-assets/Schleim-Browser-Windows-x64-Installer.exe
+            release-assets/schleim-build-info.json
+            release-assets/binary-check.json
