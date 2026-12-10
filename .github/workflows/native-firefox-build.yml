@@ -94,13 +94,43 @@ jobs:
           & "$env:MOZILLABUILD\start-shell.bat" -no-start -defterm -c $command
           if ($LASTEXITCODE -ne 0) { throw "Native Firefox build failed with exit code $LASTEXITCODE." }
 
-      # Publish the already-built browser before running the lightweight startup check.
+      - name: Test portable EXE extraction and adjacent profile
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $source = Join-Path $env:GITHUB_WORKSPACE 'artifacts\firefox-windows-x64\Schleim-Browser-Windows-x64-Portable.exe'
+          if (!(Test-Path $source)) { throw 'The portable Schleim Browser EXE is missing.' }
+
+          $testRoot = Join-Path $env:RUNNER_TEMP 'Schleim-Portable-Smoke-Test'
+          $portableExe = Join-Path $testRoot 'Schleim-Browser-Windows-x64-Portable.exe'
+          $extractDir = Join-Path $testRoot 'Schleim-Browser-Portable'
+          New-Item -ItemType Directory -Force -Path $testRoot | Out-Null
+          Copy-Item $source $portableExe -Force
+
+          $process = Start-Process -FilePath $portableExe -ArgumentList @('/S','/extract-only',"/D=$extractDir") -PassThru
+          if (!$process.WaitForExit(180000)) {
+            & taskkill.exe /PID $process.Id /T /F | Out-Null
+            throw 'Portable EXE extraction exceeded 3 minutes.'
+          }
+          $process.Refresh()
+          if ($process.ExitCode -ne 0) { throw "Portable EXE extraction exited with code $($process.ExitCode)." }
+
+          foreach ($relative in @('firefox.exe','browser\omni.ja','application.ini','portable.ini')) {
+            $path = Join-Path $extractDir $relative
+            if (!(Test-Path $path -PathType Leaf)) { throw "Portable extraction is missing $relative." }
+          }
+          if (!(Test-Path (Join-Path $extractDir 'profile') -PathType Container)) {
+            throw 'Portable extraction did not create the adjacent profile directory.'
+          }
+          'Portable EXE extracted a runnable Firefox distribution and adjacent profile.' | Write-Host
+
+      # Publish only the already-verified installer and self-extracting portable EXE.
       - name: Upload native Schleim Firefox package
         uses: actions/upload-artifact@v4
         with:
           name: Schleim-Firefox-Windows-x64-native
           path: |
-            artifacts/firefox-windows-x64/Schleim-Browser-Windows-x64.zip
+            artifacts/firefox-windows-x64/Schleim-Browser-Windows-x64-Portable.exe
             artifacts/firefox-windows-x64/Schleim-Browser-Windows-x64-Installer.exe
             artifacts/firefox-windows-x64/schleim-build-info.json
             artifacts/firefox-windows-x64/binary-check.json
@@ -179,7 +209,7 @@ jobs:
             This prerelease was built from the verified Schleim Firefox branch and is published only after the native build, package verification, and executable version-start test succeed.
 
             - Browser engine: Mozilla Gecko / Firefox 161.0.1
-            - Includes the native Firefox distribution ZIP and Windows installer
+            - Includes a self-extracting portable EXE and the Windows installer
             - Schleim OS is bundled as a built-in Firefox WebExtension
             - Package verification and executable version-start test passed in GitHub Actions
 
@@ -190,7 +220,7 @@ jobs:
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
-            release-assets/Schleim-Browser-Windows-x64.zip
+            release-assets/Schleim-Browser-Windows-x64-Portable.exe
             release-assets/Schleim-Browser-Windows-x64-Installer.exe
             release-assets/schleim-build-info.json
             release-assets/binary-check.json
