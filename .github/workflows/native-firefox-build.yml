@@ -112,7 +112,7 @@ jobs:
           $script = Join-Path $env:GITHUB_WORKSPACE 'Tools\FirefoxFork\portable-launcher.nsi'
           if (!(Test-Path $compiler)) { throw "NSIS compiler was not found: $compiler" }
 
-          & $compiler '/V2' "/DBROWSER_DIR=$payload" "/DOUTPUT_FILE=$portableExe" '/DPORTABLE_BUILD_ID=portable-smoke-test' '/DPORTABLE_TESTMODE=1' $script
+          & $compiler "/DBROWSER_DIR=$payload" "/DOUTPUT_FILE=$portableExe" '/DPORTABLE_BUILD_ID=portable-smoke-test' '/DPORTABLE_TESTMODE=1' $script
           if ($LASTEXITCODE -ne 0) { throw "Portable launcher smoke build failed with code $LASTEXITCODE." }
           if (!(Test-Path $portableExe)) { throw 'NSIS did not create its portable smoke-test executable.' }
 
