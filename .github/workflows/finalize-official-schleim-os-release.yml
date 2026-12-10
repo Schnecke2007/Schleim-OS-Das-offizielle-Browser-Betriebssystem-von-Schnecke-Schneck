@@ -67,7 +67,7 @@ jobs:
           status="$(jq -r '.status' <<< "$latest")"
           conclusion="$(jq -r '.conclusion // ""' <<< "$latest")"
           sha="$(jq -r '.head_sha' <<< "$latest")"
-          pr_sha="$(git ls-remote origin "refs/heads/feature/native-gecko-windows-2026-12" | awk 'NR == 1 {print $1}')"
+          pr_sha="$(gh api "repos/$GITHUB_REPOSITORY/branches/feature/native-gecko-windows-2026-12" --jq '.commit.sha' 2>/dev/null || true)"
           if [[ -z "$pr_sha" ]]; then
             echo "finalize=false" >> "$GITHUB_OUTPUT"
             echo "Could not resolve the native Firefox source branch; stable publication is skipped."
