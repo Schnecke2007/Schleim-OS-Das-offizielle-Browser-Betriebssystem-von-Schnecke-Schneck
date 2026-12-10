@@ -271,18 +271,37 @@ class NativeWindowsPolicyAndInstallerTest(unittest.TestCase):
             self.assertEqual(1, content.count("MUI_PAGE_LICENSE"))
 
 
-    def test_build_stages_the_agb_for_nsis_packaging(self):
+    def test_nsis_stager_includes_generated_agb_in_instgen_manifest(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp)
+            configure = source / module.GECKO_BROWSER_CONFIGURE
+            configure.parent.mkdir(parents=True)
+            configure.write_text(
+                '@depends("--enable-maintenance-service", when=target_is_windows)\\n'
+                '@imports(_from="mozbuild.nsis", _import="installer_files")\\n'
+                'def nsis_installer_files(maintenance_service):\\n'
+                '    return list(installer_files(maintenance_service=bool(maintenance_service)))\\n',
+                encoding="utf-8",
+            )
+            module.apply_schleim_nsis_agb_staging(source)
+            first = configure.read_text(encoding="utf-8")
+            self.assertIn("NSIS_INSTALLER_FILES", first)
+            self.assertIn('files.append("nsis/schleim-agb-de.txt")', first)
+            self.assertIn("nsis_stage.py", first)
+            module.apply_schleim_nsis_agb_staging(source)
+            self.assertEqual(first, configure.read_text(encoding="utf-8"))
+
+    def test_build_verifies_mozilla_staged_the_agb_before_releasing(self):
         build_script = (module.ROOT / "Tools/FirefoxFork/build-windows.sh").read_text(encoding="utf-8")
         source_path = 'NSIS_AGB_SOURCE="$SOURCE_DIR/browser/installer/windows/nsis/schleim-agb-de.txt"'
-        object_path = 'NSIS_OBJECT_DIR="$SOURCE_DIR/obj-schleim/browser/installer/windows"'
-        copy_line = 'cp "$NSIS_AGB_SOURCE" "$NSIS_OBJECT_DIR/schleim-agb-de.txt"'
+        config_path = 'NSIS_CONFIG_DIR="$SOURCE_DIR/obj-schleim/browser/installer/windows/instgen"'
         package_line = "./mach package"
         self.assertIn(source_path, build_script)
-        self.assertIn(object_path, build_script)
-        self.assertIn(copy_line, build_script)
-        self.assertLess(build_script.index("./mach build"), build_script.index(copy_line))
-        self.assertLess(build_script.index(copy_line), build_script.index(package_line))
-        self.assertIn('cmp -s "$NSIS_AGB_SOURCE" "$NSIS_OBJECT_DIR/schleim-agb-de.txt"', build_script)
+        self.assertIn(config_path, build_script)
+        self.assertIn('[[ -s "$NSIS_CONFIG_DIR/schleim-agb-de.txt" ]]', build_script)
+        self.assertIn('cmp -s "$NSIS_AGB_SOURCE" "$NSIS_CONFIG_DIR/schleim-agb-de.txt"', build_script)
+        self.assertLess(build_script.index(package_line), build_script.index('[[ -s "$NSIS_CONFIG_DIR/schleim-agb-de.txt" ]]'))
+        self.assertNotIn('cp "$NSIS_AGB_SOURCE"', build_script)
 
 class NativeGeckoIntegrationTest(unittest.TestCase):
     def test_registers_schleim_as_builtin_webextension(self):
