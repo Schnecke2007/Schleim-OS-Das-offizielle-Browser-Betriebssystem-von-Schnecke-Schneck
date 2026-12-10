@@ -291,6 +291,16 @@ class NativeWindowsPolicyAndInstallerTest(unittest.TestCase):
             module.apply_schleim_nsis_agb_staging(source)
             self.assertEqual(first, configure.read_text(encoding="utf-8"))
 
+    def test_mozillabuild_bootstrap_step_has_bounded_download_and_install_time(self):
+        workflow = (module.ROOT / ".github/workflows/native-firefox-build.yml").read_text(encoding="utf-8")
+        install_step = workflow.split("- name: Install official MozillaBuild", 1)[1].split(
+            "- name: Prepare large build directories", 1
+        )[0]
+        self.assertIn("timeout-minutes: 8", install_step)
+        self.assertIn("-TimeoutSec 240", install_step)
+        self.assertIn("WaitForExit(180000)", install_step)
+        self.assertIn("MozillaBuild installer timed out after 3 minutes.", install_step)
+
     def test_build_verifies_mozilla_staged_the_agb_before_releasing(self):
         build_script = (module.ROOT / "Tools/FirefoxFork/build-windows.sh").read_text(encoding="utf-8")
         source_path = 'NSIS_AGB_SOURCE="$SOURCE_DIR/browser/installer/windows/nsis/schleim-agb-de.txt"'
