@@ -103,40 +103,6 @@ jobs:
           echo "head_sha=$HEAD_SHA" >> "$GITHUB_OUTPUT"
           echo "Using successful native run $NATIVE_RUN_ID (build $NATIVE_RUN_NUMBER) for commit $HEAD_SHA"
 
-          found=""
-          for attempt in $(seq 1 30); do
-            response="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/windows-browser.yml/runs?head_sha=$HEAD_SHA&per_page=100")"
-            candidate="$(jq -r --arg sha "$HEAD_SHA" --arg repo "$GITHUB_REPOSITORY" '
-              [.workflow_runs[]
-                | select(.head_sha == $sha)
-                | select(.head_repository.full_name == $repo)
-                | select(.conclusion == "success")
-                | select(.event == "pull_request" or .event == "push" or .event == "workflow_dispatch")]
-              | sort_by(.run_started_at // .created_at)
-              | last
-              | .id // empty
-            ' <<< "$response")"
-
-            if [[ -n "$candidate" ]]; then
-              artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$candidate/artifacts")"
-              x64_id="$(jq -r '.artifacts[] | select(.name == "Schleim-Browser-Windows-x64" and .expired == false) | .id' <<< "$artifacts" | head -n 1)"
-              arm64_id="$(jq -r '.artifacts[] | select(.name == "Schleim-Browser-Windows-arm64" and .expired == false) | .id' <<< "$artifacts" | head -n 1)"
-              if [[ -n "$x64_id" && -n "$arm64_id" ]]; then
-                found="$candidate"
-                echo "windows_x64_artifact_id=$x64_id" >> "$GITHUB_OUTPUT"
-                echo "windows_arm64_artifact_id=$arm64_id" >> "$GITHUB_OUTPUT"
-                break
-              fi
-            fi
-            echo "Matching Windows x64/ARM64 artifacts are not ready yet (attempt $attempt/30)."
-            sleep 20
-          done
-
-          if [[ -z "$found" ]]; then
-            echo "No successful Windows x64 and ARM64 artifacts were found for commit $HEAD_SHA." >&2
-            exit 1
-          fi
-          echo "windows_run_id=$found" >> "$GITHUB_OUTPUT"
           native_artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$NATIVE_RUN_ID/artifacts")"
           native_artifact_id="$(jq -r '.artifacts[] | select(.name == "Schleim-Firefox-Windows-x64-native" and .expired == false) | .id' <<< "$native_artifacts" | head -n 1)"
           if [[ -z "$native_artifact_id" ]]; then
@@ -145,25 +111,7 @@ jobs:
           fi
           echo "native_artifact_id=$native_artifact_id" >> "$GITHUB_OUTPUT"
           echo "should_publish=true" >> "$GITHUB_OUTPUT"
-          echo "Using Windows run $found and native artifact $native_artifact_id for commit $HEAD_SHA"
-
-      - name: Download verified Windows x64 packages
-        if: steps.source.outputs.should_publish == 'true'
-        uses: actions/download-artifact@v4
-        with:
-          artifact-ids: ${{ steps.source.outputs.windows_x64_artifact_id }}
-          run-id: ${{ steps.source.outputs.windows_run_id }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: artifacts/windows-x64
-
-      - name: Download verified Windows ARM64 packages
-        if: steps.source.outputs.should_publish == 'true'
-        uses: actions/download-artifact@v4
-        with:
-          artifact-ids: ${{ steps.source.outputs.windows_arm64_artifact_id }}
-          run-id: ${{ steps.source.outputs.windows_run_id }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: artifacts/windows-arm64
+          echo "Using native Firefox artifact $native_artifact_id for commit $HEAD_SHA"
 
       - name: Download verified native Gecko Firefox package
         if: steps.source.outputs.should_publish == 'true'
