@@ -26,6 +26,18 @@ python3 "$SCRIPT_DIR/prepare-firefox-source.py" --source "$SOURCE_DIR"
 export MOZCONFIG="$SOURCE_DIR/mozconfig"
 cd "$SOURCE_DIR"
 ./mach build
+
+# Mozilla's NSIS step runs from obj-schleim/browser/installer/windows.
+# The custom AGB text is generated in the source nsis directory, but Firefox
+# does not stage that extra file automatically. Copy it next to installer.nsi
+# before packaging so MUI_PAGE_LICENSE can embed the actual Schnecke-Schneck AGB.
+NSIS_AGB_SOURCE="$SOURCE_DIR/browser/installer/windows/nsis/schleim-agb-de.txt"
+NSIS_OBJECT_DIR="$SOURCE_DIR/obj-schleim/browser/installer/windows"
+[[ -s "$NSIS_AGB_SOURCE" ]] || fail "The generated Schnecke-Schneck AGB text is missing: $NSIS_AGB_SOURCE"
+mkdir -p "$NSIS_OBJECT_DIR"
+cp "$NSIS_AGB_SOURCE" "$NSIS_OBJECT_DIR/schleim-agb-de.txt"
+cmp -s "$NSIS_AGB_SOURCE" "$NSIS_OBJECT_DIR/schleim-agb-de.txt" || fail "The Schnecke-Schneck AGB text was not staged for NSIS."
+
 ./mach package
 
 DIST_DIR="$SOURCE_DIR/obj-schleim/dist"
