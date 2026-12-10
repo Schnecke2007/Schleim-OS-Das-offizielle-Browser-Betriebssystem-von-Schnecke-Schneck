@@ -986,6 +986,16 @@
     const localRoot = localTree?.[0];
     const remoteRoot = remoteTree?.[0];
     if (!localRoot?.id || !remoteRoot || !Array.isArray(remoteRoot.children)) return { added: 0, unchanged: 0 };
+
+    // Firefox exposes a virtual Places root. Creating bookmarks directly below
+    // it fails; imports must target one of its real top-level bookmark folders.
+    const localFolders = (localRoot.children || []).filter(item => item && !item.url);
+    const destination = localFolders.find(item => String(item.id || '').toLowerCase().includes('unfiled'))
+      || localFolders.find(item => String(item.id || '').toLowerCase().includes('toolbar'))
+      || localFolders.find(item => String(item.id || '').toLowerCase().includes('mobile'))
+      || localFolders.find(item => Array.isArray(item.children));
+    if (!destination?.id) throw new Error('Firefox hat keinen gültigen Zielordner für importierte Lesezeichen bereitgestellt.');
+
     let added = 0;
     let unchanged = 0;
     async function mergeNodes(nodes, parentId, depth) {
@@ -1011,7 +1021,24 @@
         await mergeNodes(node.children, folder.id, depth + 1);
       }
     }
-    await mergeNodes(remoteRoot.children, localRoot.id, 0);
+
+    // Android exports a flat browser_bookmarks list rather than Firefox's
+    // native bookmarkTree. Put those items into Unfiled Bookmarks (or a real
+    // fallback folder) instead of attempting to create them under Places root.
+    if (String(remoteRoot.id || '') === 'android-root') {
+      await mergeNodes(remoteRoot.children, destination.id, 0);
+    } else {
+      const localTopLevel = localRoot.children || [];
+      for (const remoteFolder of remoteRoot.children) {
+        const matchingFolder = localTopLevel.find(item => item.id === remoteFolder.id)
+          || localTopLevel.find(item => !item.url && item.title === remoteFolder.title);
+        if (matchingFolder?.id && Array.isArray(remoteFolder.children)) {
+          await mergeNodes(remoteFolder.children, matchingFolder.id, 0);
+        } else {
+          await mergeNodes([remoteFolder], destination.id, 0);
+        }
+      }
+    }
     return { added, unchanged };
   }
   async function mergeNativeHistory(entries) {
