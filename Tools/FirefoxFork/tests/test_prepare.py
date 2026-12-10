@@ -270,6 +270,20 @@ class NativeWindowsPolicyAndInstallerTest(unittest.TestCase):
             module.apply_schleim_installer_terms(source)
             self.assertEqual(1, content.count("MUI_PAGE_LICENSE"))
 
+
+    def test_build_stages_the_agb_for_nsis_packaging(self):
+        build_script = (module.ROOT / "Tools/FirefoxFork/build-windows.sh").read_text(encoding="utf-8")
+        source_path = 'NSIS_AGB_SOURCE="$SOURCE_DIR/browser/installer/windows/nsis/schleim-agb-de.txt"'
+        object_path = 'NSIS_OBJECT_DIR="$SOURCE_DIR/obj-schleim/browser/installer/windows"'
+        copy_line = 'cp "$NSIS_AGB_SOURCE" "$NSIS_OBJECT_DIR/schleim-agb-de.txt"'
+        package_line = "./mach package"
+        self.assertIn(source_path, build_script)
+        self.assertIn(object_path, build_script)
+        self.assertIn(copy_line, build_script)
+        self.assertLess(build_script.index("./mach build"), build_script.index(copy_line))
+        self.assertLess(build_script.index(copy_line), build_script.index(package_line))
+        self.assertIn('cmp -s "$NSIS_AGB_SOURCE" "$NSIS_OBJECT_DIR/schleim-agb-de.txt"', build_script)
+
 class NativeGeckoIntegrationTest(unittest.TestCase):
     def test_registers_schleim_as_builtin_webextension(self):
         with tempfile.TemporaryDirectory() as temp:
