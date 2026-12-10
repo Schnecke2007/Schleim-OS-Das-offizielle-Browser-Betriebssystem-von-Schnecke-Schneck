@@ -4,7 +4,7 @@ RequestExecutionLevel user
 !include "FileFunc.nsh"
 !include "LogicLib.nsh"
 !include "StrFunc.nsh"
-\${StrStr}
+${StrStr}
 
 !ifndef BROWSER_DIR
   !error "BROWSER_DIR must point to the verified Firefox distribution directory."
@@ -25,13 +25,13 @@ RequestExecutionLevel user
   !include "MUI2.nsh"
   !define MUI_PAGE_HEADER_TEXT "Schnecke Schneck – Allgemeine Geschäftsbedingungen"
   !define MUI_PAGE_HEADER_SUBTEXT "Bitte lies und akzeptiere die Bedingungen, bevor Schleim Browser entpackt wird."
-  \${MUI_PAGE_LICENSE} "\${AGB_FILE}"
-  \${MUI_PAGE_INSTFILES}
-  \${MUI_LANGUAGE} "German"
+  !insertmacro MUI_PAGE_LICENSE "${AGB_FILE}"
+  !insertmacro MUI_PAGE_INSTFILES
+  !insertmacro MUI_LANGUAGE "German"
 !endif
 
 Name "Schleim Browser Portable"
-OutFile "\${OUTPUT_FILE}"
+OutFile "${OUTPUT_FILE}"
 InstallDir "$EXEDIR\Schleim-Browser-Portable"
 AutoCloseWindow true
 ShowInstDetails nevershow
@@ -41,14 +41,17 @@ Var LaunchBrowser
 
 Function .onInit
   StrCpy $LaunchBrowser "1"
-  \${GetParameters} $R0
-  \${StrStr} $R1 $R0 "/extract-only"
+  ${GetParameters} $R0
+  ${StrStr} $R1 $R0 "/extract-only"
   StrCmp $R1 "" +2
   StrCpy $LaunchBrowser "0"
 !ifndef PORTABLE_TESTMODE
-  IfSilent 0 +3
-  MessageBox MB_ICONSTOP|MB_OK "Eine stille Ausführung ist deaktiviert. Bitte starte Schleim Browser regulär und akzeptiere zuvor die AGB von Schnecke Schneck."
-  Abort
+  IfSilent silent_execution
+  Goto continue_initialization
+  silent_execution:
+    MessageBox MB_ICONSTOP|MB_OK "Eine stille Ausführung ist deaktiviert. Bitte starte Schleim Browser regulär und akzeptiere zuvor die AGB von Schnecke Schneck."
+    Abort
+  continue_initialization:
 !endif
 FunctionEnd
 
@@ -61,14 +64,14 @@ Section "Portable Schleim Browser"
 
   check_build:
     ReadINIStr $R0 "$INSTDIR\portable.ini" "Build" "ID"
-    StrCmp $R0 "\${PORTABLE_BUILD_ID}" launch_browser extract_browser
+    StrCmp $R0 "${PORTABLE_BUILD_ID}" launch_browser extract_browser
 
   extract_browser:
     SetOutPath "$INSTDIR"
     SetOverwrite try
-    File /r "\${BROWSER_DIR}\*.*"
+    File /r "${BROWSER_DIR}\*.*"
     CreateDirectory "$INSTDIR\profile"
-    WriteINIStr "$INSTDIR\portable.ini" "Build" "ID" "\${PORTABLE_BUILD_ID}"
+    WriteINIStr "$INSTDIR\portable.ini" "Build" "ID" "${PORTABLE_BUILD_ID}"
 
   launch_browser:
     CreateDirectory "$INSTDIR\profile"
