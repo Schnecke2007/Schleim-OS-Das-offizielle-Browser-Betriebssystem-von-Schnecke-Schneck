@@ -16,10 +16,23 @@ RequestExecutionLevel user
   !error "PORTABLE_BUILD_ID must identify this build."
 !endif
 
+!ifdef PORTABLE_TESTMODE
+  SilentInstall silent
+!else
+  !ifndef AGB_FILE
+    !error "AGB_FILE must point to Schnecke Schneck's official German terms."
+  !endif
+  !include "MUI2.nsh"
+  !define MUI_PAGE_HEADER_TEXT "Schnecke Schneck – Allgemeine Geschäftsbedingungen"
+  !define MUI_PAGE_HEADER_SUBTEXT "Bitte lies und akzeptiere die Bedingungen, bevor Schleim Browser entpackt wird."
+  \${MUI_PAGE_LICENSE} "\${AGB_FILE}"
+  \${MUI_PAGE_INSTFILES}
+  \${MUI_LANGUAGE} "German"
+!endif
+
 Name "Schleim Browser Portable"
 OutFile "\${OUTPUT_FILE}"
 InstallDir "$EXEDIR\Schleim-Browser-Portable"
-SilentInstall silent
 AutoCloseWindow true
 ShowInstDetails nevershow
 SetCompressor /SOLID lzma
@@ -32,6 +45,11 @@ Function .onInit
   \${StrStr} $R1 $R0 "/extract-only"
   StrCmp $R1 "" +2
   StrCpy $LaunchBrowser "0"
+!ifndef PORTABLE_TESTMODE
+  IfSilent 0 +3
+  MessageBox MB_ICONSTOP|MB_OK "Eine stille Ausführung ist deaktiviert. Bitte starte Schleim Browser regulär und akzeptiere zuvor die AGB von Schnecke Schneck."
+  Abort
+!endif
 FunctionEnd
 
 Section "Portable Schleim Browser"
@@ -54,7 +72,8 @@ Section "Portable Schleim Browser"
 
   launch_browser:
     CreateDirectory "$INSTDIR\profile"
-    \${If} $LaunchBrowser == "1"
-      Exec '"$INSTDIR\firefox.exe" -no-remote -profile "$INSTDIR\profile"'
-    \${EndIf}
+    StrCmp $LaunchBrowser "0" extraction_complete
+    Exec '"$INSTDIR\firefox.exe" -no-remote -profile "$INSTDIR\profile"'
+
+  extraction_complete:
 SectionEnd
