@@ -66,7 +66,20 @@ Es gibt auch Texte zu Datenschutz, Regeln und Kontakt. Diese Texte sind wichtig.
 [Leicht erklärte rechtliche Informationen](RECHTLICHES.md)
 
 ---
-[Zur normalen deutschen Dokumentation](../../Deutsch/INSTALLATION.md) · [Zur Dokumentationsübersicht](../../README.md)
+## Schleim Browser für Windows
+
+Es gibt jetzt einen neuen Windows-Browser.
+Er nutzt Firefox-Technik.
+Du musst Firefox nicht extra installieren.
+
+Die aktuelle Version ist für Windows x64.
+
+- [Windows-Installer herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe)
+- [Windows-ZIP-Paket herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64.zip)
+
+Mit dem Schleim-Konto kannst du Daten verschlüsselt sichern und wiederherstellen. Dazu gehören Lesezeichen, Verlauf, Cookies, Passwörter und Tabs. Die Daten werden nicht automatisch in Echtzeit synchronisiert. Du startest die Sicherung selbst.
+
+^\[Zur normalen deutschen Dokumentation](../../Deutsch/INSTALLATION.md) · [Zur Dokumentationsübersicht](../../README.md)
 
 ## Die Android-App
 

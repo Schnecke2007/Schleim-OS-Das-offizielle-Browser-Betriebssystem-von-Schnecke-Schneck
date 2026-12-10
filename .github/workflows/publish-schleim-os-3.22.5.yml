@@ -1,0 +1,174 @@
+name: Publish Schleim OS 3.22.5 – Native Firefox Browser
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-schleim-os-3.22.5.yml"
+      - "Updates/manifest.json"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-schleim-os-3-22-5
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish the prepared Firefox upgrade
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out release metadata
+        uses: actions/checkout@v4
+
+      - name: Validate release, source build and all required assets
+        id: validate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          REPO="$GITHUB_REPOSITORY"
+          RELEASE_ID="471484791"
+          TAG="v3.22.5"
+          NATIVE_SOURCE_SHA="7cbae8c293f7e6c9a46623acf7328dcd61006452"
+          WORKDIR="$RUNNER_TEMP/schleim-os-3.22.5"
+          mkdir -p "$WORKDIR"
+
+          MANIFEST_TAG="$(jq -r '.release.tag // ""' Updates/manifest.json)"
+          MANIFEST_VERSION="$(jq -r '.release.version // ""' Updates/manifest.json)"
+          [[ "$MANIFEST_TAG" == "$TAG" ]]
+          [[ "$MANIFEST_VERSION" == "3.22.5" ]]
+
+          RELEASE="$(gh api "repos/$REPO/releases/$RELEASE_ID")"
+          if [[ "$(jq -r '.draft' <<< "$RELEASE")" == "false" ]]; then
+            [[ "$(jq -r '.tag_name' <<< "$RELEASE")" == "$TAG" ]]
+            echo "release_already_published=true" >> "$GITHUB_OUTPUT"
+            echo "Schleim OS $TAG is already public; checking the existing publication."
+          else
+            [[ "$(jq -r '.draft' <<< "$RELEASE")" == "true" ]]
+            echo "release_already_published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          required_assets=(
+            "Schleim-Browser-Windows-x64-Installer.exe"
+            "Schleim-Browser-Windows-x64.zip"
+            "schleim-build-info.json"
+            "binary-check.json"
+            "Schleim-Browser-Android-0.1.0-alpha34.apk"
+            "Schleim-Browser-Android-update.json"
+            "Schleim-OS-Extension.zip"
+            "Browser-OS-Extension-Template.zip"
+            "Schleim-Browser-Android-Studio-Template.zip"
+            "Schleim-Browser-Windows-Template.zip"
+            "Schleim-OS-SHA256SUMS.txt"
+            "Schleim-OS-Update-Manifest.json"
+          )
+
+          for asset in "${required_assets[@]}"; do
+            if ! jq -e --arg name "$asset" '.assets | any(.[]; .name == $name)' <<< "$RELEASE" >/dev/null; then
+              echo "Required release asset is missing: $asset" >&2
+              exit 1
+            fi
+          done
+
+          if jq -e '[.assets[].name | select(test("^Schleim-Browser-Windows-[0-9]+\\.[0-9]+\\.[0-9]+-(x64|arm64)-(Installer|Portable)\\.exe$"))] | length > 0' <<< "$RELEASE" >/dev/null; then
+            echo "A retired versioned Windows installer is still attached to the new release." >&2
+            exit 1
+          fi
+
+          SOURCE_COMMIT="$(gh api "repos/$REPO/commits/$NATIVE_SOURCE_SHA")"
+          [[ "$(jq -r '.sha' <<< "$SOURCE_COMMIT")" == "$NATIVE_SOURCE_SHA" ]]
+
+          echo "release_id=$RELEASE_ID" >> "$GITHUB_OUTPUT"
+          echo "workdir=$WORKDIR" >> "$GITHUB_OUTPUT"
+          echo "Native Firefox source commit, Windows x64 downloads, Android, Extension, templates and checksums are present."
+
+      - name: Prepare multilingual release notes and publish the stable release
+        if: steps.validate.outputs.release_already_published != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ steps.validate.outputs.release_id }}
+          WORKDIR: ${{ steps.validate.outputs.workdir }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          REPO="$GITHUB_REPOSITORY"
+          TAG="v3.22.5"
+          SOURCE_SHA="7cbae8c293f7e6c9a46623acf7328dcd61006452"
+
+          gh api "repos/$REPO/releases/$RELEASE_ID" --jq '.body // ""' > "$WORKDIR/release-notes.md"
+
+          python3 - "$WORKDIR/release-notes.md" "$REPO" "$SOURCE_SHA" <<'PY'
+          import pathlib, re, sys
+
+          path = pathlib.Path(sys.argv[1])
+          repo, source_sha = sys.argv[2:]
+          marker = "<!-- SCHLEIM-STABLE-RELEASE -->"
+          body = path.read_text(encoding="utf-8")
+
+          if marker not in body:
+              raise SystemExit("Prepared stable-release marker is missing; refusing to publish.")
+          body = marker + "\n\n" + body.split(marker, 1)[1].strip()
+
+          body = re.sub(
+              r"(?m)^# Schleim OS 3\.22\.5\s*$",
+              "# Schleim OS 3.22.5 – Native Firefox Browser",
+              body,
+              count=1,
+          )
+          body = re.sub(
+              r"(?m)^Source commit:.*\nPublication workflow:.*$",
+              (
+                  f"Native Firefox source commit: {source_sha}\n"
+                  f"Native Firefox build workflow: https://github.com/{repo}/actions/runs/47690570854\n"
+                  f"Consolidated release workflow: https://github.com/{repo}/actions/runs/47693290233"
+              ),
+              body,
+          )
+
+          if "Firefox/Gecko version: **161.0.1**" not in body and "Firefox-/Gecko-Version: **161.0.1**" not in body:
+              raise SystemExit("Firefox 161.0.1 is not documented in the release notes.")
+          if "Native Windows x64" not in body and "Native Schleim Browser für Windows" not in body:
+              raise SystemExit("Native Windows Firefox section is missing.")
+          if re.search(r"Schleim-Browser-Windows-[0-9]+\.[0-9]+\.[0-9]+-(?:x64|arm64)-(?:Installer|Portable)\.exe", body):
+              raise SystemExit("Release notes still contain an obsolete versioned Windows installer link.")
+
+          path.write_text(body.rstrip() + "\n", encoding="utf-8")
+          PY
+
+          gh api --method PATCH "repos/$REPO/releases/$RELEASE_ID" \
+            -f tag_name="$TAG" \
+            -f target_commitish="$SOURCE_SHA" \
+            -f name="Schleim OS 3.22.5 – Native Firefox Browser" \
+            -f body="$(cat "$WORKDIR/release-notes.md")" \
+            -F draft=false \
+            -F prerelease=false \
+            -F make_latest=true > "$WORKDIR/published-release.json"
+
+          echo "Published stable release $TAG from native Firefox source commit $SOURCE_SHA."
+
+      - name: Verify that the new release is the latest public stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          REPO="$GITHUB_REPOSITORY"
+          TAG="v3.22.5"
+
+          RELEASE="$(gh api "repos/$REPO/releases/tags/$TAG")"
+          [[ "$(jq -r '.draft' <<< "$RELEASE")" == "false" ]]
+          [[ "$(jq -r '.prerelease' <<< "$RELEASE")" == "false" ]]
+          [[ "$(jq -r '.tag_name' <<< "$RELEASE")" == "$TAG" ]]
+          [[ "$(jq -r '.published_at' <<< "$RELEASE")" != "null" ]]
+
+          LATEST_TAG="$(gh api "repos/$REPO/releases/latest" --jq '.tag_name')"
+          [[ "$LATEST_TAG" == "$TAG" ]] || {
+            echo "GitHub latest release is $LATEST_TAG instead of $TAG." >&2
+            exit 1
+          }
+
+          echo "Verified: $TAG is published, stable, and marked as the latest release."

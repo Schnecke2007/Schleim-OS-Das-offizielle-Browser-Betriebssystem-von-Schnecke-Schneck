@@ -61,7 +61,20 @@ The short explanations do not replace the official legal documents.
 [Legal information in plain language](LEGAL.md)
 
 ---
-[Regular English documentation](../../Englisch/INSTALLATION.md) · [Documentation overview](../../README.md)
+## Schleim Browser for Windows
+
+There is a new Windows browser.
+It uses Firefox technology.
+You do not need to install Firefox separately.
+
+The current version is for Windows x64.
+
+- [Download the Windows installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe)
+- [Download the Windows ZIP package](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64.zip)
+
+You can use Schleim Account to encrypt and restore your data. This can include bookmarks, history, cookies, passwords and tabs. The data is not synchronized automatically in real time. You start the backup yourself.
+
+^\[Regular English documentation](../../Englisch/INSTALLATION.md) · [Documentation overview](../../README.md)
 
 ## The Android app
 
