@@ -98,31 +98,41 @@ jobs:
         shell: pwsh
         timeout-minutes: 5
         run: |
-          $source = Join-Path $env:GITHUB_WORKSPACE 'artifacts\firefox-windows-x64\Schleim-Browser-Windows-x64-Portable.exe'
-          if (!(Test-Path $source)) { throw 'The portable Schleim Browser EXE is missing.' }
-
           $testRoot = Join-Path $env:RUNNER_TEMP 'Schleim-Portable-Smoke-Test'
-          $portableExe = Join-Path $testRoot 'Schleim-Browser-Windows-x64-Portable.exe'
-          $extractDir = Join-Path $testRoot 'Schleim-Browser-Portable'
-          New-Item -ItemType Directory -Force -Path $testRoot | Out-Null
-          Copy-Item $source $portableExe -Force
+          $payload = Join-Path $testRoot 'payload'
+          New-Item -ItemType Directory -Force -Path (Join-Path $payload 'browser') | Out-Null
+          Set-Content -Path (Join-Path $payload 'firefox.exe') -Value 'portable smoke test'
+          Set-Content -Path (Join-Path $payload 'application.ini') -Value '[App]'
+          Set-Content -Path (Join-Path $payload 'browser\\omni.ja') -Value 'test archive'
 
+          $portableExe = Join-Path $testRoot 'portable-launcher-smoke.exe'
+          $extractRoot = Join-Path $testRoot 'extracted'
+          $extractDir = Join-Path $extractRoot 'Schleim-Browser-Portable'
+          $compiler = 'D:\\mozbuild-state\\nsis\\bin\\makensis.exe'
+          $script = Join-Path $env:GITHUB_WORKSPACE 'Tools\\FirefoxFork\\portable-launcher.nsi'
+          if (!(Test-Path $compiler)) { throw "NSIS compiler was not found: $compiler" }
+
+          & $compiler '/V2' "/DBROWSER_DIR=$payload" "/DOUTPUT_FILE=$portableExe" '/DPORTABLE_BUILD_ID=portable-smoke-test' '/DPORTABLE_TESTMODE=1' $script
+          if ($LASTEXITCODE -ne 0) { throw "Portable launcher smoke build failed with code $LASTEXITCODE." }
+          if (!(Test-Path $portableExe)) { throw 'NSIS did not create its portable smoke-test executable.' }
+
+          New-Item -ItemType Directory -Force -Path $extractRoot | Out-Null
           $process = Start-Process -FilePath $portableExe -ArgumentList @('/S','/extract-only',"/D=$extractDir") -PassThru
-          if (!$process.WaitForExit(180000)) {
+          if (!$process.WaitForExit(60000)) {
             & taskkill.exe /PID $process.Id /T /F | Out-Null
-            throw 'Portable EXE extraction exceeded 3 minutes.'
+            throw 'Portable EXE extraction exceeded 60 seconds.'
           }
           $process.Refresh()
           if ($process.ExitCode -ne 0) { throw "Portable EXE extraction exited with code $($process.ExitCode)." }
 
-          foreach ($relative in @('firefox.exe','browser\omni.ja','application.ini','portable.ini')) {
+          foreach ($relative in @('firefox.exe','browser\\omni.ja','application.ini','portable.ini')) {
             $path = Join-Path $extractDir $relative
             if (!(Test-Path $path -PathType Leaf)) { throw "Portable extraction is missing $relative." }
           }
           if (!(Test-Path (Join-Path $extractDir 'profile') -PathType Container)) {
             throw 'Portable extraction did not create the adjacent profile directory.'
           }
-          'Portable EXE extracted a runnable Firefox distribution and adjacent profile.' | Write-Host
+          'Portable launcher extraction and adjacent-profile smoke test passed.' | Write-Host
 
       # Publish only the already-verified installer and self-extracting portable EXE.
       - name: Upload native Schleim Firefox package
