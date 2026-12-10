@@ -1,82 +1,41 @@
 # Schleim Browser für Windows
 
-**Schleim Browser für Windows 0.2.2** verwendet den installierten **Mozilla Firefox** als tatsächliche Browser-Engine. Electron dient ausschließlich als Profilmanager und für separate Schleim-Konto-Fenster. Webseiten werden in einem nativen Firefox-Prozess gerendert, nicht in Chromium oder einer Electron-WebView.
+**Schleim OS 3.22.6 – nativer Firefox-/Gecko-Browser für Windows x64.**
 
-## Voraussetzungen
+Der Schleim Browser basiert auf Mozilla Firefox 161.0.1. Die Gecko-Browser-Engine ist enthalten; Firefox muss nicht separat installiert werden.
 
-- Windows x64 oder Windows ARM64
-- Installierter Mozilla Firefox für Windows. Firefox wird nicht mit dem Schleim-Browser-Installer ausgeliefert.
-- Optional: WireGuard für Windows für die VPN-Funktionen.
+## Downloads
 
-Firefox herunterladen: https://www.mozilla.org/firefox/new/
+- [Windows x64 Installer (EXE)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe)
+- [Windows x64 Portable (EXE)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Portable.exe)
+- [Schleim OS Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest)
 
-## Windows-Pakete
+## Installation und portable Nutzung
 
-Der GitHub-Release-Workflow baut Installer und portable EXE für beide Architekturen:
+Der Installer zeigt die offiziellen Allgemeinen Geschäftsbedingungen von Schnecke Schneck vor der Installation. Die Annahme ist erforderlich; eine stille Installation ohne Zustimmung wird blockiert.
 
-| Architektur | Installer | Portable Version |
-|---|---|---|
-| Windows x64 | Installer 0.2.2 | Portable EXE 0.2.2 |
-| Windows ARM64 | Installer 0.2.2 | Portable EXE 0.2.2 |
+Die portable EXE zeigt die AGB ebenfalls beim ersten Start. Nach der Annahme entpackt sie den Browser in den benachbarten Ordner `Schleim-Browser-Portable`. Darin liegt das portable Firefox-Profil unter `profile`. Bei unverändertem Build werden die Programmdateien nicht erneut entpackt. Eine neuere Version aktualisiert die Browserdateien und lässt das Profil bestehen.
 
-Die Pakete werden nach erfolgreichem Build an die [GitHub Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) angehängt. Firefox muss separat installiert sein.
+Zum Verschieben müssen die portable EXE und der Ordner `Schleim-Browser-Portable` zusammen an den neuen Ort kopiert werden. Der Browser benötigt keine separate Firefox-Installation.
 
-## Installation und Start
+## Browserfunktionen
 
-Installiere Firefox von Mozilla. Starte anschließend den Schleim Browser. Beim ersten Start kann der Manager Firefox auf dem System suchen und den eigenen Profilordner für das ausgewählte Schleim-Profil anlegen. Mit **Firefox öffnen** wird der native Firefox-Prozess gestartet.
+- Native Mozilla Firefox-/Gecko-Engine.
+- Braunes Browserdesign rund um `#251205`; kein Hell-/Dunkel-Umschalter.
+- Schleim OS wird beim Browserstart und in jedem neuen Tab geöffnet.
+- Mozilla Accounts und Firefox Sync sind deaktiviert.
+- Das Schleim-Konto nutzt den GitHub Device Flow als externe Anmeldung.
+- NextDNS-over-HTTPS ist fest konfiguriert und durch eine gesperrte Enterprise-Policy nicht über die Browseroberfläche änderbar.
+- Der integrierte Rechtliches-Bereich enthält die bereitgestellten deutschen, englischen und niederländischen Rechtstexte.
 
-Wenn Firefox nicht gefunden wird, erscheint die Schaltfläche **Firefox installieren**. Sie öffnet die offizielle Mozilla-Downloadseite.
+## Schleim-Konto und gemeinsames Backup
 
-## Firefox und Add-ons
+Windows verwendet denselben verschlüsselten Backup-Pfad `schleim-browser/profile-v1.enc` und dasselbe gemeinsame Profilformat wie Android. Die Verschlüsselung nutzt AES-256-GCM sowie PBKDF2-HMAC-SHA256 mit 180.000 Iterationen.
 
-Schleim Browser startet den echten Firefox-Desktopbrowser. Damit stehen Firefox-Oberfläche, Webstandards und die von deiner Firefox-Version unterstützten WebExtensions zur Verfügung.
+Unterstützt werden Lesezeichen, Verlauf (bis zu 5.000 Einträge), gespeicherte Passwörter, regulär geöffnete HTTP(S)-Tabs und unterstützte Profileinstellungen. Das Cloud-Passwort muss auf jedem Gerät selbst eingegeben werden; es wird nicht gespeichert.
 
-Die Schaltfläche **Mozilla Add-ons** öffnet https://addons.mozilla.org/firefox/ im Firefox-Fenster. Erweiterungen installierst und verwaltest du dort direkt über Firefox. Es ist kein Chromium-XPI-Importer beteiligt.
+Der Abgleich wird vom Nutzer gestartet und ist keine Echtzeit-Synchronisierung. Website-Cookies, aktive Website-Sitzungen, private Fenster und vollständige Firefox-Profil-Datenbanken sind nicht Teil des gemeinsamen Windows-/Android-Backups. Private Fenster, Cache und Downloads werden nicht übertragen.
 
-Die bestehende Schleim-OS-Chromium-Erweiterung wird nicht automatisch in Firefox installiert. Sie nutzt Manifest-V3-Service-Worker und Chromium-spezifische APIs; eine Firefox-Version müsste separat angepasst, getestet und für Firefox veröffentlicht werden.
+## Bekannte Grenzen
 
-## Profile
-
-Jedes Schleim-Profil erhält einen eigenen Firefox-Profilordner unter den lokalen Anwendungsdaten. Firefox speichert dort seine eigenen Cookies, Website-Daten, Lesezeichen, Verlauf, Zugangsdaten, Add-ons und Einstellungen. Die Schleim-Browser-Profile bleiben voneinander getrennt.
-
-Der Gastmodus verwendet einen temporären Profilordner. Das temporäre Profil wird entfernt, wenn der Firefox-Prozess beendet und die Profilsperre aufgehoben wurde.
-
-## Separates Schleim-Konto-Fenster
-
-Wähle im Manager **Schleim-Konto & Sicherung**. Das Konto-Fenster ist eine eigenständige Desktop-Oberfläche und nicht die in der Schleim-OS-Erweiterung eingebettete Cloud-Seite.
-
-Du kannst dich über GitHub Device Flow am privaten Repository schleim-os-cloud anmelden. Lege anschließend ein Schleim-Cloud-Passwort mit mindestens 12 Zeichen fest. Das Passwort wird lokal über Windows DPAPI geschützt und nicht an GitHub übertragen.
-
-### Gemeinsames Android-/Windows-Backup
-
-Windows verwendet jetzt dieselbe Sicherungsdatei und dasselbe Datenformat wie Android: `schleim-browser/profile-v1.enc`. Das ZIP enthält `profile.json` mit gemeinsamen Browser-Einstellungen, Lesezeichen, Verlauf, offenen Tabs und gespeicherten Schleim-Passwörtern. Die Verschlüsselung ist identisch: AES-256-GCM mit PBKDF2-HMAC-SHA256, 180.000 Iterationen, 16 Byte Salt und 12 Byte IV. Native Firefox-Profil-Datenbanken, Cookies und Firefox-interne Add-on-Daten sind nicht Bestandteil des Android-Datenmodells. VPN-Profile bleiben separat unter `schleim-browser/VPN/Server/*.conf.enc`. Das bisherige Firefox-spezifische Backup `schleim-browser/firefox-profile-v1.enc` wird nicht mehr beschrieben; vorhandene Dateien bleiben unverändert.
-
-
-### VPN-Backup
-
-WireGuard-Profile werden separat unter dem Pfad schleim-browser/VPN/Server/*.conf.enc verschlüsselt synchronisiert. Gleichnamige lokale Profile werden beim Wiederherstellen durch die Cloud-Version aktualisiert; aktive Tunnel werden zuvor getrennt.
-
-### Zusätzliche Windows-Einstellungen
-
-Unter **Einstellungen** kannst du eine Testbenachrichtigung anzeigen lassen. **Als Standardbrowser festlegen** registriert Schleim Browser für HTTP und HTTPS und öffnet die Windows-Standardeinstellungen. Dort musst du Schleim Browser selbst für beide Protokolle auswählen. Windows 10/11 verlangt diese Bestätigung; die Anwendung kann die geschützte Standardauswahl nicht eigenständig ändern. Eingehende Weblinks werden anschließend in Firefox mit dem Standard-Schleim-Profil geöffnet.
-
-### Weitere getrennte Sicherungsdateien
-
-- `schleim-browser/firefox-profile-v1.enc` – ein eventuell vorhandenes altes Windows-Firefox-Archiv bleibt unangetastet.
-- `schleim-os-backup.json` – Schleim-OS-Startseiten-/Erweiterungseinstellungen bleiben separat.
-
-## Sicherheitshinweise
-
-- Verwende nur ein privates GitHub-Repository, das deinem angemeldeten Konto gehört.
-- Bewahre dein Schleim-Cloud-Passwort sicher auf. Ohne dieses Passwort können verschlüsselte Backups nicht entschlüsselt werden.
-- Für die gemeinsame Android-/Windows-Sicherung muss Firefox nicht beendet werden. Native Firefox-Profil-Dateien werden nicht in dieses gemeinsame Datenformat aufgenommen.
-- Die Windows-Pakete sind nicht mit einem öffentlichen Code-Signaturzertifikat signiert; Windows SmartScreen kann daher eine Warnung anzeigen.
-
-## Aus dem Repository bauen
-
-~~~powershell
-cd Platforms/Windows
-npm install
-npm test
-npm run dist:win
-~~~
+Der CI-Test bestätigt die Paketprüfung und den Start der Firefox-Programmdatei mit Versionskontrolle. Er ersetzt keinen vollständigen visuellen Desktop- und Alltagstest auf einem normalen Windows-PC. Windows-Pakete sind nicht mit einem öffentlichen Code-Signaturzertifikat signiert; SmartScreen kann eine Warnung anzeigen.

@@ -20,7 +20,7 @@ class PortableLauncherTest(unittest.TestCase):
     def test_release_build_requires_the_official_agb_license_page(self):
         source = SCRIPT.read_text(encoding="utf-8")
         self.assertIn('!include "MUI2.nsh"', source)
-        self.assertIn('${MUI_PAGE_LICENSE} "${AGB_FILE}"', source)
+        self.assertIn('!insertmacro MUI_PAGE_LICENSE "${AGB_FILE}"', source)
         self.assertIn('Eine stille Ausführung ist deaktiviert.', source)
 
     def test_ci_can_extract_without_starting_the_browser(self):

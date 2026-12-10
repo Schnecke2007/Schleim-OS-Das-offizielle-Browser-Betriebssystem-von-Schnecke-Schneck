@@ -1,81 +1,41 @@
 # Schleim Browser for Windows
 
-**Schleim Browser for Windows 0.2.2** uses the installed **Mozilla Firefox** as its actual browser engine. Electron is used only for profile management and the separate Schleim Account windows. Web pages are rendered by a native Firefox process, not Chromium or an Electron WebView.
+**Schleim OS 3.22.6 – native Firefox/Gecko browser for Windows x64.**
 
-## Requirements
+Schleim Browser is based on Mozilla Firefox 161.0.1. The Gecko browser engine is included; Firefox does not need to be installed separately.
 
-- Windows x64 or Windows ARM64
-- Mozilla Firefox for Windows installed separately. Firefox is not bundled with the Schleim Browser installer.
-- Optional: WireGuard for Windows for VPN features.
+## Downloads
 
-Download Firefox: https://www.mozilla.org/firefox/new/
+- [Windows x64 installer (EXE)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe)
+- [Windows x64 portable (EXE)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Portable.exe)
+- [Schleim OS releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest)
 
-## Windows packages
+## Installation and portable use
 
-The GitHub Release workflow builds an installer and portable EXE for both architectures:
+The installer displays Schnecke Schneck's official terms and conditions before installation. Acceptance is required; silent installation without consent is blocked.
 
-| Architecture | Installer | Portable edition |
-|---|---|---|
-| Windows x64 | Installer 0.2.2 | Portable EXE 0.2.2 |
-| Windows ARM64 | Installer 0.2.2 | Portable EXE 0.2.2 |
+The portable EXE also displays the terms on first launch. After acceptance, it extracts the browser into a sibling folder named `Schleim-Browser-Portable`. The portable Firefox profile is stored in its `profile` subfolder. The application files are not extracted again when the build is unchanged. A newer build updates the browser files while preserving the existing profile.
 
-After a successful build, packages are attached to [GitHub Releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest). Firefox must already be installed.
+To move the portable browser, move the EXE and the `Schleim-Browser-Portable` folder together. A separate Firefox installation is not required.
 
-## Install and launch
+## Browser features
 
-Install Firefox from Mozilla, then start Schleim Browser. The manager locates Firefox and creates a dedicated profile directory for the selected Schleim profile. Select **Open Firefox** to launch the native Firefox process.
+- Native Mozilla Firefox/Gecko engine.
+- Brown browser theme based on `#251205`, with no light/dark switch.
+- Schleim OS opens on browser startup and in every new tab.
+- Mozilla Accounts and Firefox Sync are disabled.
+- Schleim Account uses GitHub Device Flow for external sign-in.
+- NextDNS-over-HTTPS is fixed by a locked enterprise policy and cannot be changed in the browser UI.
+- The built-in legal section contains the supplied German, English and Dutch legal texts.
 
-If Firefox is not found, the **Install Firefox** button opens Mozilla's official download page.
+## Schleim Account and shared backup
 
-## Firefox and add-ons
+Windows uses the same encrypted backup path, `schleim-browser/profile-v1.enc`, and the same shared profile format as Android. Encryption uses AES-256-GCM and PBKDF2-HMAC-SHA256 with 180,000 iterations.
 
-Schleim Browser launches the actual Firefox desktop browser. Firefox's user interface, web platform and supported WebExtensions are therefore provided by Firefox itself.
+Supported data includes bookmarks, history (up to 5,000 entries), saved passwords, regular open HTTP(S) tabs and supported profile preferences. The cloud password must be entered by the user on each device; it is not stored.
 
-The **Mozilla Add-ons** button opens https://addons.mozilla.org/firefox/ in Firefox. Install and manage add-ons there using Firefox's native flow. There is no Chromium XPI loader.
+Reconciliation is started manually and is not real-time synchronization. Website cookies, active website sessions, private windows and complete Firefox profile databases are not part of the shared Windows/Android backup. Private windows, cache and downloads are not transferred.
 
-The existing Chromium Schleim OS extension is not automatically installed in Firefox. It uses Manifest V3 service workers and Chromium-specific APIs; a Firefox edition must be adapted, tested and published separately.
+## Known limitations
 
-## Profiles
-
-Each Schleim profile receives its own Firefox profile directory under the local application data. Firefox stores its own cookies, website data, bookmarks, history, saved logins, add-ons and settings there. Schleim Browser profiles stay isolated from each other.
-
-Guest mode uses a temporary Firefox profile. It is removed after the Firefox process exits and its profile lock is released.
-
-## Separate Schleim Account window
-
-Choose **Schleim Account & Backup** in the manager. This is a separate desktop window, not the Cloud page embedded in the Schleim OS extension.
-
-Sign in to the private schleim-os-cloud repository using GitHub Device Flow. Then set a Schleim Cloud password of at least 12 characters. The password is protected locally using Windows DPAPI and is never sent to GitHub.
-
-### Shared Android/Windows browser backup
-
-Windows now uses the exact same backup file and data format as Android: `schleim-browser/profile-v1.enc`. The ZIP contains `profile.json` with shared browser preferences, bookmarks, history, open tabs and saved Schleim password-vault entries. Encryption is identical: AES-256-GCM with PBKDF2-HMAC-SHA256, 180,000 iterations, a 16-byte salt and a 12-byte IV. Native Firefox profile databases, cookies and Firefox-internal add-on data are not part of Android's data model and are not included. WireGuard profiles remain separate under `schleim-browser/VPN/Server/*.conf.enc`. The old Firefox-only backup `schleim-browser/firefox-profile-v1.enc` is no longer written; existing copies remain untouched.
-
-### VPN backup
-
-WireGuard profiles are backed up separately as encrypted files at schleim-browser/VPN/Server/*.conf.enc. Restore imports new profiles and updates local profiles with the same name using the cloud copy. Active tunnels are disconnected before replacement.
-
-### Other separate backup files
-
-- `schleim-browser/firefox-profile-v1.enc` – any existing legacy Windows Firefox archive is left untouched.
-- `schleim-os-backup.json` – Schleim OS start-page/extension settings remain separate.
-
-## Windows settings
-
-The **Show test notification** action sends a Windows notification through Electron. **Set as default browser** registers Schleim Browser for HTTP and HTTPS and opens Windows Default Apps. Select Schleim Browser for both protocols there. Windows 10/11 requires this explicit user confirmation; the application cannot silently change the protected default-app selection. Incoming web links are then forwarded to Firefox using the first/default Schleim profile.
-
-## Security notes
-
-- Use only a private GitHub repository owned by the signed-in account.
-- Keep the Schleim Cloud password safe. Encrypted backups cannot be decrypted without it.
-- Firefox does not need to be closed for this shared data backup. Native Firefox profile files are not included in the Android-compatible archive.
-- Windows packages are not signed with a public code-signing certificate; SmartScreen may show a warning.
-
-## Build from source
-
-~~~powershell
-cd Platforms/Windows
-npm install
-npm test
-npm run dist:win
-~~~
+CI verifies the package and starts the Firefox executable to confirm its version. This does not replace a full visual desktop and real-world browsing test on a regular Windows PC. Windows binaries are not signed with a public code-signing certificate, so SmartScreen may display a warning.
