@@ -17,11 +17,18 @@ class PortableLauncherTest(unittest.TestCase):
         self.assertIn('CreateDirectory "$INSTDIR\\profile"', source)
         self.assertIn('-profile "$INSTDIR\\profile"', source)
 
+    def test_release_build_requires_the_official_agb_license_page(self):
+        source = SCRIPT.read_text(encoding="utf-8")
+        self.assertIn('!include "MUI2.nsh"', source)
+        self.assertIn('\${MUI_PAGE_LICENSE} "\${AGB_FILE}"', source)
+        self.assertIn('Eine stille Ausführung ist deaktiviert.', source)
+
     def test_ci_can_extract_without_starting_the_browser(self):
         source = SCRIPT.read_text(encoding="utf-8")
         self.assertIn('"/extract-only"', source)
-        self.assertIn('StrCpy $LaunchBrowser "0"', source)
+        self.assertIn('StrCmp $LaunchBrowser "0" extraction_complete', source)
         self.assertIn('Exec ', source)
+        self.assertIn('!ifdef PORTABLE_TESTMODE', source)
 
     def test_profile_is_not_deleted_when_the_binary_is_updated(self):
         source = SCRIPT.read_text(encoding="utf-8")
