@@ -54,6 +54,7 @@ jobs:
           node --check extension/scripts/schleim-account.js
           node --check extension/scripts/native-firefox-startup.js
           node --check extension/experiments/schleimNative/parent.js
+          node --test Tools/FirefoxFork/tests/*.test.mjs
           python -m json.tool extension/experiments/schleimNative/schema.json > /dev/null
           pushd Platforms/Windows
           node --test
