@@ -3,7 +3,7 @@ import fs from "node:fs";
 import vm from "node:vm";
 import test from "node:test";
 
-const adapterPath = new URL("../../extension/experiments/schleimNative/parent.js", import.meta.url);
+const adapterPath = new URL("../../../extension/experiments/schleimNative/parent.js", import.meta.url);
 const adapterSource = fs.readFileSync(adapterPath, "utf8");
 
 test("Android updatedAt is converted and newer passwords replace older Firefox logins", async () => {
