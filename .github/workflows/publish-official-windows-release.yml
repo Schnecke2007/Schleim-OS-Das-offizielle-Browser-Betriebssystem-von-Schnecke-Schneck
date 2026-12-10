@@ -373,7 +373,7 @@ jobs:
           - Native Windows-x64-Installation und portable EXE-Distribution
           - Braunes Schleim-Design, integrierte Schleim-OS-Startseite und Schleim-Konto
           - Mozilla Accounts und Firefox Sync sind deaktiviert.
-          - Schleim Cloud unterstützt verschlüsselte Sicherung, Wiederherstellung und manuellen Geräteabgleich für Lesezeichen, Verlauf, Cookies, Passwörter und Tabs. Keine Echtzeit-Synchronisierung.
+          - Schleim Cloud unterstützt verschlüsselte Sicherung, Wiederherstellung und manuellen Geräteabgleich für Lesezeichen, Verlauf, Passwörter und regulär geöffnete Tabs. Cookies, aktive Website-Sitzungen und private Fenster werden nicht übertragen. Keine Echtzeit-Synchronisierung.
           - Paketprüfung und Programmstart mit Versionsprüfung waren erfolgreich. Kein vollständiger visueller Desktop-Test.
 
           ## 🇬🇧 English
@@ -384,7 +384,7 @@ jobs:
           - Native Windows x64 installer and self-extracting portable EXE
           - Brown Schleim theme, built-in Schleim OS start page and Schleim Account
           - Mozilla Accounts and Firefox Sync are disabled.
-          - Schleim Cloud supports encrypted backup, restore and manual device reconciliation for bookmarks, history, cookies, passwords and tabs. It is not real-time sync.
+          - Schleim Cloud supports encrypted backup, restore and manual device reconciliation for bookmarks, history, passwords and regular open tabs. Cookies, active website sessions and private windows are not transferred. It is not real-time sync.
           - Package verification and executable version-start test passed. This is not a full visual desktop test.
 
           ## 🇳🇱 Nederlands
@@ -395,7 +395,7 @@ jobs:
           - Native Windows-x64-installatieprogramma en portable EXE
           - Bruin Schleim-thema, geïntegreerde Schleim OS-startpagina en Schleim-account
           - Mozilla Accounts en Firefox Sync zijn uitgeschakeld.
-          - Schleim Cloud ondersteunt versleutelde back-up, herstel en handmatige apparaatsynchronisatie voor bladwijzers, geschiedenis, cookies, wachtwoorden en tabbladen. Geen realtime synchronisatie.
+          - Schleim Cloud ondersteunt versleutelde back-up, herstel en handmatige apparaatsynchronisatie voor bladwijzers, geschiedenis, wachtwoorden en normaal geopende tabbladen. Cookies, actieve websitesessies en privévensters worden niet overgedragen. Geen realtime synchronisatie.
           - Pakketcontrole en starttest met versieverificatie zijn geslaagd. Dit is geen volledige visuele desktoptest.
 
           Source commit: $SOURCE_SHA
