@@ -23,6 +23,7 @@
               "timeCreated": { "type": "number" },
               "timeLastUsed": { "type": "number" },
               "timePasswordChanged": { "type": "number" },
+              "updatedAt": { "type": "number" },
               "timesUsed": { "type": "number" }
             }
           }
@@ -49,6 +50,7 @@
                 "timeCreated": { "type": "number" },
                 "timeLastUsed": { "type": "number" },
                 "timePasswordChanged": { "type": "number" },
+              "updatedAt": { "type": "number" },
                 "timesUsed": { "type": "number" }
               }
             }
