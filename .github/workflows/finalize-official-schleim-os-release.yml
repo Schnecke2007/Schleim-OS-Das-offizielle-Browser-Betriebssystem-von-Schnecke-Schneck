@@ -6,7 +6,6 @@ on:
     workflows:
       - Publish verified Schleim Browser builds to the official release
     types: [completed]
-    branches: [main]
 
 permissions:
   actions: read
