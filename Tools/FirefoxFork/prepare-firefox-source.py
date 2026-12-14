@@ -252,6 +252,12 @@ def build_gecko_manifest() -> dict:
             "scripts": ["scripts/native-firefox-startup.js"],
             "persistent": True,
         },
+        "browser_action": {
+            "default_title": "Schleim-Konto",
+            "default_area": "navbar",
+            "default_popup": "pages/account-shortcut.html",
+            "default_icon": original.get("icons", {}),
+        },
         "experiment_apis": {
             "schleimNative": {
                 "schema": "experiments/schleimNative/schema.json",
