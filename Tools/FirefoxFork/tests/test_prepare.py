@@ -446,6 +446,59 @@ class NativeGeckoIntegrationTest(unittest.TestCase):
         self.assertIn("Die Schleim-VPN-Steuerung ist in diesem nativen Firefox-Fork noch nicht integriert.", app)
 
 
+class NativePreferencesPaneIntegrationTest(unittest.TestCase):
+    def test_native_account_preferences_script_is_staged_and_referenced(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp)
+            preferences = source / "browser/components/preferences/preferences.xhtml"
+            main_include = source / "browser/components/preferences/main.inc.xhtml"
+            chrome_jar = source / "browser/components/preferences/jar.mn"
+            fluent = source / "browser/locales/en-US/browser/preferences/preferences.ftl"
+
+            for path in (preferences, main_include, chrome_jar, fluent):
+                path.parent.mkdir(parents=True, exist_ok=True)
+
+            preferences.write_text(
+                '<meta content="default-src chrome:;">\\n'
+                '      <html:hr class="nav-separator" id="nav-separator" role="presentation" />\\n',
+                encoding="utf-8",
+            )
+            main_include.write_text(
+                '<script src="chrome://browser/content/preferences/main.js"/>\\n',
+                encoding="utf-8",
+            )
+            chrome_jar.write_text(
+                '   content/browser/preferences/main.js\\n',
+                encoding="utf-8",
+            )
+            fluent.write_text("preferences-test = Preferences\\n", encoding="utf-8")
+
+            module.apply_schleim_preferences(source)
+
+            staged_script = source / "browser/components/preferences/schleim-account.js"
+            self.assertTrue(staged_script.is_file())
+            self.assertEqual(
+                staged_script.read_text(encoding="utf-8"),
+                module.PREFERENCES_SCRIPT_SOURCE.read_text(encoding="utf-8"),
+            )
+            self.assertIn(
+                '<script src="chrome://browser/content/preferences/schleim-account.js"/>',
+                main_include.read_text(encoding="utf-8"),
+            )
+            self.assertIn(
+                "content/browser/preferences/schleim-account.js",
+                chrome_jar.read_text(encoding="utf-8"),
+            )
+            preferences_text = preferences.read_text(encoding="utf-8")
+            self.assertIn('id="category-schleim-account"', preferences_text)
+            self.assertIn("frame-src chrome: moz-extension:;", preferences_text)
+            self.assertIn('id="schleimAccountFrameError"', main_include.read_text(encoding="utf-8"))
+            self.assertIn("AddonManager.getAddonByID", staged_script.read_text(encoding="utf-8"))
+            self.assertIn("pages/account-preferences.html", staged_script.read_text(encoding="utf-8"))
+
+
+
+
 class PortableWorkflowRegressionTest(unittest.TestCase):
     def test_powershell_nsis_smoke_test_does_not_pass_unix_style_verbosity_path(self):
         workflow = (module.ROOT / ".github/workflows/native-firefox-build.yml").read_text(encoding="utf-8")
