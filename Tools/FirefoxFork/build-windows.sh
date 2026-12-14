@@ -74,7 +74,7 @@ AGB_FILE="$SOURCE_DIR/browser/installer/windows/nsis/schleim-agb-de.txt"
 [[ -s "$AGB_FILE" ]] || fail "The generated AGB file for the portable EXE is missing."
 AGB_FILE_WIN="$(cygpath -aw "$AGB_FILE")"
 BUILD_ID="${GITHUB_SHA:-$(git -C "$REPO_ROOT" rev-parse HEAD)}"
-"$MAKENSIS" /V2 \
+"$MAKENSIS" \
   "/DBROWSER_DIR=$BROWSER_DIR_WIN" \
   "/DOUTPUT_FILE=$PORTABLE_EXE_WIN" \
   "/DPORTABLE_BUILD_ID=$BUILD_ID" \
