@@ -1,0 +1,39 @@
+:root {
+  color-scheme: dark;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #251205;
+  color: #f5e8d8;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body { margin: 0; background: #251205; color: #f5e8d8; }
+.account-settings { width: min(100% - 32px, 920px); margin: 0 auto; padding: 20px 0 32px; }
+.account-settings-header { margin: 0 0 18px; }
+.eyebrow { margin: 0 0 5px; color: #c99a67; font-size: 10px; font-weight: 800; letter-spacing: .16em; }
+h1 { margin: 0; color: #fff7ec; font-size: 25px; }
+.account-settings-header > p:last-child { color: #d7c2a8; font-size: 13px; line-height: 1.55; }
+.ssos-cloud-card { margin: 12px 0; padding: 18px; border: 1px solid #5b3b24; border-radius: 14px; background: #1b0e05; color: #f5e8d8; }
+.ssos-cloud-title { display: flex; align-items: center; gap: 12px; }
+.ssos-cloud-title h3 { margin: 0; color: #fff7ec; }
+.ssos-cloud-title p, .ssos-cloud-note, .ssos-cloud-help { color: #d7c2a8; font-size: 12px; line-height: 1.55; }
+.ssos-cloud-meta { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 8px 14px; margin: 14px 0; font-size: 12px; }
+.ssos-cloud-meta span { color: #c99a67; }
+.ssos-cloud-meta a, .ssos-cloud-help { color: #e3b783; }
+.ssos-cloud-actions { display: flex; flex-wrap: wrap; gap: 9px; margin: 12px 0; }
+.app-button, .ssos-cloud-logout { min-height: 40px; padding: 10px 14px; border: 1px solid #c28a55; border-radius: 9px; background: #8d5d35; color: #fff7ec; font-size: 12px; font-weight: 700; cursor: pointer; }
+.app-button.secondary { background: #2a190d; }
+.app-button:disabled { opacity: .6; cursor: progress; }
+.ssos-cloud-logout { border-color: #80513a; background: transparent; }
+.ssos-native-firefox-sync { border-color: #805b3d; }
+.ssos-native-firefox-sync h4 { margin: 0 0 7px; color: #fff7ec; font-size: 15px; }
+.ssos-native-firefox-sync input { width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid #6b4326; border-radius: 9px; background: #120903; color: #fff7ec; }
+.ssos-cloud-device-code { margin: 14px 0; padding: 14px; border: 1px dashed #c28a55; border-radius: 10px; color: #fff7ec; font: 700 24px/1.2 ui-monospace, monospace; letter-spacing: .14em; text-align: center; }
+.ssos-cloud-status { min-height: 20px; color: #c99a67; font-size: 12px; line-height: 1.5; }
+.ssos-cloud-status.is-error { color: #ff9a86; }
+.ssos-cloud-connected { color: #9dc58d; }
+.ssos-rating-dialog { max-width: min(560px, calc(100vw - 32px)); border: 1px solid #805b3d; border-radius: 14px; background: #251205; color: #fff7ec; }
+@media (max-width: 640px) {
+  .account-settings { width: calc(100% - 20px); }
+  .ssos-cloud-actions { flex-direction: column; }
+  .ssos-cloud-meta { grid-template-columns: 1fr; }
+}
