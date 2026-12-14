@@ -47,7 +47,6 @@
     {id:'website',name:'Fan-Webseite',icon:'🌐',hint:'Die komplette Seitenübersicht',keys:'wix fan homepage unterseiten website'},
     {id:'shop',name:'Schneckenshop',icon:'🛍️',hint:'Merch und Print-on-Demand',keys:'spreadshirt shop merchandise bestellung'},
     {id:'slimestore',name:'Schleim-Store',icon:'🛍️',hint:'Apps entdecken, installieren und vorschlagen',keys:'schleim-store schleim store slime store app store apps installieren websites webapps'},
-    {id:'cloud',name:'Schleim Cloud',icon:'☁️',hint:'Dein persönlicher Cloud-Speicher für Dateien und Backups',keys:'schleim cloud konto dateien upload download synchronisierung backup'},
     {id:'fanapp',name:'Fan-App',icon:'📱',hint:'Die Community-App',keys:'fan app android download apk'},
     {id:'websiteinfo',name:'Über diese Website',icon:'ℹ️',hint:'Funktionen und Community',keys:'dark mode chat profile mitglieder gruppen ki'},
     {id:'voiceassistant',name:'AI Sprachassistent',icon:'🎙️',hint:'NovaVoice – Sprachassistent-Projekt',keys:'ai sprachassistent voice assistant novavoice'},
@@ -69,7 +68,7 @@
   ];
 
   // Nur diese Hauptbereiche erscheinen auf dem Home-Bildschirm und in der globalen App-Suche.
-  const HOME_APP_IDS = ['about','cloud','slimestore','social','projects','studio','website','shop','images','camera','contact','legal','settings'];
+  const HOME_APP_IDS = ['about','slimestore','social','projects','studio','website','shop','images','camera','contact','legal','settings'];
   // The old static Wix gallery URLs are no longer bundled. Keep the app usable
   // and offer the live public gallery below instead of referencing an undefined constant.
   const WIX_GALLERY_IMAGES = [];
@@ -666,20 +665,11 @@
     <section class="ssos-browser-maintenance" data-schleim-browser-maintenance></section>
     <div class="language-settings"><h3 class="content-heading">Sprache ändern</h3><div class="language-options setting-language-options"><button class="language-option" type="button" data-set-language="de"><span>🇩🇪</span><b>Deutsch</b></button><button class="language-option" type="button" data-set-language="en"><span>🇬🇧</span><b>English</b></button><button class="language-option" type="button" data-set-language="nl"><span>🇳🇱</span><b>Nederlands</b></button></div></div><button class="app-button" id="resetSettings" type="button">Einstellungen zurücksetzen</button>`;}
 
-  function renderCloud(){
-    const runtime=globalThis.browser?.runtime||globalThis.chrome?.runtime;
-    let bridgeOrigin='';
-    try{if(runtime?.getURL)bridgeOrigin=new URL(runtime.getURL('/')).origin;}catch{}
-    const cloudUrl='https://schnecke2007.github.io/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/cloud/'+(bridgeOrigin?'?bridge_origin='+encodeURIComponent(bridgeOrigin):'');
-    return '<div class="app-hero"><p class="eyebrow">ZENTRALES BENUTZERKONTO</p><h2>Schleim Account</h2><p>Dein zentrales Dashboard für Anmeldung, Profil und Schleim Cloud. Melde dich hier einmal mit GitHub an.</p><section class="ssos-account-dashboard" data-ssos-cloud-account></section><h3 class="content-heading">Schleim Cloud</h3><div class="embed-shell" style="min-height:760px"><iframe src="'+cloudUrl+'" title="Schleim Cloud" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;min-height:760px;border:0;border-radius:16px;background:#251205"></iframe></div><p class="body-copy">Die Cloud nutzt das private Repository <code>schleim-os-cloud</code>. Es wird kein zusätzlicher Cloud-Speicher verwendet.</p></div>';
-  }
-
   const RENDERERS={
     home:renderHome,about:renderAbout,social:renderSocial,projects:renderProjects,studio:renderStudio,website:renderWebsite,
     websitehome:renderWebsiteHome,shop:renderShop,websiteinfo:renderWebsiteInfo,fanapp:renderFanApp,tech:renderTech,images:renderImages,camera:renderCamera,legal:renderLegalHub,
     contact:renderContact,whatsapp:renderWhatsApp,email:renderEmail,google:renderGoogle,settings:renderSettings,
     slimestore:()=>window.SSOSPersonalization?.renderStore?.() || '<p class="body-copy">Schleim-Store konnte nicht geladen werden.</p>',
-    cloud:renderCloud,
     chatgpt:()=>renderProjectDetail('chatgpt'),parentsettings:()=>renderProjectDetail('parentsettings'),schildi:()=>renderProjectDetail('schildi'),
     voiceassistant:()=>renderProjectDetail('voiceassistant'),scratch:()=>renderProjectDetail('scratch'),
     schleimcloud:()=>renderProjectDetail('schleimcloud'),iptv:()=>renderProjectDetail('iptv')
