@@ -585,14 +585,14 @@ def apply_schleim_preferences(source: Path) -> None:
         if prefs_text.count(nav_anchor) != 1:
             raise SystemExit("Could not locate Firefox Preferences navigation separator.")
         nav_entry = (
-            nav_marker + "\\n"
+            nav_marker + "\n"
             '      <html:moz-page-nav-button id="category-schleim-account" '
             'view="paneSchleimAccount" '
             'iconsrc="chrome://browser/skin/preferences/category-general.svg" '
-            'data-l10n-id="pane-schleim-account-title"/>\\n'
+            'data-l10n-id="pane-schleim-account-title"/>\n'
         )
         prefs_text = prefs_text.replace(nav_anchor, nav_entry + nav_anchor, 1)
-    preferences.write_text(prefs_text, encoding="utf-8", newline="\\n")
+    preferences.write_text(prefs_text, encoding="utf-8", newline="\n")
 
     main_text = main_include.read_text(encoding="utf-8")
     script_marker = '<script src="chrome://browser/content/preferences/schleim-account.js"/>'
@@ -600,7 +600,7 @@ def apply_schleim_preferences(source: Path) -> None:
         main_anchor = '<script src="chrome://browser/content/preferences/main.js"/>'
         if main_text.count(main_anchor) != 1:
             raise SystemExit("Could not locate Firefox Preferences main.js script include.")
-        main_text = main_text.replace(main_anchor, main_anchor + "\\n" + script_marker, 1)
+        main_text = main_text.replace(main_anchor, main_anchor + "\n" + script_marker, 1)
 
     template_marker = '<html:template id="template-paneSchleimAccount">'
     if template_marker not in main_text:
@@ -625,7 +625,7 @@ def apply_schleim_preferences(source: Path) -> None:
   </groupbox>
 </html:template>
 """
-    main_include.write_text(main_text.rstrip() + "\\n", encoding="utf-8", newline="\\n")
+    main_include.write_text(main_text.rstrip() + "\n", encoding="utf-8", newline="\n")
 
     jar_text = chrome_jar.read_text(encoding="utf-8")
     jar_entry = "   content/browser/preferences/schleim-account.js"
@@ -633,13 +633,13 @@ def apply_schleim_preferences(source: Path) -> None:
         jar_anchor = "   content/browser/preferences/main.js"
         if jar_text.count(jar_anchor) != 1:
             raise SystemExit("Could not locate Firefox Preferences main.js JAR entry.")
-        jar_text = jar_text.replace(jar_anchor, jar_anchor + "\\n" + jar_entry, 1)
-    chrome_jar.write_text(jar_text, encoding="utf-8", newline="\\n")
+        jar_text = jar_text.replace(jar_anchor, jar_anchor + "\n" + jar_entry, 1)
+    chrome_jar.write_text(jar_text, encoding="utf-8", newline="\n")
 
     fluent_text = fluent.read_text(encoding="utf-8")
     fluent_entry = "pane-schleim-account-title = Schleim-Account"
     if fluent_entry not in fluent_text:
-        fluent.write_text(fluent_text.rstrip() + "\\n\\n" + fluent_entry + "\\n", encoding="utf-8", newline="\\n")
+        fluent.write_text(fluent_text.rstrip() + "\n\n" + fluent_entry + "\n", encoding="utf-8", newline="\n")
 
 
 def apply_schleim_chrome_theme(source: Path) -> None:
