@@ -493,7 +493,7 @@ class NativePreferencesPaneIntegrationTest(unittest.TestCase):
             self.assertIn('id="category-schleim-account"', preferences_text)
             self.assertIn("frame-src chrome: moz-extension:;", preferences_text)
             self.assertIn('id="schleimAccountFrameError"', main_include.read_text(encoding="utf-8"))
-            self.assertIn("AddonManager.getAddonByID", staged_script.read_text(encoding="utf-8"))
+            self.assertIn("addonManager.getAddonByID", staged_script.read_text(encoding="utf-8"))
             self.assertIn("pages/account-preferences.html", staged_script.read_text(encoding="utf-8"))
 
 
