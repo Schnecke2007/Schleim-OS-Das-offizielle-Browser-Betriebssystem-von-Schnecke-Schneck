@@ -29,6 +29,7 @@ GECKO_DISTRIBUTION = Path("browser/app/distribution")
 GECKO_DISTRIBUTION_MOZBUILD = GECKO_DISTRIBUTION / "moz.build"
 GECKO_INSTALLER_NSIS = Path("browser/installer/windows/nsis")
 GECKO_BROWSER_CONFIGURE = Path("browser/moz.configure")
+PREFERENCES_SCRIPT_SOURCE = Path(__file__).with_name("schleim-account-preferences.js")
 PRIMARY_DNS_URL = "https://dns.nextdns.io/36e7f3/Schleim-Browser"
 ADDON_ID = "schleim-os-firefox@schneckeschneck.de"
 GECKO_MIN_VERSION = "161.0"
@@ -577,6 +578,11 @@ def apply_schleim_preferences(source: Path) -> None:
         if not required.is_file():
             raise SystemExit(f"Firefox Preferences integration file is missing: {required}")
 
+    if not PREFERENCES_SCRIPT_SOURCE.is_file():
+        raise SystemExit(f"Native Schleim-Account Preferences script is missing: {PREFERENCES_SCRIPT_SOURCE}")
+    native_preferences_script = source / "browser/components/preferences/schleim-account.js"
+    shutil.copy2(PREFERENCES_SCRIPT_SOURCE, native_preferences_script)
+
     prefs_text = preferences.read_text(encoding="utf-8")
     csp_marker = "frame-src chrome: moz-extension:;"
     if csp_marker not in prefs_text:
@@ -624,6 +630,7 @@ def apply_schleim_preferences(source: Path) -> None:
     <html:p class="description-deemphasized">
       GitHub-Anmeldung, Erweiterungs-Backup und verschlüsselte Browser-Datensicherung.
     </html:p>
+    <html:p id="schleimAccountFrameError" class="description-deemphasized" hidden="true"/>
     <html:iframe id="schleimAccountFrame"
                  title="Schleim-Account und Datensicherung"
                  loading="lazy"
