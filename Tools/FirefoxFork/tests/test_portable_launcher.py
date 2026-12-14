@@ -30,6 +30,11 @@ class PortableLauncherTest(unittest.TestCase):
         self.assertIn('Exec ', source)
         self.assertIn('!ifdef PORTABLE_TESTMODE', source)
 
+    def test_build_script_does_not_pass_msys_rewritten_slash_verbosity_switch(self):
+        build_script = (ROOT / "build-windows.sh").read_text(encoding="utf-8")
+        self.assertIn('"$MAKENSIS" \\\\n', build_script)
+        self.assertNotIn('"$MAKENSIS" /V2', build_script)
+
     def test_profile_is_not_deleted_when_the_binary_is_updated(self):
         source = SCRIPT.read_text(encoding="utf-8")
         self.assertNotIn('RMDir /r "$INSTDIR"', source)
