@@ -15,7 +15,7 @@ test("Android updatedAt is converted and newer passwords replace older Firefox l
     password: "old-firefox-password",
     usernameField: "user",
     passwordField: "pass",
-    timePasswordChanged: 1_700_000_000_000_000
+    timePasswordChanged: 1_700_000_000_000
   };
   const services = {
     logins: {
@@ -55,5 +55,5 @@ test("Android updatedAt is converted and newer passwords replace older Firefox l
   assert.equal(result.updated, 1);
   assert.equal(result.rejected, 0);
   assert.equal(local.password, "new-android-password");
-  assert.equal(local.timePasswordChanged, 1_800_000_000_000_000);
+  assert.equal(local.timePasswordChanged, 1_800_000_000_000);\n  assert.ok(local.timePasswordChanged < 8_640_000_000_000_000, "Firefox Login Manager timestamps must remain within its supported millisecond range");
 });
