@@ -16,7 +16,7 @@ this.schleimNative = class extends ExtensionAPI {
       passwordField: String(item?.passwordField || ""),
       timeCreated: Number(item?.timeCreated) || 0,
       timeLastUsed: Number(item?.timeLastUsed) || 0,
-      timePasswordChanged: Number(item?.timePasswordChanged) || (Number(item?.updatedAt) > 0 ? Number(item.updatedAt) * 1000 : 0),
+      // Android stores updatedAt in epoch milliseconds. Firefox 161 Login Manager\n      // metadata also expects epoch milliseconds; multiplying by 1000 makes the\n      // timestamp exceed LoginManager.MAX_DATE_MS and causes the import to fail.\n      timePasswordChanged: Number(item?.timePasswordChanged) || (Number(item?.updatedAt) > 0 ? Number(item.updatedAt) : 0),
       timesUsed: Number(item?.timesUsed) || 0
     });
     const createLogin = entry => {
