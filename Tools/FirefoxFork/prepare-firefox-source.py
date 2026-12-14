@@ -262,15 +262,6 @@ def build_gecko_manifest() -> dict:
                 },
             },
         },
-        "browser_action": {
-            "default_title": "Schleim-Konto",
-            "default_area": "navbar",
-            "default_popup": "pages/account-shortcut.html",
-            "default_icon": {
-                "48": "assets/icons/icon-48.png",
-                "128": "assets/icons/icon-128.png",
-            },
-        },
         "icons": original.get("icons", {}),
         "permissions": permissions,
         "optional_permissions": list(dict.fromkeys(optional_permissions)),
@@ -569,6 +560,88 @@ def apply_schleim_nsis_agb_staging(source: Path) -> None:
     configure.write_text(current.replace(anchor, replacement, 1), encoding="utf-8", newline="\n")
 
 
+def apply_schleim_preferences(source: Path) -> None:
+    """Add a native Schleim-Account category to Firefox Preferences."""
+    preferences = source / "browser/components/preferences/preferences.xhtml"
+    main_include = source / "browser/components/preferences/main.inc.xhtml"
+    chrome_jar = source / "browser/components/preferences/jar.mn"
+    fluent = source / "browser/locales/en-US/browser/preferences/preferences.ftl"
+
+    for required in (preferences, main_include, chrome_jar, fluent):
+        if not required.is_file():
+            raise SystemExit(f"Firefox Preferences integration file is missing: {required}")
+
+    prefs_text = preferences.read_text(encoding="utf-8")
+    csp_marker = "frame-src chrome: moz-extension:;"
+    if csp_marker not in prefs_text:
+        csp_anchor = 'content="default-src chrome:;'
+        if prefs_text.count(csp_anchor) != 1:
+            raise SystemExit("Could not locate Firefox Preferences Content-Security-Policy.")
+        prefs_text = prefs_text.replace(csp_anchor, csp_anchor + " " + csp_marker, 1)
+
+    nav_marker = "<!-- SCHLEIM ACCOUNT SETTINGS NAV -->"
+    if nav_marker not in prefs_text:
+        nav_anchor = '      <html:hr class="nav-separator" id="nav-separator" role="presentation" />'
+        if prefs_text.count(nav_anchor) != 1:
+            raise SystemExit("Could not locate Firefox Preferences navigation separator.")
+        nav_entry = (
+            nav_marker + "\\n"
+            '      <html:moz-page-nav-button id="category-schleim-account" '
+            'view="paneSchleimAccount" '
+            'iconsrc="chrome://browser/skin/preferences/category-general.svg" '
+            'data-l10n-id="pane-schleim-account-title"/>\\n'
+        )
+        prefs_text = prefs_text.replace(nav_anchor, nav_entry + nav_anchor, 1)
+    preferences.write_text(prefs_text, encoding="utf-8", newline="\\n")
+
+    main_text = main_include.read_text(encoding="utf-8")
+    script_marker = '<script src="chrome://browser/content/preferences/schleim-account.js"/>'
+    if script_marker not in main_text:
+        main_anchor = '<script src="chrome://browser/content/preferences/main.js"/>'
+        if main_text.count(main_anchor) != 1:
+            raise SystemExit("Could not locate Firefox Preferences main.js script include.")
+        main_text = main_text.replace(main_anchor, main_anchor + "\\n" + script_marker, 1)
+
+    template_marker = '<html:template id="template-paneSchleimAccount">'
+    if template_marker not in main_text:
+        main_text = main_text.rstrip() + """
+
+<!-- SCHLEIM ACCOUNT SETTINGS PANE -->
+<html:template id="template-paneSchleimAccount">
+  <hbox id="schleimAccountCategory"
+        class="subcategory"
+        hidden="true"
+        data-category="paneSchleimAccount">
+    <html:h1 data-l10n-id="pane-schleim-account-title"/>
+  </hbox>
+  <groupbox data-category="paneSchleimAccount" hidden="true">
+    <html:p class="description-deemphasized">
+      GitHub-Anmeldung, Erweiterungs-Backup und verschlüsselte Browser-Datensicherung.
+    </html:p>
+    <html:iframe id="schleimAccountFrame"
+                 title="Schleim-Account und Datensicherung"
+                 loading="lazy"
+                 style="display:block;width:100%;min-height:820px;border:0;background:#251205"/>
+  </groupbox>
+</html:template>
+"""
+    main_include.write_text(main_text.rstrip() + "\\n", encoding="utf-8", newline="\\n")
+
+    jar_text = chrome_jar.read_text(encoding="utf-8")
+    jar_entry = "   content/browser/preferences/schleim-account.js"
+    if jar_entry not in jar_text:
+        jar_anchor = "   content/browser/preferences/main.js"
+        if jar_text.count(jar_anchor) != 1:
+            raise SystemExit("Could not locate Firefox Preferences main.js JAR entry.")
+        jar_text = jar_text.replace(jar_anchor, jar_anchor + "\\n" + jar_entry, 1)
+    chrome_jar.write_text(jar_text, encoding="utf-8", newline="\\n")
+
+    fluent_text = fluent.read_text(encoding="utf-8")
+    fluent_entry = "pane-schleim-account-title = Schleim-Account"
+    if fluent_entry not in fluent_text:
+        fluent.write_text(fluent_text.rstrip() + "\\n\\n" + fluent_entry + "\\n", encoding="utf-8", newline="\\n")
+
+
 def apply_schleim_chrome_theme(source: Path) -> None:
     """Apply the Schleim brown palette to Firefox's native browser chrome."""
     stylesheet = source / "browser/themes/shared/browser-shared.css"
@@ -676,6 +749,7 @@ def main() -> int:
     apply_schleim_installer_terms(source)
     apply_schleim_nsis_agb_staging(source)
     apply_schleim_chrome_theme(source)
+    apply_schleim_preferences(source)
     copied_files = write_builtin_addon(source)
     shutil.copy2(MOZCONFIG, source / "mozconfig")
 
@@ -713,13 +787,13 @@ def main() -> int:
         "chrome_theme": "Schleim brown palette (#251205) in browser/themes/shared/browser-shared.css",
         "mozilla_accounts": "disabled (identity.fxaccounts.enabled=false)",
         "mozilla_sync": "disabled (services.sync.enabled=false)",
-        "account_entry": "built-in WebExtension browser_action opens Schleim OS account/cloud panel",
+        "account_entry": "native about:preferences Schleim-Account category loads the built-in WebExtension account and backup page"
         "source_icon": "Platforms/Windows/assets/icon.png",
         "addon_id": ADDON_ID,
         "addon_manifest_version": 2,
         "new_tab_override": "moz-extension://<generated-extension-uuid>/pages/newtab.html",
         "integrated_frontend_files": copied_files,
-        "integration": "Firefox built-in WebExtension + AddonManager packaging + new-tab override + startup homepage",
+        "integration": "Firefox built-in WebExtension + AddonManager packaging + native Preferences account pane + new-tab override + startup homepage"
         "security_model": "moz-extension origin; no privileged chrome:// page and no signature-check bypass",
     }
     (source / "schleim-build-info.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
