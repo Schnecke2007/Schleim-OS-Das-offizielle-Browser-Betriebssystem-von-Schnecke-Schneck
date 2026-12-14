@@ -32,7 +32,8 @@ class PortableLauncherTest(unittest.TestCase):
 
     def test_build_script_does_not_pass_msys_rewritten_slash_verbosity_switch(self):
         build_script = (ROOT / "build-windows.sh").read_text(encoding="utf-8")
-        self.assertRegex(build_script, r'"\\$MAKENSIS"\\s+\\\\\\n\\s+"/DBROWSER_DIR=')
+        expected = '"$MAKENSIS" ' + chr(92) + '\n  "/DBROWSER_DIR='
+        self.assertIn(expected, build_script)
         self.assertNotIn('"$MAKENSIS" /V2', build_script)
 
     def test_profile_is_not_deleted_when_the_binary_is_updated(self):
