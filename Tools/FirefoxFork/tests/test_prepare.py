@@ -506,8 +506,8 @@ class PortableWorkflowRegressionTest(unittest.TestCase):
             "- name: Upload native Schleim Firefox package", 1
         )[0]
         invocation = step.split("& $compiler", 1)[1].split("if ($LASTEXITCODE", 1)[0]
-        self.assertIn('" -DBROWSER_DIR=$payload"', invocation)
-        self.assertIn('" -DOUTPUT_FILE=$portableExe"', invocation)
+        self.assertIn('"-DBROWSER_DIR=$payload"', invocation)
+        self.assertIn('"-DOUTPUT_FILE=$portableExe"', invocation)
         self.assertIn("'-DPORTABLE_BUILD_ID=portable-smoke-test'", invocation)
         self.assertIn("'-DPORTABLE_TESTMODE=1'", invocation)
         self.assertNotIn("'/D", invocation)
