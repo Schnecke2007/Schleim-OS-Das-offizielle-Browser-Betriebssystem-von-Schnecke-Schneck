@@ -500,14 +500,18 @@ class NativePreferencesPaneIntegrationTest(unittest.TestCase):
 
 
 class PortableWorkflowRegressionTest(unittest.TestCase):
-    def test_powershell_nsis_smoke_test_does_not_pass_unix_style_verbosity_path(self):
+    def test_powershell_nsis_smoke_test_uses_nsis_define_options(self):
         workflow = (module.ROOT / ".github/workflows/native-firefox-build.yml").read_text(encoding="utf-8")
         step = workflow.split("- name: Test portable EXE extraction and adjacent profile", 1)[1].split(
             "- name: Upload native Schleim Firefox package", 1
         )[0]
         invocation = step.split("& $compiler", 1)[1].split("if ($LASTEXITCODE", 1)[0]
-        self.assertIn('"/DBROWSER_DIR=$payload"', invocation)
-        self.assertIn('"/DOUTPUT_FILE=$portableExe"', invocation)
+        self.assertIn('" -DBROWSER_DIR=$payload"', invocation)
+        self.assertIn('" -DOUTPUT_FILE=$portableExe"', invocation)
+        self.assertIn("'-DPORTABLE_BUILD_ID=portable-smoke-test'", invocation)
+        self.assertIn("'-DPORTABLE_TESTMODE=1'", invocation)
+        self.assertNotIn("'/D", invocation)
+        self.assertNotIn('"/D', invocation)
         self.assertNotIn("'/V2'", invocation)
         self.assertNotIn('" /V2 "', invocation)
 
