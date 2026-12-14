@@ -787,13 +787,13 @@ def main() -> int:
         "chrome_theme": "Schleim brown palette (#251205) in browser/themes/shared/browser-shared.css",
         "mozilla_accounts": "disabled (identity.fxaccounts.enabled=false)",
         "mozilla_sync": "disabled (services.sync.enabled=false)",
-        "account_entry": "native about:preferences Schleim-Account category loads the built-in WebExtension account and backup page"
+        "account_entry": "native about:preferences Schleim-Account category loads the built-in WebExtension account and backup page",
         "source_icon": "Platforms/Windows/assets/icon.png",
         "addon_id": ADDON_ID,
         "addon_manifest_version": 2,
         "new_tab_override": "moz-extension://<generated-extension-uuid>/pages/newtab.html",
         "integrated_frontend_files": copied_files,
-        "integration": "Firefox built-in WebExtension + AddonManager packaging + native Preferences account pane + new-tab override + startup homepage"
+        "integration": "Firefox built-in WebExtension + AddonManager packaging + native Preferences account pane + new-tab override + startup homepage",
         "security_model": "moz-extension origin; no privileged chrome:// page and no signature-check bypass",
     }
     (source / "schleim-build-info.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
