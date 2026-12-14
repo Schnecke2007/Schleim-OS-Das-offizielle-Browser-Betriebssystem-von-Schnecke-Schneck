@@ -75,10 +75,10 @@ AGB_FILE="$SOURCE_DIR/browser/installer/windows/nsis/schleim-agb-de.txt"
 AGB_FILE_WIN="$(cygpath -aw "$AGB_FILE")"
 BUILD_ID="${GITHUB_SHA:-$(git -C "$REPO_ROOT" rev-parse HEAD)}"
 "$MAKENSIS" \
-  "/DBROWSER_DIR=$BROWSER_DIR_WIN" \
-  "/DOUTPUT_FILE=$PORTABLE_EXE_WIN" \
-  "/DPORTABLE_BUILD_ID=$BUILD_ID" \
-  "/DAGB_FILE=$AGB_FILE_WIN" \
+  "-DBROWSER_DIR=$BROWSER_DIR_WIN" \
+  "-DOUTPUT_FILE=$PORTABLE_EXE_WIN" \
+  "-DPORTABLE_BUILD_ID=$BUILD_ID" \
+  "-DAGB_FILE=$AGB_FILE_WIN" \
   "$SCRIPT_DIR/portable-launcher.nsi"
 [[ -s "$PORTABLE_EXE" ]] || fail "NSIS did not create the portable Schleim Browser EXE."
 
