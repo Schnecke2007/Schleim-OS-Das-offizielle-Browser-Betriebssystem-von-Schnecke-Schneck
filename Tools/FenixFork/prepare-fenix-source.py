@@ -132,6 +132,10 @@ def prepare_extension(repo_root: Path, source_root: Path) -> None:
     manifest["browser_specific_settings"] = {
         "gecko": {"id": EXTENSION_ID}
     }
+    # Firefox Desktop Experiment APIs are not supported by GeckoView. The
+    # Android account is provided by native Fenix settings and the native-message
+    # bridge, so keep only standard WebExtension APIs in this packaged copy.
+    manifest.pop("experiment_apis", None)
     manifest["permissions"] = list(dict.fromkeys(
         manifest.get("permissions", []) + ["geckoViewAddons", "nativeMessaging"]
     ))
@@ -145,9 +149,12 @@ def prepare_extension(repo_root: Path, source_root: Path) -> None:
 
     manifest["permissions"] = [
         permission for permission in manifest.get("permissions", [])
-        if permission != "offscreen"
+        if permission not in {"offscreen", "experiments"}
     ]
     manifest.pop("minimum_chrome_version", None)
+    experiments_dir = target / "experiments"
+    if experiments_dir.exists():
+        shutil.rmtree(experiments_dir)
 
     if manifest.get("manifest_version") != 3:
         raise RuntimeError("The Schleim extension must remain Manifest V3.")
