@@ -1,42 +1,41 @@
 # Schleim Browser voor Windows
 
-**Native Firefox-/Gecko-versie – Windows x64**
+**Schleim OS 3.22.6 – native Firefox-/Gecko-browser voor Windows x64.**
 
-De huidige Schleim Browser is een zelfstandige native browser op basis van **Firefox 161.0.1 en Gecko**. Je hoeft Mozilla Firefox niet apart te installeren. De Windows-release bevat de native browser en niet meer de oude Electron-profielbeheerder.
+Schleim Browser is gebaseerd op Mozilla Firefox 161.0.1. De Gecko-browserengine is inbegrepen; Firefox hoeft niet afzonderlijk te worden geïnstalleerd.
 
 ## Downloads
 
 - [Windows x64-installatieprogramma (EXE)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe)
-- [Windows x64-distributie (ZIP)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64.zip)
-- [Nieuwste release-opmerkingen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest)
+- [Windows x64 portable (EXE)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Portable.exe)
+- [Schleim OS-releases](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest)
 
-De huidige native Windows-versie is beschikbaar voor x64. Deze release bevat geen native ARM64-pakket.
+## Installatie en portable gebruik
 
-## Installatie
+Het installatieprogramma toont vóór de installatie de officiële algemene voorwaarden van Schnecke Schneck. Acceptatie is verplicht; stille installatie zonder toestemming wordt geblokkeerd.
 
-1. Download het Windows x64-installatieprogramma.
-2. Start het EXE-bestand en volg de installatiestappen van Windows.
-3. Start Schleim Browser via het Startmenu of de snelkoppeling op het bureaublad.
+De portable EXE toont de voorwaarden ook bij de eerste start. Na acceptatie pakt de EXE de browser uit in een naastgelegen map met de naam `Schleim-Browser-Portable`. Het portable Firefox-profiel staat in de submap `profile`. Bij dezelfde build worden de programmabestanden niet opnieuw uitgepakt. Een nieuwere build werkt de browserbestanden bij en behoudt het bestaande profiel.
 
-Je kunt ook de ZIP-distributie downloaden en uitpakken in een map naar keuze.
+Verplaats de EXE en de map `Schleim-Browser-Portable` samen om de portable browser te verplaatsen. Een afzonderlijke Firefox-installatie is niet nodig.
 
-## Schleim Account en cloudback-up
+## Browserfuncties
 
-Schleim Account ondersteunt versleutelde back-up, herstel en handmatige apparaatsynchronisatie. De back-up kan bevatten:
+- Native Mozilla Firefox-/Gecko-engine.
+- Bruin browserontwerp op basis van `#251205`, zonder licht/donker-schakelaar.
+- Schleim OS opent bij het starten van de browser en in elk nieuw tabblad.
+- Mozilla Accounts en Firefox Sync zijn uitgeschakeld.
+- Schleim Account gebruikt GitHub Device Flow voor externe aanmelding.
+- NextDNS-over-HTTPS is vastgelegd met een vergrendeld enterprisebeleid en kan niet via de browserinterface worden gewijzigd.
+- Het ingebouwde juridische gedeelte bevat de aangeleverde Duitse, Engelse en Nederlandse juridische teksten.
 
-- Bladwijzers
-- Geschiedenis
-- Cookies
-- Opgeslagen wachtwoorden
-- Geopende tabbladen
+## Schleim Account en gedeelde back-up
 
-Gegevens worden niet automatisch in realtime gesynchroniseerd. Start de back-up en het herstel handmatig via Schleim Account.
+Windows gebruikt hetzelfde versleutelde back-uppad `schleim-browser/profile-v1.enc` en hetzelfde gedeelde profielindeling als Android. De versleuteling gebruikt AES-256-GCM en PBKDF2-HMAC-SHA256 met 180.000 iteraties.
 
-## Opmerkingen
+Ondersteunde gegevens zijn bladwijzers, geschiedenis (tot 5.000 items), opgeslagen wachtwoorden, normaal geopende HTTP(S)-tabbladen en ondersteunde profielinstellingen. Het cloudwachtwoord moet op elk apparaat door de gebruiker worden ingevoerd en wordt niet opgeslagen.
 
-- Firefox maakt deel uit van het native browserpakket. Een aparte installatie van Mozilla Firefox is niet nodig.
-- De bestaande Chromium-versie van de Schleim OS-extensie wordt niet automatisch overgezet naar de native Firefox-browser.
-- Automatische CI-controles hebben het pakket en het starten van het uitvoerbare bestand gecontroleerd. Een volledige visuele desktoptest maakte geen deel uit van deze CI-run.
-- De oude Windows 0.2.x-installatieprogramma's van de Electron-manager zijn buiten gebruik gesteld. De oude bronbestanden blijven om historische redenen in de repository staan.
+Afstemming wordt handmatig gestart en is geen realtime-synchronisatie. Websitecookies, actieve websitesessies, privévensters en volledige Firefox-profieldatabases maken geen deel uit van de gedeelde Windows-/Android-back-up. Privévensters, cache en downloads worden niet overgedragen.
 
-[Terug naar de project-README](../../README.nl.md)
+## Bekende beperkingen
+
+CI controleert het pakket en start het Firefox-programma om de versie te bevestigen. Dit vervangt geen volledige visuele desktop- en praktijktest op een normale Windows-pc. Windows-bestanden zijn niet ondertekend met een openbaar codeondertekeningscertificaat; SmartScreen kan een waarschuwing tonen.
