@@ -19,7 +19,9 @@ Du kannst deshalb noch keinen Schleim Browser im Auto installieren.
 
 Android Auto zeigt manche Handy-Apps auf dem Bildschirm im Auto.
 
-Ein normaler Internet-Browser ist dort nicht erlaubt.
+Seit Android 15 können einige erlaubte Apps auch direkt auf dem Auto-Bildschirm laufen, wenn das Auto steht.
+
+Ein normaler Internet-Browser gehört nicht zu diesen Apps. Android Auto schließt eine Park-App, wenn das Auto fährt. Musik- und Audio-Apps sind etwas anderes. Sie können auch während der Fahrt Ton abspielen.
 
 Darum darf Schleim Browser dort nicht als Musik-App ausgegeben werden.
 
