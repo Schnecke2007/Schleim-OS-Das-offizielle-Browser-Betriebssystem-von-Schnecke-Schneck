@@ -20,7 +20,7 @@ There is currently no download to install in a vehicle or activate in Android Au
 
 Android Auto projects selected phone-app features onto a vehicle display. The app generally runs on the phone. Google allows only specific app categories and interfaces designed for car use.
 
-**A general-purpose web browser is not a supported Android Auto app category.** Schleim Browser must not be disguised as a media app. A full address bar, tabs, arbitrary web browsing and free text entry must not be exposed through a custom Android Auto interface.
+**A general-purpose web browser is not a supported Android Auto app category.** On Android 15 and later, Android Auto can run selected, explicitly supported parked-app categories directly on the head unit. The browser category is explicitly not one of them. Android Auto exits a parked app when vehicle motion is detected. Audio/media apps are separate and can play audio while driving. Schleim Browser must not be disguised as a media app. A full address bar, tabs, arbitrary web browsing and free text entry must not be exposed through a custom Android Auto interface.
 
 A future Schleim OS companion mode is planned only as a genuine audio app, for example to read saved articles aloud. This requires Android media architecture using `MediaBrowserService` or `MediaLibraryService` and `MediaSession`. Playback, queue, metadata and vehicle controls must comply with media-app policies and quality requirements. This integration is not implemented yet.
 
