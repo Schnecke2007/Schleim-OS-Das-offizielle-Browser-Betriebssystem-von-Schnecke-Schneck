@@ -7,7 +7,7 @@ on:
     types:
       - completed
   push:
-    # A tooling-only update re-runs publication against the latest verified native build.
+    # Release tooling updates re-run publication against the latest verified native build.
     branches:
       - main
     paths:
