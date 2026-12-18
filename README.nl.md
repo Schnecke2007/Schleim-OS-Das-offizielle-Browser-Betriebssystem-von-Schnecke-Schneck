@@ -41,7 +41,7 @@ Schleim OS is beschikbaar in drie varianten: de browserextensie voor compatibele
 - Sonos als gewone webapp in de Schleim-Store: opent de officiële Sonos-webapp in een nieuw browsertabblad
 - Gedeelde updatecatalogus voor de Extension, Android en Windows in `Updates/manifest.json`, met gesynchroniseerde versies, downloadlinks en controlesommen
 - [**Windows x64-installatieprogramma (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe) – native Firefox-/Gecko-browser voor Windows x64.
-- [**Windows x64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Portable.exe) – ZIP-pakket van de native browser.
+- [**Windows x64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Portable.exe) – zelfuitpakkende portable EXE van de native browser.
 - Het updatecentrum controleert automatisch op een nieuwe Extension-versie wanneer je het opent en downloadt de release-ZIP rechtstreeks; het importeren en bevestigen start je daarna in de browser
 - Meertalige interface: Duits, Engels en Nederlands
 - Afzonderlijk standalone HTML-bestand in het projectpakket
