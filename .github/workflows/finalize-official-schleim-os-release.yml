@@ -1,12 +1,6 @@
 name: Finalize official Schleim OS release
 
 on:
-  # Also permit a fresh, directly triggered finalization after release-workflow fixes.
-  push:
-    branches:
-      - main
-    paths:
-      - .github/workflows/finalize-official-schleim-os-release.yml
   workflow_dispatch:
   workflow_run:
     workflows:
@@ -104,6 +98,18 @@ jobs:
           if [[ "$status" != "completed" || "$conclusion" != "success" || "$sha" != "$pr_sha" ]]; then
             echo "finalize=false" >> "$GITHUB_OUTPUT"
             echo "The newest native build is still running, failed, or does not match PR #39. Stable publication is skipped."
+            exit 0
+          fi
+
+          stable_releases="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100")"
+          release_for_build="$(jq -c --arg sha "$sha" '
+            [.[] | select(.draft == false and .prerelease == false)
+              | select((.body // "") | contains("Source commit: " + $sha))]
+            | first // empty
+          ' <<< "$stable_releases")"
+          if [[ -n "$release_for_build" ]]; then
+            echo "finalize=false" >> "$GITHUB_OUTPUT"
+            echo "This native build SHA is already represented by a published stable release; skipping duplicate version creation."
             exit 0
           fi
           echo "finalize=true" >> "$GITHUB_OUTPUT"
