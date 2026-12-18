@@ -1,4 +1,4 @@
-name: Build Mozilla Fenix Android baseline for Schleim fork
+name: Build Schleim Browser Fenix Android development shell
 
 on:
   pull_request:
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build-fenix:
-    name: Bootstrap and build pinned Mozilla Fenix Android APK
+    name: Bootstrap and build Schleim-branded Fenix Android APK
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     steps:
@@ -42,12 +42,12 @@ jobs:
           set -euo pipefail
           bash Tools/FenixFork/build-android.sh
 
-      - name: Upload Fenix baseline APK (not a Schleim release)
+      - name: Upload Schleim Fenix development APK (not a release)
         uses: actions/upload-artifact@v4
         with:
-          name: mozilla-fenix-161.0.1-baseline-android
+          name: schleim-fenix-android-shell-dev
           path: |
-            artifacts/fenix-android-baseline/Mozilla-Fenix-161.0.1-baseline-debug.apk
+            artifacts/schleim-fenix-android-shell/Schleim-Fenix-Android-shell-debug.apk
             artifacts/fenix-android-baseline/build-info.txt
           if-no-files-found: error
           retention-days: 14
