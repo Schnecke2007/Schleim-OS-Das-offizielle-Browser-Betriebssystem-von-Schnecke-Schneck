@@ -46,7 +46,11 @@ jobs:
           fi
           IFS=. read -r major minor patch < <(printf '%s' "$SOURCE_TAG" | sed 's/^v//')
           NEXT_TAG="v$major.$minor.$((10#$patch + 1))"
-          LATEST_TAG="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')"
+          if ! LATEST_TAG="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')"; then
+            echo "finalize=false" >> "$GITHUB_OUTPUT"
+            echo "Could not read the latest stable release from GitHub; skipping finalization safely."
+            exit 0
+          fi
           if [[ "$LATEST_TAG" == "$NEXT_TAG" ]]; then
             body="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$LATEST_TAG" --jq '.body // ""')"
             if grep -q '<!-- SCHLEIM-STABLE-RELEASE -->' <<< "$body"; then
@@ -56,7 +60,11 @@ jobs:
             fi
           fi
 
-          runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/native-firefox-build.yml/runs?branch=feature/native-gecko-windows-2026-12&per_page=50")"
+          if ! runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/native-firefox-build.yml/runs?branch=feature/native-gecko-windows-2026-12&per_page=50")"; then
+            echo "finalize=false" >> "$GITHUB_OUTPUT"
+            echo "Could not read the native Firefox workflow runs from GitHub; skipping finalization safely."
+            exit 0
+          fi
           latest="$(jq -c --arg repo "$GITHUB_REPOSITORY" '[.workflow_runs[] | select(.head_repository.full_name == $repo) | select(.event == "pull_request")] | sort_by(.created_at) | last // empty' <<< "$runs")"
           if [[ -z "$latest" ]]; then
             echo "finalize=false" >> "$GITHUB_OUTPUT"
@@ -66,7 +74,11 @@ jobs:
           status="$(jq -r '.status' <<< "$latest")"
           conclusion="$(jq -r '.conclusion // ""' <<< "$latest")"
           sha="$(jq -r '.head_sha' <<< "$latest")"
-          pr_sha="$(gh api "repos/$GITHUB_REPOSITORY/branches?per_page=100" --jq '.[] | select(.name == "feature/native-gecko-windows-2026-12") | .commit.sha')"
+          if ! pr_sha="$(gh api "repos/$GITHUB_REPOSITORY/branches/feature/native-gecko-windows-2026-12" --jq '.commit.sha')"; then
+            echo "finalize=false" >> "$GITHUB_OUTPUT"
+            echo "Could not read the exact native Firefox branch head from GitHub; skipping finalization safely."
+            exit 0
+          fi
           if [[ -z "$pr_sha" ]]; then
             echo "finalize=false" >> "$GITHUB_OUTPUT"
             echo "Could not resolve the native Firefox source branch; stable publication is skipped."
