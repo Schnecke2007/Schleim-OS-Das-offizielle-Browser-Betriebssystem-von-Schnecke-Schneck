@@ -3043,7 +3043,10 @@ class MainActivity : Activity() {
                 try {
                     if (isGuestMode) throw IllegalStateException("Im Gastmodus ist keine Sicherung erlaubt.")
                     val prefs = profilePreferences()
-                    val passwords = runCatching { readPasswordEntries() }.getOrElse { JSONArray() }
+                    // Never create a seemingly successful backup without passwords when
+                    // the encrypted password vault could not be read. Let the outer
+                    // backup error handler abort the backup and report the failure.
+                    val passwords = readPasswordEntries()
                     val preferences = JSONObject()
                     prefs.all.forEach { (key, value) ->
                         when (value) {

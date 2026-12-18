@@ -1,0 +1,123 @@
+name: Validate Schleim Browser Android
+
+on:
+  pull_request:
+    paths:
+      - 'Platforms/Android/**'
+      - 'extension/**'
+      - '.github/workflows/android-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: schleim-android-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android:
+    name: Compile and validate Android APK without publishing a release
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+
+      - name: Prepare the shared Schleim extension for GeckoView
+        shell: bash
+        run: |
+          set -euo pipefail
+          ASSET_DIR="Platforms/Android/app/src/main/assets/extension"
+          rm -rf "$ASSET_DIR"
+          mkdir -p "$ASSET_DIR"
+          cp -a extension/. "$ASSET_DIR/"
+
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          manifest_path = Path("Platforms/Android/app/src/main/assets/extension/manifest.json")
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+          manifest["browser_specific_settings"] = {
+              "gecko": {"id": "schleim-os-android@schneckeschneck.de"}
+          }
+          manifest["permissions"] = list(dict.fromkeys(
+              manifest.get("permissions", []) + ["geckoViewAddons", "nativeMessaging"]
+          ))
+
+          background = manifest.get("background") or {}
+          service_worker = background.pop("service_worker", None)
+          if service_worker:
+              background["scripts"] = [service_worker]
+          if background:
+              manifest["background"] = background
+
+          manifest["permissions"] = [
+              permission for permission in manifest.get("permissions", [])
+              if permission != "offscreen"
+          ]
+          manifest.pop("minimum_chrome_version", None)
+
+          manifest_path.write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2) + chr(10),
+              encoding="utf-8"
+          )
+          assert manifest["manifest_version"] == 3
+          assert manifest["chrome_url_overrides"]["newtab"] == "pages/newtab.html"
+          assert "offscreen" not in manifest.get("permissions", [])
+          assert "nativeMessaging" in manifest.get("permissions", [])
+          PY
+
+          test -s "$ASSET_DIR/manifest.json"
+          test -s "$ASSET_DIR/pages/newtab.html"
+          test -s "$ASSET_DIR/scripts/schleim-account.js"
+          node --check "$ASSET_DIR/scripts/app.js"
+          node --check "$ASSET_DIR/scripts/profile-bootstrap.js"
+          node --check "$ASSET_DIR/scripts/profile-manager.js"
+          node --check "$ASSET_DIR/scripts/schleim-account.js"
+          node --check "$ASSET_DIR/scripts/media-upload-worker.js"
+
+      - name: Set up Gradle 8.13
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Assemble release APK (validation only; do not publish)
+        working-directory: Platforms/Android
+        run: |
+          gradle --no-daemon --stacktrace \
+            -PgeckoviewVersion=153.0.20260810162159 \
+            :app:assembleRelease
+
+      - name: Verify APK package, signature and supported GeckoView ABIs
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="Platforms/Android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          BUILD_TOOLS="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)"
+          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/aapt" dump badging "$APK" | grep -q "package: name='de.schneckeschneck.schleimbrowser'"
+          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" verify --verbose "$APK"
+          unzip -l "$APK" | grep -Fq "assets/extension/manifest.json"
+          unzip -l "$APK" | grep -Fq "assets/extension/pages/newtab.html"
+          unzip -Z1 "$APK" > apk-entries.txt
+          for abi in armeabi-v7a arm64-v8a x86_64; do
+            grep -q "^lib/$abi/" apk-entries.txt || {
+              echo "APK is missing GeckoView native libraries for $abi" >&2
+              exit 1
+            }
+          done
+          echo "Android APK compiled and validated. This workflow does not create or modify any GitHub Release."
