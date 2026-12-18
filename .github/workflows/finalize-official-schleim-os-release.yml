@@ -1,6 +1,12 @@
 name: Finalize official Schleim OS release
 
 on:
+  # Also permit a fresh, directly triggered finalization after release-workflow fixes.
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/finalize-official-schleim-os-release.yml
   workflow_dispatch:
   workflow_run:
     workflows:
