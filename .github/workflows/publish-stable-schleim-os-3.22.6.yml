@@ -52,7 +52,7 @@ jobs:
           )
           asset_names="$(jq -r '.assets[].name' <<< "$release" | sort)"
           [[ "$(wc -l <<< "$asset_names" | tr -d ' ')" == "12" ]]
-          for file in "\${required[@]}"; do
+          for file in "${required[@]}"; do
             grep -Fxq "$file" <<< "$asset_names" || { echo "Missing prepared release asset: $file" >&2; exit 1; }
           done
           if grep -Fxq "Schleim-Browser-Windows-x64.zip" <<< "$asset_names"; then
