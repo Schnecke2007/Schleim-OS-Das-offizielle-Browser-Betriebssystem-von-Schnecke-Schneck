@@ -90,3 +90,46 @@ test("one failed data category does not block password, tab, or history restore"
   assert.equal(result.tabs.opened, 1);
   assert.equal(result.history.rejected, 1);
 });
+
+test("bookmark restore skips a broken item and continues with later bookmarks", async () => {
+  const created = [];
+  const browser = {
+    bookmarks: {
+      async getTree() {
+        return [{ id: "root________", children: [{ id: "unfiled_____", title: "Other Bookmarks", children: [] }] }];
+      },
+      async search() { return []; },
+      async getChildren() { return []; },
+      async create(details) {
+        if (details.url === "https://bad-bookmark.example/") {
+          throw new Error("bookmark rejected");
+        }
+        created.push(details);
+        return { id: `created-${created.length}` };
+      }
+    }
+  };
+  const mergeNativeBookmarks = new Function(
+    "browser",
+    "nativeSafeUrl",
+    "console",
+    `return (${extractAsyncFunction("mergeNativeBookmarks")});`
+  )(
+    browser,
+    url => /^https?:\\/\\//i.test(String(url || "")),
+    { error() {} }
+  );
+
+  const result = await mergeNativeBookmarks([{
+    id: "android-root",
+    children: [
+      { title: "Broken", url: "https://bad-bookmark.example/" },
+      { title: "Working", url: "https://good-bookmark.example/" }
+    ]
+  }]);
+
+  assert.equal(result.added, 1);
+  assert.equal(result.rejected, 1);
+  assert.equal(created.length, 1);
+  assert.equal(created[0].url, "https://good-bookmark.example/");
+});
