@@ -189,8 +189,9 @@ def main() -> None:
     theme = app_root / "src/main/java/org/mozilla/fenix/theme/FirefoxTheme.kt"
     settings = app_root / "src/main/java/org/mozilla/fenix/utils/Settings.kt"
     core = app_root / "src/main/java/org/mozilla/fenix/components/Core.kt"
+    gecko_provider = app_root / "src/main/java/org/mozilla/fenix/gecko/GeckoProvider.kt"
 
-    for required in (build_gradle, manifest, theme, settings, core):
+    for required in (build_gradle, manifest, theme, settings, core, gecko_provider):
         if not required.is_file():
             raise RuntimeError(f"Required pinned Fenix source file is missing: {required}")
 
@@ -233,6 +234,17 @@ def main() -> None:
         if "default = { true }," not in flag_block:
             raise RuntimeError("Listen to Page setting source anchor not found or not enabled.")
 
+    provider_text = gecko_provider.read_text(encoding="utf-8")
+    dns_mode = ".trustedRecursiveResolverMode(GeckoRuntimeSettings.TRR_MODE_ONLY)"
+    dns_uri = '.trustedRecursiveResolverUri("https://dns.nextdns.io/36e7f3/Schleim-Browser")'
+    if dns_mode not in provider_text or dns_uri not in provider_text:
+        replace_once(
+            gecko_provider,
+            ".extensionsWebAPIEnabled(true)",
+            ".extensionsWebAPIEnabled(true)\\n                " + dns_mode + "\\n                " + dns_uri,
+            "Apply the fixed Schleim DNS resolver",
+        )
+
     core_text = core.read_text(encoding="utf-8")
     extension_call = """engine.installBuiltInWebExtension(
                         id = "schleim-os-android@schneckeschneck.de",
@@ -259,7 +271,7 @@ def main() -> None:
         raise RuntimeError("Do not mark the browser as distraction optimized on Android Automotive OS.")
 
     print(f"Prepared Schleim-branded Fenix source at Mozilla revision {actual_revision}.")
-    print("Applied: Schleim package/label, brown theme, built-in new-tab extension, Listen to Page enabled.")
+    print("Applied: Schleim package/label/icon, brown theme, built-in new-tab extension, Listen to Page enabled, fixed DNS resolver.")
     print("Not yet a release: native account/cloud/profile migration and vehicle media queue still require implementation.")
 
 
