@@ -1,17 +1,15 @@
 # Schleim Browser – Android app
 
-**Version 0.1.0-alpha33 · GeckoView · Universal APK**
+**Version 0.1.0-alpha34 · GeckoView · Universal APK**
 
-Schleim Browser is the standalone Android browser of the Schleim OS project. It uses Mozilla GeckoView and bundles the original Schleim OS WebExtension inside the APK.
+Schleim Browser is the standalone Android browser of the Schleim OS project. It uses GeckoView as its browser engine and bundles the original Schleim OS WebExtension inside the APK. The current app is a custom GeckoView application, not yet a full Firefox fork based on Mozilla Fenix and Android Components. That architecture remains an open development task.
 
 ## Windows desktop edition
 
-**Schleim Browser for Windows 0.1.2** is the installable desktop edition using the shared Schleim OS extension. It provides profiles, tabs, bookmarks, history, downloads, printing and PDF export, a profile-scoped DPAPI password vault, and encrypted WireGuard profile management. WireGuard for Windows must be installed; the tunnel works system-wide according to `AllowedIPs`.
+The native **Schleim Browser for Windows** is based on Mozilla Firefox 161.0.1 / Gecko. The engine is bundled; a separate Firefox installation is not required. Stable release 3.22.6 provides a Windows x64 installer and portable EXE. ARM64 files mentioned in older documentation are not part of this release.
 
-- [Windows x64 installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe)
-- [Windows ARM64 installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
-- [Windows x64 portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe)
-- [Windows ARM64 portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe)
+- [Windows x64 installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe)
+- [Windows x64 portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Portable.exe)
 - [Windows browser guide](../docs/Englisch/WINDOWS-BROWSER.md)
 - [Windows source code](../Windows/README.md)
 - [Windows template for custom browsers](../Windows%20Template/README.md)
@@ -93,7 +91,7 @@ The Android app is published alongside the Extension in the consolidated release
 
 The guide and generator are kept in the repository under `Android-App/`. Inside the downloaded ZIP, the complete Android Studio project folder is named **Android-App Template**.
 
-[Download the Android APK](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha33.apk) · [Android Studio template instructions](../Android-App/README.en.md)
+[Download the Android APK](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha34.apk) · [Android Studio template instructions](../Android-App/README.en.md)
 
 
 ## Schleim VPN (WireGuard)

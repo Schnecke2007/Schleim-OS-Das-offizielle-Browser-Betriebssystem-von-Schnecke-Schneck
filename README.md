@@ -26,7 +26,7 @@ Was mich daran begeistert? Aus einer Idee Schritt für Schritt etwas Funktionier
 
 Schleim OS ist eine Browser-Erweiterung, die den normalen neuen Tab durch eine eigene Oberfläche ersetzt. Statt einer leeren oder standardmäßigen Tab-Seite öffnet sich ein persönlicher Startbildschirm mit Apps und Verknüpfungen.
 
-Schleim OS besteht aus drei Varianten: der Browser-Extension für kompatible Chromium-Browser, der eigenständigen Android-App **Schleim Browser** auf Basis von Mozilla GeckoView und dem nativen **Schleim Browser für Windows** auf Basis von Mozilla Firefox 161.0.1 / Gecko. Die Windows-Version enthält die Browser-Engine und integriert Schleim OS als Start- und Neuer-Tab-Seite. Die native Firefox-Version benötigt keine separate Firefox-Installation; die vorhandene Chromium-Extension wird nicht automatisch in Firefox installiert.
+Schleim OS besteht aus drei Varianten: der Browser-Extension für kompatible Chromium-Browser, der eigenständigen Android-App **Schleim Browser** auf Basis von Mozilla GeckoView und dem nativen **Schleim Browser für Windows** auf Basis von Mozilla Firefox 161.0.1 / Gecko. Die Android-App ist derzeit eine eigenständige GeckoView-Anwendung; eine vollständige Fenix-/Android-Components-Architektur ist noch nicht umgesetzt. Die Windows-Version enthält die Browser-Engine und integriert Schleim OS als Start- und Neuer-Tab-Seite. Die native Firefox-Version benötigt keine separate Firefox-Installation. Die Chromium-Extension wird nicht automatisch in eine beliebige Firefox-Installation übernommen; der native Schleim Browser bündelt die dafür angepasste Erweiterung.
 
 ## ⭐ Funktionen
 
@@ -73,10 +73,10 @@ Auf der [GitHub-Releases-Seite](https://github.com/Schnecke2007/Schleim-OS-Das-o
 - [**Schleim Browser für Android herunterladen (APK)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha34.apk) – native Android-App.
 - [**Android-Studio-Projektvorlage herunterladen (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip) – neutrales, anpassbares Android-Projekt; das ZIP enthält den Ordner **Android-App Template**.
 - [**Gemeinsamer Update-Katalog (JSON)**](Updates/manifest.json) – Versions- und Downloadinformationen für Extension, Android und Windows.
-- [**Windows x64 Installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe) – Windows x64, Mozilla Firefox muss separat installiert sein.
-- [**Windows ARM64 Installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-arm64-Installer.exe) – Windows ARM64, Mozilla Firefox muss separat installiert sein.
-- [**Windows x64 Portable (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Portable.exe) – portable Windows-Version ohne Installation; Firefox wird separat benötigt.
-- [**Windows ARM64 Portable-Version (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-arm64-Portable.exe) – portable Windows-Version ohne Installation.
+- [**Windows x64 Installer (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe) – nativer Firefox-161-Fork; die Browser-Engine ist enthalten.
+- Windows ARM64 ist im Stable Release 3.22.6 nicht als Download enthalten.
+- [**Windows x64 Portable (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Portable.exe) – portable native Firefox-Version; keine separate Firefox-Installation erforderlich.
+
 - [**Windows-Browser-Template (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip) – separates Electron-Template für eigene Browsermanager.
 - [**SHA-256-Prüfsummen (TXT)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-SHA256SUMS.txt) – Prüfsummen zur Integritätskontrolle der Release-Dateien.
 
@@ -266,15 +266,15 @@ Der native **Schleim Browser für Windows** basiert direkt auf Mozilla Firefox 1
 - Separate Sicherung und Wiederherstellung von WireGuard-VPN-Profilen.
 - Firefox-Profil, Website-Daten und Add-ons bleiben je Schleim-Profil getrennt.
 
-Die vorhandene Chromium-Version der Schleim-OS-Extension wird nicht automatisch in Firefox installiert; eine Firefox-Portierung ist ein separates Projekt.
+Die Chromium-Extension wird nicht automatisch in eine beliebige Firefox-Installation übernommen. Der native Schleim Browser für Windows enthält die dafür angepasste, integrierte Erweiterung.
 
 **Windows-Downloads**
-- [Windows x64 Installer herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe)
-- [Windows ARM64 Installer herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-arm64-Installer.exe)
-- [Windows x64 Portable (EXE) herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Portable.exe)
-- [Windows ARM64 Portable-Version herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.2.0-arm64-Portable.exe)
+- [Windows x64 Installer herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe) – nativer Firefox-Fork, Engine enthalten.
+- Windows ARM64 ist in Release 3.22.6 nicht als Download enthalten.
+- [Windows x64 Portable (EXE) herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Portable.exe) – keine separate Firefox-Installation erforderlich.
 
-Wähle den Installer, wenn du Schleim Browser normal unter Windows installieren möchtest. Die portable EXE kann ohne Installation gestartet werden. Beide Varianten sind für x64 und ARM64 vorgesehen.
+
+Wähle den Installer für eine normale Windows-Installation. Die portable EXE kann ohne Installation gestartet werden. Das Stable Release 3.22.6 enthält die nativen x64-Pakete; ARM64-Pakete sind darin nicht enthalten.
 
 [Windows-Anleitung](docs/Deutsch/WINDOWS-BROWSER.md) · [Schleim OS 3.22.6 Release Notes](docs/Deutsch/RELEASE-NOTES-3.22.6.md) · [Windows-Quellcode](Platforms/Windows/) · [Template für eigene Windows-Browser](Templates/Windows/README.md) · [Windows-Template herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip)
 
