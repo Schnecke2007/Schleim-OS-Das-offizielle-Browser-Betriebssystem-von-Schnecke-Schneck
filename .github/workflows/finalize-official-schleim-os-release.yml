@@ -54,6 +54,20 @@ jobs:
           NEXT_TAG="v$major.$minor.$((10#$patch + 1))"
           echo "Release source from Updates/manifest.json: $SOURCE_TAG; next stable release: $NEXT_TAG"
 
+          # Avoid reopening or downgrading an already-published stable release.
+          release_list="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100")"
+          already_stable="$(jq -c --arg tag "$NEXT_TAG" '
+            [.[] | select(.tag_name == $tag)
+              | select(.draft == false and .prerelease == false)
+              | select((.body // "") | contains("<!-- SCHLEIM-STABLE-RELEASE -->"))]
+            | first // empty
+          ' <<< "$release_list")"
+          if [[ -n "$already_stable" ]]; then
+            echo "finalize=false" >> "$GITHUB_OUTPUT"
+            echo "Stable release $NEXT_TAG is already published; skipping duplicate finalization."
+            exit 0
+          fi
+
           BRANCH="feature/native-gecko-windows-2026-12"
           runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/native-firefox-build.yml/runs?per_page=100")"
           latest="$(jq -c --arg repo "$GITHUB_REPOSITORY" --arg branch "$BRANCH" '
