@@ -37,7 +37,7 @@ class FakeFrame {
   }
 }
 
-function createHarness({ getAddon } = {}) {
+function createHarness({ getAddon, windowRegister = true, globalRegister = false } = {}) {
   const handlers = new Map();
   const modules = new Map();
   let frame = null;
@@ -63,11 +63,9 @@ function createHarness({ getAddon } = {}) {
     },
   };
 
-  const window = {
-    register_module(name, module) {
-      modules.set(name, module);
-    },
-  };
+  const registerModule = (name, module) => modules.set(name, module);
+  const window = {};
+  if (windowRegister) window.register_module = registerModule;
 
   class MutationObserver {
     constructor(callback) {
@@ -79,6 +77,7 @@ function createHarness({ getAddon } = {}) {
   const context = {
     document,
     window,
+    ...(globalRegister ? { register_module: registerModule } : {}),
     MutationObserver,
     ChromeUtils: {
       importESModule() {
@@ -115,6 +114,11 @@ function createHarness({ getAddon } = {}) {
 }
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
+
+test("falls back to the global register_module function when window does not expose it", () => {
+  const harness = createHarness({ windowRegister: false, globalRegister: true });
+  assert.ok(harness.modules.has("paneSchleimAccount"));
+});
 
 test("registers the pane and loads the account page when Firefox initializes it", async () => {
   const harness = createHarness();
