@@ -25,6 +25,16 @@ def replace_once(path: Path, old: str, new: str, label: str) -> None:
     path.write_text(content.replace(old, new, 1), encoding="utf-8")
 
 
+def replace_all(path: Path, old: str, new: str, label: str) -> None:
+    content = path.read_text(encoding="utf-8")
+    count = content.count(old)
+    if count:
+        path.write_text(content.replace(old, new), encoding="utf-8")
+        return
+    if new not in content:
+        raise RuntimeError(f"{label}: no source anchor or already-applied replacement found in {path}")
+
+
 def patch_theme(path: Path) -> None:
     content = path.read_text(encoding="utf-8")
     if "Color(0xFF251205)" in content and "Schleim Browser uses one fixed brown palette" in content:
@@ -199,9 +209,9 @@ def main() -> None:
     replace_once(build_gradle, 'applicationIdSuffix ".fenix.debug"', 'applicationIdSuffix ".debug"', "Debug package suffix")
     replace_once(build_gradle, 'applicationIdSuffix ".firefox_beta"', 'applicationIdSuffix ".beta"', "Beta package suffix")
     replace_once(build_gradle, 'applicationIdSuffix ".firefox"', 'applicationIdSuffix ""', "Stable package suffix")
-    replace_once(manifest, 'android:label="@string/app_name"', 'android:label="Schleim Browser"', "Launcher label")
-    replace_once(manifest, 'android:icon="@mipmap/ic_launcher"', 'android:icon="@drawable/schleim_icon"', "Launcher icon")
-    replace_once(manifest, 'android:roundIcon="@mipmap/ic_launcher_round"', 'android:roundIcon="@drawable/schleim_icon"', "Round launcher icon")
+    replace_all(manifest, 'android:label="@string/app_name"', 'android:label="Schleim Browser"', "Launcher label")
+    replace_all(manifest, 'android:icon="@mipmap/ic_launcher"', 'android:icon="@drawable/schleim_icon"', "Launcher icon")
+    replace_all(manifest, 'android:roundIcon="@mipmap/ic_launcher_round"', 'android:roundIcon="@drawable/schleim_icon"', "Round launcher icon")
 
     source_icon = repo_root / "extension/assets/icons/icon-512.png"
     if not source_icon.is_file():
