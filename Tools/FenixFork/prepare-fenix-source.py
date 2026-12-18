@@ -210,8 +210,16 @@ def main() -> None:
     replace_once(build_gradle, 'applicationIdSuffix ".firefox_beta"', 'applicationIdSuffix ".beta"', "Beta package suffix")
     replace_once(build_gradle, 'applicationIdSuffix ".firefox"', 'applicationIdSuffix ""', "Stable package suffix")
     replace_all(manifest, 'android:label="@string/app_name"', 'android:label="Schleim Browser"', "Launcher label")
-    replace_all(manifest, 'android:icon="@mipmap/ic_launcher"', 'android:icon="@drawable/schleim_icon"', "Launcher icon")
-    replace_all(manifest, 'android:roundIcon="@mipmap/ic_launcher_round"', 'android:roundIcon="@drawable/schleim_icon"', "Round launcher icon")
+    manifest_content = manifest.read_text(encoding="utf-8")
+    for attribute in ("icon", "roundIcon"):
+        pattern = re.compile(rf'android:{attribute}="@mipmap/ic_launcher[^"]*"')
+        manifest_content, replacements = pattern.subn(
+            f'android:{attribute}="@drawable/schleim_icon"',
+            manifest_content,
+        )
+        if replacements == 0 and f'android:{attribute}="@drawable/schleim_icon"' not in manifest_content:
+            raise RuntimeError(f"Launcher {attribute} source anchors not found in {manifest}")
+    manifest.write_text(manifest_content, encoding="utf-8")
 
     source_icon = repo_root / "extension/assets/icons/icon-512.png"
     if not source_icon.is_file():
