@@ -225,8 +225,13 @@ def main() -> None:
 
     settings_text = settings.read_text(encoding="utf-8")
     old_flag = "default = { FxNimbus.features.listenToPage.value().enabled },"
-    if "default = { true }," not in settings_text:
+    if old_flag in settings_text:
         replace_once(settings, old_flag, "default = { true },", "Enable native Listen to Page")
+    else:
+        flag_start = settings_text.find("var listenToPageFeatureFlagEnabled by")
+        flag_block = settings_text[flag_start:flag_start + 400] if flag_start >= 0 else ""
+        if "default = { true }," not in flag_block:
+            raise RuntimeError("Listen to Page setting source anchor not found or not enabled.")
 
     core_text = core.read_text(encoding="utf-8")
     extension_call = """engine.installBuiltInWebExtension(
