@@ -13,6 +13,8 @@ fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 [[ -d "$SOURCE_DIR/.git" ]] || fail "'$SOURCE_DIR' is not a Git checkout."
 [[ "$(git -C "$SOURCE_DIR" rev-parse HEAD)" == "$PIN" ]] || fail "Mozilla source is not pinned to $PIN."
 
+python3 "$SCRIPT_DIR/prepare-fenix-source.py" --source "$SOURCE_DIR" --repo-root "$REPO_ROOT"
+
 cd "$SOURCE_DIR"
 ANDROID_HOME="${ANDROID_HOME:-$HOME/.mozbuild/android-sdk-linux}"
 [[ -d "$ANDROID_HOME" ]] || fail "Mozilla Android SDK not found at '$ANDROID_HOME'. Run bootstrap-android.sh first."
@@ -32,14 +34,14 @@ fi
 unzip -t "$APK" >/dev/null || fail "The generated Fenix APK is not a valid ZIP/APK archive."
 
 mkdir -p "$ARTIFACT_DIR"
-cp "$APK" "$ARTIFACT_DIR/Mozilla-Fenix-161.0.1-baseline-debug.apk"
+cp "$APK" "$ARTIFACT_DIR/Schleim-Fenix-Android-shell-debug.apk"
 cat > "$ARTIFACT_DIR/build-info.txt" <<EOF
 Upstream repository: https://github.com/mozilla-firefox/firefox
 Upstream tag: FIREFOX_161_0_1_RELEASE
 Upstream revision: $PIN
 Build task: ./mach gradle fenix:assembleDebug
-Artifact: Mozilla-Fenix-161.0.1-baseline-debug.apk
-Status: upstream Fenix baseline only; not a Schleim Browser release.
+Artifact: Schleim-Fenix-Android-shell-debug.apk
+Status: branded Fenix development shell; native account/cloud/profile migration is not complete and this is not a Schleim Browser release.
 EOF
 
 printf 'Fenix baseline APK: %s\n' "$ARTIFACT_DIR/Mozilla-Fenix-161.0.1-baseline-debug.apk"
