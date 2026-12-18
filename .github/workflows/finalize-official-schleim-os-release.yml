@@ -44,7 +44,7 @@ jobs:
             echo "Invalid source release tag: $SOURCE_TAG" >&2
             exit 1
           fi
-          IFS=. read -r major minor patch < <(printf '%s' "$SOURCE_TAG" | sed 's/^v//')
+          IFS=. read -r major minor patch <<< "${SOURCE_TAG#v}"
           NEXT_TAG="v$major.$minor.$((10#$patch + 1))"
           echo "Release source from Updates/manifest.json: $SOURCE_TAG; next stable release: $NEXT_TAG"
 
