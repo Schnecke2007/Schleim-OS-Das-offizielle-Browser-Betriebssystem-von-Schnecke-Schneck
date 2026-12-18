@@ -1,96 +1,93 @@
-# 📚 Schleim OS – Dokumentation
+# Schleim OS – Dokumentationsübersicht
 
-Die Dokumentation ist nach Sprache geordnet. Sie enthält Installationsanleitungen, Fehlerbehebung, technische Hinweise und Informationen zum Schleim-Konto.
+Diese Übersicht führt zu den Benutzer- und Entwicklerdokumenten. Die öffentliche stabile Desktop-Version ist **Schleim OS 3.22.6**. Die Android-App ist weiterhin **0.1.0-alpha34**. Android Auto und Android Automotive OS sind noch nicht Bestandteil der veröffentlichten App.
 
-## 🇩🇪 Deutsch
+## Deutsch
 
+- [Projekt-README](../README.md)
+- [Installation](Deutsch/INSTALLATION.md)
 - [Android-App – Schleim Browser](Deutsch/ANDROID-BROWSER.md)
-- [Windows-App – Schleim Browser](Deutsch/WINDOWS-BROWSER.md)
-- [Windows Browser 0.2.0 – Release Notes](Deutsch/RELEASE-NOTES-WINDOWS-0.2.0.md)
-- [Vorherige Windows-Release Notes 0.1.5](Deutsch/RELEASE-NOTES-WINDOWS-0.1.5.md)
-- [Windows-Quellcode und Installer/Portable-Pakete](../Platforms/Windows/README.md)
-- [Template für eigene Windows-Browser](../Templates/Windows/README.md)
-- [Release Notes 3.22.3](Deutsch/RELEASE-NOTES-3.22.3.md) · [Leichte Sprache](Leichte-Sprache/Deutsch/RELEASE-NOTES-3.22.3.md)
-
-- [Installationsanleitung](Deutsch/INSTALLATION.md)
+- [Windows – Schleim Browser](Deutsch/WINDOWS-BROWSER.md)
+- [Release Notes 3.22.6](Deutsch/RELEASE-NOTES-3.22.6.md)
+- [Fahrzeugunterstützung: Android Auto und Android Automotive OS](Deutsch/FAHRZEUGUNTERSTUETZUNG.md)
 - [Fehlerbehebung](Deutsch/FEHLERBEHEBUNG.md)
-- [Update-Anleitung](Deutsch/UPDATES.md)
+- [Updates](Deutsch/UPDATES.md)
 - [Technische Hinweise](Deutsch/TECHNISCHE-HINWEISE.md)
-- [Schleim-Konto, GitHub-App und Cloud-Sicherung](../extension/docs/SCHLEIM-KONTO.md)
+- [Schleim-Konto und Cloud-Sicherung](../extension/docs/SCHLEIM-KONTO.md)
 - [Store-Anleitung](../Store/Deutsch/README.md)
-- [Hinweis zu älteren lokalen JSON-Backups](Deutsch/JSON-BACKUP.md)
+- [Leichte Sprache – Projektübersicht](Leichte-Sprache/Deutsch/README.md)
+- [Leichte Sprache – Android-App](Leichte-Sprache/Deutsch/ANDROID-BROWSER.md)
+- [Leichte Sprache – Release Notes 3.22.6](Leichte-Sprache/Deutsch/RELEASE-NOTES-3.22.6.md)
+- [Leichte Sprache – Fahrzeugunterstützung](Leichte-Sprache/Deutsch/FAHRZEUGUNTERSTUETZUNG.md)
 
-## 🇬🇧 English
+## English
 
-- [Android app – Schleim Browser](Englisch/ANDROID-BROWSER.md)
-- [Windows app – Schleim Browser](Englisch/WINDOWS-BROWSER.md)
-- [Windows Browser 0.2.0 – release notes](Englisch/RELEASE-NOTES-WINDOWS-0.2.0.md)
-- [Previous Windows release notes 0.1.5](Englisch/RELEASE-NOTES-WINDOWS-0.1.5.md)
-- [Windows source code and installer/portable packages](../Platforms/Windows/README.md)
-- [Template for custom Windows browsers](../Templates/Windows/README.md)
-- [Release notes 3.22.3](Englisch/RELEASE-NOTES-3.22.3.md) · [Plain language](Leichte-Sprache/Englisch/RELEASE-NOTES-3.22.3.md)
-
+- [Project README](../README.en.md)
 - [Installation guide](Englisch/INSTALLATION.md)
+- [Android app – Schleim Browser](Englisch/ANDROID-BROWSER.md)
+- [Windows – Schleim Browser](Englisch/WINDOWS-BROWSER.md)
+- [Release Notes 3.22.6](Englisch/RELEASE-NOTES-3.22.6.md)
+- [Car integration: Android Auto and Android Automotive OS](Englisch/CAR-INTEGRATION.md)
 - [Troubleshooting](Englisch/TROUBLESHOOTING.md)
-- [Update guide](Englisch/UPDATES.md)
+- [Updates](Englisch/UPDATES.md)
 - [Technical notes](Englisch/TECHNICAL-NOTES.md)
-- [Schleim account and cloud backup](Englisch/SCHLEIM-ACCOUNT.md)
+- [Schleim Account and cloud backup](Englisch/SCHLEIM-ACCOUNT.md)
 - [Store guide](../Store/Englisch/README.md)
-- [Legacy JSON backup notice](Englisch/JSON-BACKUP.md)
+- [Plain-language documentation](Leichte-Sprache/Englisch/README.md)
 
-## 🇳🇱 Nederlands
+## Nederlands
 
-- [Android-app – Schleim Browser](Niederländisch/ANDROID-BROWSER.md)
-- [Windows-app – Schleim Browser](Niederländisch/WINDOWS-BROWSER.md)
-- [Windows Browser 0.2.0 – release-opmerkingen](Niederländisch/RELEASE-NOTES-WINDOWS-0.2.0.md)
-- [Vorige Windows-releaseopmerkingen 0.1.5](Niederländisch/RELEASE-NOTES-WINDOWS-0.1.5.md)
-- [Windows-broncode en installer/portable pakketten](../Platforms/Windows/README.md)
-- [Template voor eigen Windows-browsers](../Templates/Windows/README.md)
-- [Release-opmerkingen 3.22.3](Niederländisch/RELEASE-NOTES-3.22.3.md) · [Eenvoudige taal](Leichte-Sprache/Niederländisch/RELEASE-NOTES-3.22.3.md)
-
+- [Project-README](../README.nl.md)
 - [Installatiehandleiding](Niederländisch/INSTALLATIE.md)
+- [Android-app – Schleim Browser](Niederländisch/ANDROID-BROWSER.md)
+- [Windows – Schleim Browser](Niederländisch/WINDOWS-BROWSER.md)
+- [Release-opmerkingen 3.22.6](Niederländisch/RELEASE-NOTES-3.22.6.md)
+- [Auto-integratie: Android Auto en Android Automotive OS](Niederländisch/AUTO-INTEGRATIE.md)
 - [Problemen oplossen](Niederländisch/PROBLEMEN-OPLOSSEN.md)
-- [Updatehandleiding](Niederländisch/UPDATES.md)
+- [Updates](Niederländisch/UPDATES.md)
 - [Technische opmerkingen](Niederländisch/TECHNISCHE-OPMERKINGEN.md)
-- [Schleim-account en cloudback-up](Niederländisch/SCHLEIM-ACCOUNT.md)
+- [Schleim Account en cloudback-up](Niederländisch/SCHLEIM-ACCOUNT.md)
 - [Store-handleiding](../Store/Niederländisch/README.md)
-- [Melding over oude JSON-back-ups](Niederländisch/JSON-BACKUP.md)
+- [Documentatie in eenvoudige taal](Leichte-Sprache/Niederländisch/README.md)
 
-## 📖 Leichte Sprache / Plain language / Eenvoudige taal
+## Windows-Desktopbrowser
 
-- [🇩🇪 Deutsch – Leichte Sprache](Leichte-Sprache/Deutsch/README.md) · [Android-App](Leichte-Sprache/Deutsch/ANDROID-BROWSER.md) · [Konto und Cloud-Sicherung](Leichte-Sprache/Deutsch/KONTO-CLOUD.md) · [Updates](Leichte-Sprache/Deutsch/UPDATES.md)
-- [🇬🇧 English – plain language](Leichte-Sprache/Englisch/README.md) · [Android app](Leichte-Sprache/Englisch/ANDROID-BROWSER.md) · [Account and cloud backup](Leichte-Sprache/Englisch/ACCOUNT-CLOUD.md) · [Updates](Leichte-Sprache/Englisch/UPDATES.md)
-- [🇳🇱 Nederlands – eenvoudige taal](Leichte-Sprache/Niederländisch/README.md) · [Android-app](Leichte-Sprache/Niederländisch/ANDROID-BROWSER.md) · [Account en cloudback-up](Leichte-Sprache/Niederländisch/ACCOUNT-CLOUD.md) · [Updates](Leichte-Sprache/Niederländisch/UPDATES.md)
+De native Windows-versie in release 3.22.6 is gebaseerd op Firefox/Gecko 161.0.1 en wordt geleverd als x64-installer en portable EXE. De oude map `Platforms/Windows/` bevat alleen de historische Electron-profielmanager en is niet de broncode van de huidige native Firefox-fork. De huidige native Windows-documentatie staat in:
 
-In jedem Sprachordner gibt es eine eigene Anleitung für den Schleim-Store:
-- [Deutsch](Leichte-Sprache/Deutsch/SCHLEIM-STORE.md)
-- [English](Leichte-Sprache/Englisch/SCHLEIM-STORE.md)
-- [Nederlands](Leichte-Sprache/Niederländisch/SCHLEIM-STORE.md)
+- [Deutsch – Windows-Anleitung](Deutsch/WINDOWS-BROWSER.md)
+- [English – Windows guide](Englisch/WINDOWS-BROWSER.md)
+- [Nederlands – Windows-handleiding](Niederländisch/WINDOWS-BROWSER.md)
+- [Historischer Electron-Manager](../Platforms/Windows/README.md)
 
-## 🖥️ Windows-Desktopbrowser
+## Android-Entwicklung
 
-Der **Schleim Browser für Windows 0.2.0** startet Mozilla Firefox mit eigenen Profilen und einem separaten Schleim-Konto-Fenster. Firefox muss separat installiert sein. Installer und portable Ausgaben werden für x64 und ARM64 gebaut.
-
-- [Windows Browser – Deutsch](Deutsch/WINDOWS-BROWSER.md) · [Release Notes 0.2.0](Deutsch/RELEASE-NOTES-WINDOWS-0.2.0.md) · [Archiv 0.1.5](Deutsch/RELEASE-NOTES-WINDOWS-0.1.5.md)
-- [Windows Browser – English](Englisch/WINDOWS-BROWSER.md) · [Release Notes 0.1.6](Englisch/RELEASE-NOTES-WINDOWS-0.2.0.md) · [Archive 0.1.5](Englisch/RELEASE-NOTES-WINDOWS-0.1.5.md)
-- [Windows Browser – Nederlands](Niederländisch/WINDOWS-BROWSER.md) · [Release-opmerkingen 0.2.0](Niederländisch/RELEASE-NOTES-WINDOWS-0.2.0.md) · [Archief 0.1.5](Niederländisch/RELEASE-NOTES-WINDOWS-0.1.5.md)
-- [Windows-Quellcode](../Platforms/Windows/) · [Windows-Template für eigene Browserprojekte](../Templates/Windows/README.md)
-
-## Android-Entwicklerdokumentation
-
-Das herunterladbare Android-Studio-ZIP enthält den Projektordner **Android-App Template**. Die Anleitungen und das Generator-Skript liegen getrennt unter `Templates/Android-App/`.
-
-- [Deutsch – Android-Projekt](../Platforms/Android/README.md)
-- [English – Android project](../Platforms/Android/README.en.md)
-- [Nederlands – Android-project](../Platforms/Android/README.nl.md)
+- [Android-Projekt – Deutsch](../Platforms/Android/README.md)
+- [Android project – English](../Platforms/Android/README.en.md)
+- [Android-project – Nederlands](../Platforms/Android/README.nl.md)
 - [Android Studio template – Deutsch](../Templates/Android-App/README.md)
 - [Android Studio template – English](../Templates/Android-App/README.en.md)
 - [Android Studio template – Nederlands](../Templates/Android-App/README.nl.md)
 
-## 🧪 Live-Demo
+## Fahrzeugplattformen
 
-[Schleim OS als Standalone-Demo in einem neuen Tab ausprobieren](https://raw.githack.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/main/extension/standalone/schleim-os-standalone.html)
+Android Auto und Android Automotive OS dürfen nicht miteinander verwechselt werden:
+
+- Android Auto projiziert ausgewählte Smartphone-Funktionen und erlaubt keinen allgemeinen Browser.
+- Android Automotive OS läuft direkt im Fahrzeug. Browser werden dort als geparkte Apps in einer Beta-Kategorie behandelt.
+- Schleim OS 3.22.6 enthält noch keine Fahrzeug-App und keine Android-Auto-Audiointegration.
+
+Siehe die ausführlichen Fahrzeugdokumente in Deutsch, Englisch und Niederländisch oben. Offizielle Google-Vorgaben und Herstellerinformationen sind dort verlinkt.
+
+## Leichte Sprache
+
+- [Deutsch – Leichte Sprache](Leichte-Sprache/Deutsch/README.md)
+- [English – plain language](Leichte-Sprache/Englisch/README.md)
+- [Nederlands – eenvoudige taal](Leichte-Sprache/Niederländisch/README.md)
+
+## Live-Demo
+
+[Schleim OS als Standalone-Demo öffnen](https://raw.githack.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/main/extension/standalone/schleim-os-standalone.html)
 
 ---
 
-[Zurück zur Hauptdokumentation](../README.md)
+[Zurück zur Haupt-README](../README.md)
