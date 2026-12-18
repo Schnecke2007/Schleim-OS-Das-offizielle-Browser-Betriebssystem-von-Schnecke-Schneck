@@ -144,6 +144,19 @@ function observeSchleimAccountFrame() {
   void loadSchleimAccountPage();
 }
 
+// Register immediately when Preferences globals are already available. If this
+// script was evaluated earlier during document parsing, retry at DOMContentLoaded
+// (before the user can activate the new pane).
+if (!registerSchleimAccountPane()) {
+  document.addEventListener("DOMContentLoaded", () => {
+    if (!registerSchleimAccountPane()) {
+      showSchleimAccountError(
+        "Die Schleim-Account-Einstellungen konnten nicht in Firefox registriert werden. Bitte starte Schleim Browser neu."
+      );
+    }
+  }, { once: true });
+}
+
 if (document.documentElement) {
   observeSchleimAccountFrame();
 } else {
