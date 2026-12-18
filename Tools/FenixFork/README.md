@@ -7,7 +7,7 @@ This directory pins the official Mozilla Firefox for Android source used as the 
 - Pinned revision: `UPSTREAM_REVISION`
 - Android architecture: Mozilla Fenix, Android Components, GeckoView
 - Initial build mode: Mozilla Android artifact mode. Fenix and Android Components are built from the pinned source; the GeckoView native engine is supplied by Mozilla's matching build artifacts.
-- Build entry point: `./mach gradle fenix:assembleDebug`
+- Build sequence: `./mach build` followed by `./mach gradle fenix:assembleDebug`
 
 The former `mozilla-mobile/firefox-android` repository is archived. Current Fenix, Android Components and GeckoView development is maintained in Mozilla's Firefox source repository. This fork therefore does not import an outdated archived Fenix tree.
 
@@ -29,4 +29,4 @@ The CI workflow builds and uploads a **Mozilla Fenix baseline APK only**. It is 
 - https://source.firefox.dev/docs/mobile/android/
 - https://source.firefox.dev/docs/mobile/android/fenix.html
 
-Mozilla's documented build task is `./mach gradle fenix:assembleDebug`. GeckoView, Android Components and the Fenix frontend are separate layers in the same Mozilla source tree.
+Mozilla documents `./mach gradle fenix:assembleDebug` as the Fenix Gradle task. The preceding `./mach build` configures the Android object directory and retrieves the matching GeckoView artifacts in artifact mode. GeckoView, Android Components and the Fenix frontend are separate layers in the same Mozilla source tree.
