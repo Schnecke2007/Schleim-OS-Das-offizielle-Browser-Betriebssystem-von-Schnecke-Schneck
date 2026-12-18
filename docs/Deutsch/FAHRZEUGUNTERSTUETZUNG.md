@@ -20,7 +20,7 @@ Es gibt deshalb aktuell keinen Download, den du im Fahrzeug installieren oder in
 
 Android Auto projiziert ausgewählte Smartphone-App-Funktionen auf das Display des Fahrzeugs. Die App läuft grundsätzlich auf dem Telefon. Google erlaubt nur bestimmte, für das Auto vorgesehene App-Kategorien und Oberflächen.
 
-**Ein allgemeiner Webbrowser ist keine unterstützte Android-Auto-App-Kategorie.** Schleim Browser darf deshalb nicht als Medien-App getarnt werden. Eine vollständige Adressleiste, Tabs, Webseiten und freie Texteingabe dürfen nicht über eine selbst gebaute Android-Auto-Oberfläche angeboten werden.
+**Ein allgemeiner Webbrowser ist keine unterstützte Android-Auto-App-Kategorie.** Android Auto kann ab Android 15 bestimmte ausdrücklich unterstützte Park-Apps direkt auf dem Fahrzeugdisplay ausführen. Die Browser-Kategorie gehört jedoch ausdrücklich nicht dazu. Android Auto beendet eine Park-App, sobald Fahrzeugbewegung erkannt wird. Audio-/Medien-Apps sind davon getrennt und können Audio auch während der Fahrt wiedergeben. Schleim Browser darf deshalb nicht als Medien-App getarnt werden. Eine vollständige Adressleiste, Tabs, Webseiten und freie Texteingabe dürfen nicht über eine selbst gebaute Android-Auto-Oberfläche angeboten werden.
 
 Ein späterer Schleim-OS-Begleitmodus ist ausschließlich als echte Audio-App geplant, zum Beispiel für das Vorlesen gespeicherter Artikel. Dafür wäre eine Android-Medienarchitektur mit `MediaBrowserService` oder `MediaLibraryService` und `MediaSession` erforderlich. Wiedergabe, Warteschlange, Metadaten und Fahrzeugbedienelemente müssten sich an die Medienrichtlinien und Qualitätsanforderungen halten. Diese Integration ist noch nicht implementiert.
 
