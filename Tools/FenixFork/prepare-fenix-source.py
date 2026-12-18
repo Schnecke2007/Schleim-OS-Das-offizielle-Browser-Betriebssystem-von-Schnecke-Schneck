@@ -199,6 +199,15 @@ def main() -> None:
     replace_once(build_gradle, 'applicationIdSuffix ".firefox_beta"', 'applicationIdSuffix ".beta"', "Beta package suffix")
     replace_once(build_gradle, 'applicationIdSuffix ".firefox"', 'applicationIdSuffix ""', "Stable package suffix")
     replace_once(manifest, 'android:label="@string/app_name"', 'android:label="Schleim Browser"', "Launcher label")
+    replace_once(manifest, 'android:icon="@mipmap/ic_launcher"', 'android:icon="@drawable/schleim_icon"', "Launcher icon")
+    replace_once(manifest, 'android:roundIcon="@mipmap/ic_launcher_round"', 'android:roundIcon="@drawable/schleim_icon"', "Round launcher icon")
+
+    source_icon = repo_root / "extension/assets/icons/icon-512.png"
+    if not source_icon.is_file():
+        raise RuntimeError(f"Schleim launcher icon is missing: {source_icon}")
+    icon_dir = app_root / "src/main/res/drawable-nodpi"
+    icon_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(source_icon, icon_dir / "schleim_icon.png")
 
     # Keep every branded channel label consistent with the Android package.
     for strings_file in (app_root / "src").glob("*/res/values/static_strings.xml"):
