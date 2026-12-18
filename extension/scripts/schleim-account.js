@@ -998,7 +998,9 @@
     const localTree = await browser.bookmarks.getTree();
     const localRoot = localTree?.[0];
     const remoteRoot = remoteTree?.[0];
-    if (!localRoot?.id || !remoteRoot || !Array.isArray(remoteRoot.children)) return { added: 0, unchanged: 0 };
+    if (!localRoot?.id || !remoteRoot || !Array.isArray(remoteRoot.children)) {
+      return { added: 0, unchanged: 0, rejected: 0, errors: [] };
+    }
 
     // Firefox exposes a virtual Places root. Creating bookmarks directly below
     // it fails; imports must target one of its real top-level bookmark folders.
@@ -1011,27 +1013,39 @@
 
     let added = 0;
     let unchanged = 0;
+    let rejected = 0;
+    const errors = [];
     async function mergeNodes(nodes, parentId, depth) {
       if (depth > 20 || !Array.isArray(nodes)) return;
       for (const node of nodes.slice(0, 20000)) {
-        const title = String(node?.title || '').slice(0, 2048);
-        if (node?.url && nativeSafeUrl(node.url)) {
-          const existing = await browser.bookmarks.search({ url: node.url });
-          if (existing.some(item => item.parentId === parentId)) { unchanged++; continue; }
-          await browser.bookmarks.create({ parentId, title, url: node.url });
-          added++;
-          continue;
+        try {
+          const title = String(node?.title || '').slice(0, 2048);
+          if (node?.url && nativeSafeUrl(node.url)) {
+            const existing = await browser.bookmarks.search({ url: node.url });
+            if (existing.some(item => item.parentId === parentId)) { unchanged++; continue; }
+            await browser.bookmarks.create({ parentId, title, url: node.url });
+            added++;
+            continue;
+          }
+          if (!Array.isArray(node?.children)) continue;
+          const siblings = await browser.bookmarks.getChildren(parentId);
+          let folder = siblings.find(item => !item.url && item.title === title);
+          if (!folder) {
+            folder = await browser.bookmarks.create({ parentId, title: title || 'Schleim Cloud' });
+            added++;
+          } else {
+            unchanged++;
+          }
+          await mergeNodes(node.children, folder.id, depth + 1);
+        } catch (error) {
+          rejected++;
+          if (errors.length < 10) errors.push({
+            title: String(node?.title || ''),
+            url: String(node?.url || ''),
+            message: String(error?.message || error)
+          });
+          console.error('[Schleim Native Sync] Bookmark import failed', node, error);
         }
-        if (!Array.isArray(node?.children)) continue;
-        const siblings = await browser.bookmarks.getChildren(parentId);
-        let folder = siblings.find(item => !item.url && item.title === title);
-        if (!folder) {
-          folder = await browser.bookmarks.create({ parentId, title: title || 'Schleim Cloud' });
-          added++;
-        } else {
-          unchanged++;
-        }
-        await mergeNodes(node.children, folder.id, depth + 1);
       }
     }
 
@@ -1043,16 +1057,25 @@
     } else {
       const localTopLevel = localRoot.children || [];
       for (const remoteFolder of remoteRoot.children) {
-        const matchingFolder = localTopLevel.find(item => item.id === remoteFolder.id)
-          || localTopLevel.find(item => !item.url && item.title === remoteFolder.title);
-        if (matchingFolder?.id && Array.isArray(remoteFolder.children)) {
-          await mergeNodes(remoteFolder.children, matchingFolder.id, 0);
-        } else {
-          await mergeNodes([remoteFolder], destination.id, 0);
+        try {
+          const matchingFolder = localTopLevel.find(item => item.id === remoteFolder.id)
+            || localTopLevel.find(item => !item.url && item.title === remoteFolder.title);
+          if (matchingFolder?.id && Array.isArray(remoteFolder.children)) {
+            await mergeNodes(remoteFolder.children, matchingFolder.id, 0);
+          } else {
+            await mergeNodes([remoteFolder], destination.id, 0);
+          }
+        } catch (error) {
+          rejected++;
+          if (errors.length < 10) errors.push({
+            title: String(remoteFolder?.title || ''),
+            message: String(error?.message || error)
+          });
+          console.error('[Schleim Native Sync] Top-level bookmark folder import failed', remoteFolder, error);
         }
       }
     }
-    return { added, unchanged };
+    return { added, unchanged, rejected, errors };
   }
   async function mergeNativeHistory(entries) {
     let added = 0;
@@ -1101,13 +1124,22 @@
   async function mergeNativeTabs(entries) {
     const existing=await browser.tabs.query({});
     const urls=new Set((existing||[]).filter(tab=>!tab.incognito).map(tab=>String(tab.url||'')));
-    let opened=0,skipped=0;
+    let opened=0,skipped=0,rejected=0;
+    const errors=[];
     for (const entry of entries.slice(0,1000)) {
       const url=String(entry?.url||'');
       if (!nativeSafeUrl(url)||urls.has(url)) {skipped++;continue;}
-      await browser.tabs.create({url,active:false}); urls.add(url); opened++;
+      try {
+        await browser.tabs.create({url,active:false});
+        urls.add(url);
+        opened++;
+      } catch(error) {
+        rejected++;
+        if(errors.length<10) errors.push({url,message:String(error?.message||error)});
+        console.error('[Schleim Native Sync] Tab restore failed',url,error);
+      }
     }
-    return {opened,skipped};
+    return {opened,skipped,rejected,errors};
   }
   async function mergeNativeFirefoxData(profile) {
     validateNativeFirefoxPayload(profile);
