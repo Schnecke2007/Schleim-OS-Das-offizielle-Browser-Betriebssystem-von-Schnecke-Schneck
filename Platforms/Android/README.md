@@ -1,20 +1,17 @@
-# Schleim Browser – Android-App (0.1.0-alpha33)
+# Schleim Browser – Android-App (0.1.0-alpha34)
 
 Schleim Browser ist die eigenständige Android-App des Schleim-OS-Projekts. Sie basiert auf Mozilla GeckoView und bündelt die originale WebExtension aus ../../extension/.
 
-## Windows-Desktopversion
+## Windows-Desktopbrowser
 
-**Schleim Browser für Windows 0.1.2** ist die installierbare Desktopversion mit derselben Schleim-OS-Extension. Die Windows-Ausgabe bietet Profile, Tabs, Lesezeichen, Verlauf, Downloads, Druck- und PDF-Funktionen, einen profilgetrennten DPAPI-Passwortmanager und verschlüsseltes WireGuard-Profilmanagement. WireGuard für Windows muss installiert sein; der Tunnel arbeitet systemweit nach `AllowedIPs`.
+Die aktuelle Windows-Version ist der native Schleim Browser auf Basis von Firefox/Gecko 161.0.1 für Windows x64. Sie wird als Installer und portable EXE veröffentlicht; eine separate Firefox-Installation ist nicht erforderlich.
 
-- [Windows x64 Installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe)
-- [Windows ARM64 Installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
-- [Windows x64 Portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe)
-- [Windows ARM64 Portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe)
-- [Windows-Dokumentation](../../docs/Deutsch/WINDOWS-BROWSER.md)
-- [Windows-Quellcode](../Windows/README.md)
-- [Windows-Template für eigene Browser](../Windows%20Template/README.md)
+- [Windows x64 Installer (EXE)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe)
+- [Windows x64 Portable (EXE)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Portable.exe)
+- [Windows-Anleitung](../../docs/Deutsch/WINDOWS-BROWSER.md)
+- [Historischer Electron-Profilmanager](../Windows/README.md)
 
-Die Android-Gerätesperre, GeckoView-Autofill und der appgebundene Android-`VpnService` sind plattformspezifisch und nicht 1:1 in Windows enthalten.
+Der Ordner `Platforms/Windows/` enthält den alten Electron-Profilmanager. Der Quellcode für den nativen Firefox-Fork liegt nicht in diesem historischen Ordner.
 
 ## Technische Architektur
 
@@ -60,6 +57,12 @@ Die Android-Gerätesperre, GeckoView-Autofill und der appgebundene Android-`VpnS
 - Das Schleim-Konto befindet sich in den Einstellungen. Die Anmeldung öffnet zuerst die GitHub-App-Seite in einem neuen Tab, danach startet der Gerätecode-Flow. Der Code wird angezeigt/kopiert und die Gerätefreigabe in einem weiteren Tab geöffnet.
 - Cloud-Backups werden mit AES-256-GCM verschlüsselt und nur im privaten Repository schleim-os-cloud gespeichert. Gesichert werden lokale Einstellungen, Verlauf, Tabs, Lesezeichen, verschlüsselte Logins sowie Add-on-Metadaten und vorhandene XPI-Pakete inklusive Aktivierungsstatus.
 - Website-Cookies, aktive Website-Sitzungen, Formulareingaben, private Add-on-Daten und gewöhnliche Downloads werden nicht übertragen. Add-ons ohne lokal verfügbares XPI-Installationspaket können auf einem anderen Gerät nicht automatisch neu installiert werden.
+
+## Android Auto und Android Automotive OS
+
+Schleim Browser 0.1.0-alpha34 unterstützt noch keine Fahrzeugplattform. Es gibt weder eine Android-Auto-Audiointegration noch einen Browser-Build für Android Automotive OS. Verwechsle die Smartphone-Projektion Android Auto nicht mit Android Automotive OS, das direkt im Fahrzeug läuft.
+
+- [Fahrzeugunterstützung und Status (Deutsch)](../../docs/Deutsch/FAHRZEUGUNTERSTUETZUNG.md)
 
 ## Android-Grenzen
 
