@@ -1,19 +1,18 @@
-# Oude Windows-manager – buiten gebruik
+# Oude Windows-manager – niet meer in gebruik
 
-> **Dit is niet meer de huidige Windows-versie van Schleim Browser.**
+> **Deze map bevat niet de huidige native Windows-browser.**
 
-Deze map bevat de vroegere Electron-gebaseerde Windows-profielbeheerder (versie 0.2.2). Deze startte een afzonderlijk geïnstalleerde Mozilla Firefox-installatie en beheerde Schleim-profielen. Deze Windows-applicatie is vervangen door de native Schleim Browser op basis van Firefox/Gecko.
+Hier staat de voormalige Electron-gebaseerde Windows-profielmanager (versie 0.2.2). Deze startte een afzonderlijk geïnstalleerde Firefox-versie en beheerde Schleim-profielen. De toepassing is vervangen door de native Schleim Browser op basis van Mozilla Firefox/Gecko.
 
-De oude Windows-installatieprogramma's met versienummers en portable EXE-bestanden worden niet meer als actuele downloads gepubliceerd. De broncode blijft alleen voor historische referentie en oudere tests in de repository staan.
+## Huidige Windows-versie
 
-## Huidige Windows-browser
+De openbare stabiele release **Schleim OS 3.22.6** bevat de native Schleim Browser op basis van Firefox/Gecko 161.0.1 voor Windows x64. Een afzonderlijke Firefox-installatie is niet nodig.
 
-De huidige native Windows-versie is gebaseerd op Firefox/Gecko en vereist geen afzonderlijke Firefox-installatie.
+- [Windows x64-installatieprogramma (EXE)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe)
+- [Windows x64 portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Portable.exe)
+- [Windows-gebruikershandleiding](../../docs/Niederländisch/WINDOWS-BROWSER.md)
+- [Release-opmerkingen 3.22.6](../../docs/Niederländisch/RELEASE-NOTES-3.22.6.md)
 
-- [Windows x64-installatieprogramma](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe)
-- [Windows x64-distributie-ZIP](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64.zip)
-- [Actuele Windows-handleiding](../../docs/Niederländisch/WINDOWS-BROWSER.md)
+De native Windows-forkimplementatie staat niet in deze historische Electron-map. Deze map blijft alleen als referentie voor oudere versies in de repository.
 
-## Historische projectbestanden
-
-De bestanden in deze map horen bij de buiten gebruik gestelde Electron-manager. Ze zijn niet de bron van de nieuwe native Firefox-build. De oude release-workflow is verwijderd, zodat verouderde 0.2.x-installatieprogramma's niet opnieuw via die workflow kunnen worden gepubliceerd.
+De huidige native release bevat x64-pakketten. Een native ARM64-build is niet opgenomen in release 3.22.6.
