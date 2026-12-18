@@ -241,7 +241,7 @@ def main() -> None:
         replace_once(
             gecko_provider,
             ".extensionsWebAPIEnabled(true)",
-            ".extensionsWebAPIEnabled(true)\\n                " + dns_mode + "\\n                " + dns_uri,
+            ".extensionsWebAPIEnabled(true)\n                " + dns_mode + "\n                " + dns_uri,
             "Apply the fixed Schleim DNS resolver",
         )
 
