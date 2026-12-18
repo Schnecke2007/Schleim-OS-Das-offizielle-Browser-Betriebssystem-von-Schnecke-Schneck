@@ -1,0 +1,126 @@
+name: Publish stable Schleim OS 3.22.6
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/publish-stable-schleim-os-3.22.6.yml
+
+permissions:
+  contents: write
+
+jobs:
+  publish-stable-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out release tooling
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Validate and publish the prepared 3.22.6 draft
+        env:
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          TAG: v3.22.6
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          releases="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100")"
+          release="$(jq -c --arg tag "$TAG" '[.[] | select(.tag_name == $tag)] | first // empty' <<< "$releases")"
+          [[ -n "$release" ]] || { echo "Prepared release $TAG was not found." >&2; exit 1; }
+          [[ "$(jq -r '.name' <<< "$release")" == "Schleim OS 3.22.6" ]]
+          [[ "$(jq -r '.draft' <<< "$release")" == "true" ]]
+          [[ "$(jq -r '.prerelease' <<< "$release")" == "false" ]]
+          grep -q '<!-- SCHLEIM-STABLE-RELEASE -->' <<< "$(jq -r '.body // ""' <<< "$release")"
+
+          required=(
+            "binary-check.json"
+            "Browser-OS-Extension-Template.zip"
+            "Schleim-Browser-Android-0.1.0-alpha34.apk"
+            "Schleim-Browser-Android-Studio-Template.zip"
+            "Schleim-Browser-Android-update.json"
+            "Schleim-Browser-Windows-Template.zip"
+            "Schleim-Browser-Windows-x64-Installer.exe"
+            "Schleim-Browser-Windows-x64-Portable.exe"
+            "schleim-build-info.json"
+            "Schleim-OS-Extension.zip"
+            "Schleim-OS-SHA256SUMS.txt"
+            "Schleim-OS-Update-Manifest.json"
+          )
+          asset_names="$(jq -r '.assets[].name' <<< "$release" | sort)"
+          [[ "$(wc -l <<< "$asset_names" | tr -d ' ')" == "12" ]]
+          for file in "\${required[@]}"; do
+            grep -Fxq "$file" <<< "$asset_names" || { echo "Missing prepared release asset: $file" >&2; exit 1; }
+          done
+          if grep -Fxq "Schleim-Browser-Windows-x64.zip" <<< "$asset_names"; then
+            echo "Legacy Windows ZIP must not be present." >&2
+            exit 1
+          fi
+
+          release_id="$(jq -r '.id' <<< "$release")"
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$release_id" \
+            -F draft=false -F prerelease=false -f make_latest=true >/dev/null
+
+          published="$(gh api "repos/$GITHUB_REPOSITORY/releases/$release_id")"
+          [[ "$(jq -r '.tag_name' <<< "$published")" == "$TAG" ]]
+          [[ "$(jq -r '.draft' <<< "$published")" == "false" ]]
+          [[ "$(jq -r '.prerelease' <<< "$published")" == "false" ]]
+          [[ -n "$(jq -r '.published_at // ""' <<< "$published")" ]]
+
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern "Schleim-OS-Update-Manifest.json" --dir "$RUNNER_TEMP"
+          manifest="$RUNNER_TEMP/Schleim-OS-Update-Manifest.json"
+          test -s "$manifest"
+          [[ "$(jq -r '.release.tag' "$manifest")" == "$TAG" ]]
+
+          git fetch origin main
+          git checkout -B main origin/main
+          cp "$manifest" Updates/manifest.json
+          mkdir -p docs/Deutsch docs/Englisch docs/Niederländisch
+          cat > docs/Deutsch/RELEASE-NOTES-3.22.6.md <<'EOF'
+          # Schleim OS 3.22.6
+          - Nativer Mozilla Firefox/Gecko 161.0.1 für Windows x64.
+          - Installer und portable EXE sind im Release enthalten.
+          - Braunes Design, feste NextDNS-Richtlinie, Schleim OS als Start-/Neuer-Tab-Seite und integriertes Schleim-Konto.
+          - Portable EXE entpackt neben sich nach Schleim-Browser-Portable und speichert das Profil im Unterordner profile.
+          - Gemeinsames verschlüsseltes Android-/Windows-Profilformat; manuelle Sicherung und Wiederherstellung, keine Echtzeit-Synchronisierung.
+          - Cookies, aktive Website-Sitzungen und private Fenster sind nicht Teil des gemeinsamen Backups.
+          - CI prüft Paket, portables Entpacken und Firefox-Start/Version. Kein vollständiger visueller Desktoptest.
+          Android-App, Browser-Erweiterung und Templates wurden aus dem vorherigen stabilen Release übernommen.
+          EOF
+          cat > docs/Englisch/RELEASE-NOTES-3.22.6.md <<'EOF'
+          # Schleim OS 3.22.6
+          - Native Mozilla Firefox/Gecko 161.0.1 for Windows x64.
+          - Installer and portable EXE are included in the release.
+          - Brown theme, fixed NextDNS policy, Schleim OS startup/new-tab page and built-in Schleim Account.
+          - Portable EXE extracts beside itself into Schleim-Browser-Portable and stores the profile in its profile subfolder.
+          - Shared encrypted Android/Windows profile format; manual backup and restore, not real-time synchronization.
+          - Cookies, active website sessions and private windows are excluded from the shared backup.
+          - CI verifies the package, portable extraction and Firefox startup/version. No full visual desktop test.
+          Android app, browser extension and templates were carried forward from the previous stable release.
+          EOF
+          cat > docs/Niederländisch/RELEASE-NOTES-3.22.6.md <<'EOF'
+          # Schleim OS 3.22.6
+          - Native Mozilla Firefox/Gecko 161.0.1 voor Windows x64.
+          - Installatieprogramma en portable EXE zijn opgenomen in de release.
+          - Bruin thema, vast NextDNS-beleid, Schleim OS-start-/nieuw-tabbladpagina en ingebouwd Schleim Account.
+          - Portable EXE pakt naast zichzelf uit naar Schleim-Browser-Portable en bewaart het profiel in de submap profile.
+          - Gedeelde versleutelde Android-/Windows-profielindeling; handmatige back-up en herstel, geen realtime-synchronisatie.
+          - Cookies, actieve websitesessies en privévensters zijn uitgesloten van de gedeelde back-up.
+          - CI controleert het pakket, portable extractie en Firefox-start/versie. Geen volledige visuele desktoptest.
+          Android-app, extensie en templates zijn overgenomen uit de vorige stabiele release.
+          EOF
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Updates/manifest.json docs/Deutsch/RELEASE-NOTES-3.22.6.md \
+            docs/Englisch/RELEASE-NOTES-3.22.6.md docs/Niederländisch/RELEASE-NOTES-3.22.6.md
+          if ! git diff --cached --quiet; then
+            git commit -m "release: publish Schleim OS 3.22.6 metadata"
+            git push origin main
+          fi
+
+          echo "Published stable Schleim OS $TAG from validated release ID $release_id."
