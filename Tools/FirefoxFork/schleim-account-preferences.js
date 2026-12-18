@@ -99,6 +99,30 @@ async function loadSchleimAccountPage(frame = document.getElementById(ACCOUNT_FR
   }
 }
 
+let schleimAccountPaneRegistered = false;
+
+function registerSchleimAccountPane() {
+  if (schleimAccountPaneRegistered) {
+    return true;
+  }
+
+  // about:preferences requires every legacy in-content pane to be registered
+  // before gotoPref() can initialize its template. Without this registration,
+  // Firefox logs "Unknown in-content prefs category" and leaves the click inert.
+  if (typeof window.register_module !== "function") {
+    console.error("[Schleim Browser] Firefox Preferences register_module() is unavailable.");
+    return false;
+  }
+
+  window.register_module("paneSchleimAccount", {
+    init() {
+      void loadSchleimAccountPage();
+    },
+  });
+  schleimAccountPaneRegistered = true;
+  return true;
+}
+
 function observeSchleimAccountFrame() {
   // Firefox dispatches this event after the Preferences navigation component
   // has activated a view. Retrying here also recovers from a transient
