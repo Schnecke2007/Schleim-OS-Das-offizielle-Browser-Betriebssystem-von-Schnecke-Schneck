@@ -58,3 +58,44 @@ test("Android updatedAt is converted and newer passwords replace older Firefox l
   assert.equal(local.timePasswordChanged, 1_800_000_000_000);
   assert.ok(local.timePasswordChanged < 8_640_000_000_000_000, "Firefox timestamp remains inside its supported range");
 });
+
+
+test("imports legacy Android logins that only contain an origin", async () => {
+  const services = {
+    logins: {
+      added: [],
+      async getAllLoginsAsync() { return []; },
+      async addLoginAsync(login) { this.added.push(login); },
+      async modifyLoginAsync() {}
+    }
+  };
+  class ExtensionAPI {}
+  const context = {
+    ExtensionAPI,
+    Services: services,
+    Ci: { nsILoginMetaInfo: {} },
+    CC: function () {
+      return class {
+        constructor(origin, formActionOrigin, httpRealm, username, password, usernameField, passwordField) {
+          Object.assign(this, { origin, formActionOrigin, httpRealm, username, password, usernameField, passwordField });
+        }
+        QueryInterface() { return this; }
+      };
+    },
+    console
+  };
+  vm.runInNewContext(adapterSource, context, { filename: "parent.js" });
+  const api = new context.schleimNative().getAPI({});
+  const result = await api.schleimNative.mergePasswords([{
+    origin: "https://legacy.example",
+    username: "legacy-user",
+    password: "legacy-password",
+    updatedAt: 1_800_000_000_000
+  }]);
+
+  assert.equal(result.added, 1);
+  assert.equal(result.rejected, 0);
+  assert.equal(services.logins.added.length, 1);
+  assert.equal(services.logins.added[0].formActionOrigin, "https://legacy.example");
+  assert.equal(services.logins.added[0].httpRealm, null);
+});
