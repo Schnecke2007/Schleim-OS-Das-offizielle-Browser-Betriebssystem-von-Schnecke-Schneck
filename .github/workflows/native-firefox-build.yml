@@ -188,4 +188,3 @@ jobs:
 
           "Native Firefox executable started and reported version $expectedVersion." | Write-Host
           if ($output) { Write-Host $output }
-
