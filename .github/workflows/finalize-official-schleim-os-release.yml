@@ -46,11 +46,8 @@ jobs:
           fi
           IFS=. read -r major minor patch < <(printf '%s' "$SOURCE_TAG" | sed 's/^v//')
           NEXT_TAG="v$major.$minor.$((10#$patch + 1))"
-          if ! LATEST_TAG="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')"; then
-            echo "finalize=false" >> "$GITHUB_OUTPUT"
-            echo "Could not read the latest stable release from GitHub; skipping finalization safely."
-            exit 0
-          fi
+          LATEST_TAG="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')"
+          echo "Current stable release: $LATEST_TAG; next expected release: $NEXT_TAG"
           if [[ "$LATEST_TAG" == "$NEXT_TAG" ]]; then
             body="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$LATEST_TAG" --jq '.body // ""')"
             if grep -q '<!-- SCHLEIM-STABLE-RELEASE -->' <<< "$body"; then
@@ -60,31 +57,39 @@ jobs:
             fi
           fi
 
-          if ! runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/native-firefox-build.yml/runs?branch=feature/native-gecko-windows-2026-12&per_page=50")"; then
-            echo "finalize=false" >> "$GITHUB_OUTPUT"
-            echo "Could not read the native Firefox workflow runs from GitHub; skipping finalization safely."
-            exit 0
-          fi
-          latest="$(jq -c --arg repo "$GITHUB_REPOSITORY" '[.workflow_runs[] | select(.head_repository.full_name == $repo) | select(.event == "pull_request")] | sort_by(.created_at) | last // empty' <<< "$runs")"
+          BRANCH="feature/native-gecko-windows-2026-12"
+          runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/native-firefox-build.yml/runs?per_page=100")"
+          latest="$(jq -c --arg repo "$GITHUB_REPOSITORY" --arg branch "$BRANCH" '
+            [.workflow_runs[]
+              | select(.head_repository.full_name == $repo)
+              | select(.head_branch == $branch)
+              | select(.event == "pull_request")]
+            | sort_by(.created_at)
+            | last // empty
+          ' <<< "$runs")"
           if [[ -z "$latest" ]]; then
             echo "finalize=false" >> "$GITHUB_OUTPUT"
+            echo "No native Firefox PR build was found for $BRANCH; skipping stable publication."
             exit 0
           fi
+
           id="$(jq -r '.id' <<< "$latest")"
           status="$(jq -r '.status' <<< "$latest")"
           conclusion="$(jq -r '.conclusion // ""' <<< "$latest")"
           sha="$(jq -r '.head_sha' <<< "$latest")"
-          if ! pr_sha="$(gh api "repos/$GITHUB_REPOSITORY/pulls/39" --jq '.head.sha')"; then
+          echo "Latest native run: $id ($status/$conclusion), build SHA $sha"
+
+          pr="$(gh api "repos/$GITHUB_REPOSITORY/pulls/39")"
+          pr_head_branch="$(jq -r '.head.ref // ""' <<< "$pr")"
+          pr_head_repo="$(jq -r '.head.repo.full_name // ""' <<< "$pr")"
+          pr_sha="$(jq -r '.head.sha // ""' <<< "$pr")"
+          echo "PR #39 head: $pr_head_repo:$pr_head_branch at $pr_sha"
+
+          if [[ "$pr_head_repo" != "$GITHUB_REPOSITORY" || "$pr_head_branch" != "$BRANCH" ]]; then
             echo "finalize=false" >> "$GITHUB_OUTPUT"
-            echo "Could not read the exact PR #39 head SHA from GitHub; skipping finalization safely."
+            echo "PR #39 no longer points to the expected native Firefox branch; skipping publication."
             exit 0
           fi
-          if [[ -z "$pr_sha" ]]; then
-            echo "finalize=false" >> "$GITHUB_OUTPUT"
-            echo "Could not resolve the native Firefox source branch; stable publication is skipped."
-            exit 0
-          fi
-          echo "Latest native run: $id ($status/$conclusion), SHA $sha; PR #39 head SHA $pr_sha"
           if [[ "$status" != "completed" || "$conclusion" != "success" || "$sha" != "$pr_sha" ]]; then
             echo "finalize=false" >> "$GITHUB_OUTPUT"
             echo "The newest native build is still running, failed, or does not match PR #39. Stable publication is skipped."
