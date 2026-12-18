@@ -16,7 +16,7 @@ fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 cd "$SOURCE_DIR"
 ./mach gradle fenix:assembleDebug
 
-APK="$(find "$SOURCE_DIR" -type f -path '*/fenix/app/outputs/apk/debug/*.apk' -print 2>/dev/null | sort | head -n 1)"
+APK="$(find "$SOURCE_DIR" -type f \\( -path '*/fenix/app/build/outputs/apk/debug/*.apk' -o -path '*/fenix/app/outputs/apk/debug/*.apk' \\) ! -name '*androidTest*' -print 2>/dev/null | sort | head -n 1)"
 [[ -n "$APK" && -s "$APK" ]] || fail "Fenix Gradle build completed but no debug APK was found."
 
 unzip -t "$APK" >/dev/null || fail "The generated Fenix APK is not a valid ZIP/APK archive."
