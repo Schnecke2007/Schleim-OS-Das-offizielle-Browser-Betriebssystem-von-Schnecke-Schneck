@@ -30,13 +30,16 @@ jobs:
           df -h
           mkdir -p "$HOME/mozilla-source"
 
+      - name: Validate Fenix overlay script
+        run: python3 -m py_compile Tools/FenixFork/prepare-fenix-source.py
+
       - name: Bootstrap pinned Mozilla Android toolchain
         shell: bash
         run: |
           set -euo pipefail
           bash Tools/FenixFork/bootstrap-android.sh
 
-      - name: Build and verify Fenix baseline APK
+      - name: Apply Schleim overlay, build and verify development APK
         shell: bash
         run: |
           set -euo pipefail
@@ -48,6 +51,6 @@ jobs:
           name: schleim-fenix-android-shell-dev
           path: |
             artifacts/schleim-fenix-android-shell/Schleim-Fenix-Android-shell-debug.apk
-            artifacts/fenix-android-baseline/build-info.txt
+            artifacts/schleim-fenix-android-shell/build-info.txt
           if-no-files-found: error
           retention-days: 14
