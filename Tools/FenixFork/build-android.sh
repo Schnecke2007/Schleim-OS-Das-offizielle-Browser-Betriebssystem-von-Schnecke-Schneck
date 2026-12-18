@@ -14,6 +14,13 @@ fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 [[ "$(git -C "$SOURCE_DIR" rev-parse HEAD)" == "$PIN" ]] || fail "Mozilla source is not pinned to $PIN."
 
 cd "$SOURCE_DIR"
+ANDROID_HOME="${ANDROID_HOME:-$HOME/.mozbuild/android-sdk-linux}"
+[[ -d "$ANDROID_HOME" ]] || fail "Mozilla Android SDK not found at '$ANDROID_HOME'. Run bootstrap-android.sh first."
+export ANDROID_HOME
+export ANDROID_SDK_ROOT="$ANDROID_HOME"
+
+# Generate the Android object directory and fetch the matching GeckoView artifacts.
+./mach build
 ./mach gradle fenix:assembleDebug
 
 APK="$(find "$SOURCE_DIR" -type f -path '*/fenix/app/build/outputs/apk/debug/*.apk' ! -name '*androidTest*' -print 2>/dev/null | sort | head -n 1)"
