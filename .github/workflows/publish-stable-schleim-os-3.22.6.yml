@@ -22,7 +22,7 @@ jobs:
 
       - name: Validate and publish the prepared 3.22.6 draft
         env:
-          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: v3.22.6
         shell: bash
         run: |
