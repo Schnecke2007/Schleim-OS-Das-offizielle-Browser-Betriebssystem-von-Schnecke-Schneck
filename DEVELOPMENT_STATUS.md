@@ -15,7 +15,7 @@
 - PR [#39 – Firefox 161.0.1 / nativer Windows-Fork](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/pull/39) wurde nach erfolgreicher Prüfung in `main` gemergt. Merge-Commit: `336a8ef5...`.
 - PR [#42 – Native Schleim-Account-Einstellungen reparieren](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/pull/42) ist offen. Branch: `fix/native-account-preferences-navigation`; aktueller Head: `55680ded6e2b7b67cbd576af9a03c579c56627fc`.
 - PR [#43 – Android-Backup bei Passwortspeicherfehler abbrechen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/pull/43) wurde in `main` gemergt. Merge-Commit: `ea0af0b57da0dc9d1f46966572d5588eeb66a823`.
-- Dokumentations-PR [#44 – Release- und Plattformdokumentation korrigieren](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/pull/44) ist in Vorbereitung; bis zum Öffnen ist der Branch `docs/correct-v3-22-6-release-downloads`.
+- Dokumentations-PR [#44 – Release- und Plattformdokumentation korrigieren](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/pull/44) ist offen; Branch `docs/correct-v3-22-6-release-downloads`, Head `a41f3b80e553355ebf874603508810a8079c2c6d`.
 
 ### 2. Windows / Firefox-Fork / Stable Release
 
