@@ -6,7 +6,7 @@ Schleim OS wird auf mehreren Plattformen angeboten:
 - **Schleim Browser:** Eine eigenständige Android-App auf Basis von Mozilla GeckoView. Sie enthält die Schleim-OS-Extension und kombiniert sie mit einer nativen Browserleiste, Tabs und Android-Dateifunktionen.
 
 Die Android-App ersetzt nicht Android. Sie ist ein Browser, der unter Android ausgeführt wird.
-- **Windows-App:** [Schleim Browser für Windows](WINDOWS-BROWSER.md) startet den nativen Mozilla-Firefox-Desktopbrowser mit eigenen Profilen. Das separate Schleim-Konto-Fenster sichert das vollständige Firefox-Profil und WireGuard-VPN-Profile verschlüsselt in der Schleim Cloud. Die Chrome-/Chromium-Schleim-OS-Extension wird nicht automatisch in Firefox installiert und benötigt eine eigene Firefox-Portierung.
+- **Windows-App:** [Schleim Browser für Windows](WINDOWS-BROWSER.md) ist seit Schleim OS 3.22.6 ein nativer Firefox-/Gecko-Browser 161.0.1 für Windows x64. Er wird als Installer und portable EXE veröffentlicht; Firefox muss nicht separat installiert werden. Die gemeinsame verschlüsselte Profil-Sicherung unterstützt definierte Daten wie Lesezeichen, Verlauf, gespeicherte Passwörter, regulär geöffnete HTTP(S)-Tabs und unterstützte Einstellungen. Cookies, aktive Website-Sitzungen und private Fenster werden nicht übertragen. Der Geräteabgleich ist manuell. Die Chromium-Extension wird nicht automatisch in Firefox installiert.
 
 
 ## Download
@@ -107,6 +107,10 @@ Im Release gibt es zusätzlich **Schleim-Browser-Android-Studio-Template.zip**. 
 
 [Android-Studio-Template herunterladen](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip) · [Template-Anleitung](../../Templates/Android-App/README.md)
 
+## Android Auto und Android Automotive OS
+
+Die Android-App Alpha 34 enthält noch keine Fahrzeugintegration. Es gibt keine Android-Auto-Audio-App und keinen Android-Automotive-OS-Browser. Ein allgemeiner Browser ist keine unterstützte Android-Auto-App-Kategorie. Die Browser-Kategorie auf Android Automotive OS ist eine getrennte Parked-App-Kategorie in der Beta-Phase. Siehe die [ausführliche Fahrzeugdokumentation](FAHRZEUGUNTERSTUETZUNG.md).
+
 ## Fehlerbehebung
 
 | Problem | Lösung |
@@ -141,3 +145,7 @@ Die Standortliste ist ein Referenzkatalog, keine Live-Auskunft über verfügbare
 ### Profile sync across devices
 
 For the shared Schleim-OS-Einstellungsbackup, sign in with the same GitHub account on Android and Windows and use the same profile name on both devices. `Standard` retains the existing backup location; custom profiles use a normalized profile-name folder in the private `schleim-os-cloud` repository. Save and restore are explicit actions in the Schleim Account. Website cookies, saved passwords and browsing history are not synchronized as unencrypted data. The encrypted Android browser profile and VPN backups remain protected by the cloud passphrase.
+
+## Hinweis zur Wiederherstellung
+
+Die Android-App Alpha 34 bietet eine verschlüsselte Profilsicherung und eine Wiederherstellungsfunktion. Die vollständige Wiederherstellung aller Daten – insbesondere gespeicherter Passwörter, Lesezeichen und Add-ons – wurde in der aktuellen Projektprüfung noch nicht durch einen vollständigen Ende-zu-Ende-Test bestätigt. Verwende die Cloud-Sicherung deshalb nicht als einzige Kopie wichtiger Daten, bis diese Prüfung abgeschlossen und dokumentiert ist. Die Sicherung enthält derzeit Profil- und Add-on-Bestandteile in einem gemeinsamen Archiv; getrennte, unabhängig steuerbare Browser- und Extension-Backups sind noch nicht nachgewiesen.
