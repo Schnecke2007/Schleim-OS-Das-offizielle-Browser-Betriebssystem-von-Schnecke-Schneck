@@ -137,8 +137,8 @@ This is a continuation checkpoint, not a completion report.
 - Root and Android documentation is stale; DE/EN/NL and Easy Language docs need full consistency work.
 - Next: finish PR #42's native build and GUI verification; fix backup/password handling and transactional restore; implement a full Fenix/Android Components fork; implement compliant AAOS browser and separate Android Auto audio service; repair finalizer workflow; synchronize documentation; only then publish a higher stable version.
 
-**CI verified:** PR #39 merged; PR #42 validation passed.  
-**Build pending:** PR #42 native Windows Firefox build.  
+**CI verified:** PR #39 merged; PR #42 validation passed.
+**Build pending:** PR #42 native Windows Firefox build.
 **Open/unverified:** Fenix architecture, Android signing, end-to-end restore, AAOS, Android Auto, complete documentation, finalizer workflow.
 
 ---
@@ -160,6 +160,6 @@ Dit bestand is een voortgangscheckpoint, geen eindrapport.
 - De hoofd-README en Android-documentatie zijn verouderd. Documentatie in DE/EN/NL en eenvoudige taal moet volledig worden gesynchroniseerd.
 - Volgende stappen: PR #42-build en GUI-test afronden; back-up-/wachtwoordlogica en transactioneel herstel corrigeren; volledige Fenix-/Android-Components-fork realiseren; toegestane AAOS-browser en aparte Android Auto-audiofunctie maken; finalizer herstellen; documentatie synchroniseren; pas daarna een hogere stabiele versie publiceren.
 
-**In CI bewezen:** PR #39 samengevoegd; validatie van PR #42 geslaagd.  
-**Build nog bezig:** native Windows-Firefox-build van PR #42.  
+**In CI bewezen:** PR #39 samengevoegd; validatie van PR #42 geslaagd.
+**Build nog bezig:** native Windows-Firefox-build van PR #42.
 **Open/niet geverifieerd:** Fenix-architectuur, Android-handtekening, volledig herstel, AAOS, Android Auto, volledige documentatie en Finalizer-Workflow.
