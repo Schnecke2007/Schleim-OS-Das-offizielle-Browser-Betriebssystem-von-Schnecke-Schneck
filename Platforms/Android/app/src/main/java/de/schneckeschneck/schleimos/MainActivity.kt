@@ -3050,7 +3050,7 @@ class MainActivity : Activity() {
                     val preferences = JSONObject()
                     prefs.all.forEach { (key, value) ->
                         when (value) {
-                            is String, is Boolean, is Int, is Long, is Double -> preferences.put(key, value)
+                            is String, is Boolean, is Int, is Long, is Double, is Float -> preferences.put(key, value)
                         }
                     }
                     val files = mutableListOf<Pair<File, String>>()
@@ -3190,11 +3190,13 @@ class MainActivity : Activity() {
                 require(loggedIn.isNotBlank() && snapshot.optString("ownerLogin") == loggedIn) {
                     "Die Sicherung gehört nicht zum aktuell angemeldeten GitHub-Konto."
                 }
+                // Validate every required profile section before changing any local preferences or passwords.
+                val restoredProfile = BrowserProfileRestoreValidator.validate(snapshot)
                 runOnUiThread {
                     if (isFinishing || isDestroyed || isGuestMode) return@runOnUiThread
                     val prefs = profilePreferences()
                     val editor = prefs.edit()
-                    val storedPreferences = snapshot.optJSONObject("preferences") ?: JSONObject()
+                    val storedPreferences = restoredProfile.preferences
                     val keys = storedPreferences.keys()
                     while (keys.hasNext()) {
                         val key = keys.next()
@@ -3205,10 +3207,12 @@ class MainActivity : Activity() {
                             is Int -> editor.putInt(key, value)
                             is Long -> editor.putLong(key, value)
                             is Double -> editor.putFloat(key, value.toFloat())
+                            is Float -> editor.putFloat(key, value)
+                            is JSONArray, is JSONObject -> editor.putString(key, value.toString())
                         }
                     }
                     editor.putBoolean(KEY_AUTO_BACKUP, false).apply()
-                    secureProfileStore.putString(KEY_PASSWORDS, snapshot.optJSONArray("passwords")?.toString() ?: "[]")
+                    secureProfileStore.putString(KEY_PASSWORDS, restoredProfile.passwords.toString())
                     secureProfileStore.putString(KEY_CLOUD_PASSPHRASE, passphrase)
                     val extensionDirectory = File(filesDir, "extension-packages").apply { mkdirs() }
                     val downloadDirectory = downloadsDirectory()
@@ -3223,14 +3227,14 @@ class MainActivity : Activity() {
                     desktopMode = prefs.getBoolean(KEY_DESKTOP_MODE, false)
                     closeAllBrowserTabs()
                     restoreOpenTabs(null)
-                    val windowsExtensionBackup = snapshot.optJSONArray("windowsExtensions") != null
+                    val windowsExtensionBackup = restoredProfile.windowsExtensionsBackup
                     if (windowsExtensionBackup) {
                         // Chromium extensions from Windows cannot be installed as GeckoView XPI add-ons.
                         // Preserve the Android add-ons instead of treating the Windows empty "addons" array
                         // as an instruction to uninstall every Android extension.
                         showToast("Browser-Profil wiederhergestellt. Windows-Chromium-Erweiterungen werden nicht auf Android installiert; vorhandene Android-XPI-Add-ons bleiben erhalten.")
                     } else {
-                        restoreBrowserAddons(snapshot.optJSONArray("addons") ?: JSONArray(), restoredPackageFiles)
+                        restoreBrowserAddons(restoredProfile.addons ?: JSONArray(), restoredPackageFiles)
                         showToast("Browser-Profil wiederhergestellt. Einstellungen, Verlauf, Tabs, Lesezeichen und Passwörter wurden übernommen; gespeicherte Add-ons werden jetzt wiederhergestellt.")
                     }
                 }

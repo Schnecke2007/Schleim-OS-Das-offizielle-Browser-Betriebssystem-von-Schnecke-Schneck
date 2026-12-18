@@ -95,6 +95,13 @@ jobs:
         with:
           gradle-version: '8.13'
 
+      - name: Run browser profile restore unit tests
+        working-directory: Platforms/Android
+        run: |
+          gradle --no-daemon --stacktrace \
+            -PgeckoviewVersion=153.0.20260810162159 \
+            :app:testDebugUnitTest
+
       - name: Assemble release APK (validation only; do not publish)
         working-directory: Platforms/Android
         run: |
