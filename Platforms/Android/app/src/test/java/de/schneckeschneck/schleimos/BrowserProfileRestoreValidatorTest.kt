@@ -64,9 +64,10 @@ class BrowserProfileRestoreValidatorTest {
 
     @Test
     fun windowsProfileCanOmitAndroidXpiAddons() {
-        val snapshot = validSnapshot()
-            .remove("addons")
-            .put("windowsExtensions", JSONArray())
+        val snapshot = validSnapshot().apply {
+            remove("addons")
+            put("windowsExtensions", JSONArray())
+        }
 
         val result = BrowserProfileRestoreValidator.validate(snapshot)
 
@@ -76,7 +77,7 @@ class BrowserProfileRestoreValidatorTest {
 
     @Test
     fun androidProfileWithoutAddonMetadataIsRejected() {
-        val snapshot = validSnapshot().remove("addons")
+        val snapshot = validSnapshot().apply { remove("addons") }
 
         assertThrows(IllegalArgumentException::class.java) {
             BrowserProfileRestoreValidator.validate(snapshot)
@@ -85,7 +86,7 @@ class BrowserProfileRestoreValidatorTest {
 
     @Test
     fun missingPreferencesAreRejectedBeforeRestore() {
-        val snapshot = validSnapshot().remove("preferences")
+        val snapshot = validSnapshot().apply { remove("preferences") }
 
         assertThrows(IllegalStateException::class.java) {
             BrowserProfileRestoreValidator.validate(snapshot)
