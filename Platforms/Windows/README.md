@@ -1,19 +1,18 @@
 # Historischer Windows-Manager – eingestellt
 
-> **Nicht mehr die aktuelle Windows-Version von Schleim Browser.**
+> **Dieser Ordner enthält nicht den aktuellen nativen Windows-Browser.**
 
-Dieser Ordner enthält den früheren Electron-basierten Windows-Profilmanager (Version 0.2.2). Er startete eine separat installierte Mozilla-Firefox-Installation und verwaltete Schleim-Profile. Diese Windows-Anwendung wurde durch den nativen Schleim Browser auf Firefox-/Gecko-Basis ersetzt.
+Hier liegt der frühere Electron-basierte Windows-Profilmanager (Version 0.2.2). Er startete eine separat installierte Firefox-Version und verwaltete Schleim-Profile. Diese Anwendung wurde durch den nativen Schleim Browser auf Basis von Mozilla Firefox/Gecko ersetzt.
 
-Die alten versionierten Windows-Installer und Portable-EXE-Dateien werden nicht mehr als aktuelle Downloads veröffentlicht. Der Quellcode bleibt nur zur historischen Referenz und für ältere Tests im Repository.
+## Aktuelle Windows-Version
 
-## Aktueller Windows-Browser
+Die öffentliche stabile Version **Schleim OS 3.22.6** enthält den nativen Schleim Browser auf Basis von Firefox/Gecko 161.0.1 für Windows x64. Eine separate Firefox-Installation ist nicht erforderlich.
 
-Die aktuelle native Windows-Version basiert auf Firefox/Gecko und benötigt keine separat installierte Firefox-Version.
+- [Windows x64 Installer (EXE)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe)
+- [Windows x64 Portable (EXE)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Portable.exe)
+- [Windows-Benutzeranleitung](../../docs/Deutsch/WINDOWS-BROWSER.md)
+- [Release Notes 3.22.6](../../docs/Deutsch/RELEASE-NOTES-3.22.6.md)
 
-- [Windows x64 Installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe)
-- [Windows x64 ZIP-Distribution](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64.zip)
-- [Aktuelle Windows-Anleitung](../../docs/Deutsch/WINDOWS-BROWSER.md)
+Die native Windows-Fork-Implementierung ist nicht in diesem historischen Electron-Ordner abgelegt. Dieser Ordner bleibt nur als Referenz für ältere Versionen im Repository.
 
-## Historische Projektdateien
-
-Die Dateien in diesem Ordner gehören zum eingestellten Electron-Manager. Sie sind nicht die Quelle des neuen nativen Firefox-Builds. Der alte Release-Workflow wurde entfernt, damit keine veralteten 0.2.x-Installer erneut veröffentlicht werden.
+Die aktuelle native Veröffentlichung stellt x64-Pakete bereit. Ein nativer ARM64-Build ist in Release 3.22.6 nicht enthalten.
