@@ -1,4 +1,5 @@
 Unicode true
+SetCompressor /SOLID lzma
 RequestExecutionLevel user
 
 !include "FileFunc.nsh"
@@ -35,7 +36,6 @@ OutFile "${OUTPUT_FILE}"
 InstallDir "$EXEDIR\Schleim-Browser-Portable"
 AutoCloseWindow true
 ShowInstDetails nevershow
-SetCompressor /SOLID lzma
 
 Var LaunchBrowser
 
