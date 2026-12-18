@@ -74,9 +74,9 @@ jobs:
           status="$(jq -r '.status' <<< "$latest")"
           conclusion="$(jq -r '.conclusion // ""' <<< "$latest")"
           sha="$(jq -r '.head_sha' <<< "$latest")"
-          if ! pr_sha="$(gh api "repos/$GITHUB_REPOSITORY/branches/feature%2Fnative-gecko-windows-2026-12" --jq '.commit.sha')"; then
+          if ! pr_sha="$(gh api "repos/$GITHUB_REPOSITORY/pulls/39" --jq '.head.sha')"; then
             echo "finalize=false" >> "$GITHUB_OUTPUT"
-            echo "Could not read the exact native Firefox branch head from GitHub; skipping finalization safely."
+            echo "Could not read the exact PR #39 head SHA from GitHub; skipping finalization safely."
             exit 0
           fi
           if [[ -z "$pr_sha" ]]; then
