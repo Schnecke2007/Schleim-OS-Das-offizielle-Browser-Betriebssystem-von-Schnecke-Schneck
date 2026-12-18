@@ -1,22 +1,19 @@
 # Schleim Browser – Android app
 
-**Version 0.1.0-alpha33 · GeckoView · Universal APK**
+**Version 0.1.0-alpha34 · GeckoView · Universal APK**
 
 Schleim Browser is the standalone Android browser of the Schleim OS project. It uses Mozilla GeckoView and bundles the original Schleim OS WebExtension inside the APK.
 
-## Windows desktop edition
+## Windows desktop browser
 
-**Schleim Browser for Windows 0.1.2** is the installable desktop edition using the shared Schleim OS extension. It provides profiles, tabs, bookmarks, history, downloads, printing and PDF export, a profile-scoped DPAPI password vault, and encrypted WireGuard profile management. WireGuard for Windows must be installed; the tunnel works system-wide according to `AllowedIPs`.
+The current Windows edition is the native Schleim Browser based on Firefox/Gecko 161.0.1 for Windows x64. It is published as an installer and a portable EXE; a separate Firefox installation is not required.
 
-- [Windows x64 installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe)
-- [Windows ARM64 installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
-- [Windows x64 portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe)
-- [Windows ARM64 portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe)
-- [Windows browser guide](../docs/Englisch/WINDOWS-BROWSER.md)
-- [Windows source code](../Windows/README.md)
-- [Windows template for custom browsers](../Windows%20Template/README.md)
+- [Windows x64 installer (EXE)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe)
+- [Windows x64 portable (EXE)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Portable.exe)
+- [Windows guide](../../docs/Englisch/WINDOWS-BROWSER.md)
+- [Legacy Electron profile manager](../Windows/README.en.md)
 
-Android device-lock integration, GeckoView autofill and app-scoped Android `VpnService` are platform-specific and are not one-to-one Windows features.
+The `Platforms/Windows/` folder contains the retired Electron profile manager. The native Firefox fork source is not stored in that historical folder.
 
 ## Technical architecture
 
@@ -63,6 +60,12 @@ Android device-lock integration, GeckoView autofill and app-scoped Android `VpnS
 - Cloud backups are encrypted with AES-256-GCM and stored only in the private schleim-os-cloud repository. Backups include local settings, history, tabs, bookmarks, encrypted logins, add-on metadata and available XPI packages with enabled/disabled state.
 - Website cookies, active website sessions, form entries, private add-on data and ordinary downloads are not transferred. Add-ons without a locally available XPI installer cannot be automatically reinstalled on another device.
 
+## Android Auto and Android Automotive OS
+
+Schleim Browser 0.1.0-alpha34 does not support car platforms yet. There is no Android Auto audio integration and no Android Automotive OS browser build. Do not confuse Android Auto phone projection with Android Automotive OS, which runs directly in the vehicle.
+
+- [Car integration and status (English)](../../docs/Englisch/CAR-INTEGRATION.md)
+
 ## Android limitations
 
 - Camera and microphone capture are intentionally disabled. Android capture permissions are not requested and GeckoView media permission requests are rejected.
@@ -93,7 +96,7 @@ The Android app is published alongside the Extension in the consolidated release
 
 The guide and generator are kept in the repository under `Android-App/`. Inside the downloaded ZIP, the complete Android Studio project folder is named **Android-App Template**.
 
-[Download the Android APK](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha33.apk) · [Android Studio template instructions](../Android-App/README.en.md)
+[Download the Android APK](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha34.apk) · [Android Studio template instructions](../Android-App/README.en.md)
 
 
 ## Schleim VPN (WireGuard)
