@@ -284,6 +284,54 @@ jobs:
             git show "$PR_HEAD_SHA:$file" > "$file"
           done
 
+          # The native release is currently Windows x64 only. Remove old
+          # versioned ARM64 Electron links and correct leftover prerequisites
+          # that applied to the previous non-native browser.
+          python3 - README.md README.en.md README.nl.md <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          replacements = {
+              "README.md": [
+                  (" – portable Windows-Version ohne Installation; Firefox wird separat benötigt.",
+                   " – nativer Firefox-/Gecko-Browser, der ohne Installation gestartet werden kann."),
+                  ("Firefox wird separat benötigt.", "Eine separate Firefox-Installation ist nicht erforderlich."),
+                  ("Beide Varianten sind für x64 und ARM64 vorgesehen.",
+                   "Die native Firefox-/Gecko-Ausgabe ist derzeit für Windows x64 verfügbar."),
+              ],
+              "README.en.md": [
+                  (" – run without installation; Firefox is a separate prerequisite.",
+                   " – native Firefox/Gecko browser that runs without installation."),
+                  ("Firefox is a separate prerequisite.", "A separate Firefox installation is not required."),
+                  ("Both package types are provided for x64 and ARM64.",
+                   "The native Firefox/Gecko build is currently available for Windows x64."),
+              ],
+              "README.nl.md": [
+                  (" – starten zonder installatie; Firefox is afzonderlijk vereist.",
+                   " – native Firefox-/Gecko-browser die zonder installatie kan worden gestart."),
+                  ("Firefox is afzonderlijk vereist.", "Een afzonderlijke Firefox-installatie is niet vereist."),
+                  ("Beide pakkettypen zijn beschikbaar voor x64 en ARM64.",
+                   "De native Firefox-/Gecko-uitgave is momenteel beschikbaar voor Windows x64."),
+              ],
+          }
+
+          for filename in sys.argv[1:]:
+              path = Path(filename)
+              body = path.read_text(encoding="utf-8")
+              body = "\\n".join(
+                  line for line in body.splitlines()
+                  if not re.search(
+                      r"Schleim-Browser-Windows-0\\.2\\.0-arm64-(?:Installer|Portable)\\.exe",
+                      line,
+                      flags=re.IGNORECASE,
+                  )
+              ) + "\\n"
+              for old, new in replacements.get(filename, []):
+                  body = body.replace(old, new)
+              path.write_text(body, encoding="utf-8")
+          PY
+
           mkdir -p docs/Deutsch docs/Englisch docs/Niederländisch
           cat > "docs/Deutsch/RELEASE-NOTES-$VERSION.md" <<EOF
           # Schleim OS $VERSION
