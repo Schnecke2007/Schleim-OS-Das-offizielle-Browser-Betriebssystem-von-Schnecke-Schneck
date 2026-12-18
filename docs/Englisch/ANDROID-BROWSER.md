@@ -6,7 +6,7 @@ Schleim OS is available on multiple platforms:
 - **Schleim Browser:** A standalone Android app based on Mozilla GeckoView. It bundles the Schleim OS Extension and combines it with a native browser toolbar, tabs and Android file features.
 
 The Android app does not replace Android. It is a browser that runs on Android.
-- **Windows app:** [Schleim Browser for Windows](WINDOWS-BROWSER.md) launches the native Mozilla Firefox desktop browser with isolated profiles. Its separate Schleim Account window backs up and restores the complete Firefox profile and WireGuard VPN profiles in encrypted form. The Chrome/Chromium Schleim OS extension is not automatically installed in Firefox and needs its own Firefox port.
+- **Windows app:** Since Schleim OS 3.22.6, [Schleim Browser for Windows](WINDOWS-BROWSER.md) is a native Firefox/Gecko 161.0.1 browser for Windows x64. It is published as an installer and portable EXE; a separate Firefox installation is not required. Shared encrypted profile backup supports defined data such as bookmarks, history, saved passwords, regular open HTTP(S) tabs and supported settings. Cookies, active website sessions and private windows are not transferred. Device reconciliation is manual. The Chromium extension is not automatically installed in Firefox.
 
 ## Download
 
@@ -100,6 +100,10 @@ The release also provides **Schleim-Browser-Android-Studio-Template.zip**. The a
 
 [Download Android Studio template](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip) · [Template instructions](../../Templates/Android-App/README.en.md)
 
+## Android Auto and Android Automotive OS
+
+Android app Alpha 34 does not include car integration yet. There is no Android Auto audio app and no Android Automotive OS browser. A general browser is not a supported Android Auto app category. The Android Automotive OS browser category is a separate parked-app category in beta. See the [detailed car integration guide](CAR-INTEGRATION.md).
+
 ## Troubleshooting
 
 | Problem | Solution |
@@ -129,3 +133,7 @@ Open **Browser menu → Schleim VPN**. Import your personal WireGuard .conf file
 You can switch the VPN tunnel on and off, switch between imported profiles and view live traffic rates: download (received) and upload (sent) in Mbit/s, plus cumulative totals in MB. When signed in to your Schleim account, you can also synchronize profiles in the same private cloud repository. Files are stored under `schleim-browser/VPN/Server/` as `.conf.enc`; unencrypted `.conf` files are never uploaded. The Schleim Cloud passphrase is required and must be identical on each device. These readings apply only to the Schleim Browser tunnel. The tunnel is restricted to Schleim Browser; other Android apps do not use it. The app cannot prevent the VPN provider from associating the cryptographic key with its account.
 
 The location list is a reference catalog, not live server availability. Rotate any keys that were exposed previously with the provider.
+
+## Restore verification note
+
+Android app Alpha 34 provides encrypted profile backup and a restore action. Complete restoration of every data type—especially saved passwords, bookmarks and add-ons—has not yet been confirmed by a full end-to-end test in the current project review. Do not rely on the cloud backup as the only copy of important data until that verification has been completed and documented. The current backup combines profile and add-on components in one archive; separately controlled browser and extension backups have not been established.
