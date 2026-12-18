@@ -44,4 +44,4 @@ Artifact: Schleim-Fenix-Android-shell-debug.apk
 Status: branded Fenix development shell; native account/cloud/profile migration is not complete and this is not a Schleim Browser release.
 EOF
 
-printf 'Fenix baseline APK: %s\n' "$ARTIFACT_DIR/Mozilla-Fenix-161.0.1-baseline-debug.apk"
+printf 'Schleim Fenix development APK: %s\\n' "$ARTIFACT_DIR/Schleim-Fenix-Android-shell-debug.apk"
