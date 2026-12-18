@@ -3050,7 +3050,7 @@ class MainActivity : Activity() {
                     val preferences = JSONObject()
                     prefs.all.forEach { (key, value) ->
                         when (value) {
-                            is String, is Boolean, is Int, is Long, is Double -> preferences.put(key, value)
+                            is String, is Boolean, is Int, is Long, is Double, is Float -> preferences.put(key, value)
                         }
                     }
                     val files = mutableListOf<Pair<File, String>>()
