@@ -46,16 +46,7 @@ jobs:
           fi
           IFS=. read -r major minor patch < <(printf '%s' "$SOURCE_TAG" | sed 's/^v//')
           NEXT_TAG="v$major.$minor.$((10#$patch + 1))"
-          LATEST_TAG="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')"
-          echo "Current stable release: $LATEST_TAG; next expected release: $NEXT_TAG"
-          if [[ "$LATEST_TAG" == "$NEXT_TAG" ]]; then
-            body="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$LATEST_TAG" --jq '.body // ""')"
-            if grep -q '<!-- SCHLEIM-STABLE-RELEASE -->' <<< "$body"; then
-              echo "finalize=false" >> "$GITHUB_OUTPUT"
-              echo "Stable release $NEXT_TAG is already published; skipping duplicate finalization."
-              exit 0
-            fi
-          fi
+          echo "Release source from Updates/manifest.json: $SOURCE_TAG; next stable release: $NEXT_TAG"
 
           BRANCH="feature/native-gecko-windows-2026-12"
           runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/native-firefox-build.yml/runs?per_page=100")"
