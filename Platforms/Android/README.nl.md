@@ -1,17 +1,15 @@
 # Schleim Browser – Android-app
 
-**Versie 0.1.0-alpha33 · GeckoView · Universele APK**
+**Versie 0.1.0-alpha34 · GeckoView · Universele APK**
 
-Schleim Browser is de zelfstandige Android-browser van het Schleim OS-project. De app gebruikt Mozilla GeckoView en bevat de oorspronkelijke Schleim OS-WebExtension in het APK-bestand.
+Schleim Browser is de zelfstandige Android-browser van het Schleim OS-project. De app gebruikt GeckoView als browserengine en bevat de oorspronkelijke Schleim OS-WebExtension in het APK-bestand. De huidige app is een eigen GeckoView-app, maar nog geen volledige Firefox-fork op basis van Mozilla Fenix en Android Components. Die architectuur blijft een open ontwikkeltaak.
 
 ## Windows-desktopversie
 
-**Schleim Browser voor Windows 0.1.2** is de installeerbare desktopversie met de gedeelde Schleim OS-extensie. De browser biedt profielen, tabbladen, bladwijzers, geschiedenis, downloads, afdrukken en PDF-export, een profielgebonden DPAPI-wachtwoordkluis en versleuteld WireGuard-profielbeheer. WireGuard voor Windows moet geïnstalleerd zijn; de tunnel werkt systeemwijd volgens `AllowedIPs`.
+De native **Schleim Browser voor Windows** is gebaseerd op Mozilla Firefox 161.0.1 / Gecko. De engine is inbegrepen; een afzonderlijke Firefox-installatie is niet nodig. Stabiele release 3.22.6 bevat een Windows-x64-installer en portable EXE. ARM64-bestanden uit oudere documentatie zijn geen onderdeel van deze release.
 
-- [Windows x64-installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe)
-- [Windows ARM64-installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
-- [Windows x64 portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe)
-- [Windows ARM64 portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe)
+- [Windows x64-installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe)
+- [Windows x64 portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Portable.exe)
 - [Windows-browserhandleiding](../docs/Niederländisch/WINDOWS-BROWSER.md)
 - [Windows-broncode](../Windows/README.md)
 - [Windows-template voor eigen browsers](../Windows%20Template/README.md)
