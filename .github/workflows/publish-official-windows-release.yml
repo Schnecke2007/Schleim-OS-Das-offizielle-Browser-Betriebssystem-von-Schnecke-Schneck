@@ -257,7 +257,7 @@ jobs:
 
           ## 🇩🇪 Native Schleim Browser auf Gecko-Basis – Windows x64
 
-          Diese native Firefox/Gecko-Ausgabe wurde aus Commit {sha[:12]} erstellt. Firefox {version}; Paketprüfung und Versionsstarttest in GitHub Actions waren erfolgreich. Im Schleim-Konto sind verschlüsselte Sicherung, Wiederherstellung und manueller Geräteabgleich für Lesezeichen, Verlauf, Cookies, Passwörter und Tabs verfügbar. Das ist keine Echtzeit-Synchronisierung. Ein vollständiger visueller Desktop-Test ist nicht Bestandteil des CI-Laufs.
+          Diese native Firefox/Gecko-Ausgabe wurde aus Commit {sha[:12]} erstellt. Firefox {version}; Paketprüfung und Versionsstarttest in GitHub Actions waren erfolgreich. Im Schleim-Konto sind verschlüsselte Sicherung, Wiederherstellung und manueller Geräteabgleich für Lesezeichen, Verlauf, Passwörter und regulär geöffnete Tabs verfügbar. Cookies, aktive Website-Sitzungen und private Fenster werden nicht übertragen. Das ist keine Echtzeit-Synchronisierung. Ein vollständiger visueller Desktop-Test ist nicht Bestandteil des CI-Laufs.
 
           - [Native Windows-x64-Portable (EXE)](https://github.com/{repo}/releases/download/{tag}/Schleim-Browser-Windows-x64-Portable.exe)
           - [Native Windows-x64-Installer (EXE)](https://github.com/{repo}/releases/download/{tag}/Schleim-Browser-Windows-x64-Installer.exe)
