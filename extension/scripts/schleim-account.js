@@ -1057,24 +1057,46 @@
   async function mergeNativeHistory(entries) {
     let added = 0;
     let unchanged = 0;
-    const allowed = new Set(['link', 'typed', 'auto_bookmark', 'auto_subframe', 'manual_subframe', 'generated', 'auto_toplevel', 'form_submit', 'reload']);
+    let rejected = 0;
+    const errors = [];
+    const allowed = new Set(['link', 'typed', 'auto_bookmark', 'auto_subframe', 'manual_subframe', 'generated', 'auto_toplevel', 'form_submit', 'reload', 'keyword', 'keyword_generated']);
     for (const item of entries.slice(0, NATIVE_HISTORY_LIMIT)) {
-      if (!nativeSafeUrl(item?.url)) continue;
-      const incomingVisits = Array.isArray(item.visits) ? item.visits : [];
-      const currentVisits = await browser.history.getVisits({ url: item.url }).catch(() => []);
-      const currentTimes = new Set(currentVisits.map(visit => Math.round(Number(visit.visitTime) / 1000)));
-      const candidates = incomingVisits.length ? incomingVisits : [{ visitTime: Number(item.lastVisitTime) || 0, transition: 'link' }];
-      for (const visit of candidates.slice(-100)) {
-        const visitTime = Number(visit.visitTime) || 0;
-        const key = Math.round(visitTime / 1000);
-        if (!visitTime || currentTimes.has(key)) { unchanged++; continue; }
-        const transition = allowed.has(visit.transition) ? visit.transition : 'link';
-        await browser.history.addUrl({ url: item.url, title: String(item.title || ''), visitTime, transition });
-        currentTimes.add(key);
-        added++;
+      if (!nativeSafeUrl(item?.url)) { rejected++; continue; }
+      try {
+        const incomingVisits = Array.isArray(item.visits) ? item.visits : [];
+        const currentVisits = await browser.history.getVisits({ url: item.url }).catch(() => []);
+        const currentTimes = new Set((Array.isArray(currentVisits) ? currentVisits : [])
+          .map(visit => Math.round(Number(visit.visitTime) / 1000)));
+        const candidates = incomingVisits.length
+          ? incomingVisits
+          : [{ visitTime: Number(item.lastVisitTime) || 0, transition: 'link' }];
+        for (const visit of candidates.slice(-100)) {
+          const visitTime = Number(visit.visitTime) || 0;
+          const key = Math.round(visitTime / 1000);
+          if (!visitTime || currentTimes.has(key)) { unchanged++; continue; }
+          const transition = allowed.has(visit.transition) ? visit.transition : 'link';
+          try {
+            await browser.history.addUrl({
+              url: item.url,
+              title: String(item.title || ''),
+              visitTime,
+              transition
+            });
+            currentTimes.add(key);
+            added++;
+          } catch (error) {
+            rejected++;
+            if (errors.length < 10) errors.push({ url: item.url, message: String(error?.message || error) });
+            console.error('[Schleim Native Sync] History import failed for URL', item.url, error);
+          }
+        }
+      } catch (error) {
+        rejected++;
+        if (errors.length < 10) errors.push({ url: item.url, message: String(error?.message || error) });
+        console.error('[Schleim Native Sync] Could not process history item', item?.url, error);
       }
     }
-    return { added, unchanged };
+    return { added, unchanged, rejected, errors };
   }
   async function mergeNativeTabs(entries) {
     const existing=await browser.tabs.query({});
@@ -1103,12 +1125,29 @@
     const tabs=nativeProfileArray(profile,'saved_open_tabs').map((item,index)=>({
       url:String(item?.url||''),title:String(item?.title||''),active:index===activeIndex
     }));
-    return {
-      bookmarks:await mergeNativeBookmarks(bookmarkTree),
-      history:await mergeNativeHistory(history),
-      passwords:await browser.schleimNative.mergePasswords(profile.passwords||[]),
-      tabs:await mergeNativeTabs(tabs)
-    };
+
+    // Import each data class independently. A single invalid history entry or
+    // bookmark must not prevent saved passwords and open tabs from being restored.
+    const results = {};
+    async function runImport(name, operation) {
+      try {
+        results[name] = await operation();
+      } catch (error) {
+        console.error('[Schleim Native Sync] ' + name + ' restore failed', error);
+        results[name] = {
+          added: 0,
+          unchanged: 0,
+          rejected: 1,
+          error: String(error?.message || error)
+        };
+      }
+    }
+
+    await runImport('bookmarks', () => mergeNativeBookmarks(bookmarkTree));
+    await runImport('passwords', () => browser.schleimNative.mergePasswords(profile.passwords||[]));
+    await runImport('tabs', () => mergeNativeTabs(tabs));
+    await runImport('history', () => mergeNativeHistory(history));
+    return results;
   }
   function nativeCloudApiPath() {
     if (!session?.repo?.full_name || !session.repo.default_branch) throw new Error(t('authError'));
@@ -1223,6 +1262,7 @@
       else if(action.matches('[data-ssos-native-sync]'))await runNativeFirefoxCloudAction('sync');
       else if(action.matches('[data-ssos-cloud-logout]'))await signOut();
     }catch(error){
+      console.error('[Schleim Account] Cloud/profile action failed', action?.dataset || {}, error);
       setStatus(cloudErrorMessage(error,t('backupError')),true);
     }finally{if(button?.isConnected)button.disabled=false;}
   }
