@@ -20,7 +20,7 @@ Er is momenteel geen download die je in een auto kunt installeren of in Android 
 
 Android Auto projecteert geselecteerde functies van smartphone-apps op het voertuigd display. De app draait in principe op de telefoon. Google staat alleen bepaalde app-categorieën en interfaces toe die voor gebruik in de auto zijn ontworpen.
 
-**Een algemene webbrowser is geen ondersteunde Android Auto-appcategorie.** Schleim Browser mag daarom niet worden vermomd als media-app. Een volledige adresbalk, tabbladen, vrij webbrowsen en vrije tekstinvoer mogen niet via een zelfgebouwde Android Auto-interface worden aangeboden.
+**Een algemene webbrowser is geen ondersteunde Android Auto-appcategorie.** Vanaf Android 15 kan Android Auto bepaalde uitdrukkelijk ondersteunde geparkeerde appcategorieën rechtstreeks op het autoscherm uitvoeren. De browsercategorie hoort daar uitdrukkelijk niet bij. Android Auto sluit een geparkeerde app zodra voertuigbeweging wordt gedetecteerd. Audio-/media-apps vormen een aparte categorie en kunnen ook tijdens het rijden audio afspelen. Schleim Browser mag daarom niet worden vermomd als media-app. Een volledige adresbalk, tabbladen, vrij webbrowsen en vrije tekstinvoer mogen niet via een zelfgebouwde Android Auto-interface worden aangeboden.
 
 Een toekomstige Schleim OS-begeleidende modus is uitsluitend gepland als echte audio-app, bijvoorbeeld om opgeslagen artikelen voor te lezen. Daarvoor is een Android-mediaarchitectuur nodig met `MediaBrowserService` of `MediaLibraryService` en `MediaSession`. Weergave, wachtrij, metadata en voertuigbediening moeten voldoen aan de regels en kwaliteitseisen voor media-apps. Deze integratie is nog niet geïmplementeerd.
 
