@@ -236,16 +236,143 @@ jobs:
           set -euo pipefail
           upload=("$ASSET_DIR"/*)
           gh release upload "$TAG" "${upload[@]}" --repo "$GITHUB_REPOSITORY" --clobber
-          remote_assets="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG")"
-          while IFS=$'\t' read -r asset_id asset_name; do
+
+          # Draft releases are not resolvable through GET /releases/tags/{tag}.
+          # List releases and resolve the exact draft by tag, then use its numeric ID.
+          release_list="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100")"
+          release_record="$(jq -c --arg tag "$TAG" '[.[] | select(.tag_name == $tag)] | first // empty' <<< "$release_list")"
+          [[ -n "$release_record" ]] || { echo "Draft release $TAG was not found in the release list." >&2; exit 1; }
+          release_id="$(jq -r '.id' <<< "$release_record")"
+
+          while IFS=
+
+      - name: Update repository release metadata and Windows documentation
+        if: steps.latest-native.outputs.finalize == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.prepare.outputs.version }}
+          ASSET_DIR: ${{ steps.prepare.outputs.assets_dir }}
+          PR_HEAD_SHA: ${{ steps.latest-native.outputs.pr_head_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git checkout -B main origin/main
+          cp "$ASSET_DIR/Schleim-OS-Update-Manifest.json" Updates/manifest.json
+          # Use the exact PR commit that was used for the native Firefox build.
+          # The PR branch may be auto-deleted after merge; the commit itself remains
+          # reachable from the release tag/main merge.
+          for file in README.md README.en.md README.nl.md \
+            Platforms/Windows/README.md Platforms/Windows/README.en.md Platforms/Windows/README.nl.md \
+            docs/Deutsch/WINDOWS-BROWSER.md docs/Englisch/WINDOWS-BROWSER.md docs/Niederländisch/WINDOWS-BROWSER.md; do
+            git show "$PR_HEAD_SHA:$file" > "$file"
+          done
+
+          # The native release is currently Windows x64 only. Remove old
+          # versioned ARM64 Electron links and correct leftover prerequisites
+          # that applied to the previous non-native browser.
+          python3 - README.md README.en.md README.nl.md <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          replacements = {
+              "README.md": [
+                  (" – portable Windows-Version ohne Installation; Firefox wird separat benötigt.",
+                   " – nativer Firefox-/Gecko-Browser, der ohne Installation gestartet werden kann."),
+                  ("Firefox wird separat benötigt.", "Eine separate Firefox-Installation ist nicht erforderlich."),
+                  ("Beide Varianten sind für x64 und ARM64 vorgesehen.",
+                   "Die native Firefox-/Gecko-Ausgabe ist derzeit für Windows x64 verfügbar."),
+              ],
+              "README.en.md": [
+                  (" – run without installation; Firefox is a separate prerequisite.",
+                   " – native Firefox/Gecko browser that runs without installation."),
+                  ("Firefox is a separate prerequisite.", "A separate Firefox installation is not required."),
+                  ("Both package types are provided for x64 and ARM64.",
+                   "The native Firefox/Gecko build is currently available for Windows x64."),
+              ],
+              "README.nl.md": [
+                  (" – starten zonder installatie; Firefox is afzonderlijk vereist.",
+                   " – native Firefox-/Gecko-browser die zonder installatie kan worden gestart."),
+                  ("Firefox is afzonderlijk vereist.", "Een afzonderlijke Firefox-installatie is niet vereist."),
+                  ("Beide pakkettypen zijn beschikbaar voor x64 en ARM64.",
+                   "De native Firefox-/Gecko-uitgave is momenteel beschikbaar voor Windows x64."),
+              ],
+          }
+
+          for filename in sys.argv[1:]:
+              path = Path(filename)
+              body = path.read_text(encoding="utf-8")
+              body = "\n".join(
+                  line for line in body.splitlines()
+                  if not re.search(
+                      r"Schleim-Browser-Windows-0\.2\.0-arm64-(?:Installer|Portable)\.exe",
+                      line,
+                      flags=re.IGNORECASE,
+                  )
+              ) + "\n"
+              for old, new in replacements.get(filename, []):
+                  body = body.replace(old, new)
+              path.write_text(body, encoding="utf-8")
+          PY
+
+          mkdir -p docs/Deutsch docs/Englisch docs/Niederländisch
+          cat > "docs/Deutsch/RELEASE-NOTES-$VERSION.md" <<EOF
+          # Schleim OS $VERSION
+          - Nativer Mozilla Firefox/Gecko 161.0.1 für Windows x64.
+          - Braunes Design, feste NextDNS-Richtlinie, Schleim OS als Start-/Neuer-Tab-Seite und integriertes Schleim-Konto.
+          - Installer und portable EXE verlangen die Annahme der Schnecke-Schneck-AGB.
+          - Portable EXE entpackt neben sich nach Schleim-Browser-Portable und speichert das Profil im Unterordner profile.
+          - Gemeinsames verschlüsseltes Android-/Windows-Profilformat; manuelle Sicherung und Wiederherstellung, keine Echtzeit-Synchronisierung.
+          - Cookies, aktive Website-Sitzungen und private Fenster sind nicht Teil des gemeinsamen Backups.
+          - CI prüft Paket, portables Entpacken und Firefox-Start/Version. Kein vollständiger visueller Desktoptest.
+          Android-App, Extension und Templates wurden aus dem vorherigen stabilen Release übernommen.
+          EOF
+          cat > "docs/Englisch/RELEASE-NOTES-$VERSION.md" <<EOF
+          # Schleim OS $VERSION
+          - Native Mozilla Firefox/Gecko 161.0.1 for Windows x64.
+          - Brown theme, fixed NextDNS policy, Schleim OS startup/new-tab page and built-in Schleim Account.
+          - Installer and portable EXE require acceptance of Schnecke Schneck's terms.
+          - Portable EXE extracts beside itself into Schleim-Browser-Portable and stores the profile in its profile subfolder.
+          - Shared encrypted Android/Windows profile format; manual backup and restore, not real-time synchronization.
+          - Cookies, active website sessions and private windows are excluded from the shared backup.
+          - CI verifies the package, portable extraction and Firefox startup/version. No full visual desktop test.
+          Android app, extension and templates were carried forward from the previous stable release.
+          EOF
+          cat > "docs/Niederländisch/RELEASE-NOTES-$VERSION.md" <<EOF
+          # Schleim OS $VERSION
+          - Native Mozilla Firefox/Gecko 161.0.1 voor Windows x64.
+          - Bruin thema, vast NextDNS-beleid, Schleim OS-start-/nieuw-tabbladpagina en ingebouwd Schleim Account.
+          - Installatieprogramma en portable EXE vereisen acceptatie van de voorwaarden van Schnecke Schneck.
+          - Portable EXE pakt naast zichzelf uit naar Schleim-Browser-Portable en bewaart het profiel in de submap profile.
+          - Gedeelde versleutelde Android-/Windows-profielindeling; handmatige back-up en herstel, geen realtime-synchronisatie.
+          - Cookies, actieve websitesessies en privévensters zijn uitgesloten van de gedeelde back-up.
+          - CI controleert het pakket, portable extractie en Firefox-start/versie. Geen volledige visuele desktoptest.
+          Android-app, extensie en templates zijn overgenomen uit de vorige stabiele release.
+          EOF
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Updates/manifest.json README.md README.en.md README.nl.md \
+            Platforms/Windows/README.md Platforms/Windows/README.en.md Platforms/Windows/README.nl.md \
+            docs/Deutsch/WINDOWS-BROWSER.md docs/Englisch/WINDOWS-BROWSER.md docs/Niederländisch/WINDOWS-BROWSER.md \
+            "docs/Deutsch/RELEASE-NOTES-$VERSION.md" \
+            "docs/Englisch/RELEASE-NOTES-$VERSION.md" \
+            "docs/Niederländisch/RELEASE-NOTES-$VERSION.md"
+          if ! git diff --cached --quiet; then
+            git commit -m "release: publish Schleim OS $VERSION"
+            git push origin main
+          fi
+\t' read -r asset_id asset_name; do
             [[ -n "$asset_id" ]] || continue
             if [[ ! -f "$ASSET_DIR/$asset_name" ]]; then
               gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$asset_id" >/dev/null
             fi
-          done < <(jq -r '.assets[] | [.id, .name] | @tsv' <<< "$remote_assets")
+          done < <(jq -r '.assets[] | [.id, .name] | @tsv' <<< "$release_record")
 
           find "$ASSET_DIR" -maxdepth 1 -type f -printf '%f\n' | sort > "$WORKDIR/local-assets.txt"
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | sort > "$WORKDIR/remote-assets.txt"
+          remote_release="$(gh api "repos/$GITHUB_REPOSITORY/releases/$release_id")"
+          jq -r '.assets[].name' <<< "$remote_release" | sort > "$WORKDIR/remote-assets.txt"
           diff -u "$WORKDIR/local-assets.txt" "$WORKDIR/remote-assets.txt"
           if grep -Fxq "Schleim-Browser-Windows-x64.zip" "$WORKDIR/remote-assets.txt"; then
             echo "Former Windows ZIP is still attached." >&2
@@ -254,7 +381,6 @@ jobs:
           grep -Fxq "Schleim-Browser-Windows-x64-Portable.exe" "$WORKDIR/remote-assets.txt"
           grep -Fxq "Schleim-Browser-Windows-x64-Installer.exe" "$WORKDIR/remote-assets.txt"
 
-          release_id="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.id')"
           gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$release_id" -F draft=false -F prerelease=false -f make_latest=true >/dev/null
           echo "Published stable Schleim OS $TAG."
 
