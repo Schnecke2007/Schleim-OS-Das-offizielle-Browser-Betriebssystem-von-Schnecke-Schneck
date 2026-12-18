@@ -319,14 +319,14 @@ jobs:
           for filename in sys.argv[1:]:
               path = Path(filename)
               body = path.read_text(encoding="utf-8")
-              body = "\\n".join(
+              body = "\n".join(
                   line for line in body.splitlines()
                   if not re.search(
-                      r"Schleim-Browser-Windows-0\\.2\\.0-arm64-(?:Installer|Portable)\\.exe",
+                      r"Schleim-Browser-Windows-0\.2\.0-arm64-(?:Installer|Portable)\.exe",
                       line,
                       flags=re.IGNORECASE,
                   )
-              ) + "\\n"
+              ) + "\n"
               for old, new in replacements.get(filename, []):
                   body = body.replace(old, new)
               path.write_text(body, encoding="utf-8")
