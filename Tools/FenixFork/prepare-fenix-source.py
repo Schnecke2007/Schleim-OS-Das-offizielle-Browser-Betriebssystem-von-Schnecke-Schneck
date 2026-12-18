@@ -27,7 +27,7 @@ def replace_once(path: Path, old: str, new: str, label: str) -> None:
 
 def patch_theme(path: Path) -> None:
     content = path.read_text(encoding="utf-8")
-    if "Color(0xFF251205)" in content and "Schleim Browser brown theme" in content:
+    if "Color(0xFF251205)" in content and "Schleim Browser uses one fixed brown palette" in content:
         return
 
     start = content.find("@Composable\nfun FirefoxTheme(")
@@ -81,6 +81,7 @@ fun FirefoxTheme(
         "import mozilla.components.compose.base.theme.acornLightColorScheme\n",
         "import mozilla.components.compose.base.theme.acornOledColorScheme\n",
         "import mozilla.components.compose.base.theme.acornPrivateColorScheme\n",
+        "import mozilla.components.compose.base.theme.acornDarkColorScheme\n",
         "import mozilla.components.compose.base.theme.lightAcornGradientScheme\n",
         "import mozilla.components.compose.base.theme.lightColorPalette\n",
         "import mozilla.components.compose.base.theme.oledAcornGradientScheme\n",
@@ -98,8 +99,8 @@ fun FirefoxTheme(
         )
     if "import androidx.compose.ui.graphics.Color\n" not in content:
         content = content.replace(
-            "import androidx.compose.runtime.Composable\n",
-            "import androidx.compose.runtime.Composable\nimport androidx.compose.ui.graphics.Color\n",
+            "import androidx.compose.runtime.ReadOnlyComposable\n",
+            "import androidx.compose.runtime.ReadOnlyComposable\nimport androidx.compose.ui.graphics.Color\n",
         )
 
     path.write_text(content, encoding="utf-8")
@@ -161,6 +162,8 @@ def prepare_extension(repo_root: Path, source_root: Path) -> None:
     for relative in required:
         if not (target / relative).is_file():
             raise RuntimeError(f"Required Schleim extension file is missing: {relative}")
+        if relative.endswith(".js"):
+            subprocess.run(["node", "--check", str(target / relative)], check=True)
 
 
 def main() -> None:
