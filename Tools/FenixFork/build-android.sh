@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../.." && pwd)"
 PIN="$(tr -d '\r\n' < "$SCRIPT_DIR/UPSTREAM_REVISION")"
 SOURCE_DIR="${SCHLEIM_FIREFOX_SOURCE:-$HOME/mozilla-source/firefox-android}"
-ARTIFACT_DIR="${SCHLEIM_FENIX_ARTIFACTS:-$REPO_ROOT/artifacts/fenix-android-baseline}"
+ARTIFACT_DIR="${SCHLEIM_FENIX_ARTIFACTS:-$REPO_ROOT/artifacts/schleim-fenix-android-shell}"
 
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
@@ -39,7 +39,7 @@ cat > "$ARTIFACT_DIR/build-info.txt" <<EOF
 Upstream repository: https://github.com/mozilla-firefox/firefox
 Upstream tag: FIREFOX_161_0_1_RELEASE
 Upstream revision: $PIN
-Build task: ./mach gradle fenix:assembleDebug
+Build tasks: ./mach build; ./mach gradle fenix:assembleDebug
 Artifact: Schleim-Fenix-Android-shell-debug.apk
 Status: branded Fenix development shell; native account/cloud/profile migration is not complete and this is not a Schleim Browser release.
 EOF
