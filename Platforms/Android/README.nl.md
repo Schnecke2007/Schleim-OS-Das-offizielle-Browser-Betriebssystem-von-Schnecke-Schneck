@@ -1,22 +1,19 @@
 # Schleim Browser – Android-app
 
-**Versie 0.1.0-alpha33 · GeckoView · Universele APK**
+**Versie 0.1.0-alpha34 · GeckoView · Universele APK**
 
 Schleim Browser is de zelfstandige Android-browser van het Schleim OS-project. De app gebruikt Mozilla GeckoView en bevat de oorspronkelijke Schleim OS-WebExtension in het APK-bestand.
 
-## Windows-desktopversie
+## Windows-desktopbrowser
 
-**Schleim Browser voor Windows 0.1.2** is de installeerbare desktopversie met de gedeelde Schleim OS-extensie. De browser biedt profielen, tabbladen, bladwijzers, geschiedenis, downloads, afdrukken en PDF-export, een profielgebonden DPAPI-wachtwoordkluis en versleuteld WireGuard-profielbeheer. WireGuard voor Windows moet geïnstalleerd zijn; de tunnel werkt systeemwijd volgens `AllowedIPs`.
+De huidige Windows-versie is de native Schleim Browser op basis van Firefox/Gecko 161.0.1 voor Windows x64. De browser wordt uitgebracht als installatieprogramma en portable EXE; een afzonderlijke Firefox-installatie is niet nodig.
 
-- [Windows x64-installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Installer.exe)
-- [Windows ARM64-installer](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Installer.exe)
-- [Windows x64 portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-x64-Portable.exe)
-- [Windows ARM64 portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-0.1.2-arm64-Portable.exe)
-- [Windows-browserhandleiding](../docs/Niederländisch/WINDOWS-BROWSER.md)
-- [Windows-broncode](../Windows/README.md)
-- [Windows-template voor eigen browsers](../Windows%20Template/README.md)
+- [Windows x64-installatieprogramma (EXE)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe)
+- [Windows x64 portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Portable.exe)
+- [Windows-handleiding](../../docs/Niederländisch/WINDOWS-BROWSER.md)
+- [Oude Electron-profielmanager](../Windows/README.nl.md)
 
-Android-schermvergrendeling, GeckoView-autofill en app-specifieke Android-`VpnService` zijn platformspecifiek en geen identieke Windows-functies.
+De map `Platforms/Windows/` bevat alleen de oude Electron-profielmanager. De broncode van de native Firefox-fork staat niet in deze historische map.
 
 ## Technische architectuur
 
@@ -93,7 +90,7 @@ De Android-app wordt samen met de Extension in de gecombineerde release gepublic
 
 De handleiding en generator staan in de repository onder `Android-App/`. In het gedownloade ZIP-bestand heet de volledige Android Studio-projectmap **Android-App Template**.
 
-[Android-APK downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha33.apk) · [Instructies Android Studio-template](../Android-App/README.nl.md)
+[Android-APK downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha34.apk) · [Instructies Android Studio-template](../Android-App/README.nl.md)
 
 
 ## Schleim VPN (WireGuard)
@@ -115,3 +112,9 @@ De build splitst de app niet in aparte APK-bestanden. Eén APK bevat ARMv7 (arme
 - **Live-snelheden:** Het VPN-venster toont download (ontvangen) en upload (verzonden) in Mbit/s plus de cumulatief overgedragen MB.
 - **Van profiel wisselen:** Kies een ander lokaal geïmporteerd WireGuard-profiel en maak rechtstreeks vanuit het browsermenu verbinding.
 - **Privacy van profielen:** De app verwijdert commentaarregels en de oorspronkelijke bestandsnaam, geeft het profiel een neutrale lokale naam en versleutelt de volledige configuratie met Android Keystore (AES-GCM). Noodzakelijke privésleutels blijven op het apparaat; de VPN-provider kan de sleutel nog steeds aan het account koppelen.
+
+## Android Auto en Android Automotive OS
+
+Schleim Browser 0.1.0-alpha34 ondersteunt nog geen autoplatvormen. Er is geen Android Auto-audio-integratie en geen Android Automotive OS-browserbuild. Verwar Android Auto-projectie vanaf de telefoon niet met Android Automotive OS, dat rechtstreeks in het voertuig draait.
+
+- [Auto-integratie en status (Nederlands)](../../docs/Niederländisch/AUTO-INTEGRATIE.md)
