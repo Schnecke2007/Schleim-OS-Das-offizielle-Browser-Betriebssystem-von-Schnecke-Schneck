@@ -24,13 +24,22 @@
   const STORAGE_KEY = 'ssos-schleim-account-session-v1:' + PROFILE_ID;
   const LEGACY_STORAGE_KEY = 'ssos-schleim-account-session-v1';
   const API_VERSION = '2022-11-28';
+  const NATIVE_FIREFOX_BACKUP_PATH = PROFILE_NAME.toLowerCase() === 'standard'
+    ? 'schleim-browser/profile-v1.enc'
+    : 'schleim-browser/profiles/' + PROFILE_SLUG + '/profile-v1.enc';
+  const NATIVE_ENVELOPE_FORMAT = 'schleim-browser-encrypted-profile';
+  const NATIVE_PROFILE_FORMAT = 'schleim-browser-profile';
+  const NATIVE_KDF_ITERATIONS = 180000;
+  const NATIVE_BACKUP_MAX_BYTES = 45 * 1024 * 1024;
+  const NATIVE_HISTORY_LIMIT = 5000;
+  const NATIVE_PASSWORD_LIMIT = 20000;
 
   const TEXT = {
     de: {
-      title:'Schleim-Konto', intro:'Verbinde dein GitHub-Konto und sichere deine Schleim-OS-Einstellungen in einem privaten Repository.',
-      login:'Mit GitHub verbinden', connected:'Verbunden als', email:'Verifizierte E-Mail', repository:'Privates Cloud-Repository',
+      title:'Schleim-Konto', intro:'Verbinde dein Schleim-Konto (Anmeldung über GitHub) und sichere deine Schleim-OS-Einstellungen in einem privaten Cloud-Repository.',
+      login:'Mit Schleim-Konto verbinden', connected:'Schleim-Konto verbunden als', email:'Verifizierte E-Mail', repository:'Privates Schleim-Cloud-Repository',
       save:'Jetzt in der Cloud sichern', restore:'Cloud-Sicherung wiederherstellen', logout:'Abmelden',
-      notConfigured:'Die Schleim-OS-GitHub-App ist noch nicht eingerichtet. Die Client-ID fehlt.',
+      notConfigured:'Die sichere Anmeldung für das Schleim-Konto ist noch nicht eingerichtet. Die GitHub-App-Client-ID fehlt.',
       setup:'GitHub-App installieren', installApp:'GitHub-App bei GitHub installieren', setupNote:'Für Nutzerkonten anderer Personen muss deine App öffentlich sein. Aktiviere Device Flow und richte die Berechtigungen laut Anleitung ein.',
       device:'Öffne GitHub und gib diesen einmaligen Code ein:', openGitHub:'GitHub-Gerätefreigabe öffnen', cancel:'Abbrechen', waiting:'Warte auf die Bestätigung bei GitHub …',
       created:'Schleim-Konto verbunden. Dein privates Backup-Repository ist bereit.',
@@ -42,14 +51,32 @@
       repoPermission:'GitHub hat den Zugriff verweigert. Prüfe die App-Berechtigungen: Repository creation (write), Contents (read/write) und Email addresses (read).',
       cancelled:'Anmeldung abgebrochen.', expired:'Der GitHub-Code ist abgelaufen. Starte die Anmeldung erneut.',
       authError:'GitHub-Anmeldung fehlgeschlagen.', backupError:'Cloud-Sicherung fehlgeschlagen.',
-      accountNotice:'Dein GitHub-Passwort gibst du nur direkt bei GitHub ein. Schleim OS fragt es nicht ab und speichert es nicht. Prüfe bei der Gerätefreigabe, dass GitHub tatsächlich „Schleim OS Account“ anzeigt.',
+      accountNotice:'Die Anmeldung für dein Schleim-Konto wird sicher über GitHub bestätigt. Dein GitHub-Passwort gibst du ausschließlich direkt bei GitHub ein. Schleim OS fragt es nicht ab und speichert es nicht. Prüfe bei der Gerätefreigabe, dass GitHub „Schleim OS Account“ anzeigt.',
       privacy:'Das Backup-Repository ist privat. Zugriffstokens werden lokal in den Erweiterungsdaten gespeichert und niemals in das Backup-Repository geschrieben. Du kannst die App-Berechtigung jederzeit in deinen GitHub-Einstellungen widerrufen.',
       signOutConfirm:'Möchtest du dich vom Schleim-Konto abmelden? Die private Sicherung auf GitHub bleibt erhalten.',
       signingIn:'GitHub-Anmeldung wird vorbereitet …', creating:'Privates Backup-Repository wird gesucht oder erstellt …',
       noPermission:'GitHub-App-Berechtigungen fehlen oder die App wurde nicht auf diesem Konto installiert.',
       ownerMismatch:'Das gefundene Repository gehört nicht zum angemeldeten GitHub-Konto.',
       retry:'Erneut versuchen', help:'Einrichtungsanleitung öffnen', lastBackup:'Letzte Cloud-Sicherung',
-      notYet:'Noch keine Sicherung auf diesem Gerät', account:'GitHub-Konto',
+      notYet:'Noch keine Sicherung auf diesem Gerät', account:'Schleim-Konto (GitHub-Anmeldung)', nativeSyncNote:'Mozilla Sync bleibt deaktiviert. Nach der Anmeldung kannst du native Firefox-Daten mit einem eigenen Cloud-Passwort verschlüsselt sichern, wiederherstellen und zwischen Geräten abgleichen.',
+      nativeSyncTitle:'Native Firefox-Daten',
+      nativeSyncIntro:'Gemeinsames Android-/Windows-Profil: Lesezeichen, bis zu 5.000 Verlaufseinträge, gespeicherte Passwörter, offene Tabs und unterstützte Profileinstellungen. Die Sicherung verwendet dasselbe ZIP-Format und dieselbe AES-256-GCM-/PBKDF2-Verschlüsselung wie Android.',
+      nativeSyncPassphrase:'Eigenes Cloud-Passwort (mindestens 12 Zeichen)',
+      nativeSyncSave:'Firefox-Daten sichern',
+      nativeSyncRestore:'Sicherung wiederherstellen',
+      nativeSyncNow:'Geräte abgleichen',
+      nativeSyncWarning:'Website-Cookies, aktive Website-Sitzungen und private Fenster werden wie auf Android nicht gesichert. Das Cloud-Passwort muss auf jedem Gerät identisch eingegeben werden und wird nicht gespeichert. Firefox kann beim Zugriff auf Passwörter zusätzlich sein Hauptpasswort abfragen.',
+      nativeSyncSaved:'Die verschlüsselte Firefox-Sicherung wurde gespeichert.',
+      nativeSyncNoBackup:'Es wurde noch keine native Firefox-Sicherung in der Schleim Cloud gefunden.',
+      nativeSyncSaving:'Firefox-Daten werden gelesen und lokal verschlüsselt …',
+      nativeSyncLoading:'Verschlüsselte Firefox-Sicherung wird geladen …',
+      nativeSyncMerging:'Lokale Firefox-Daten werden mit der Cloud abgeglichen …',
+      nativeSyncRestored:'Firefox-Daten wurden mit dem lokalen Profil zusammengeführt.',
+      nativeSyncCompleted:'Abgleich abgeschlossen. Die zusammengeführten Daten wurden erneut verschlüsselt in der Cloud gespeichert.',
+      nativeSyncConfirm:'Das gemeinsame Browserprofil wird im privaten Schleim-Cloud-Repository gespeichert. Website-Cookies und aktive Website-Sitzungen werden nicht übertragen. Fortfahren?',
+      nativeSyncRestoreConfirm:'Das gemeinsame Browserprofil wird mit dem aktuellen Firefox-Profil zusammengeführt. Vorhandene lokale Daten werden nicht pauschal gelöscht. Fortfahren?',
+      nativeSyncPassphraseRequired:'Gib dein Schleim-Cloud-Passwort mit mindestens 12 Zeichen ein.',
+      nativeSyncUnavailable:'Die native Firefox-Synchronisierung ist in diesem Build nicht verfügbar.',
       storeLoginIntro:'Melde dich mit deinem Schleim-Konto an, um den Schleim-Store freizuschalten.', storeUnlocked:'Der Schleim-Store ist freigeschaltet.', installFirst:'Installiere zuerst die GitHub-App.', installIntro:'Die GitHub-App-Seite wurde geöffnet. Installiere Schleim OS Account in deinem GitHub-Konto und fahre danach hier fort.',
       continueAfterInstall:'Ich habe die App installiert – weiter', checkingInstallation:'Prüfe die GitHub-App-Installation …', waitingForInstallation:'Warte, bis GitHub die Installation deinem Konto zuordnet …',
       installationMissing:'Die GitHub-App wurde noch nicht erkannt. Installiere sie auf deinem GitHub-Konto und versuche es erneut.',
@@ -57,8 +84,8 @@
       installAgain:'GitHub-App öffnen', installPendingTitle:'Installation wird geprüft', installPendingIntro:'GitHub hat die Anmeldung bestätigt. Schleim OS wartet jetzt darauf, dass die GitHub-App in deinem Konto erkannt wird.'
     },
     en: {
-      title:'Schleim account', intro:'Connect your GitHub account and back up your Schleim OS settings in a private repository.',
-      login:'Connect with GitHub', connected:'Connected as', email:'Verified email', repository:'Private cloud repository',
+      title:'Schleim account', intro:'Connect your Schleim account (authentication through GitHub) and back up your Schleim OS settings in a private cloud repository.',
+      login:'Connect Schleim account', connected:'Schleim account connected as', email:'Verified email', repository:'Private Schleim cloud repository',
       save:'Back up to cloud now', restore:'Restore cloud backup', logout:'Sign out',
       notConfigured:'The Schleim OS GitHub App has not been configured yet. The client ID is missing.',
       setup:'Install GitHub App', installApp:'Install GitHub App on GitHub', setupNote:'Your app must be public for other users to connect. Enable Device Flow and configure the permissions in the setup guide.',
@@ -72,14 +99,32 @@
       repoPermission:'GitHub denied access. Check the app permissions: Repository creation (write), Contents (read/write), and Email addresses (read).',
       cancelled:'Sign-in cancelled.', expired:'The GitHub code expired. Start sign-in again.',
       authError:'GitHub sign-in failed.', backupError:'Cloud backup failed.',
-      accountNotice:'Enter your GitHub password only on GitHub. Schleim OS never asks for or stores it. When approving the device code, verify that GitHub identifies the app as “Schleim OS Account”.',
+      accountNotice:'Your Schleim account sign-in is securely confirmed through GitHub. Enter your GitHub password only on GitHub; Schleim OS never asks for or stores it. When approving the device code, verify that GitHub identifies the app as “Schleim OS Account”.',
       privacy:'The backup repository is private. Access tokens are stored locally in the extension data and are never written to the backup repository. You can revoke the app authorization in your GitHub settings at any time.',
       signOutConfirm:'Sign out of the Schleim account? Your private GitHub backup will remain.',
       signingIn:'Preparing GitHub sign-in …', creating:'Looking for or creating your private backup repository …',
       noPermission:'GitHub App permissions are missing, or the app has not been installed on this account.',
       ownerMismatch:'The repository found does not belong to the signed-in GitHub account.',
       retry:'Try again', help:'Open setup guide', lastBackup:'Last cloud backup',
-      notYet:'No backup on this device yet', account:'GitHub account',
+      notYet:'No backup on this device yet', account:'Schleim account (GitHub sign-in)', nativeSyncNote:'Mozilla Sync remains disabled. After signing in, you can encrypt native Firefox data with a separate cloud password, back it up, restore it and reconcile it between devices.',
+      nativeSyncTitle:'Native Firefox data',
+      nativeSyncIntro:'Shared Android/Windows profile: bookmarks, up to 5,000 history entries, saved passwords, open tabs and supported profile settings. The backup uses the same ZIP format and AES-256-GCM/PBKDF2 encryption as Android.',
+      nativeSyncPassphrase:'Separate cloud password (at least 12 characters)',
+      nativeSyncSave:'Back up Firefox data',
+      nativeSyncRestore:'Restore backup',
+      nativeSyncNow:'Synchronize devices',
+      nativeSyncWarning:'Website cookies, active website sessions and private windows are not backed up, matching Android. Enter the same cloud passphrase on every device; it is never stored. Firefox may also request its Primary Password when accessing saved passwords.',
+      nativeSyncSaved:'The encrypted Firefox backup was saved.',
+      nativeSyncNoBackup:'No native Firefox backup was found in Schleim Cloud yet.',
+      nativeSyncSaving:'Reading and encrypting Firefox data locally …',
+      nativeSyncLoading:'Loading encrypted Firefox backup …',
+      nativeSyncMerging:'Reconciling local Firefox data with Schleim Cloud …',
+      nativeSyncRestored:'Firefox data was merged into the local profile.',
+      nativeSyncCompleted:'Synchronization finished. The merged data was encrypted and saved to the cloud again.',
+      nativeSyncConfirm:'The shared browser profile will be saved to the private Schleim cloud repository. Website cookies and active website sessions are not transferred. Continue?',
+      nativeSyncRestoreConfirm:'The shared browser profile will be merged with the current Firefox profile. Existing local data will not be deleted wholesale. Continue?',
+      nativeSyncPassphraseRequired:'Enter your Schleim cloud password (at least 12 characters).',
+      nativeSyncUnavailable:'Native Firefox synchronization is unavailable in this build.',
       storeLoginIntro:'Sign in with your Schleim account to unlock the Schleim-Store.', storeUnlocked:'The Schleim-Store is unlocked.', installFirst:'Install the GitHub App first.', installIntro:'The GitHub App page has opened. Install Schleim OS Account in your GitHub account, then continue here.',
       continueAfterInstall:'I installed the app – continue', checkingInstallation:'Checking the GitHub App installation …', waitingForInstallation:'Waiting for GitHub to associate the installation with your account …',
       installationMissing:'The GitHub App has not been detected yet. Install it on your GitHub account and try again.',
@@ -87,8 +132,8 @@
       installAgain:'Open GitHub App', installPendingTitle:'Checking installation', installPendingIntro:'GitHub confirmed the sign-in. Schleim OS is now waiting for the GitHub App to be detected in your account.'
     },
     nl: {
-      title:'Schleim-account', intro:'Verbind je GitHub-account en maak een back-up van je Schleim OS-instellingen in een privérepository.',
-      login:'Verbinden met GitHub', connected:'Verbonden als', email:'Geverifieerd e-mailadres', repository:'Privé-cloudrepository',
+      title:'Schleim-account', intro:'Verbind je Schleim-account (aanmelding via GitHub) en maak een back-up van je Schleim OS-instellingen in een privécloudrepository.',
+      login:'Schleim-account verbinden', connected:'Schleim-account verbonden als', email:'Geverifieerd e-mailadres', repository:'Privé Schleim-cloudrepository',
       save:'Nu opslaan in de cloud', restore:'Cloudback-up herstellen', logout:'Afmelden',
       notConfigured:'De Schleim OS GitHub-app is nog niet ingesteld. De client-ID ontbreekt.',
       setup:'GitHub-app installeren', installApp:'GitHub-app op GitHub installeren', setupNote:'Je app moet openbaar zijn zodat andere gebruikers kunnen verbinden. Schakel Device Flow in en stel de machtigingen uit de handleiding in.',
@@ -102,14 +147,32 @@
       repoPermission:'GitHub heeft de toegang geweigerd. Controleer de app-machtigingen: Repository creation (write), Contents (read/write) en Email addresses (read).',
       cancelled:'Aanmelding geannuleerd.', expired:'De GitHub-code is verlopen. Start de aanmelding opnieuw.',
       authError:'GitHub-aanmelding mislukt.', backupError:'Cloudback-up mislukt.',
-      accountNotice:'Voer je GitHub-wachtwoord alleen op GitHub in. Schleim OS vraagt het niet en slaat het niet op. Controleer bij het goedkeuren van de apparaatcode of GitHub de app „Schleim OS Account“ toont.',
+      accountNotice:'De aanmelding voor je Schleim-account wordt veilig via GitHub bevestigd. Voer je GitHub-wachtwoord uitsluitend bij GitHub in. Schleim OS vraagt het niet en slaat het niet op. Controleer bij de apparaatbevestiging of GitHub „Schleim OS Account“ toont.',
       privacy:'De back-uprepository is privé. Toegangstokens worden lokaal in de extensiegegevens opgeslagen en nooit in de back-uprepository geplaatst. Je kunt de app-machtiging op elk moment intrekken in je GitHub-instellingen.',
       signOutConfirm:'Afmelden bij het Schleim-account? Je privéback-up op GitHub blijft behouden.',
       signingIn:'GitHub-aanmelding voorbereiden …', creating:'Privéback-uprepository zoeken of maken …',
       noPermission:'GitHub-appmachtigingen ontbreken of de app is niet op dit account geïnstalleerd.',
       ownerMismatch:'De gevonden repository is niet van het aangemelde GitHub-account.',
       retry:'Opnieuw proberen', help:'Installatiehandleiding openen', lastBackup:'Laatste cloudback-up',
-      notYet:'Nog geen back-up op dit apparaat', account:'GitHub-account',
+      notYet:'Nog geen back-up op dit apparaat', account:'Schleim-account (GitHub-aanmelding)', nativeSyncNote:'Mozilla Sync blijft uitgeschakeld. Na het aanmelden kun je native Firefox-gegevens met een apart cloudwachtwoord versleuteld opslaan, herstellen en tussen apparaten samenvoegen.',
+      nativeSyncTitle:'Native Firefox-gegevens',
+      nativeSyncIntro:'Gedeeld Android-/Windows-profiel: bladwijzers, maximaal 5.000 geschiedenisitems, opgeslagen wachtwoorden, open tabbladen en ondersteunde profielinstellingen. De back-up gebruikt hetzelfde ZIP-formaat en dezelfde AES-256-GCM/PBKDF2-versleuteling als Android.',
+      nativeSyncPassphrase:'Eigen cloudwachtwoord (minstens 12 tekens)',
+      nativeSyncSave:'Firefox-gegevens opslaan',
+      nativeSyncRestore:'Back-up herstellen',
+      nativeSyncNow:'Apparaten synchroniseren',
+      nativeSyncWarning:'Websitecookies, actieve websitesessies en privétabbladen worden net als op Android niet opgeslagen. Voer op elk apparaat hetzelfde cloudwachtwoord in; het wordt niet bewaard. Firefox kan bij toegang tot wachtwoorden ook om het hoofdwachtwoord vragen.',
+      nativeSyncSaved:'De versleutelde Firefox-back-up is opgeslagen.',
+      nativeSyncNoBackup:'Er is nog geen native Firefox-back-up gevonden in Schleim Cloud.',
+      nativeSyncSaving:'Firefox-gegevens lezen en lokaal versleutelen …',
+      nativeSyncLoading:'Versleutelde Firefox-back-up laden …',
+      nativeSyncMerging:'Lokale Firefox-gegevens met Schleim Cloud samenvoegen …',
+      nativeSyncRestored:'Firefox-gegevens zijn samengevoegd met het lokale profiel.',
+      nativeSyncCompleted:'Synchronisatie voltooid. De samengevoegde gegevens zijn opnieuw versleuteld en opgeslagen in de cloud.',
+      nativeSyncConfirm:'Het gedeelde browserprofiel wordt opgeslagen in de privérepository van Schleim Cloud. Websitecookies en actieve websitesessies worden niet overgedragen. Doorgaan?',
+      nativeSyncRestoreConfirm:'Het gedeelde browserprofiel wordt samengevoegd met het huidige Firefox-profiel. Bestaande lokale gegevens worden niet in één keer verwijderd. Doorgaan?',
+      nativeSyncPassphraseRequired:'Voer je Schleim-cloudwachtwoord in (minstens 12 tekens).',
+      nativeSyncUnavailable:'Native Firefox-synchronisatie is niet beschikbaar in deze build.',
       storeLoginIntro:'Meld je aan met je Schleim-account om de Schleim-Store te ontgrendelen.', storeUnlocked:'De Schleim-Store is ontgrendeld.', installFirst:'Installeer eerst de GitHub-app.', installIntro:'De GitHub-app-pagina is geopend. Installeer Schleim OS Account in je GitHub-account en ga daarna hier verder.',
       continueAfterInstall:'Ik heb de app geïnstalleerd – verder', checkingInstallation:'De GitHub-app-installatie controleren …', waitingForInstallation:'Wachten totdat GitHub de installatie aan je account koppelt …',
       installationMissing:'De GitHub-app is nog niet herkend. Installeer de app in je GitHub-account en probeer het opnieuw.',
@@ -226,6 +289,22 @@
       return;
     }
     const loginOnly = panel.dataset.ssosCloudMode === 'login';
+    const isNativeFirefox = window.SSOS_PROFILE_BOOTSTRAP?.nativeFirefox === true;
+    const nativeBrowserSyncNote = isNativeFirefox
+      ? '<p class="ssos-cloud-note">'+esc(t('nativeSyncNote'))+'</p>'
+      : '';
+    const nativeBrowserSyncControls = isNativeFirefox && !loginOnly
+      ? '<section class="ssos-cloud-card ssos-native-firefox-sync">'+
+        '<h4>'+esc(t('nativeSyncTitle'))+'</h4>'+
+        '<p class="ssos-cloud-note">'+esc(t('nativeSyncIntro'))+'</p>'+
+        '<label class="ssos-cloud-note" for="ssos-native-firefox-passphrase">'+esc(t('nativeSyncPassphrase'))+'</label>'+
+        '<input id="ssos-native-firefox-passphrase" data-ssos-native-passphrase type="password" minlength="12" maxlength="256" autocomplete="new-password" spellcheck="false" style="box-sizing:border-box;width:100%;padding:11px 12px;border:1px solid #6b4326;border-radius:10px;background:#1b0e05;color:#fff7ec;margin:6px 0 10px">'+
+        '<div class="ssos-cloud-actions">'+
+        '<button class="app-button" type="button" data-ssos-native-save>'+esc(t('nativeSyncSave'))+'</button>'+
+        '<button class="app-button secondary" type="button" data-ssos-native-restore>'+esc(t('nativeSyncRestore'))+'</button>'+
+        '<button class="app-button secondary" type="button" data-ssos-native-sync>'+esc(t('nativeSyncNow'))+'</button>'+
+        '</div><p class="ssos-cloud-note">'+esc(t('nativeSyncWarning'))+'</p></section>'
+      : '';
     if (!GITHUB_APP_CLIENT_ID || GITHUB_APP_CLIENT_ID === 'GITHUB_APP_CLIENT_ID_HERE') {
       panel.innerHTML =
         '<div class="ssos-cloud-card"><div class="ssos-cloud-title"><span>☁️</span><div><h3>'+esc(t('title'))+'</h3><p>'+esc(loginOnly?t('storeLoginIntro'):t('intro'))+'</p></div></div>'+
@@ -271,6 +350,7 @@
         '<button class="app-button" type="button" data-ssos-cloud-login>🐙 '+esc(t('login'))+'</button>'+
         '<a class="ssos-cloud-help" href="'+esc(GITHUB_APP_INSTALL_URL)+'" target="_blank" rel="noopener noreferrer">'+esc(t('installApp'))+' ↗</a>'+
         '<p class="ssos-cloud-note">'+esc(t('accountNotice'))+'</p>'+
+        nativeBrowserSyncNote+
         (loginOnly?'':'<p class="ssos-cloud-note">'+esc(t('privacy'))+'</p>')+
         '<p class="ssos-cloud-status" data-ssos-cloud-status role="status" aria-live="polite"></p></div>';
       return;
@@ -286,7 +366,7 @@
       '<div class="ssos-cloud-actions"><button class="app-button" type="button" data-ssos-cloud-save>☁️ '+esc(t('save'))+'</button><button class="app-button secondary" type="button" data-ssos-cloud-restore>↩ '+esc(t('restore'))+'</button></div>'+
       '<p class="ssos-cloud-note">'+esc(session.lastBackupAt ? t('lastBackup')+': '+new Date(session.lastBackupAt).toLocaleString() : t('notYet'))+'</p>'+
       '<button class="ssos-cloud-logout" type="button" data-ssos-cloud-logout>'+esc(t('logout'))+'</button>'+
-      '<p class="ssos-cloud-note">'+esc(t('privacy'))+'</p><p class="ssos-cloud-status" data-ssos-cloud-status role="status" aria-live="polite"></p></div>';
+      '<p class="ssos-cloud-note">'+esc(t('privacy'))+'</p>'+nativeBrowserSyncNote+nativeBrowserSyncControls+'<p class="ssos-cloud-status" data-ssos-cloud-status role="status" aria-live="polite"></p></div>';
   }
   function mountPanels() {
     document.querySelectorAll('[data-ssos-cloud-account]').forEach(renderPanel);
@@ -684,6 +764,430 @@
     setStatus(t('restored'));
     setTimeout(()=>window.location.reload(),900);
   }
+
+  function nativeBytesToBase64(bytes) {
+    let binary = '';
+    for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+    }
+    return btoa(binary);
+  }
+  function nativeBase64ToBytes(value) {
+    const binary = atob(String(value || '').replace(/\s/g, ''));
+    return Uint8Array.from(binary, character => character.charCodeAt(0));
+  }
+  function nativeSafeUrl(value) {
+    try {
+      const url = new URL(String(value || ''));
+      return url.protocol === 'http:' || url.protocol === 'https:';
+    } catch { return false; }
+  }
+  function nativeZipCrc32(bytes) {
+    let crc = 0xffffffff;
+    for (const byte of bytes) {
+      crc ^= byte;
+      for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+  function nativeJoinBytes(parts) {
+    const total = parts.reduce((sum, part) => sum + part.length, 0);
+    const output = new Uint8Array(total);
+    let offset = 0;
+    for (const part of parts) { output.set(part, offset); offset += part.length; }
+    return output;
+  }
+  function nativeCreateAndroidProfileZip(profile) {
+    const filename = new TextEncoder().encode('profile.json');
+    const contents = new TextEncoder().encode(JSON.stringify(profile, null, 2) + '\n');
+    if (contents.length > NATIVE_BACKUP_MAX_BYTES) throw new Error('Das Browser-Profil überschreitet das Android-kompatible Backup-Limit von 45 MiB.');
+    const crc = nativeZipCrc32(contents);
+    const local = new Uint8Array(30 + filename.length + contents.length);
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0,0x04034b50,true); lv.setUint16(4,20,true); lv.setUint16(6,0x0800,true);
+    lv.setUint16(8,0,true); lv.setUint16(10,0,true); lv.setUint16(12,0,true);
+    lv.setUint32(14,crc,true); lv.setUint32(18,contents.length,true); lv.setUint32(22,contents.length,true);
+    lv.setUint16(26,filename.length,true); lv.setUint16(28,0,true);
+    local.set(filename,30); local.set(contents,30+filename.length);
+    const central = new Uint8Array(46 + filename.length);
+    const cv = new DataView(central.buffer);
+    cv.setUint32(0,0x02014b50,true); cv.setUint16(4,20,true); cv.setUint16(6,20,true);
+    cv.setUint16(8,0x0800,true); cv.setUint16(10,0,true); cv.setUint16(12,0,true); cv.setUint16(14,0,true);
+    cv.setUint32(16,crc,true); cv.setUint32(20,contents.length,true); cv.setUint32(24,contents.length,true);
+    cv.setUint16(28,filename.length,true); cv.setUint16(30,0,true); cv.setUint16(32,0,true);
+    cv.setUint16(34,0,true); cv.setUint16(36,0,true); cv.setUint32(38,0,true); cv.setUint32(42,0,true);
+    central.set(filename,46);
+    const end = new Uint8Array(22);
+    const ev = new DataView(end.buffer);
+    ev.setUint32(0,0x06054b50,true); ev.setUint16(4,0,true); ev.setUint16(6,0,true);
+    ev.setUint16(8,1,true); ev.setUint16(10,1,true); ev.setUint32(12,central.length,true);
+    ev.setUint32(16,local.length,true); ev.setUint16(20,0,true);
+    const zip = nativeJoinBytes([local,central,end]);
+    if (zip.length > NATIVE_BACKUP_MAX_BYTES) throw new Error('Die ZIP-Sicherung überschreitet das Android-kompatible Backup-Limit von 45 MiB.');
+    return zip;
+  }
+  async function nativeReadAndroidProfileZip(bytes) {
+    if (!(bytes instanceof Uint8Array) || bytes.length < 22 || bytes.length > NATIVE_BACKUP_MAX_BYTES) throw new Error('Die Android-kompatible ZIP-Sicherung ist beschädigt oder zu groß.');
+    const view = new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+    const searchStart = Math.max(0,bytes.length-65557);
+    let endOffset = -1;
+    for (let offset=bytes.length-22; offset>=searchStart; offset--) {
+      if (view.getUint32(offset,true)===0x06054b50) { endOffset=offset; break; }
+    }
+    if (endOffset<0) throw new Error('Das ZIP-Endverzeichnis der Android-Sicherung fehlt.');
+    const entryCount=view.getUint16(endOffset+10,true);
+    const centralSize=view.getUint32(endOffset+12,true);
+    const centralOffset=view.getUint32(endOffset+16,true);
+    if (!entryCount || entryCount>5000 || centralOffset+centralSize>endOffset) throw new Error('Das ZIP-Verzeichnis der Android-Sicherung ist ungültig.');
+    let offset=centralOffset;
+    let profileBytes=null;
+    const decoder=new TextDecoder('utf-8',{fatal:true});
+    for (let index=0; index<entryCount; index++) {
+      if (offset+46>bytes.length || view.getUint32(offset,true)!==0x02014b50) throw new Error('Ein ZIP-Verzeichniseintrag der Android-Sicherung ist ungültig.');
+      const flags=view.getUint16(offset+8,true), method=view.getUint16(offset+10,true);
+      const expectedCrc=view.getUint32(offset+16,true), compressedSize=view.getUint32(offset+20,true);
+      const uncompressedSize=view.getUint32(offset+24,true), nameLength=view.getUint16(offset+28,true);
+      const extraLength=view.getUint16(offset+30,true), commentLength=view.getUint16(offset+32,true);
+      const localOffset=view.getUint32(offset+42,true), nameStart=offset+46;
+      if (nameStart+nameLength+extraLength+commentLength>bytes.length) throw new Error('Ein Dateiname in der Android-Sicherung ist abgeschnitten.');
+      const name=decoder.decode(bytes.slice(nameStart,nameStart+nameLength));
+      if (!name || name.startsWith('/') || name.includes('\\') || name.split('/').includes('..')) throw new Error('Die Android-Sicherung enthält einen ungültigen Dateipfad.');
+      if ((flags&1)!==0 || compressedSize>NATIVE_BACKUP_MAX_BYTES || uncompressedSize>NATIVE_BACKUP_MAX_BYTES || localOffset+30>bytes.length) {
+        throw new Error('Ein ZIP-Eintrag der Android-Sicherung ist verschlüsselt, zu groß oder ungültig.');
+      }
+      if (name==='profile.json') {
+        if (view.getUint32(localOffset,true)!==0x04034b50) throw new Error('Der Profil-Dateikopf der Android-Sicherung ist ungültig.');
+        const localNameLength=view.getUint16(localOffset+26,true), localExtraLength=view.getUint16(localOffset+28,true);
+        const dataStart=localOffset+30+localNameLength+localExtraLength, dataEnd=dataStart+compressedSize;
+        if (dataEnd>bytes.length) throw new Error('Die Profildaten der Android-Sicherung sind abgeschnitten.');
+        const compressed=bytes.slice(dataStart,dataEnd);
+        let contents;
+        if (method===0) contents=compressed;
+        else if (method===8) {
+          if (typeof DecompressionStream!=='function') throw new Error('Dieser Firefox-Build kann das DEFLATE-Format der Android-Sicherung nicht lesen.');
+          try {
+            const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+            contents=new Uint8Array(await new Response(stream).arrayBuffer());
+          } catch { throw new Error('Die DEFLATE-Komprimierung der Android-Sicherung konnte nicht gelesen werden.'); }
+        } else throw new Error('Die Android-Sicherung verwendet ein nicht unterstütztes ZIP-Kompressionsformat.');
+        if (contents.length!==uncompressedSize || nativeZipCrc32(contents)!==expectedCrc) throw new Error('Die Profildaten der Android-Sicherung haben eine ungültige Prüfsumme.');
+        profileBytes=contents;
+      }
+      offset=nameStart+nameLength+extraLength+commentLength;
+    }
+    if (!profileBytes) throw new Error('Die Android-Sicherung enthält keine profile.json.');
+    try { return JSON.parse(decoder.decode(profileBytes)); }
+    catch { throw new Error('Die Profildaten der Android-Sicherung enthalten kein gültiges JSON.'); }
+  }
+  async function encryptNativeFirefoxPayload(profile,passphrase) {
+    if (typeof passphrase!=='string' || passphrase.length<12) throw new Error(t('nativeSyncPassphraseRequired'));
+    const zipped=nativeCreateAndroidProfileZip(profile);
+    const salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
+    const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(passphrase),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey(
+      {name:'PBKDF2',salt,iterations:NATIVE_KDF_ITERATIONS,hash:'SHA-256'},
+      material,{name:'AES-GCM',length:256},false,['encrypt']
+    );
+    const ciphertext=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,tagLength:128},key,zipped));
+    return {
+      format:NATIVE_ENVELOPE_FORMAT,schemaVersion:1,cipher:'AES-256-GCM',kdf:'PBKDF2WithHmacSHA256',
+      iterations:NATIVE_KDF_ITERATIONS,salt:nativeBytesToBase64(salt),iv:nativeBytesToBase64(iv),
+      ciphertext:nativeBytesToBase64(ciphertext)
+    };
+  }
+  async function decryptNativeFirefoxPayload(envelope,passphrase) {
+    if (!envelope || envelope.format!==NATIVE_ENVELOPE_FORMAT || envelope.schemaVersion!==1 ||
+        envelope.cipher!=='AES-256-GCM' || envelope.kdf!=='PBKDF2WithHmacSHA256' ||
+        !Number.isInteger(Number(envelope.iterations)) || Number(envelope.iterations)<100000 || Number(envelope.iterations)>500000) {
+      throw new Error('Die native Sicherung ist kein gültiges Android-kompatibles Schleim-Browser-Backup.');
+    }
+    if (typeof passphrase!=='string' || passphrase.length<12) throw new Error(t('nativeSyncPassphraseRequired'));
+    const salt=nativeBase64ToBytes(envelope.salt), iv=nativeBase64ToBytes(envelope.iv), ciphertext=nativeBase64ToBytes(envelope.ciphertext);
+    if (salt.length!==16 || iv.length!==12 || ciphertext.length<16 || ciphertext.length>NATIVE_BACKUP_MAX_BYTES+16) throw new Error('Die verschlüsselte Android-Sicherung ist beschädigt oder zu groß.');
+    const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(passphrase),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey(
+      {name:'PBKDF2',salt,iterations:Number(envelope.iterations),hash:'SHA-256'},
+      material,{name:'AES-GCM',length:256},false,['decrypt']
+    );
+    let zipped;
+    try { zipped=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv,tagLength:128},key,ciphertext)); }
+    catch { throw new Error('Das Cloud-Passwort ist falsch oder die Android-kompatible Sicherung wurde beschädigt.'); }
+    if (zipped.length>NATIVE_BACKUP_MAX_BYTES) throw new Error('Die entschlüsselte Android-Sicherung überschreitet das Limit von 45 MiB.');
+    return nativeReadAndroidProfileZip(zipped);
+  }
+  function nativeProfileArray(profile,key) {
+    try {
+      const raw=profile?.preferences?.[key]??'[]';
+      const value=typeof raw==='string'?JSON.parse(raw):raw;
+      return Array.isArray(value)?value:[];
+    } catch { return []; }
+  }
+  async function collectNativeFirefoxData() {
+    if (!window.SSOS_PROFILE_BOOTSTRAP?.nativeFirefox || !globalThis.browser?.schleimNative) throw new Error(t('nativeSyncUnavailable'));
+    const [bookmarkTree,historyItems,tabs,passwords]=await Promise.all([
+      browser.bookmarks.getTree(),
+      browser.history.search({text:'',startTime:0,maxResults:NATIVE_HISTORY_LIMIT}),
+      browser.tabs.query({}),
+      browser.schleimNative.getPasswords()
+    ]);
+    if (!Array.isArray(bookmarkTree)||!Array.isArray(historyItems)||!Array.isArray(tabs)||!Array.isArray(passwords)) throw new Error('Firefox hat unvollständige Profildaten zurückgegeben.');
+    const bookmarks=[];
+    function flattenBookmarks(nodes,depth=0) {
+      if (depth>20||!Array.isArray(nodes)) return;
+      for (const node of nodes.slice(0,20000)) {
+        if (node?.url&&nativeSafeUrl(node.url)) bookmarks.push({
+          id:String(node.id||crypto.randomUUID()),title:String(node.title||node.url).slice(0,2048),
+          url:String(node.url),createdAt:Number(node.dateAdded)||Date.now()
+        });
+        else if (Array.isArray(node?.children)) flattenBookmarks(node.children,depth+1);
+      }
+    }
+    flattenBookmarks(bookmarkTree);
+    const history=historyItems.filter(item=>nativeSafeUrl(item?.url)&&Number(item.lastVisitTime)>0)
+      .slice(0,NATIVE_HISTORY_LIMIT).map(item=>({
+        url:String(item.url),title:String(item.title||'').slice(0,2048),visitedAt:Number(item.lastVisitTime)
+      }));
+    const regularTabs=tabs.filter(tab=>!tab.incognito&&nativeSafeUrl(tab.url)).slice(0,1000);
+    const openTabs=regularTabs.map(tab=>({url:String(tab.url),title:String(tab.title||'').slice(0,2048)}));
+    const activeTabIndex=Math.max(0,regularTabs.findIndex(tab=>tab.active));
+    const safePasswords=passwords.slice(0,NATIVE_PASSWORD_LIMIT).map((item,index)=>({
+      guid:String(item.guid||item.id||crypto.randomUUID()||index),
+      origin:String(item.origin||''),formActionOrigin:String(item.formActionOrigin||''),
+      httpRealm:String(item.httpRealm||''),username:String(item.username||''),password:String(item.password||''),
+      usernameField:String(item.usernameField||''),passwordField:String(item.passwordField||''),
+      timeCreated:Number(item.timeCreated)||0,timeLastUsed:Number(item.timeLastUsed)||0,
+      timePasswordChanged:Number(item.timePasswordChanged)||0,timesUsed:Number(item.timesUsed)||0
+    }));
+    return {
+      format:NATIVE_PROFILE_FORMAT,schemaVersion:1,exportedAt:new Date().toISOString(),
+      ownerLogin:String(session.user.login),
+      preferences:{
+        browser_bookmarks:JSON.stringify(bookmarks),browser_history:JSON.stringify(history),
+        saved_open_tabs:JSON.stringify(openTabs),saved_active_tab:activeTabIndex,desktop_mode:true
+      },
+      passwords:safePasswords,addons:[],windowsExtensions:[],firefoxData:{bookmarkTree}
+    };
+  }
+  function validateNativeFirefoxPayload(profile) {
+    if (!profile||profile.format!==NATIVE_PROFILE_FORMAT||profile.schemaVersion!==1||
+        String(profile.ownerLogin||'')!==String(session?.user?.login||'')||
+        !profile.preferences||typeof profile.preferences!=='object'||Array.isArray(profile.preferences)||
+        !Array.isArray(profile.passwords)||profile.passwords.length>NATIVE_PASSWORD_LIMIT) {
+      throw new Error('Die Sicherung ist ungültig oder gehört zu einem anderen Schleim-Konto.');
+    }
+    const bookmarks=nativeProfileArray(profile,'browser_bookmarks');
+    const history=nativeProfileArray(profile,'browser_history');
+    const tabs=nativeProfileArray(profile,'saved_open_tabs');
+    if (bookmarks.length>20000||history.length>NATIVE_HISTORY_LIMIT||tabs.length>1000) throw new Error('Die Android-kompatible Sicherung enthält mehr Browserdaten als unterstützt.');
+    return profile;
+  }
+  async function mergeNativeBookmarks(remoteTree) {
+    const localTree = await browser.bookmarks.getTree();
+    const localRoot = localTree?.[0];
+    const remoteRoot = remoteTree?.[0];
+    if (!localRoot?.id || !remoteRoot || !Array.isArray(remoteRoot.children)) return { added: 0, unchanged: 0 };
+
+    // Firefox exposes a virtual Places root. Creating bookmarks directly below
+    // it fails; imports must target one of its real top-level bookmark folders.
+    const localFolders = (localRoot.children || []).filter(item => item && !item.url);
+    const destination = localFolders.find(item => String(item.id || '').toLowerCase().includes('unfiled'))
+      || localFolders.find(item => String(item.id || '').toLowerCase().includes('toolbar'))
+      || localFolders.find(item => String(item.id || '').toLowerCase().includes('mobile'))
+      || localFolders.find(item => Array.isArray(item.children));
+    if (!destination?.id) throw new Error('Firefox hat keinen gültigen Zielordner für importierte Lesezeichen bereitgestellt.');
+
+    let added = 0;
+    let unchanged = 0;
+    async function mergeNodes(nodes, parentId, depth) {
+      if (depth > 20 || !Array.isArray(nodes)) return;
+      for (const node of nodes.slice(0, 20000)) {
+        const title = String(node?.title || '').slice(0, 2048);
+        if (node?.url && nativeSafeUrl(node.url)) {
+          const existing = await browser.bookmarks.search({ url: node.url });
+          if (existing.some(item => item.parentId === parentId)) { unchanged++; continue; }
+          await browser.bookmarks.create({ parentId, title, url: node.url });
+          added++;
+          continue;
+        }
+        if (!Array.isArray(node?.children)) continue;
+        const siblings = await browser.bookmarks.getChildren(parentId);
+        let folder = siblings.find(item => !item.url && item.title === title);
+        if (!folder) {
+          folder = await browser.bookmarks.create({ parentId, title: title || 'Schleim Cloud' });
+          added++;
+        } else {
+          unchanged++;
+        }
+        await mergeNodes(node.children, folder.id, depth + 1);
+      }
+    }
+
+    // Android exports a flat browser_bookmarks list rather than Firefox's
+    // native bookmarkTree. Put those items into Unfiled Bookmarks (or a real
+    // fallback folder) instead of attempting to create them under Places root.
+    if (String(remoteRoot.id || '') === 'android-root') {
+      await mergeNodes(remoteRoot.children, destination.id, 0);
+    } else {
+      const localTopLevel = localRoot.children || [];
+      for (const remoteFolder of remoteRoot.children) {
+        const matchingFolder = localTopLevel.find(item => item.id === remoteFolder.id)
+          || localTopLevel.find(item => !item.url && item.title === remoteFolder.title);
+        if (matchingFolder?.id && Array.isArray(remoteFolder.children)) {
+          await mergeNodes(remoteFolder.children, matchingFolder.id, 0);
+        } else {
+          await mergeNodes([remoteFolder], destination.id, 0);
+        }
+      }
+    }
+    return { added, unchanged };
+  }
+  async function mergeNativeHistory(entries) {
+    let added = 0;
+    let unchanged = 0;
+    const allowed = new Set(['link', 'typed', 'auto_bookmark', 'auto_subframe', 'manual_subframe', 'generated', 'auto_toplevel', 'form_submit', 'reload']);
+    for (const item of entries.slice(0, NATIVE_HISTORY_LIMIT)) {
+      if (!nativeSafeUrl(item?.url)) continue;
+      const incomingVisits = Array.isArray(item.visits) ? item.visits : [];
+      const currentVisits = await browser.history.getVisits({ url: item.url }).catch(() => []);
+      const currentTimes = new Set(currentVisits.map(visit => Math.round(Number(visit.visitTime) / 1000)));
+      const candidates = incomingVisits.length ? incomingVisits : [{ visitTime: Number(item.lastVisitTime) || 0, transition: 'link' }];
+      for (const visit of candidates.slice(-100)) {
+        const visitTime = Number(visit.visitTime) || 0;
+        const key = Math.round(visitTime / 1000);
+        if (!visitTime || currentTimes.has(key)) { unchanged++; continue; }
+        const transition = allowed.has(visit.transition) ? visit.transition : 'link';
+        await browser.history.addUrl({ url: item.url, title: String(item.title || ''), visitTime, transition });
+        currentTimes.add(key);
+        added++;
+      }
+    }
+    return { added, unchanged };
+  }
+  async function mergeNativeTabs(entries) {
+    const existing=await browser.tabs.query({});
+    const urls=new Set((existing||[]).filter(tab=>!tab.incognito).map(tab=>String(tab.url||'')));
+    let opened=0,skipped=0;
+    for (const entry of entries.slice(0,1000)) {
+      const url=String(entry?.url||'');
+      if (!nativeSafeUrl(url)||urls.has(url)) {skipped++;continue;}
+      await browser.tabs.create({url,active:false}); urls.add(url); opened++;
+    }
+    return {opened,skipped};
+  }
+  async function mergeNativeFirefoxData(profile) {
+    validateNativeFirefoxPayload(profile);
+    const preferences=profile.preferences||{};
+    const flatBookmarks=nativeProfileArray(profile,'browser_bookmarks');
+    const bookmarkTree=Array.isArray(profile.firefoxData?.bookmarkTree)
+      ? profile.firefoxData.bookmarkTree
+      : [{id:'android-root',title:'Schleim Cloud',children:flatBookmarks.map((item,index)=>({
+          id:String(item?.id||index),title:String(item?.title||item?.url||''),url:String(item?.url||'')
+        }))}];
+    const history=nativeProfileArray(profile,'browser_history').map(item=>({
+      url:String(item?.url||''),title:String(item?.title||''),lastVisitTime:Number(item?.visitedAt)||0,visits:[]
+    }));
+    const activeIndex=Number.isInteger(preferences.saved_active_tab)?preferences.saved_active_tab:Math.max(0,Number(preferences.saved_active_tab)||0);
+    const tabs=nativeProfileArray(profile,'saved_open_tabs').map((item,index)=>({
+      url:String(item?.url||''),title:String(item?.title||''),active:index===activeIndex
+    }));
+    return {
+      bookmarks:await mergeNativeBookmarks(bookmarkTree),
+      history:await mergeNativeHistory(history),
+      passwords:await browser.schleimNative.mergePasswords(profile.passwords||[]),
+      tabs:await mergeNativeTabs(tabs)
+    };
+  }
+  function nativeCloudApiPath() {
+    if (!session?.repo?.full_name || !session.repo.default_branch) throw new Error(t('authError'));
+    return '/repos/' + session.repo.full_name + '/contents/' + NATIVE_FIREFOX_BACKUP_PATH;
+  }
+  async function uploadNativeFirefoxBackup(envelope) {
+    await verifyPortalRepository();
+    const path = nativeCloudApiPath();
+    let sha = null;
+    try {
+      const current = await githubApi(path + '?ref=' + encodeURIComponent(session.repo.default_branch));
+      sha = current.sha || null;
+    } catch (error) {
+      if (error.status !== 404) throw error;
+    }
+    const serialized = JSON.stringify(envelope, null, 2) + '\n';
+    if (new TextEncoder().encode(serialized).length > 50 * 1024 * 1024) {
+      throw new Error('Die verschlüsselte Firefox-Sicherung ist für die GitHub-Cloud-API zu groß.');
+    }
+    const body = {
+      message: 'Encrypted native Schleim Firefox profile backup',
+      content: encodeBase64Utf8(serialized),
+      branch: session.repo.default_branch || 'main',
+      ...(sha ? { sha } : {})
+    };
+    await githubApi(path, { method: 'PUT', body: JSON.stringify(body) });
+    session.lastBackupAt = new Date().toISOString();
+    session.nativeFirefoxBackupAt = session.lastBackupAt;
+    await storageSet(session);
+  }
+  async function downloadNativeFirefoxBackup() {
+    await verifyPortalRepository();
+    // Large GitHub Contents API files may omit the JSON/base64 content field.
+    // Request the raw file representation so backups larger than 1 MiB restore correctly.
+    const raw = await githubApi(
+      nativeCloudApiPath() + '?ref=' + encodeURIComponent(session.repo.default_branch),
+      { responseType: 'text', headers: { Accept: 'application/vnd.github.raw+json' } }
+    );
+    if (typeof raw !== 'string' || !raw.trim()) throw new Error('GitHub hat keine gültige Firefox-Cloud-Sicherung geliefert.');
+    return JSON.parse(raw);
+  }
+  async function runNativeFirefoxCloudAction(action) {
+    if (!session?.user || !session?.repo?.private) throw new Error(t('authError'));
+    if (!globalThis.browser?.schleimNative) throw new Error(t('nativeSyncUnavailable'));
+    const field = document.querySelector('[data-ssos-native-passphrase]');
+    const passphrase = String(field?.value || '');
+    if (passphrase.length < 12) throw new Error(t('nativeSyncPassphraseRequired'));
+    const confirmation = action === 'save' ? t('nativeSyncConfirm') : t('nativeSyncRestoreConfirm');
+    if (!await confirmAction(confirmation, t('nativeSyncTitle'))) return;
+    if (field) field.value = '';
+    try {
+      if (action === 'save') {
+        setStatus(t('nativeSyncSaving'));
+        const payload = await collectNativeFirefoxData();
+        const envelope = await encryptNativeFirefoxPayload(payload, passphrase);
+        await uploadNativeFirefoxBackup(envelope);
+        setStatus(t('nativeSyncSaved'));
+        return;
+      }
+      if (action === 'restore') {
+        setStatus(t('nativeSyncLoading'));
+        let envelope;
+        try { envelope = await downloadNativeFirefoxBackup(); }
+        catch (error) {
+          if (error.status === 404) throw new Error(t('nativeSyncNoBackup'));
+          throw error;
+        }
+        const payload = validateNativeFirefoxPayload(await decryptNativeFirefoxPayload(envelope, passphrase));
+        const results = await mergeNativeFirefoxData(payload);
+        setStatus(t('nativeSyncRestored') + ' ' + JSON.stringify(results));
+        return;
+      }
+      if (action === 'sync') {
+        setStatus(t('nativeSyncMerging'));
+        let envelope = null;
+        try { envelope = await downloadNativeFirefoxBackup(); }
+        catch (error) { if (error.status !== 404) throw error; }
+        if (envelope) {
+          const remote = validateNativeFirefoxPayload(await decryptNativeFirefoxPayload(envelope, passphrase));
+          await mergeNativeFirefoxData(remote);
+        }
+        const merged = await collectNativeFirefoxData();
+        await uploadNativeFirefoxBackup(await encryptNativeFirefoxPayload(merged, passphrase));
+        setStatus(t('nativeSyncCompleted'));
+        return;
+      }
+      throw new Error('Unbekannte native Firefox-Cloud-Aktion.');
+    } finally {
+      if (field) field.value = '';
+    }
+  }
+
   async function signOut() {
     if(!await confirmAction(t('signOutConfirm'),'Vom Schleim-Konto abmelden?'))return;
     deviceFlow=null;installationStage=false;installationPending=false;session=null;
@@ -701,6 +1205,9 @@
       else if(action.matches('[data-ssos-cloud-cancel]')){deviceFlow=null;installationStage=false;installationPending=false;try{verificationWindow?.close();}catch{} verificationWindow=null;session=null;await storageRemove();mountPanels();setStatus(t('cancelled'));notifyAccountState();}
       else if(action.matches('[data-ssos-cloud-save]'))await saveCloudBackup();
       else if(action.matches('[data-ssos-cloud-restore]'))await restoreCloudBackup();
+      else if(action.matches('[data-ssos-native-save]'))await runNativeFirefoxCloudAction('save');
+      else if(action.matches('[data-ssos-native-restore]'))await runNativeFirefoxCloudAction('restore');
+      else if(action.matches('[data-ssos-native-sync]'))await runNativeFirefoxCloudAction('sync');
       else if(action.matches('[data-ssos-cloud-logout]'))await signOut();
     }catch(error){
       const friendly=error.status===403||error.status===404? t('repoPermission') : (error.message||t('backupError'));
@@ -726,7 +1233,7 @@
       notifyAccountState();
     });
     document.addEventListener('click',event=>{
-      const action=event.target.closest('[data-ssos-cloud-login],[data-ssos-cloud-install-continue],[data-ssos-cloud-copy],[data-ssos-cloud-cancel],[data-ssos-cloud-save],[data-ssos-cloud-restore],[data-ssos-cloud-logout]');
+      const action=event.target.closest('[data-ssos-cloud-login],[data-ssos-cloud-install-continue],[data-ssos-cloud-copy],[data-ssos-cloud-cancel],[data-ssos-cloud-save],[data-ssos-cloud-restore],[data-ssos-native-save],[data-ssos-native-restore],[data-ssos-native-sync],[data-ssos-cloud-logout]');
       if(action){event.preventDefault();handleAction(action);}
     });
     if(document.body&&!observer){

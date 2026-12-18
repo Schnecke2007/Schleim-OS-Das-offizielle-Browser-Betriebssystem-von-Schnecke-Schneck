@@ -1,6 +1,16 @@
 (() => {
   'use strict';
 
+  // The native Windows Firefox fork always uses Schleim's brown appearance.
+  // Android and ordinary browser installs keep their existing appearance controls.
+  const IS_NATIVE_FIREFOX_DESKTOP = (() => {
+    try {
+      const runtime = globalThis.browser?.runtime || globalThis.chrome?.runtime;
+      const manifest = runtime?.getManifest?.();
+      return manifest?.browser_specific_settings?.gecko?.id === 'schleim-os-firefox@schneckeschneck.de';
+    } catch { return false; }
+  })();
+
   const SITE = 'https://schnecke1.wixsite.com/schnecke-schneck';
   const URLS = {
     home: SITE,
@@ -37,7 +47,6 @@
     {id:'website',name:'Fan-Webseite',icon:'🌐',hint:'Die komplette Seitenübersicht',keys:'wix fan homepage unterseiten website'},
     {id:'shop',name:'Schneckenshop',icon:'🛍️',hint:'Merch und Print-on-Demand',keys:'spreadshirt shop merchandise bestellung'},
     {id:'slimestore',name:'Schleim-Store',icon:'🛍️',hint:'Apps entdecken, installieren und vorschlagen',keys:'schleim-store schleim store slime store app store apps installieren websites webapps'},
-    {id:'cloud',name:'Schleim Cloud',icon:'☁️',hint:'Dein persönlicher Cloud-Speicher für Dateien und Backups',keys:'schleim cloud konto dateien upload download synchronisierung backup'},
     {id:'fanapp',name:'Fan-App',icon:'📱',hint:'Die Community-App',keys:'fan app android download apk'},
     {id:'websiteinfo',name:'Über diese Website',icon:'ℹ️',hint:'Funktionen und Community',keys:'dark mode chat profile mitglieder gruppen ki'},
     {id:'voiceassistant',name:'AI Sprachassistent',icon:'🎙️',hint:'NovaVoice – Sprachassistent-Projekt',keys:'ai sprachassistent voice assistant novavoice'},
@@ -59,7 +68,7 @@
   ];
 
   // Nur diese Hauptbereiche erscheinen auf dem Home-Bildschirm und in der globalen App-Suche.
-  const HOME_APP_IDS = ['about','cloud','slimestore','social','projects','studio','website','shop','images','camera','contact','legal','settings'];
+  const HOME_APP_IDS = ['about','slimestore','social','projects','studio','website','shop','images','camera','contact','legal','settings'];
   // The old static Wix gallery URLs are no longer bundled. Keep the app usable
   // and offer the live public gallery below instead of referencing an undefined constant.
   const WIX_GALLERY_IMAGES = [];
@@ -82,6 +91,13 @@
     wifi:saved('wifi',true), bluetooth:saved('bluetooth',true), mobile:saved('mobile',true), rotation:saved('rotation',true),
     flashlight:saved('flashlight',false), reduceMotion:saved('reduceMotion',false)
   };
+  if (IS_NATIVE_FIREFOX_DESKTOP) {
+    state.theme = 'dark';
+    state.wallpaper = 'midnight';
+    document.documentElement.dataset.schleimBrownOnly = 'true';
+    const colorScheme = document.querySelector('meta[name="color-scheme"]');
+    if (colorScheme) colorScheme.setAttribute('content', 'dark');
+  }
   const els = {
     language:$('#languageScreen'), intro:$('#introScreen'), home:$('#homeScreen'), app:$('#appScreen'), panel:$('#controlPanel'), search:$('#searchScreen'), lock:$('#lockScreen'),
     appContent:$('#appContent'), toast:$('#toast'), title:$('#appWindowTitle'), emoji:$('#appWindowEmoji'),
@@ -594,9 +610,14 @@
   };
 
   function renderLegalDocument(id){
-    const original=LEGAL[id] || LEGAL.imprint;
     const lang=currentLanguage();
-    const translated=lang==='de'?null:(window.SSOS_LEGAL_TRANSLATIONS?.[lang]?.[id] || null);
+    const bundledTerms=window.SSOS_OFFICIAL_TERMS || {};
+    const original=id==='agbs' && bundledTerms.de
+      ? {...(LEGAL[id] || LEGAL.imprint), ...bundledTerms.de}
+      : (LEGAL[id] || LEGAL.imprint);
+    const translated=id==='agbs'
+      ? (bundledTerms[lang] || (lang==='de'?null:(window.SSOS_LEGAL_TRANSLATIONS?.[lang]?.[id] || null)))
+      : (lang==='de'?null:(window.SSOS_LEGAL_TRANSLATIONS?.[lang]?.[id] || null));
     const data=translated?{...original,...translated}:original;
     const toolbar=lang==='de'?'Vollständiger Originaltext der öffentlichen Fan-Webseite':lang==='en'?'Complete text from the official fan website':'Volledige tekst van de officiële fanwebsite';
     const expand=lang==='de'?'Alle Abschnitte öffnen':lang==='en'?'Open all sections':'Alle onderdelen openen';
@@ -619,7 +640,16 @@
     const intro=lang==='de'?'Impressum, Datenschutzerklärung und Allgemeine Geschäftsbedingungen – vollständig an einem Ort.':lang==='en'?'Imprint, privacy policy and terms and conditions – all in one place.':'Colofon, privacyverklaring en algemene voorwaarden – alles op één plek.';
     const question=lang==='de'?'Welchen Text möchtest du lesen?':lang==='en'?'Which document would you like to read?':'Welk document wil je lezen?';
     const labels=lang==='de'?['Impressum','Datenschutz','Allgemeine Geschäftsbedingungen (AGBs)']:lang==='en'?['Imprint','Privacy policy','Terms and conditions']:['Colofon','Privacyverklaring','Algemene voorwaarden'];
+    const languageLabel=lang==='de'?'Sprache der Rechtstexte':lang==='en'?'Legal text language':'Taal van de juridische teksten';
     return `${appHero('LEGAL INFORMATION',title,intro,'⚖️')}
+      <div class="legal-language-selector">
+        <span class="legal-select-label">${languageLabel}</span>
+        <div class="language-options setting-language-options" role="group" aria-label="${languageLabel}">
+          <button class="language-option" type="button" data-set-language="de"><span>🇩🇪</span><b>Deutsch</b></button>
+          <button class="language-option" type="button" data-set-language="en"><span>🇬🇧</span><b>English</b></button>
+          <button class="language-option" type="button" data-set-language="nl"><span>🇳🇱</span><b>Nederlands</b></button>
+        </div>
+      </div>
       <label class="legal-select-label" for="legalDocumentSelect">${question}</label>
       <select class="legal-document-select" id="legalDocumentSelect" aria-label="${question}">
         <option value="imprint" ${selectedLegalDocument==='imprint'?'selected':''}>${labels[0]}</option>
@@ -630,24 +660,16 @@
   }
 
   function renderSettings(){return `${appHero('OBERFLÄCHE ANPASSEN','Einstellungen.','Passe das Erscheinungsbild dieser Besucher-App an. Die Änderungen werden lokal in diesem Browser gespeichert.','⚙️')}
-    <div class="link-list">${linkCard('🎛️','Kontrollzentrum','Wische vom oberen Bildschirmrand nach unten oder tippe auf die Uhr.','#control')}${linkCard('🌙','Darstellung wechseln','Zwischen heller und dunkler Oberfläche wechseln','#theme')}${linkCard('🔒','Sperrbildschirm','Die Smartphone-Ansicht sperren','#lock')}</div>
+    <div class="link-list">${linkCard('🎛️','Kontrollzentrum','Wische vom oberen Bildschirmrand nach unten oder tippe auf die Uhr.','#control')}${IS_NATIVE_FIREFOX_DESKTOP ? '' : linkCard('🌙','Darstellung wechseln','Zwischen heller und dunkler Oberfläche wechseln','#theme')}${linkCard('🔒','Sperrbildschirm','Die Smartphone-Ansicht sperren','#lock')}</div>
     <div class="notice">WLAN, Bluetooth, mobile Daten, Taschenlampe und Rotation werden in dieser Webapp nur optisch simuliert. Ein Browser darf diese Systemfunktionen des Galaxy S24 nicht selbstständig umschalten.</div>
+    <section class="ssos-browser-maintenance" data-schleim-browser-maintenance></section>
     <div class="language-settings"><h3 class="content-heading">Sprache ändern</h3><div class="language-options setting-language-options"><button class="language-option" type="button" data-set-language="de"><span>🇩🇪</span><b>Deutsch</b></button><button class="language-option" type="button" data-set-language="en"><span>🇬🇧</span><b>English</b></button><button class="language-option" type="button" data-set-language="nl"><span>🇳🇱</span><b>Nederlands</b></button></div></div><button class="app-button" id="resetSettings" type="button">Einstellungen zurücksetzen</button>`;}
-
-  function renderCloud(){
-    const runtime=globalThis.browser?.runtime||globalThis.chrome?.runtime;
-    let bridgeOrigin='';
-    try{if(runtime?.getURL)bridgeOrigin=new URL(runtime.getURL('/')).origin;}catch{}
-    const cloudUrl='https://schnecke2007.github.io/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/cloud/'+(bridgeOrigin?'?bridge_origin='+encodeURIComponent(bridgeOrigin):'');
-    return '<div class="app-hero"><p class="eyebrow">ZENTRALES BENUTZERKONTO</p><h2>Schleim Account</h2><p>Dein zentrales Dashboard für Anmeldung, Profil und Schleim Cloud. Melde dich hier einmal mit GitHub an.</p><section class="ssos-account-dashboard" data-ssos-cloud-account></section><h3 class="content-heading">Schleim Cloud</h3><div class="embed-shell" style="min-height:760px"><iframe src="'+cloudUrl+'" title="Schleim Cloud" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;min-height:760px;border:0;border-radius:16px;background:#251205"></iframe></div><p class="body-copy">Die Cloud nutzt das private Repository <code>schleim-os-cloud</code>. Es wird kein zusätzlicher Cloud-Speicher verwendet.</p></div>';
-  }
 
   const RENDERERS={
     home:renderHome,about:renderAbout,social:renderSocial,projects:renderProjects,studio:renderStudio,website:renderWebsite,
     websitehome:renderWebsiteHome,shop:renderShop,websiteinfo:renderWebsiteInfo,fanapp:renderFanApp,tech:renderTech,images:renderImages,camera:renderCamera,legal:renderLegalHub,
     contact:renderContact,whatsapp:renderWhatsApp,email:renderEmail,google:renderGoogle,settings:renderSettings,
     slimestore:()=>window.SSOSPersonalization?.renderStore?.() || '<p class="body-copy">Schleim-Store konnte nicht geladen werden.</p>',
-    cloud:renderCloud,
     chatgpt:()=>renderProjectDetail('chatgpt'),parentsettings:()=>renderProjectDetail('parentsettings'),schildi:()=>renderProjectDetail('schildi'),
     voiceassistant:()=>renderProjectDetail('voiceassistant'),scratch:()=>renderProjectDetail('scratch'),
     schleimcloud:()=>renderProjectDetail('schleimcloud'),iptv:()=>renderProjectDetail('iptv')
@@ -735,8 +757,24 @@
     const markup=builtInMarkup+customMarkup;
     els.searchResults.innerHTML=markup || `<p class="body-copy">${localize('Keine passende App gefunden. Probiere einen anderen Suchbegriff.')}</p>`;
   }
-  function setWallpaper(wall){persist('wallpaper',wall);applySettings();showToast(localize('Hintergrund geändert'));}
-  function toggleTheme(){persist('theme',state.theme==='dark'?'light':'dark');applySettings();showToast(localize(state.theme==='dark'?'Dunkle Darstellung':'Helle Darstellung'));}
+  function setWallpaper(wall){
+    if (IS_NATIVE_FIREFOX_DESKTOP) {
+      state.wallpaper = 'midnight';
+      persist('wallpaper','midnight');
+      applySettings();
+      return;
+    }
+    persist('wallpaper',wall);applySettings();showToast(localize('Hintergrund geändert'));
+  }
+  function toggleTheme(){
+    if (IS_NATIVE_FIREFOX_DESKTOP) {
+      state.theme = 'dark';
+      persist('theme','dark');
+      applySettings();
+      return;
+    }
+    persist('theme',state.theme==='dark'?'light':'dark');applySettings();showToast(localize(state.theme==='dark'?'Dunkle Darstellung':'Helle Darstellung'));
+  }
   function resetSettings(){
     ['wallpaper','theme','brightness','glass','volume','quiet','sounds','wifi','bluetooth','mobile','rotation','flashlight','reduceMotion'].forEach(k=>{try{localStorage.removeItem('ssos-'+k);}catch{}});
     Object.assign(state,{wallpaper:'midnight',theme:'dark',brightness:90,glass:78,volume:35,quiet:false,sounds:true,wifi:true,bluetooth:true,mobile:true,rotation:true,flashlight:false,reduceMotion:false});
@@ -828,7 +866,7 @@
     const result=e.target.closest('[data-search-app]');if(result){openApp(result.dataset.searchApp);return;}
     const toggle=e.target.closest('[data-toggle]');if(toggle){const key=toggle.dataset.toggle;persist(key,!state[key]);syncControl();return;}
     const wall=e.target.closest('[data-wall]');if(wall){setWallpaper(wall.dataset.wall);return;}
-    const setLang=e.target.closest('[data-set-language]');if(setLang){state.language=setLang.dataset.setLanguage;persist('language',state.language);applyShellLanguage();openApp('settings');showToast(localize('Sprache geändert'));return;}
+    const setLang=e.target.closest('[data-set-language]');if(setLang){state.language=setLang.dataset.setLanguage;persist('language',state.language);applyShellLanguage();openApp(activeAppId || 'settings');showToast(localize('Sprache geändert'));return;}
     const projectDemo=e.target.closest('[data-load-project-demo]');if(projectDemo){const id=projectDemo.dataset.loadProjectDemo;const mount=$(`#projectDemoMount-${id}`,els.appContent);if(mount){mount.innerHTML=projectFrameMarkup(id);projectDemo.disabled=true;}return;}
     const copyCode=e.target.closest('[data-copy-code]');if(copyCode){const code=copyCode.dataset.copyCode;if(navigator.clipboard?.writeText){navigator.clipboard.writeText(code).then(()=>showToast(localize('HTML-Code kopiert'))).catch(()=>showToast(localize('Kopieren nicht verfügbar')));}else{showToast(localize('Kopieren nicht verfügbar'));}return;}
     const frame=e.target.closest('[data-load-frame]');if(frame){openFrame(frame.dataset.loadFrame);return;}
@@ -858,7 +896,13 @@
       const response=await browser.runtime.sendNativeMessage('browser',{action:'vpn.open'});
       if(!response?.ok) throw new Error(response?.error||'native action failed');
     }catch(_){
-      alert('Schleim VPN kann direkt in der Android-App im Browser-Menü geöffnet werden. Diese Extension kann den Android-VPN-Dienst nicht selbst starten.');
+      const runtime=globalThis.browser?.runtime||globalThis.chrome?.runtime;
+      const addonId=runtime?.getManifest?.()?.browser_specific_settings?.gecko?.id;
+      if(addonId==='schleim-os-firefox@schneckeschneck.de'){
+        alert('Die Schleim-VPN-Steuerung ist in diesem nativen Firefox-Fork noch nicht integriert.');
+      }else{
+        alert('Schleim VPN kann direkt in der Android-App im Browser-Menü geöffnet werden. Diese Extension kann den Android-VPN-Dienst nicht selbst starten.');
+      }
     }
   });
 
