@@ -2,7 +2,7 @@
 
 **Het officiële browserbesturingssysteem van Schnecke Schneck** – jouw persoonlijke, aanpasbare startpagina voor de browser, met app-tegels, personalisatie en een responsief ontwerp voor desktop, tablet en smartphone. 🌐✨
 
-![Version](https://img.shields.io/badge/version-3.22.5-806040) ![Manifest](https://img.shields.io/badge/Manifest-V3-blue) ![Browser](https://img.shields.io/badge/Browser-Chromium%20%2B%20GeckoView%20%2B%20Firefox-green)
+![Version](https://img.shields.io/badge/version-3.22.6-806040) ![Manifest](https://img.shields.io/badge/Manifest-V3-blue) ![Browser](https://img.shields.io/badge/Browser-Chromium%20%2B%20GeckoView%20%2B%20Firefox-green)
 
 [🌍 Officiële website](https://schnecke1.wixsite.com/schnecke-schneck) · [📦 Releases en downloads](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest) · [⬇️ Alleen de extensie downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-Extension.zip)
 
@@ -41,7 +41,7 @@ Schleim OS is beschikbaar in drie varianten: de browserextensie voor compatibele
 - Sonos als gewone webapp in de Schleim-Store: opent de officiële Sonos-webapp in een nieuw browsertabblad
 - Gedeelde updatecatalogus voor de Extension, Android en Windows in `Updates/manifest.json`, met gesynchroniseerde versies, downloadlinks en controlesommen
 - [**Windows x64-installatieprogramma (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe) – native Firefox-/Gecko-browser voor Windows x64.
-- [**Windows x64-distributie (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64.zip) – ZIP-pakket van de native browser.
+- [**Windows x64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Portable.exe) – ZIP-pakket van de native browser.
 - Het updatecentrum controleert automatisch op een nieuwe Extension-versie wanneer je het opent en downloadt de release-ZIP rechtstreeks; het importeren en bevestigen start je daarna in de browser
 - Meertalige interface: Duits, Engels en Nederlands
 - Afzonderlijk standalone HTML-bestand in het projectpakket
@@ -73,12 +73,14 @@ Op de [GitHub-Releases-pagina](https://github.com/Schnecke2007/Schleim-OS-Das-of
 - [**Download Schleim OS – browserextensie (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-Extension.zip) – alleen de kant-en-klare oorspronkelijke extensie.
 - [**Download Schleim OS – neutrale extensietemplate (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Browser-OS-Extension-Template.zip) – een starttemplate voor je eigen browserbesturingssysteem.
 - [**Schleim Browser voor Android downloaden (APK)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-0.1.0-alpha34.apk) – de zelfstandige Android-browser.
+- [**Windows x64-installatieprogramma (EXE)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe)
+- [**Windows x64 portable EXE**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Portable.exe)
 - [**Android Studio-projecttemplate downloaden (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Android-Studio-Template.zip) – het ZIP-bestand bevat de projectmap **Android-App Template**.
 - [**Gedeelde updatecatalogus (JSON)**](Updates/manifest.json) – versie- en downloadinformatie voor de Extension, Android en Windows.
 - [**Windows-browsertemplate (ZIP)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-Template.zip) – afzonderlijke Electron-starttemplate voor eigen browsermanagers.
 - [**SHA-256-controlesommen (TXT)**](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-OS-SHA256SUMS.txt) – controlesommen om de integriteit van releasebestanden te controleren.
 
-Elke release beschrijft nieuwe functies, verbeteringen, bekende beperkingen en waar van toepassing foutoplossingen. Bekijk de [release-opmerkingen](docs/Niederländisch/RELEASE-NOTES-3.22.5.md) voor de versiegeschiedenis.
+Elke release beschrijft nieuwe functies, verbeteringen, bekende beperkingen en waar van toepassing foutoplossingen. Bekijk de [release-opmerkingen](docs/Niederländisch/RELEASE-NOTES-3.22.6.md) voor de versiegeschiedenis.
 
 **Android-app (Alpha 34):** De app gebruikt dezelfde updatecatalogus als de Extension en Windows. Bij het starten controleert de app op nieuwe Android-versies en verifieert de APK-controlesom voordat de installer wordt geopend. Lees de [Android-handleiding](docs/Niederländisch/ANDROID-BROWSER.md) voor details en VPN-beperkingen.
 
@@ -146,7 +148,7 @@ Blijft het probleem bestaan, meld het dan via [GitHub Issues](https://github.com
 - [Schleim Browser voor Android](docs/Niederländisch/ANDROID-BROWSER.md)
 - [Schleim Browser voor Windows](docs/Niederländisch/WINDOWS-BROWSER.md)
 - [Windows Browser 0.1.6 – release-opmerkingen](docs/Niederländisch/RELEASE-NOTES-WINDOWS-0.1.6.md)
-- [Release-opmerkingen 3.22.5](docs/Niederländisch/RELEASE-NOTES-3.22.5.md)
+- [Release-opmerkingen 3.22.5](docs/Niederländisch/RELEASE-NOTES-3.22.6.md)
 - [Problemen oplossen](docs/Niederländisch/PROBLEMEN-OPLOSSEN.md)
 - [Technische opmerkingen](docs/Niederländisch/TECHNISCHE-OPMERKINGEN.md)
 - [Schleim-account en cloudback-up](docs/Niederländisch/SCHLEIM-ACCOUNT.md)
@@ -239,7 +241,7 @@ Wil je korte zinnen en eenvoudige uitleg? Bekijk de [Nederlandse documentatie in
 
 **Schleim Browser** is een zelfstandige Android-app. De app bevat de oorspronkelijke Schleim OS-Extension in Mozilla GeckoView en voegt een browserbalk, tabbladen, downloads, XPI-extensiebeheer en Android-bestandsvensters toe.
 
-- Minimale vereiste: Android 8.0 of nieuwer, 64-bits ARM (arm64-v8a).
+- Minimale vereiste: Android 8.0 (API 26) of nieuwer. Ondersteunde architecturen: ARMv7, ARM64 en x86_64; 32-bits x86 wordt niet ondersteund.
 - **Contextmenu:** Houd links, afbeeldingen, video's of audiobestanden lang ingedrukt om ze te openen, in een nieuw tabblad te openen, te downloaden of het adres te kopiëren.
 - **Afdrukken:** Stuur de huidige pagina vanuit het browsermenu of via **Pagina afdrukken** in het contextmenu naar het Android-afdrukvenster.
 - **Extensies:** De extensiebeheerder toont **Openen** wanneer een optiespagina of geschikte homepage beschikbaar is. Activeren, deactiveren en verwijderen blijven beschikbaar.
@@ -251,22 +253,26 @@ Wil je korte zinnen en eenvoudige uitleg? Bekijk de [Nederlandse documentatie in
 
 ## 🖥️ Schleim Browser voor Windows
 
-De huidige Schleim Browser voor Windows is een native browser op basis van **Firefox 161.0.1 en Gecko**. Het is niet de oude Electron-profielbeheerder. Je hoeft Firefox niet apart te installeren.
+De native Schleim Browser voor Windows is gebaseerd op **Mozilla Firefox 161.0.1 en Gecko**. De browserengine is inbegrepen; een afzonderlijke Firefox-installatie is niet nodig. De gepubliceerde native versie ondersteunt Windows x64.
 
-- Native Firefox-/Gecko-browserinterface.
-- Huidige openbare Windows-versie voor **Windows x64**.
-- Schleim Account ondersteunt versleutelde back-up, herstel en handmatige apparaatsynchronisatie.
-- De back-up kan bladwijzers, geschiedenis, cookies, wachtwoorden en tabbladen bevatten.
-- Cloudgegevens worden niet automatisch in realtime gesynchroniseerd. Je start zelf de back-up en het herstel.
-- De bestaande Chromium-versie van de Schleim OS-extensie wordt niet automatisch in Firefox geïnstalleerd.
+- Geïntegreerde Schleim OS-startpagina en nieuw-tabbladpagina.
+- Bruin browserontwerp en vast beleid voor NextDNS-over-HTTPS.
+- Schleim Account via GitHub Device Flow.
+- Versleutelde profielback-up in het gedeelde Android-compatibele formaat. Apparaatsynchronisatie is handmatig en niet realtime.
+- De gedeelde back-up ondersteunt bladwijzers, geschiedenis, opgeslagen wachtwoorden, normaal geopende HTTP(S)-tabbladen en ondersteunde instellingen. Cookies, actieve websitesessies en privévensters worden niet overgedragen.
+- De bestaande Chromium-extensie wordt niet automatisch in Firefox geïnstalleerd.
 
 **Windows-downloads**
-- [Windows x64-installatieprogramma downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe)
-- [Windows x64-distributie-ZIP downloaden](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64.zip)
+- [Windows x64-installatieprogramma (EXE)](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Installer.exe)
+- [Windows x64 portable EXE](https://github.com/Schnecke2007/Schleim-OS-Das-offizielle-Browser-Betriebssystem-von-Schnecke-Schneck/releases/latest/download/Schleim-Browser-Windows-x64-Portable.exe)
 
-De huidige native release bevat nog geen ARM64-pakket. De automatische controles hebben het pakket en het starten van het programma gecontroleerd; een volledige visuele desktoptest maakte geen deel uit van de CI-run.
+De portable EXE vereist acceptatie van de voorwaarden en pakt de browser naast zichzelf uit in `Schleim-Browser-Portable`. Het profiel staat in de submap `profile`. Verplaats de EXE en browsermap samen. De native release bevat geen ARM64-pakket. CI controleerde het pakket, het uitpakken en het starten/de versie; dit vervangt geen volledige visuele desktoptest.
 
-[Windows-handleiding](docs/Niederländisch/WINDOWS-BROWSER.md) · [Broncode van de oude Electron-manager](Platforms/Windows/README.nl.md) · [Template voor eigen Windows-browsers](Templates/Windows/README.md)
+[Windows-handleiding](docs/Niederländisch/WINDOWS-BROWSER.md) · [Windows-releaseopmerkingen 3.22.6](docs/Niederländisch/RELEASE-NOTES-3.22.6.md) · [Oude Electron-manager](Platforms/Windows/README.nl.md)
+
+## 🚗 Auto-integratie
+
+Android Auto en Android Automotive OS worden nog niet ondersteund door Schleim OS 3.22.6. Er is momenteel geen Android Automotive OS-browser en geen Android Auto-audio-integratie. De [handleiding voor auto-integratie](docs/Niederländisch/AUTO-INTEGRATIE.md) legt de platformverschillen, veiligheidseisen en de huidige ontwikkelstatus uit.
 
 ## 🧩 Bouw je eigen Browser OS
 
