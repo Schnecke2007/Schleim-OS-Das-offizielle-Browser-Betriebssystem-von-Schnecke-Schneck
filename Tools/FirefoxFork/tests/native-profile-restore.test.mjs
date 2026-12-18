@@ -34,7 +34,7 @@ test("history restore continues after one Firefox History API entry fails", asyn
   )(
     browser,
     5000,
-    url => /^https?:\\/\\//i.test(String(url || "")),
+    url => String(url || "").startsWith("http://") || String(url || "").startsWith("https://"),
     { error() {} }
   );
 
@@ -116,7 +116,7 @@ test("bookmark restore skips a broken item and continues with later bookmarks", 
     `return (${extractAsyncFunction("mergeNativeBookmarks")});`
   )(
     browser,
-    url => /^https?:\\/\\//i.test(String(url || "")),
+    url => String(url || "").startsWith("http://") || String(url || "").startsWith("https://"),
     { error() {} }
   );
 
