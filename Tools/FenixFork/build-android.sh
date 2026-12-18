@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd -- "$SCRIPT_DIR/../.." && pwd)"
+PIN="$(tr -d '\r\n' < "$SCRIPT_DIR/UPSTREAM_REVISION")"
+SOURCE_DIR="${SCHLEIM_FIREFOX_SOURCE:-$HOME/mozilla-source/firefox-android}"
+ARTIFACT_DIR="${SCHLEIM_FENIX_ARTIFACTS:-$REPO_ROOT/artifacts/fenix-android-baseline}"
+
+fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
+
+[[ -f "$SOURCE_DIR/mach" ]] || fail "Mozilla Firefox source not found at '$SOURCE_DIR'. Run bootstrap-android.sh first."
+[[ -d "$SOURCE_DIR/.git" ]] || fail "'$SOURCE_DIR' is not a Git checkout."
+[[ "$(git -C "$SOURCE_DIR" rev-parse HEAD)" == "$PIN" ]] || fail "Mozilla source is not pinned to $PIN."
+
+cd "$SOURCE_DIR"
+./mach gradle fenix:assembleDebug
+
+APK="$(find "$SOURCE_DIR" -type f -path '*/fenix/app/outputs/apk/debug/*.apk' -print 2>/dev/null | sort | head -n 1)"
+[[ -n "$APK" && -s "$APK" ]] || fail "Fenix Gradle build completed but no debug APK was found."
+
+unzip -t "$APK" >/dev/null || fail "The generated Fenix APK is not a valid ZIP/APK archive."
+
+mkdir -p "$ARTIFACT_DIR"
+cp "$APK" "$ARTIFACT_DIR/Mozilla-Fenix-161.0.1-baseline-debug.apk"
+cat > "$ARTIFACT_DIR/build-info.txt" <<EOF
+Upstream repository: https://github.com/mozilla-firefox/firefox
+Upstream tag: FIREFOX_161_0_1_RELEASE
+Upstream revision: $PIN
+Build task: ./mach gradle fenix:assembleDebug
+Artifact: Mozilla-Fenix-161.0.1-baseline-debug.apk
+Status: upstream Fenix baseline only; not a Schleim Browser release.
+EOF
+
+printf 'Fenix baseline APK: %s\n' "$ARTIFACT_DIR/Mozilla-Fenix-161.0.1-baseline-debug.apk"
