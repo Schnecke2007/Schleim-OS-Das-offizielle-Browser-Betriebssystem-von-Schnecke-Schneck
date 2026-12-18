@@ -50,7 +50,7 @@
       repoPublic:'Das Repository schleim-os-cloud ist nicht privat. Aus Sicherheitsgründen wird dort keine Sicherung gespeichert.',
       repoPermission:'GitHub hat den Zugriff verweigert. Prüfe die App-Berechtigungen: Repository creation (write), Contents (read/write) und Email addresses (read).',
       cancelled:'Anmeldung abgebrochen.', expired:'Der GitHub-Code ist abgelaufen. Starte die Anmeldung erneut.',
-      authError:'GitHub-Anmeldung fehlgeschlagen.', backupError:'Cloud-Sicherung fehlgeschlagen.',
+      authError:'GitHub-Anmeldung fehlgeschlagen.', backupError:'Cloud-Sicherung fehlgeschlagen.', sessionExpired:'Deine GitHub-Sitzung ist abgelaufen oder das Zugriffstoken wurde widerrufen. Melde dich erneut an.', networkError:'Keine Verbindung zu GitHub. Prüfe deine Internetverbindung und versuche es erneut.', serverError:'GitHub ist derzeit nicht erreichbar. Versuche es später erneut.',
       accountNotice:'Die Anmeldung für dein Schleim-Konto wird sicher über GitHub bestätigt. Dein GitHub-Passwort gibst du ausschließlich direkt bei GitHub ein. Schleim OS fragt es nicht ab und speichert es nicht. Prüfe bei der Gerätefreigabe, dass GitHub „Schleim OS Account“ anzeigt.',
       privacy:'Das Backup-Repository ist privat. Zugriffstokens werden lokal in den Erweiterungsdaten gespeichert und niemals in das Backup-Repository geschrieben. Du kannst die App-Berechtigung jederzeit in deinen GitHub-Einstellungen widerrufen.',
       signOutConfirm:'Möchtest du dich vom Schleim-Konto abmelden? Die private Sicherung auf GitHub bleibt erhalten.',
@@ -98,7 +98,7 @@
       repoPublic:'The schleim-os-cloud repository is not private. No backup will be saved there for security reasons.',
       repoPermission:'GitHub denied access. Check the app permissions: Repository creation (write), Contents (read/write), and Email addresses (read).',
       cancelled:'Sign-in cancelled.', expired:'The GitHub code expired. Start sign-in again.',
-      authError:'GitHub sign-in failed.', backupError:'Cloud backup failed.',
+      authError:'GitHub sign-in failed.', backupError:'Cloud backup failed.', sessionExpired:'Your GitHub session expired or its access token was revoked. Sign in again.', networkError:'Cannot connect to GitHub. Check your internet connection and try again.', serverError:'GitHub is currently unavailable. Try again later.',
       accountNotice:'Your Schleim account sign-in is securely confirmed through GitHub. Enter your GitHub password only on GitHub; Schleim OS never asks for or stores it. When approving the device code, verify that GitHub identifies the app as “Schleim OS Account”.',
       privacy:'The backup repository is private. Access tokens are stored locally in the extension data and are never written to the backup repository. You can revoke the app authorization in your GitHub settings at any time.',
       signOutConfirm:'Sign out of the Schleim account? Your private GitHub backup will remain.',
@@ -146,7 +146,7 @@
       repoPublic:'De repository schleim-os-cloud is niet privé. Om veiligheidsredenen wordt daar geen back-up opgeslagen.',
       repoPermission:'GitHub heeft de toegang geweigerd. Controleer de app-machtigingen: Repository creation (write), Contents (read/write) en Email addresses (read).',
       cancelled:'Aanmelding geannuleerd.', expired:'De GitHub-code is verlopen. Start de aanmelding opnieuw.',
-      authError:'GitHub-aanmelding mislukt.', backupError:'Cloudback-up mislukt.',
+      authError:'GitHub-aanmelding mislukt.', backupError:'Cloudback-up mislukt.', sessionExpired:'Je GitHub-sessie is verlopen of het toegangstoken is ingetrokken. Meld je opnieuw aan.', networkError:'Geen verbinding met GitHub. Controleer je internetverbinding en probeer het opnieuw.', serverError:'GitHub is momenteel niet bereikbaar. Probeer het later opnieuw.',
       accountNotice:'De aanmelding voor je Schleim-account wordt veilig via GitHub bevestigd. Voer je GitHub-wachtwoord uitsluitend bij GitHub in. Schleim OS vraagt het niet en slaat het niet op. Controleer bij de apparaatbevestiging of GitHub „Schleim OS Account“ toont.',
       privacy:'De back-uprepository is privé. Toegangstokens worden lokaal in de extensiegegevens opgeslagen en nooit in de back-uprepository geplaatst. Je kunt de app-machtiging op elk moment intrekken in je GitHub-instellingen.',
       signOutConfirm:'Afmelden bij het Schleim-account? Je privéback-up op GitHub blijft behouden.',
@@ -183,6 +183,15 @@
 
   const language = () => document.body?.dataset.language || 'de';
   const t = key => TEXT[language()]?.[key] || TEXT.de[key] || key;
+  function cloudErrorMessage(error, fallback=t('backupError')) {
+    const status = Number(error?.status) || 0;
+    const message = String(error?.message || '');
+    if (status === 401 || /invalid_grant|expired_token|bad credentials|token expired/i.test(message)) return t('sessionExpired');
+    if (status === 403) return t('repoPermission');
+    if (status >= 500) return t('serverError');
+    if (error?.name === 'TypeError' || /failed to fetch|networkerror|load failed|offline|connection/i.test(message)) return t('networkError');
+    return message || fallback;
+  }
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[c]));
@@ -383,7 +392,11 @@
       credentials:'omit'
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error_description || data.message || ('GitHub HTTP '+response.status));
+    if (!response.ok) {
+      const error = new Error(data.error_description || data.message || ('GitHub HTTP '+response.status));
+      error.status = response.status;
+      throw error;
+    }
     return data;
   }
   async function requestDeviceCode() {
@@ -438,7 +451,7 @@
       },3900);
       pollForAuthorization(flow);
     } catch (error) {
-      deviceFlow=null;installationStage=false;try{verificationWindow?.close();}catch{} verificationWindow=null;mountPanels();setStatus(error.message||t('authError'),true);
+      deviceFlow=null;installationStage=false;try{verificationWindow?.close();}catch{} verificationWindow=null;mountPanels();setStatus(cloudErrorMessage(error,t('authError')),true);
     }
   }
   async function appInstallationDetected() {
@@ -488,7 +501,7 @@
         deviceFlow=null;mountPanels();setStatus(t('expired'),true);
       }
     } catch (error) {
-      deviceFlow=null;installationPending=false;installationStage=false;session=null;storageRemove().catch(()=>{});mountPanels();setStatus(error.status===403?t('repoPermission'):(error.message||t('authError')),true);notifyAccountState();
+      deviceFlow=null;installationPending=false;installationStage=false;session=null;storageRemove().catch(()=>{});mountPanels();setStatus(cloudErrorMessage(error,t('authError')),true);notifyAccountState();
     } finally {
       polling=false;
     }
@@ -524,7 +537,7 @@
     if (!session?.accessToken) throw new Error(t('authError'));
     if (!session.expiresAt || session.expiresAt>Date.now()+60000) return;
     if (!session.refreshToken || (session.refreshExpiresAt && session.refreshExpiresAt<Date.now()+60000)) {
-      await storageRemove();session=null;mountPanels();notifyAccountState();throw new Error(t('authError')+' Please connect again.');
+      await storageRemove();session=null;mountPanels();notifyAccountState();throw new Error(t('sessionExpired'));
     }
     const data=await oauthPost(TOKEN_URL,{
       client_id:GITHUB_APP_CLIENT_ID,
@@ -1210,26 +1223,43 @@
       else if(action.matches('[data-ssos-native-sync]'))await runNativeFirefoxCloudAction('sync');
       else if(action.matches('[data-ssos-cloud-logout]'))await signOut();
     }catch(error){
-      const friendly=error.status===403||error.status===404? t('repoPermission') : (error.message||t('backupError'));
-      setStatus(friendly,true);
+      setStatus(cloudErrorMessage(error,t('backupError')),true);
     }finally{if(button?.isConnected)button.disabled=false;}
   }
   function init() {
     mountPanels();
     storageGet().then(async value=>{
+      let validationError = null;
       if(value?.accessToken&&value?.user&&value?.repo){
         session=value;
-        try { if(!await appInstallationDetected()){session=null;await storageRemove();} }
-        catch { session=null;await storageRemove(); }
+        try {
+          if(!await appInstallationDetected()){
+            // Keep the locally stored session. The user may reinstall the app;
+            // a missing installation is not proof that the token is invalid.
+            installationStage=true;
+            validationError = new Error(t('installationMissing'));
+          }
+        } catch(error) {
+          if(Number(error?.status)===401){
+            session=null;
+            await storageRemove();
+            validationError = new Error(t('sessionExpired'));
+          } else {
+            // Network outages, GitHub 5xx responses and permission errors must
+            // never silently delete a recoverable session.
+            validationError = error;
+          }
+        }
       }
       accountReady=true;
       mountPanels();
+      if(validationError) setStatus(cloudErrorMessage(validationError,t('authError')),true);
       notifyAccountState();
     }).catch(error=>{
-      session=null;
+      // Storage read failures do not authorize deleting the persisted session.
       accountReady=true;
       mountPanels();
-      setStatus(error.message,true);
+      setStatus(cloudErrorMessage(error,t('authError')),true);
       notifyAccountState();
     });
     document.addEventListener('click',event=>{
