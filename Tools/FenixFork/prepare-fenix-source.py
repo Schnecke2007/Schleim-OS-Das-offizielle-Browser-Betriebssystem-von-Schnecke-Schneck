@@ -196,6 +196,7 @@ def patch_native_fenix_features(app_root: Path) -> None:
     home_activity = app_root / "src/main/java/org/mozilla/fenix/HomeActivity.kt"
     build_gradle = app_root / "build.gradle"
     state_file = app_root / "src/main/java/org/mozilla/fenix/SchleimExtensionState.kt"
+    native_bridge = app_root / "src/main/java/org/mozilla/fenix/SchleimFenixNativeBridge.kt"
     parked_guard = app_root / "src/main/java/org/mozilla/fenix/SchleimParkedModeGuard.kt"
 
     for path in (preference_keys, strings, preferences, settings_fragment, core, home_activity, build_gradle):
@@ -283,6 +284,7 @@ def patch_native_fenix_features(app_root: Path) -> None:
                             android.util.Log.i("SchleimBrowser", "Built-in Schleim extension installed.")
                         },'''
     new_success = '''                        onSuccess = { extension ->
+                            SchleimFenixNativeBridge.register(extension)
                             SchleimExtensionState.accountPageUrl =
                                 extension.metaData.baseUrl + "pages/account-preferences.html"
                             android.util.Log.i("SchleimBrowser", "Built-in Schleim extension installed.")
