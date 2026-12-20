@@ -30,9 +30,21 @@ The browser is in the Android Automotive OS browser category, which is a parked-
 
 This is **Android Automotive OS**, not a browser for the projected Android Auto interface. Google lists browsers as an Android Automotive OS parked-app category; Android Auto does not offer a generic browser category.
 
-## Scope and build status
+## Native shared profile
 
-The workflow creates a branded Fenix **development APK**, not a signed public release. The native Settings entry and account-page route are integrated here. The encrypted cloud envelope parser and restore-resilience fixes are shared with the Windows integration, but full native Android password/profile parity still requires dedicated GeckoView/Fenix adapters and device-level verification. Do not treat a successful APK build alone as a completed release.
+The packaged Schleim account page uses the same ZIP profile schema and AES-256-GCM/PBKDF2WithHmacSHA256 envelope as Windows and the existing Android browser implementation. Fenix reads and writes saved passwords through its own encrypted GeckoView `SyncableLoginsStorage`; it does not create a second plaintext password store. Bookmarks, history and open tabs use the same WebExtension APIs and common profile serializer as desktop Firefox. Cookies, active website sessions and private windows remain excluded.
+
+Password snapshots above the supported 20,000 web-login limit are rejected rather than silently truncated. Import reports added, updated, unchanged and rejected entries and stops the restore as a partial failure if any section could not be completed.
+
+## Build and release outputs
+
+The workflow builds two APKs from the pinned Firefox 161.0.1 source:
+- `Schleim-Fenix-Android-shell-debug.apk` for development and debugging.
+- `Schleim-Browser-Android-3.23.0.apk`, the universal release APK with package ID `de.schneckeschneck.schleimbrowser`, version code 35 and version name 3.23.0.
+
+The release APK uses the Gradle debug signing configuration available to local automation builds. Because GitHub runners generate a new debug key per run, Android may require uninstalling an older debug-signed Schleim Browser before installing this APK. Verify the SHA-256 from the build metadata before distribution. The build workflow is not a substitute for testing on a physical Android device.
+
+The native settings entry, account-page route and native password bridge are compiled into Fenix. A successful CI build verifies compilation and APK packaging; Android Automotive behavior and full restore behavior still need emulator/device testing against the relevant Android services.
 
 ## Mozilla documentation
 
