@@ -39,7 +39,6 @@ cat > "$ARTIFACT_DIR/build-info.txt" <<EOF
 Upstream repository: https://github.com/mozilla-firefox/firefox
 Upstream tag: FIREFOX_161_0_1_RELEASE
 Upstream revision: $PIN
-Build task: ./mach gradle fenix:assembleDebug
 Build tasks: ./mach build; ./mach gradle fenix:assembleDebug
 Artifact: Schleim-Fenix-Android-shell-debug.apk
 Status: Schleim-branded Fenix development build; not a signed public release.
