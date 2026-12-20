@@ -72,6 +72,7 @@
       nativeSyncLoading:'Verschlüsselte Firefox-Sicherung wird geladen …',
       nativeSyncMerging:'Lokale Firefox-Daten werden mit der Cloud abgeglichen …',
       nativeSyncRestored:'Firefox-Daten wurden mit dem lokalen Profil zusammengeführt.',
+      nativeSyncPartial:'Die Wiederherstellung wurde nur teilweise abgeschlossen. Nicht übernommene Daten werden ausdrücklich angezeigt.',
       nativeSyncCompleted:'Abgleich abgeschlossen. Die zusammengeführten Daten wurden erneut verschlüsselt in der Cloud gespeichert.',
       nativeSyncConfirm:'Das gemeinsame Browserprofil wird im privaten Schleim-Cloud-Repository gespeichert. Website-Cookies und aktive Website-Sitzungen werden nicht übertragen. Fortfahren?',
       nativeSyncRestoreConfirm:'Das gemeinsame Browserprofil wird mit dem aktuellen Firefox-Profil zusammengeführt. Vorhandene lokale Daten werden nicht pauschal gelöscht. Fortfahren?',
@@ -120,6 +121,7 @@
       nativeSyncLoading:'Loading encrypted Firefox backup …',
       nativeSyncMerging:'Reconciling local Firefox data with Schleim Cloud …',
       nativeSyncRestored:'Firefox data was merged into the local profile.',
+      nativeSyncPartial:'The restore only partially completed. Items that could not be imported are reported explicitly.',
       nativeSyncCompleted:'Synchronization finished. The merged data was encrypted and saved to the cloud again.',
       nativeSyncConfirm:'The shared browser profile will be saved to the private Schleim cloud repository. Website cookies and active website sessions are not transferred. Continue?',
       nativeSyncRestoreConfirm:'The shared browser profile will be merged with the current Firefox profile. Existing local data will not be deleted wholesale. Continue?',
@@ -168,6 +170,7 @@
       nativeSyncLoading:'Versleutelde Firefox-back-up laden …',
       nativeSyncMerging:'Lokale Firefox-gegevens met Schleim Cloud samenvoegen …',
       nativeSyncRestored:'Firefox-gegevens zijn samengevoegd met het lokale profiel.',
+      nativeSyncPartial:'De herstelactie is gedeeltelijk voltooid. Gegevens die niet konden worden geïmporteerd worden expliciet vermeld.',
       nativeSyncCompleted:'Synchronisatie voltooid. De samengevoegde gegevens zijn opnieuw versleuteld en opgeslagen in de cloud.',
       nativeSyncConfirm:'Het gedeelde browserprofiel wordt opgeslagen in de privérepository van Schleim Cloud. Websitecookies en actieve websitesessies worden niet overgedragen. Doorgaan?',
       nativeSyncRestoreConfirm:'Het gedeelde browserprofiel wordt samengevoegd met het huidige Firefox-profiel. Bestaande lokale gegevens worden niet in één keer verwijderd. Doorgaan?',
@@ -935,13 +938,105 @@
       return Array.isArray(value)?value:[];
     } catch { return []; }
   }
+
+  function hasNativeFirefoxPasswordBridge() {
+    const nativeApi = globalThis.browser?.schleimNative;
+    if (typeof nativeApi?.getPasswords === 'function' && typeof nativeApi?.mergePasswords === 'function') return true;
+    return window.SSOS_PROFILE_BOOTSTRAP?.nativeFenix === true &&
+      typeof globalThis.browser?.runtime?.sendNativeMessage === 'function';
+  }
+  async function nativeGetPasswords() {
+    const nativeApi = globalThis.browser?.schleimNative;
+    if (typeof nativeApi?.getPasswords === 'function') {
+      try {
+        const entries = await nativeApi.getPasswords();
+        if (!Array.isArray(entries)) throw new Error('Firefox hat keine gültige Passwortliste zurückgegeben.');
+        return entries;
+      } catch (error) {
+        const detail = String(error?.message || error || '');
+        throw new Error('Firefox konnte den nativen Passwortspeicher nicht lesen. ' +
+          (detail && !/unexpected error occurred/i.test(detail) ? detail : 'Firefox hat keine genaue Fehlerursache gemeldet. ' +
+            'Prüfe, ob der Firefox-Passwortspeicher entsperrt ist.'));
+      }
+    }
+    if (window.SSOS_PROFILE_BOOTSTRAP?.nativeFenix === true &&
+        typeof globalThis.browser?.runtime?.sendNativeMessage === 'function') {
+      let response;
+      try {
+        response = await browser.runtime.sendNativeMessage('browser', { action: 'passwords.get' });
+      } catch (error) {
+        throw new Error('Fenix konnte die verschlüsselten gespeicherten Passwörter nicht lesen: ' +
+          String(error?.message || error || 'Unbekannter GeckoView-Fehler'));
+      }
+      if (!response?.ok || !Array.isArray(response.passwords)) {
+        throw new Error(response?.error || 'Fenix hat keine gültige native Passwortliste zurückgegeben.');
+      }
+      return response.passwords;
+    }
+    throw new Error(t('nativeSyncUnavailable'));
+  }
+  async function nativeMergePasswords(entries) {
+    const nativeApi = globalThis.browser?.schleimNative;
+    if (typeof nativeApi?.mergePasswords === 'function') {
+      try {
+        return await nativeApi.mergePasswords(entries);
+      } catch (error) {
+        throw new Error('Firefox konnte die gesicherten Passwörter nicht in den nativen Passwortspeicher übernehmen: ' +
+          String(error?.message || error || 'Unbekannter Firefox-Fehler'));
+      }
+    }
+    if (window.SSOS_PROFILE_BOOTSTRAP?.nativeFenix === true &&
+        typeof globalThis.browser?.runtime?.sendNativeMessage === 'function') {
+      let response;
+      try {
+        response = await browser.runtime.sendNativeMessage('browser', {
+          action: 'passwords.merge',
+          entries
+        });
+      } catch (error) {
+        throw new Error('Fenix konnte die gesicherten Passwörter nicht in den nativen Passwortspeicher übernehmen: ' +
+          String(error?.message || error || 'Unbekannter GeckoView-Fehler'));
+      }
+      if (!response?.ok) {
+        throw new Error(response?.error || 'Fenix hat die native Passwortwiederherstellung abgelehnt.');
+      }
+      return response;
+    }
+    throw new Error(t('nativeSyncUnavailable'));
+  }
+  function summarizeNativeRestore(results) {
+    const names = {
+      bookmarks: 'Lesezeichen',
+      passwords: 'Passwörter',
+      tabs: 'Tabs',
+      history: 'Verlauf'
+    };
+    const pieces = [];
+    const failures = [];
+    for (const [key, value] of Object.entries(results || {})) {
+      const name = names[key] || key;
+      const item = value || {};
+      const added = Number(item.added ?? item.opened ?? 0);
+      const updated = Number(item.updated || 0);
+      const unchanged = Number(item.unchanged ?? item.skipped ?? 0);
+      const rejected = Number(item.rejected || 0);
+      pieces.push(name + ': +' + added + (updated ? ', aktualisiert ' + updated : '') +
+        (unchanged ? ', unverändert ' + unchanged : '') +
+        (rejected ? ', fehlgeschlagen ' + rejected : ''));
+      if (item.error || rejected > 0) {
+        const detail = item.error || item.errors?.slice?.(0, 2).map(error => error?.message).filter(Boolean).join(' / ');
+        failures.push(name + (detail ? ': ' + detail : ': ' + rejected + ' Einträge konnten nicht übernommen werden'));
+      }
+    }
+    return { text: pieces.join(' · '), failures };
+  }
   async function collectNativeFirefoxData() {
-    if (!window.SSOS_PROFILE_BOOTSTRAP?.nativeFirefox || !globalThis.browser?.schleimNative) throw new Error(t('nativeSyncUnavailable'));
+    if (!window.SSOS_PROFILE_BOOTSTRAP?.nativeFirefox || !hasNativeFirefoxPasswordBridge()) throw new Error(t('nativeSyncUnavailable'));
     const [bookmarkTree,historyItems,tabs,passwords]=await Promise.all([
       browser.bookmarks.getTree(),
       browser.history.search({text:'',startTime:0,maxResults:NATIVE_HISTORY_LIMIT}),
       browser.tabs.query({}),
-      browser.schleimNative.getPasswords()
+      nativeGetPasswords()
     ]);
     if (!Array.isArray(bookmarkTree)||!Array.isArray(historyItems)||!Array.isArray(tabs)||!Array.isArray(passwords)) throw new Error('Firefox hat unvollständige Profildaten zurückgegeben.');
     const bookmarks=[];
@@ -1176,7 +1271,7 @@
     }
 
     await runImport('bookmarks', () => mergeNativeBookmarks(bookmarkTree));
-    await runImport('passwords', () => browser.schleimNative.mergePasswords(profile.passwords||[]));
+    await runImport('passwords', () => nativeMergePasswords(profile.passwords||[]));
     await runImport('tabs', () => mergeNativeTabs(tabs));
     await runImport('history', () => mergeNativeHistory(history));
     return results;
@@ -1226,7 +1321,7 @@
   }
   async function runNativeFirefoxCloudAction(action) {
     if (!session?.user || !session?.repo?.private) throw new Error(t('authError'));
-    if (!globalThis.browser?.schleimNative) throw new Error(t('nativeSyncUnavailable'));
+    if (!window.SSOS_PROFILE_BOOTSTRAP?.nativeFirefox || !hasNativeFirefoxPasswordBridge()) throw new Error(t('nativeSyncUnavailable'));
     const field = document.querySelector('[data-ssos-native-passphrase]');
     const passphrase = String(field?.value || '');
     if (passphrase.length < 12) throw new Error(t('nativeSyncPassphraseRequired'));
@@ -1250,9 +1345,25 @@
           if (error.status === 404) throw new Error(t('nativeSyncNoBackup'));
           throw error;
         }
-        const payload = validateNativeFirefoxPayload(await decryptNativeFirefoxPayload(envelope, passphrase));
+        let payload;
+        try {
+          payload = validateNativeFirefoxPayload(await decryptNativeFirefoxPayload(envelope, passphrase));
+        } catch (error) {
+          const detail = String(error?.message || error || '');
+          if (/unexpected error occurred/i.test(detail)) {
+            throw new Error('Die Cloud-Sicherung konnte nicht entschlüsselt oder gelesen werden. ' +
+              'Prüfe das Cloud-Passwort und die Integrität der Datei profile-v1.enc. ' +
+              'Technischer Fehler: ' + detail);
+          }
+          throw error;
+        }
         const results = await mergeNativeFirefoxData(payload);
-        setStatus(t('nativeSyncRestored') + ' ' + JSON.stringify(results));
+        const report = summarizeNativeRestore(results);
+        if (report.failures.length) {
+          throw new Error('Die Wiederherstellung wurde nur teilweise abgeschlossen. ' +
+            report.failures.join(' · ') + (report.text ? ' | Ergebnis: ' + report.text : ''));
+        }
+        setStatus(t('nativeSyncRestored') + ' ' + report.text);
         return;
       }
       if (action === 'sync') {
@@ -1262,7 +1373,12 @@
         catch (error) { if (error.status !== 404) throw error; }
         if (envelope) {
           const remote = validateNativeFirefoxPayload(await decryptNativeFirefoxPayload(envelope, passphrase));
-          await mergeNativeFirefoxData(remote);
+          const results = await mergeNativeFirefoxData(remote);
+          const report = summarizeNativeRestore(results);
+          if (report.failures.length) {
+            throw new Error('Der Geräteabgleich wurde gestoppt, weil nicht alle Cloud-Daten übernommen werden konnten. ' +
+              report.failures.join(' · '));
+          }
         }
         const merged = await collectNativeFirefoxData();
         await uploadNativeFirefoxBackup(await encryptNativeFirefoxPayload(merged, passphrase));
