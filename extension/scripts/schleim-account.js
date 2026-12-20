@@ -998,7 +998,9 @@
     const localTree = await browser.bookmarks.getTree();
     const localRoot = localTree?.[0];
     const remoteRoot = remoteTree?.[0];
-    if (!localRoot?.id || !remoteRoot || !Array.isArray(remoteRoot.children)) return { added: 0, unchanged: 0 };
+    if (!localRoot?.id || !remoteRoot || !Array.isArray(remoteRoot.children)) {
+      return { added: 0, unchanged: 0, rejected: 0, errors: [] };
+    }
 
     // Firefox exposes a virtual Places root. Creating bookmarks directly below
     // it fails; imports must target one of its real top-level bookmark folders.
@@ -1011,27 +1013,39 @@
 
     let added = 0;
     let unchanged = 0;
+    let rejected = 0;
+    const errors = [];
     async function mergeNodes(nodes, parentId, depth) {
       if (depth > 20 || !Array.isArray(nodes)) return;
       for (const node of nodes.slice(0, 20000)) {
-        const title = String(node?.title || '').slice(0, 2048);
-        if (node?.url && nativeSafeUrl(node.url)) {
-          const existing = await browser.bookmarks.search({ url: node.url });
-          if (existing.some(item => item.parentId === parentId)) { unchanged++; continue; }
-          await browser.bookmarks.create({ parentId, title, url: node.url });
-          added++;
-          continue;
+        try {
+          const title = String(node?.title || '').slice(0, 2048);
+          if (node?.url && nativeSafeUrl(node.url)) {
+            const existing = await browser.bookmarks.search({ url: node.url });
+            if (existing.some(item => item.parentId === parentId)) { unchanged++; continue; }
+            await browser.bookmarks.create({ parentId, title, url: node.url });
+            added++;
+            continue;
+          }
+          if (!Array.isArray(node?.children)) continue;
+          const siblings = await browser.bookmarks.getChildren(parentId);
+          let folder = siblings.find(item => !item.url && item.title === title);
+          if (!folder) {
+            folder = await browser.bookmarks.create({ parentId, title: title || 'Schleim Cloud' });
+            added++;
+          } else {
+            unchanged++;
+          }
+          await mergeNodes(node.children, folder.id, depth + 1);
+        } catch (error) {
+          rejected++;
+          if (errors.length < 10) errors.push({
+            title: String(node?.title || ''),
+            url: String(node?.url || ''),
+            message: String(error?.message || error)
+          });
+          console.error('[Schleim Native Sync] Bookmark import failed', node, error);
         }
-        if (!Array.isArray(node?.children)) continue;
-        const siblings = await browser.bookmarks.getChildren(parentId);
-        let folder = siblings.find(item => !item.url && item.title === title);
-        if (!folder) {
-          folder = await browser.bookmarks.create({ parentId, title: title || 'Schleim Cloud' });
-          added++;
-        } else {
-          unchanged++;
-        }
-        await mergeNodes(node.children, folder.id, depth + 1);
       }
     }
 
@@ -1043,49 +1057,89 @@
     } else {
       const localTopLevel = localRoot.children || [];
       for (const remoteFolder of remoteRoot.children) {
-        const matchingFolder = localTopLevel.find(item => item.id === remoteFolder.id)
-          || localTopLevel.find(item => !item.url && item.title === remoteFolder.title);
-        if (matchingFolder?.id && Array.isArray(remoteFolder.children)) {
-          await mergeNodes(remoteFolder.children, matchingFolder.id, 0);
-        } else {
-          await mergeNodes([remoteFolder], destination.id, 0);
+        try {
+          const matchingFolder = localTopLevel.find(item => item.id === remoteFolder.id)
+            || localTopLevel.find(item => !item.url && item.title === remoteFolder.title);
+          if (matchingFolder?.id && Array.isArray(remoteFolder.children)) {
+            await mergeNodes(remoteFolder.children, matchingFolder.id, 0);
+          } else {
+            await mergeNodes([remoteFolder], destination.id, 0);
+          }
+        } catch (error) {
+          rejected++;
+          if (errors.length < 10) errors.push({
+            title: String(remoteFolder?.title || ''),
+            message: String(error?.message || error)
+          });
+          console.error('[Schleim Native Sync] Top-level bookmark folder import failed', remoteFolder, error);
         }
       }
     }
-    return { added, unchanged };
+    return { added, unchanged, rejected, errors };
   }
   async function mergeNativeHistory(entries) {
     let added = 0;
     let unchanged = 0;
-    const allowed = new Set(['link', 'typed', 'auto_bookmark', 'auto_subframe', 'manual_subframe', 'generated', 'auto_toplevel', 'form_submit', 'reload']);
+    let rejected = 0;
+    const errors = [];
+    const allowed = new Set(['link', 'typed', 'auto_bookmark', 'auto_subframe', 'manual_subframe', 'generated', 'auto_toplevel', 'form_submit', 'reload', 'keyword', 'keyword_generated']);
     for (const item of entries.slice(0, NATIVE_HISTORY_LIMIT)) {
-      if (!nativeSafeUrl(item?.url)) continue;
-      const incomingVisits = Array.isArray(item.visits) ? item.visits : [];
-      const currentVisits = await browser.history.getVisits({ url: item.url }).catch(() => []);
-      const currentTimes = new Set(currentVisits.map(visit => Math.round(Number(visit.visitTime) / 1000)));
-      const candidates = incomingVisits.length ? incomingVisits : [{ visitTime: Number(item.lastVisitTime) || 0, transition: 'link' }];
-      for (const visit of candidates.slice(-100)) {
-        const visitTime = Number(visit.visitTime) || 0;
-        const key = Math.round(visitTime / 1000);
-        if (!visitTime || currentTimes.has(key)) { unchanged++; continue; }
-        const transition = allowed.has(visit.transition) ? visit.transition : 'link';
-        await browser.history.addUrl({ url: item.url, title: String(item.title || ''), visitTime, transition });
-        currentTimes.add(key);
-        added++;
+      if (!nativeSafeUrl(item?.url)) { rejected++; continue; }
+      try {
+        const incomingVisits = Array.isArray(item.visits) ? item.visits : [];
+        const currentVisits = await browser.history.getVisits({ url: item.url }).catch(() => []);
+        const currentTimes = new Set((Array.isArray(currentVisits) ? currentVisits : [])
+          .map(visit => Math.round(Number(visit.visitTime) / 1000)));
+        const candidates = incomingVisits.length
+          ? incomingVisits
+          : [{ visitTime: Number(item.lastVisitTime) || 0, transition: 'link' }];
+        for (const visit of candidates.slice(-100)) {
+          const visitTime = Number(visit.visitTime) || 0;
+          const key = Math.round(visitTime / 1000);
+          if (!visitTime || currentTimes.has(key)) { unchanged++; continue; }
+          const transition = allowed.has(visit.transition) ? visit.transition : 'link';
+          try {
+            await browser.history.addUrl({
+              url: item.url,
+              title: String(item.title || ''),
+              visitTime,
+              transition
+            });
+            currentTimes.add(key);
+            added++;
+          } catch (error) {
+            rejected++;
+            if (errors.length < 10) errors.push({ url: item.url, message: String(error?.message || error) });
+            console.error('[Schleim Native Sync] History import failed for URL', item.url, error);
+          }
+        }
+      } catch (error) {
+        rejected++;
+        if (errors.length < 10) errors.push({ url: item.url, message: String(error?.message || error) });
+        console.error('[Schleim Native Sync] Could not process history item', item?.url, error);
       }
     }
-    return { added, unchanged };
+    return { added, unchanged, rejected, errors };
   }
   async function mergeNativeTabs(entries) {
     const existing=await browser.tabs.query({});
     const urls=new Set((existing||[]).filter(tab=>!tab.incognito).map(tab=>String(tab.url||'')));
-    let opened=0,skipped=0;
+    let opened=0,skipped=0,rejected=0;
+    const errors=[];
     for (const entry of entries.slice(0,1000)) {
       const url=String(entry?.url||'');
       if (!nativeSafeUrl(url)||urls.has(url)) {skipped++;continue;}
-      await browser.tabs.create({url,active:false}); urls.add(url); opened++;
+      try {
+        await browser.tabs.create({url,active:false});
+        urls.add(url);
+        opened++;
+      } catch(error) {
+        rejected++;
+        if(errors.length<10) errors.push({url,message:String(error?.message||error)});
+        console.error('[Schleim Native Sync] Tab restore failed',url,error);
+      }
     }
-    return {opened,skipped};
+    return {opened,skipped,rejected,errors};
   }
   async function mergeNativeFirefoxData(profile) {
     validateNativeFirefoxPayload(profile);
@@ -1103,12 +1157,29 @@
     const tabs=nativeProfileArray(profile,'saved_open_tabs').map((item,index)=>({
       url:String(item?.url||''),title:String(item?.title||''),active:index===activeIndex
     }));
-    return {
-      bookmarks:await mergeNativeBookmarks(bookmarkTree),
-      history:await mergeNativeHistory(history),
-      passwords:await browser.schleimNative.mergePasswords(profile.passwords||[]),
-      tabs:await mergeNativeTabs(tabs)
-    };
+
+    // Import each data class independently. A single invalid history entry or
+    // bookmark must not prevent saved passwords and open tabs from being restored.
+    const results = {};
+    async function runImport(name, operation) {
+      try {
+        results[name] = await operation();
+      } catch (error) {
+        console.error('[Schleim Native Sync] ' + name + ' restore failed', error);
+        results[name] = {
+          added: 0,
+          unchanged: 0,
+          rejected: 1,
+          error: String(error?.message || error)
+        };
+      }
+    }
+
+    await runImport('bookmarks', () => mergeNativeBookmarks(bookmarkTree));
+    await runImport('passwords', () => browser.schleimNative.mergePasswords(profile.passwords||[]));
+    await runImport('tabs', () => mergeNativeTabs(tabs));
+    await runImport('history', () => mergeNativeHistory(history));
+    return results;
   }
   function nativeCloudApiPath() {
     if (!session?.repo?.full_name || !session.repo.default_branch) throw new Error(t('authError'));
@@ -1226,6 +1297,7 @@
       else if(action.matches('[data-ssos-native-sync]'))await runNativeFirefoxCloudAction('sync');
       else if(action.matches('[data-ssos-cloud-logout]'))await signOut();
     }catch(error){
+      console.error('[Schleim Account] Cloud/profile action failed', action?.dataset || {}, error);
       setStatus(cloudErrorMessage(error,t('backupError')),true);
     }finally{if(button?.isConnected)button.disabled=false;}
   }
