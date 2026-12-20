@@ -1,0 +1,213 @@
+name: Publish stable Schleim OS 3.23.0
+
+on:
+  workflow_run:
+    workflows:
+      - Build native Schleim Firefox for Windows
+      - Build Schleim Browser native Firefox Fenix Android
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: schleim-os-stable-v3.23.0-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+      TAG: v3.23.0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Confirm both native builds succeeded for this exact commit
+        id: builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(gh api "repos/$REPO/commits/main" --jq .sha)" == "$SOURCE_SHA" ]] || {
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Main has moved; the older commit will not be published."
+            exit 0
+          }
+          win="$(gh api "repos/$REPO/actions/workflows/native-firefox-build.yml/runs?branch=main&event=push&per_page=100")"
+          and="$(gh api "repos/$REPO/actions/workflows/android-fenix-build.yml/runs?branch=main&event=push&per_page=100")"
+          win_id="$(jq -r --arg sha "$SOURCE_SHA" '[.workflow_runs[] | select(.head_sha==$sha and .status=="completed" and .conclusion=="success" and .event=="push") ] | sort_by(.created_at) | last | .id // empty' <<< "$win")"
+          and_id="$(jq -r --arg sha "$SOURCE_SHA" '[.workflow_runs[] | select(.head_sha==$sha and .status=="completed" and .conclusion=="success" and .event=="push") ] | sort_by(.created_at) | last | .id // empty' <<< "$and")"
+          if [[ -z "$win_id" || -z "$and_id" ]]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Waiting for both matching native builds to pass."
+            exit 0
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          echo "win_id=$win_id" >> "$GITHUB_OUTPUT"
+          echo "android_id=$and_id" >> "$GITHUB_OUTPUT"
+
+      - name: Download verified native release artifacts
+        if: steps.builds.outputs.ready == 'true'
+        shell: bash
+        env:
+          WIN_ID: ${{ steps.builds.outputs.win_id }}
+          ANDROID_ID: ${{ steps.builds.outputs.android_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/schleim/win" "$RUNNER_TEMP/schleim/android"
+          gh run download "$WIN_ID" --repo "$REPO" --name "Schleim-Firefox-Windows-x64-native" --dir "$RUNNER_TEMP/schleim/win"
+          gh run download "$ANDROID_ID" --repo "$REPO" --name "schleim-fenix-android-3.23.0" --dir "$RUNNER_TEMP/schleim/android"
+
+      - name: Stage assets, manifest and checksums
+        id: assets
+        if: steps.builds.outputs.ready == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/schleim"
+          OUT="$WORK/assets"
+          mkdir -p "$OUT"
+          gh release download v3.22.6 --repo "$REPO" --dir "$OUT" \
+            --pattern "Browser-OS-Extension-Template.zip" \
+            --pattern "Schleim-Browser-Android-Studio-Template.zip" \
+            --pattern "Schleim-Browser-Windows-Template.zip"
+
+          copy_one() {
+            local source
+            source="$(find "$1" -type f -name "$2" -print -quit)"
+            [[ -n "$source" && -s "$source" ]] || { echo "Missing artifact: $2" >&2; exit 1; }
+            cp "$source" "$OUT/$2"
+          }
+          copy_one "$WORK/win" "Schleim-Browser-Windows-x64-Portable.exe"
+          copy_one "$WORK/win" "Schleim-Browser-Windows-x64-Installer.exe"
+          copy_one "$WORK/win" "schleim-build-info.json"
+          copy_one "$WORK/win" "binary-check.json"
+          copy_one "$WORK/android" "Schleim-Browser-Android-3.23.0.apk"
+          copy_one "$WORK/android" "build-info.txt"
+
+          rm -f "$OUT/Schleim-OS-Extension.zip"
+          (cd extension && zip -qr "$OUT/Schleim-OS-Extension.zip" .)
+
+          apk_sha="$(sha256sum "$OUT/Schleim-Browser-Android-3.23.0.apk" | awk '{print $1}')"
+          cat > "$OUT/Schleim-Browser-Android-update.json" <<EOF
+          {
+            "packageName": "de.schneckeschneck.schleimbrowser",
+            "versionCode": 35,
+            "versionName": "3.23.0",
+            "apkUrl": "https://github.com/$REPO/releases/download/$TAG/Schleim-Browser-Android-3.23.0.apk",
+            "sha256": "$apk_sha"
+          }
+          EOF
+
+          rm -f "$OUT/Schleim-Browser-Android-0.1.0-alpha34.apk" \
+            "$OUT/Schleim-OS-SHA256SUMS.txt" "$OUT/Schleim-OS-Update-Manifest.json"
+          (
+            cd "$OUT"
+            find . -maxdepth 1 -type f \
+              ! -name "Schleim-OS-SHA256SUMS.txt" \
+              ! -name "Schleim-OS-Update-Manifest.json" \
+              -printf '%f\n' | sort | while IFS= read -r name; do sha256sum "$name"; done
+          ) > "$OUT/Schleim-OS-SHA256SUMS.txt"
+
+          node Tools/Updates/generate-manifest.mjs --tag "$TAG" --repository "$REPO" --assets-dir "$OUT" --output "$OUT/Schleim-OS-Update-Manifest.json"
+          (cd "$OUT" && sha256sum Schleim-OS-Update-Manifest.json) >> "$OUT/Schleim-OS-SHA256SUMS.txt"
+          (cd "$OUT" && sha256sum -c Schleim-OS-SHA256SUMS.txt)
+          echo "assets_dir=$OUT" >> "$GITHUB_OUTPUT"
+
+          cat > "$WORK/notes.md" <<'EOF'
+          <!-- SCHLEIM-STABLE-RELEASE -->
+          # Schleim OS 3.23.0
+
+          ## Deutsch
+          - Nativer Firefox/Gecko 161.0.1 für Windows x64, mit Installer und selbstentpackender Portable-EXE.
+          - Nativer Android-Fenix-Browser auf Basis Firefox/GeckoView 161.0.1; Paket-ID `de.schneckeschneck.schleimbrowser`, Versioncode 35.
+          - Gemeinsames Profil: Lesezeichen, bis zu 5.000 Verlaufseinträge, gespeicherte Passwörter, offene Tabs und unterstützte Einstellungen.
+          - Gemeinsames ZIP-Format mit AES-256-GCM/PBKDF2-HMAC-SHA256 (180.000 Iterationen); das Cloud-Passwort wird nicht gespeichert.
+          - Cookies, aktive Website-Sitzungen und private Fenster werden nicht übertragen; Synchronisierung ist manuell.
+          - Mehr als 20.000 Web-Logins werden abgelehnt statt still gekürzt.
+          - Android Automotive OS beschränkt die Browseroberfläche durch Fahrzeug-UX-Beschränkungen auf den geparkten Zustand.
+          - Android-CI-Signatur: Beim Wechsel von einer anders signierten Installation kann eine Deinstallation vor dem Update erforderlich sein.
+
+          ## English
+          - Native Firefox/Gecko 161.0.1 for Windows x64, with installer and self-extracting portable EXE.
+          - Native Android Fenix based on Firefox/GeckoView 161.0.1; package ID `de.schneckeschneck.schleimbrowser`, version code 35.
+          - Shared profile: bookmarks, up to 5,000 history entries, saved passwords, open tabs and supported settings.
+          - Shared ZIP format with AES-256-GCM/PBKDF2-HMAC-SHA256 (180,000 iterations); the cloud passphrase is not stored.
+          - Cookies, active website sessions and private windows are excluded; sync is manual.
+          - More than 20,000 web logins are rejected rather than silently truncated.
+          - Android Automotive OS restricts the browser surface to parked mode.
+          - Android CI signing may require uninstalling an older differently signed installation before updating.
+
+          ## Nederlands
+          - Native Firefox/Gecko 161.0.1 voor Windows x64, met installatieprogramma en zelfuitpakkende portable EXE.
+          - Native Android Fenix op basis van Firefox/GeckoView 161.0.1; pakket-ID `de.schneckeschneck.schleimbrowser`, versiecode 35.
+          - Gedeeld profiel: bladwijzers, maximaal 5.000 geschiedenisitems, opgeslagen wachtwoorden, open tabbladen en ondersteunde instellingen.
+          - Gedeeld ZIP-formaat met AES-256-GCM/PBKDF2-HMAC-SHA256 (180.000 iteraties); het cloudwachtwoord wordt niet opgeslagen.
+          - Cookies, actieve websitesessies en privévensters zijn uitgesloten; synchronisatie is handmatig.
+          - Meer dan 20.000 webaanmeldingen worden geweigerd in plaats van stil afgekapt.
+          - Android Automotive OS beperkt de browser tot de geparkeerde toestand.
+          - Android-CI-ondertekening kan vereisen dat een ouder, anders ondertekend exemplaar eerst wordt verwijderd.
+          EOF
+          echo "notes_file=$WORK/notes.md" >> "$GITHUB_OUTPUT"
+
+      - name: Publish stable release and update repository metadata
+        if: steps.builds.outputs.ready == 'true'
+        shell: bash
+        env:
+          ASSETS: ${{ steps.assets.outputs.assets_dir }}
+          NOTES: ${{ steps.assets.outputs.notes_file }}
+        run: |
+          set -euo pipefail
+          releases="$(gh api "repos/$REPO/releases?per_page=100")"
+          record="$(jq -c --arg tag "$TAG" '[.[] | select(.tag_name == $tag)] | first // empty' <<< "$releases")"
+          if [[ -n "$record" ]]; then
+            body="$(jq -r '.body // ""' <<< "$record")"
+            draft="$(jq -r '.draft' <<< "$record")"
+            pre="$(jq -r '.prerelease' <<< "$record")"
+            if [[ "$draft" == "false" && "$pre" == "false" ]]; then
+              grep -q '<!-- SCHLEIM-STABLE-RELEASE -->' <<< "$body" || { echo "Unrelated release tag already exists." >&2; exit 1; }
+              echo "The marked stable release is already published."
+              exit 0
+            fi
+            grep -q '<!-- SCHLEIM-STABLE-RELEASE -->' <<< "$body" || { echo "Unrelated draft tag already exists." >&2; exit 1; }
+            gh release edit "$TAG" --repo "$REPO" --title "Schleim OS 3.23.0" --notes-file "$NOTES" --draft
+          else
+            gh release create "$TAG" --repo "$REPO" --title "Schleim OS 3.23.0" --notes-file "$NOTES" --draft --target "$SOURCE_SHA"
+          fi
+
+          mapfile -t assets < <(find "$ASSETS" -maxdepth 1 -type f -print | sort)
+          gh release upload "$TAG" "${assets[@]}" --repo "$REPO" --clobber
+          releases="$(gh api "repos/$REPO/releases?per_page=100")"
+          record="$(jq -c --arg tag "$TAG" '[.[] | select(.tag_name == $tag)] | first // empty' <<< "$releases")"
+          release_id="$(jq -r '.id' <<< "$record")"
+          remote="$(gh api "repos/$REPO/releases/$release_id")"
+          for name in "Schleim-Browser-Android-3.23.0.apk" "Schleim-Browser-Android-update.json" "Schleim-Browser-Windows-x64-Portable.exe" "Schleim-Browser-Windows-x64-Installer.exe" "Schleim-OS-Extension.zip" "Schleim-OS-Update-Manifest.json" "Schleim-OS-SHA256SUMS.txt"; do
+            jq -e --arg name "$name" '.assets[] | select(.name == $name)' <<< "$remote" >/dev/null || { echo "Missing uploaded asset: $name" >&2; exit 1; }
+          done
+          gh api --method PATCH "repos/$REPO/releases/$release_id" -F draft=false -F prerelease=false -f make_latest=true >/dev/null
+
+          cp "$ASSETS/Schleim-OS-Update-Manifest.json" Updates/manifest.json
+          mkdir -p docs/Deutsch docs/Englisch docs/Niederländisch
+          printf '%s\n' '# Schleim OS 3.23.0' '- Native Windows Firefox/Gecko 161.0.1 mit Installer und Portable-EXE.' '- Native Android Fenix 161.0.1 mit gemeinsamem verschlüsseltem Profil.' '- Lesezeichen, bis zu 5.000 Verlaufseinträge, Passwörter, Tabs und unterstützte Einstellungen.' '- AES-256-GCM/PBKDF2; Cookies, aktive Sitzungen und private Fenster ausgeschlossen.' > docs/Deutsch/RELEASE-NOTES-3.23.0.md
+          printf '%s\n' '# Schleim OS 3.23.0' '- Native Windows Firefox/Gecko 161.0.1 with installer and portable EXE.' '- Native Android Fenix 161.0.1 with a shared encrypted profile.' '- Bookmarks, up to 5,000 history entries, passwords, tabs and supported settings.' '- AES-256-GCM/PBKDF2; cookies, active sessions and private windows excluded.' > docs/Englisch/RELEASE-NOTES-3.23.0.md
+          printf '%s\n' '# Schleim OS 3.23.0' '- Native Windows Firefox/Gecko 161.0.1 met installatieprogramma en portable EXE.' '- Native Android Fenix 161.0.1 met een gedeeld versleuteld profiel.' '- Bladwijzers, maximaal 5.000 geschiedenisitems, wachtwoorden, tabbladen en ondersteunde instellingen.' '- AES-256-GCM/PBKDF2; cookies, actieve sessies en privévensters uitgesloten.' > docs/Niederländisch/RELEASE-NOTES-3.23.0.md
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Updates/manifest.json docs/Deutsch/RELEASE-NOTES-3.23.0.md docs/Englisch/RELEASE-NOTES-3.23.0.md docs/Niederländisch/RELEASE-NOTES-3.23.0.md
+          if ! git diff --cached --quiet; then
+            git commit -m "release: publish Schleim OS 3.23.0 manifest and notes"
+            git push origin main
+          fi

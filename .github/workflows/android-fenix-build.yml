@@ -1,6 +1,11 @@
 name: Build Schleim Browser native Firefox Fenix Android
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'Tools/FenixFork/**'
+      - '.github/workflows/android-fenix-build.yml'
   pull_request:
     paths:
       - 'Tools/FenixFork/**'
