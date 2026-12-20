@@ -1,6 +1,6 @@
 package de.schneckeschneck.schleimos
 
-import android.util.Base64
+import java.util.Base64
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -32,7 +32,7 @@ internal fun parseEncryptedProfileBackupResponse(responseBody: String): JSONObje
             "GitHub hat eine Datei ohne lesbaren Sicherungsinhalt zurückgegeben."
         }
         val decoded = try {
-            Base64.decode(encoded, Base64.DEFAULT)
+            Base64.getDecoder().decode(encoded)
         } catch (error: Exception) {
             throw IllegalStateException("Der Base64-Inhalt der Cloud-Sicherung ist beschädigt.", error)
         }
