@@ -971,6 +971,9 @@
       if (!response?.ok || !Array.isArray(response.passwords)) {
         throw new Error(response?.error || 'Fenix hat keine gültige native Passwortliste zurückgegeben.');
       }
+      if (response.truncated === true) {
+        throw new Error('Der native Fenix-Passwortspeicher enthält mehr als 20.000 Web-Logins. Das Profil wurde nicht gekürzt gesichert.');
+      }
       return response.passwords;
     }
     throw new Error(t('nativeSyncUnavailable'));
