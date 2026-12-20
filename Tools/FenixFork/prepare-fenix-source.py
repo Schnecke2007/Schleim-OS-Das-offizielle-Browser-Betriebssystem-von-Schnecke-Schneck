@@ -294,7 +294,7 @@ def patch_native_fenix_features(app_root: Path) -> None:
                             android.util.Log.i("SchleimBrowser", "Built-in Schleim extension installed.")
                         },'''
     new_success = '''                        onSuccess = { extension ->
-                            SchleimFenixNativeBridge.register(extension)
+                            SchleimFenixNativeBridge.register(extension, context)
                             val extensionBaseUrl =
                                 (extension as? GeckoWebExtension)?.nativeExtension?.metaData?.baseUrl
                             if (!extensionBaseUrl.isNullOrBlank()) {
@@ -330,37 +330,223 @@ object SchleimExtensionState {
 
 package org.mozilla.fenix
 
-import mozilla.components.concept.engine.EngineSession
-import mozilla.components.concept.engine.webextension.MessageHandler
+import android.content.Context
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import mozilla.components.browser.engine.gecko.webextension.GeckoWebExtension
 import mozilla.components.concept.engine.webextension.WebExtension
+import mozilla.components.concept.storage.LoginEntry
+import org.json.JSONArray
 import org.json.JSONObject
+import org.mozilla.geckoview.GeckoResult
+import org.mozilla.geckoview.WebExtension as GeckoNativeWebExtension
+import org.mozilla.fenix.ext.components
 
 /**
- * Minimal native messaging adapter for the shared Schleim profile bootstrap.
- * Fenix owns a single browser profile in this build. The native Firefox password/profile
- * adapter is not exposed until its data migration and encrypted storage path are verified.
+ * Native password/profile bridge for the shared Schleim account page.
+ *
+ * Passwords remain in Fenix's own encrypted SyncableLoginsStorage. The shared
+ * Schleim extension receives them only to encrypt the cross-device ZIP payload.
  */
 object SchleimFenixNativeBridge {
-    fun register(extension: WebExtension) {
-        extension.registerBackgroundMessageHandler("browser", object : MessageHandler {
-            override fun onMessage(message: Any, source: EngineSession?): Any? {
-                val payload = when (message) {
-                    is JSONObject -> message
-                    is Map<*, *> -> JSONObject(message.entries.associate { it.key.toString() to it.value })
-                    else -> JSONObject()
+    private const val MAX_PASSWORDS = 20_000
+
+    fun register(extension: WebExtension, context: Context) {
+        val nativeExtension = (extension as? GeckoWebExtension)?.nativeExtension
+            ?: throw IllegalStateException("The built-in Schleim extension is not backed by GeckoView.")
+
+        nativeExtension.setMessageDelegate(
+            object : GeckoNativeWebExtension.MessageDelegate {
+                override fun onMessage(
+                    nativeApp: String,
+                    message: Any,
+                    sender: GeckoNativeWebExtension.MessageSender,
+                ): GeckoResult<Any>? {
+                    val result = GeckoResult<Any>()
+                    if (nativeApp != "browser") {
+                        result.completeExceptionally(SecurityException("Unknown native messaging application."))
+                        return result
+                    }
+
+                    val payload = try {
+                        when (message) {
+                            is JSONObject -> message
+                            is Map<*, *> -> JSONObject().also { target ->
+                                message.forEach { (key, value) ->
+                                    if (key is String) target.put(key, value)
+                                }
+                            }
+                            else -> throw IllegalArgumentException("Invalid Schleim native message.")
+                        }
+                    } catch (error: Exception) {
+                        result.completeExceptionally(error)
+                        return result
+                    }
+
+                    context.components.applicationScope.launch(Dispatchers.IO) {
+                        try {
+                            result.complete(handle(context, payload))
+                        } catch (error: Exception) {
+                            result.completeExceptionally(error)
+                        }
+                    }
+                    return result
                 }
-                return when (payload.optString("action")) {
-                    "profile.current" -> JSONObject()
-                        .put("ok", true)
-                        .put("profileId", "fenix-default")
-                        .put("profileName", "Standard")
-                        .put("guest", false)
-                    else -> JSONObject()
-                        .put("ok", false)
-                        .put("error", "Diese native Schleim-Aktion ist in Fenix noch nicht verfügbar.")
+            },
+            "browser",
+        )
+    }
+
+    private suspend fun handle(context: Context, payload: JSONObject): JSONObject {
+        return when (payload.optString("action")) {
+            "profile.current" -> JSONObject()
+                .put("ok", true)
+                .put("profileId", "fenix-default")
+                .put("profileName", "Standard")
+                .put("guest", false)
+                .put("nativeFirefox", true)
+                .put("passwordStorage", "geckoview")
+
+            "passwords.get" -> {
+                val logins = context.components.core.lazyPasswordsStorage.value.list()
+                    .asSequence()
+                    .filter { isWebOrigin(it.origin) }
+                    .take(MAX_PASSWORDS)
+                    .toList()
+                val values = JSONArray()
+                logins.forEach { login ->
+                    values.put(
+                        JSONObject()
+                            .put("guid", login.guid)
+                            .put("origin", login.origin)
+                            .put("formActionOrigin", login.formActionOrigin.orEmpty())
+                            .put("httpRealm", login.httpRealm.orEmpty())
+                            .put("username", login.username)
+                            .put("password", login.password)
+                            .put("usernameField", login.usernameField)
+                            .put("passwordField", login.passwordField)
+                            .put("timeCreated", login.timeCreated)
+                            .put("timeLastUsed", login.timeLastUsed)
+                            .put("timePasswordChanged", login.timePasswordChanged)
+                            .put("updatedAt", login.timePasswordChanged)
+                            .put("timesUsed", login.timesUsed)
+                    )
                 }
+                JSONObject()
+                    .put("ok", true)
+                    .put("passwords", values)
+                    .put("truncated", logins.size >= MAX_PASSWORDS)
             }
-        })
+
+            "passwords.merge" -> mergePasswords(context, payload.optJSONArray("entries"))
+
+            else -> throw IllegalArgumentException("Diese native Schleim-Aktion ist in Fenix nicht verfügbar.")
+        }
+    }
+
+    private suspend fun mergePasswords(context: Context, entries: JSONArray?): JSONObject {
+        val incoming = entries ?: throw IllegalArgumentException("Die Sicherung enthält keine gültige Passwortliste.")
+        require(incoming.length() <= MAX_PASSWORDS) {
+            "Die Cloud-Sicherung enthält mehr als $MAX_PASSWORDS Passwort-Einträge."
+        }
+
+        val storage = context.components.core.lazyPasswordsStorage.value
+        val local = storage.list().toMutableList()
+        val errors = JSONArray()
+        var added = 0
+        var updated = 0
+        var unchanged = 0
+        var rejected = 0
+
+        for (index in 0 until incoming.length()) {
+            val item = incoming.optJSONObject(index)
+            if (item == null) {
+                rejected++
+                errors.put(JSONObject().put("index", index).put("message", "Ungültiger Passworteintrag."))
+                continue
+            }
+
+            val origin = item.optString("origin")
+            val realm = item.optString("httpRealm")
+            val suppliedFormAction = item.optString("formActionOrigin")
+            val formAction = suppliedFormAction.ifBlank {
+                if (realm.isBlank() && isWebOrigin(origin)) origin else ""
+            }
+            val username = item.optString("username")
+            val password = item.optString("password")
+
+            if (!isWebOrigin(origin) || password.isBlank() ||
+                origin.length > 4096 || username.length > 4096 ||
+                password.length > 16384 || realm.length > 4096 ||
+                formAction.length > 4096 || (realm.isNotBlank() && formAction.isNotBlank())
+            ) {
+                rejected++
+                errors.put(
+                    JSONObject()
+                        .put("index", index)
+                        .put("origin", origin.take(256))
+                        .put("message", "Passworteintrag ist ungültig oder wird nicht unterstützt.")
+                )
+                continue
+            }
+
+            val entry = LoginEntry(
+                origin = origin,
+                formActionOrigin = formAction.ifBlank { null },
+                httpRealm = realm.ifBlank { null },
+                usernameField = item.optString("usernameField"),
+                passwordField = item.optString("passwordField"),
+                username = username,
+                password = password,
+            )
+
+            try {
+                val existing = local.firstOrNull { login ->
+                    login.origin == origin &&
+                        login.formActionOrigin.orEmpty() == formAction &&
+                        login.httpRealm.orEmpty() == realm &&
+                        login.username == username
+                }
+
+                when {
+                    existing == null -> {
+                        val saved = storage.add(entry)
+                        local.add(saved)
+                        added++
+                    }
+                    existing.password == password -> unchanged++
+                    (item.optLong("timePasswordChanged", item.optLong("updatedAt", 0L))) >
+                        existing.timePasswordChanged -> {
+                        val saved = storage.update(existing.guid, entry)
+                        val position = local.indexOfFirst { it.guid == existing.guid }
+                        if (position >= 0) local[position] = saved
+                        updated++
+                    }
+                    else -> unchanged++
+                }
+            } catch (error: Exception) {
+                rejected++
+                errors.put(
+                    JSONObject()
+                        .put("index", index)
+                        .put("origin", origin.take(256))
+                        .put("message", error.message ?: error.javaClass.simpleName)
+                )
+            }
+        }
+
+        return JSONObject()
+            .put("ok", true)
+            .put("added", added)
+            .put("updated", updated)
+            .put("unchanged", unchanged)
+            .put("rejected", rejected)
+            .put("errors", errors)
+    }
+
+    private fun isWebOrigin(value: String): Boolean {
+        return value.startsWith("https://", ignoreCase = true) ||
+            value.startsWith("http://", ignoreCase = true)
     }
 }
 ''', encoding="utf-8")
@@ -403,7 +589,7 @@ import java.util.WeakHashMap
  * Blocks the browser surface whenever Automotive UX restrictions require distraction
  * optimization. Unknown/unavailable car state fails closed. No gear or speed sensor is used.
  */
-object SchleimParkedModeGuard {
+@Suppress("DEPRECATION")\nobject SchleimParkedModeGuard {
     private data class ActivityState(
         var car: Car? = null,
         var manager: CarUxRestrictionsManager? = null,
