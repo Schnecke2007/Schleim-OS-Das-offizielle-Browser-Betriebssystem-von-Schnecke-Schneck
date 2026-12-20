@@ -274,12 +274,18 @@ def patch_native_fenix_features(app_root: Path) -> None:
     settings_fragment.write_text(settings_text, encoding="utf-8")
 
     core_text = core.read_text(encoding="utf-8")
-    core_import = "import org.mozilla.fenix.SchleimExtensionState\n"
-    if core_import not in core_text:
-        anchor = "import org.mozilla.fenix.Config\n"
+    core_imports = "import org.mozilla.fenix.SchleimExtensionState\\nimport org.mozilla.fenix.SchleimFenixNativeBridge\\n"
+    if "import org.mozilla.fenix.SchleimExtensionState\\n" not in core_text:
+        anchor = "import org.mozilla.fenix.Config\\n"
         if anchor not in core_text:
             raise RuntimeError("Fenix Core.kt import anchor was not found.")
-        core_text = core_text.replace(anchor, anchor + core_import, 1)
+        core_text = core_text.replace(anchor, anchor + core_imports, 1)
+    elif "import org.mozilla.fenix.SchleimFenixNativeBridge\\n" not in core_text:
+        core_text = core_text.replace(
+            "import org.mozilla.fenix.SchleimExtensionState\\n",
+            core_imports,
+            1,
+        )
     old_success = '''                        onSuccess = {
                             android.util.Log.i("SchleimBrowser", "Built-in Schleim extension installed.")
                         },'''
@@ -308,6 +314,49 @@ object SchleimExtensionState {
     var accountPageUrl: String? = null
 }
 ''', encoding="utf-8")
+
+
+    native_bridge.write_text('''/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+package org.mozilla.fenix
+
+import mozilla.components.concept.engine.EngineSession
+import mozilla.components.concept.engine.webextension.MessageHandler
+import mozilla.components.concept.engine.webextension.WebExtension
+import org.json.JSONObject
+
+/**
+ * Minimal native messaging adapter for the shared Schleim profile bootstrap.
+ * Fenix owns a single browser profile in this build. The native Firefox password/profile
+ * adapter is not exposed until its data migration and encrypted storage path are verified.
+ */
+object SchleimFenixNativeBridge {
+    fun register(extension: WebExtension) {
+        extension.registerBackgroundMessageHandler("browser", object : MessageHandler {
+            override fun onMessage(message: Any, source: EngineSession?): Any? {
+                val payload = when (message) {
+                    is JSONObject -> message
+                    is Map<*, *> -> JSONObject(message.entries.associate { it.key.toString() to it.value })
+                    else -> JSONObject()
+                }
+                return when (payload.optString("action")) {
+                    "profile.current" -> JSONObject()
+                        .put("ok", true)
+                        .put("profileId", "fenix-default")
+                        .put("profileName", "Standard")
+                        .put("guest", false)
+                    else -> JSONObject()
+                        .put("ok", false)
+                        .put("error", "Diese native Schleim-Aktion ist in Fenix noch nicht verfügbar.")
+                }
+            }
+        })
+    }
+}
+''', encoding="utf-8")
+
 
     # Browser category is supported for parked Android Automotive OS apps.
     # The app must not be marked distractionOptimized; the system blocks it while driving.
