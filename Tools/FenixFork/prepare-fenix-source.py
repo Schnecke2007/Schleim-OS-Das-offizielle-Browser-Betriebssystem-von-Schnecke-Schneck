@@ -136,8 +136,17 @@ def prepare_extension(repo_root: Path, source_root: Path) -> None:
     # native Fenix settings entry opens this packaged account page using the
     # runtime moz-extension base URL supplied by GeckoView.
     manifest.pop("experiment_apis", None)
+    # These are the same WebExtension APIs used by the desktop native profile
+    # workflow. Fenix needs explicit permissions to read and merge bookmarks,
+    # history, open tabs and the native password bridge.
     manifest["permissions"] = list(dict.fromkeys(
-        manifest.get("permissions", []) + ["geckoViewAddons", "nativeMessaging"]
+        manifest.get("permissions", []) + [
+            "geckoViewAddons",
+            "nativeMessaging",
+            "bookmarks",
+            "history",
+            "tabs",
+        ]
     ))
 
     background = manifest.get("background") or {}
@@ -160,8 +169,13 @@ def prepare_extension(repo_root: Path, source_root: Path) -> None:
         raise RuntimeError("The Schleim extension must remain Manifest V3.")
     if manifest.get("chrome_url_overrides", {}).get("newtab") != "pages/newtab.html":
         raise RuntimeError("The Schleim new-tab override is missing or has changed.")
-    if "nativeMessaging" not in manifest.get("permissions", []):
-        raise RuntimeError("The Schleim native messaging permission is required.")
+    required_native_permissions = {"nativeMessaging", "bookmarks", "history", "tabs"}
+    missing_native_permissions = required_native_permissions.difference(manifest.get("permissions", []))
+    if missing_native_permissions:
+        raise RuntimeError(
+            "The shared native profile workflow requires WebExtension permissions: "
+            + ", ".join(sorted(missing_native_permissions))
+        )
 
     manifest_path.write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
