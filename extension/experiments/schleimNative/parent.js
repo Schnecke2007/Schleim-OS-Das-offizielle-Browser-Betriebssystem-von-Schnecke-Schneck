@@ -6,22 +6,31 @@
 this.schleimNative = class extends ExtensionAPI {
   getAPI(context) {
     const isWebOrigin = value => /^https?:\/\//i.test(String(value || ""));
-    const normalize = item => ({
-      origin: String(item?.origin || ""),
-      formActionOrigin: String(item?.formActionOrigin || ""),
-      httpRealm: String(item?.httpRealm || ""),
-      username: String(item?.username || ""),
-      password: String(item?.password || ""),
-      usernameField: String(item?.usernameField || ""),
-      passwordField: String(item?.passwordField || ""),
-      timeCreated: Number(item?.timeCreated) || 0,
-      timeLastUsed: Number(item?.timeLastUsed) || 0,
-      // Android stores updatedAt in epoch milliseconds. Firefox 161 Login Manager
-      // metadata also expects epoch milliseconds; multiplying by 1000 makes the
-      // timestamp exceed LoginManager.MAX_DATE_MS and causes the import to fail.
-      timePasswordChanged: Number(item?.timePasswordChanged) || (Number(item?.updatedAt) > 0 ? Number(item.updatedAt) : 0),
-      timesUsed: Number(item?.timesUsed) || 0
-    });
+    const normalize = item => {
+      const origin = String(item?.origin || "");
+      const httpRealm = String(item?.httpRealm || "");
+      const suppliedFormActionOrigin = String(item?.formActionOrigin || "");
+      // Older Android exports stored only the login origin. Firefox's native
+      // Login Manager requires either formActionOrigin or httpRealm; for a
+      // normal web-form login the origin is the safe legacy fallback.
+      const formActionOrigin = suppliedFormActionOrigin || (!httpRealm && isWebOrigin(origin) ? origin : "");
+      return {
+        origin,
+        formActionOrigin,
+        httpRealm,
+        username: String(item?.username || ""),
+        password: String(item?.password || ""),
+        usernameField: String(item?.usernameField || ""),
+        passwordField: String(item?.passwordField || ""),
+        timeCreated: Number(item?.timeCreated) || 0,
+        timeLastUsed: Number(item?.timeLastUsed) || 0,
+        // Android stores updatedAt in epoch milliseconds. Firefox 161 Login Manager
+        // metadata also expects epoch milliseconds; multiplying by 1000 makes the
+        // timestamp exceed LoginManager.MAX_DATE_MS and causes the import to fail.
+        timePasswordChanged: Number(item?.timePasswordChanged) || (Number(item?.updatedAt) > 0 ? Number(item.updatedAt) : 0),
+        timesUsed: Number(item?.timesUsed) || 0
+      };
+    };
     const createLogin = entry => {
       const LoginInfo = new CC("@mozilla.org/login-manager/loginInfo;1", "nsILoginInfo", "init");
       const login = new LoginInfo(
