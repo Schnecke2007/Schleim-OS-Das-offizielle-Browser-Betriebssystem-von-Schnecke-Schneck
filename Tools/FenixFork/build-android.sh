@@ -5,13 +5,15 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../.." && pwd)"
 PIN="$(tr -d '\r\n' < "$SCRIPT_DIR/UPSTREAM_REVISION")"
 SOURCE_DIR="${SCHLEIM_FIREFOX_SOURCE:-$HOME/mozilla-source/firefox-android}"
-ARTIFACT_DIR="${SCHLEIM_FENIX_ARTIFACTS:-$REPO_ROOT/artifacts/fenix-android-baseline}"
+ARTIFACT_DIR="${SCHLEIM_FENIX_ARTIFACTS:-$REPO_ROOT/artifacts/schleim-fenix-android-shell}"
 
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
 [[ -f "$SOURCE_DIR/mach" ]] || fail "Mozilla Firefox source not found at '$SOURCE_DIR'. Run bootstrap-android.sh first."
 [[ -d "$SOURCE_DIR/.git" ]] || fail "'$SOURCE_DIR' is not a Git checkout."
 [[ "$(git -C "$SOURCE_DIR" rev-parse HEAD)" == "$PIN" ]] || fail "Mozilla source is not pinned to $PIN."
+
+python3 "$SCRIPT_DIR/prepare-fenix-source.py" --source "$SOURCE_DIR" --repo-root "$REPO_ROOT"
 
 cd "$SOURCE_DIR"
 ANDROID_HOME="${ANDROID_HOME:-$HOME/.mozbuild/android-sdk-linux}"
@@ -32,7 +34,7 @@ fi
 unzip -t "$APK" >/dev/null || fail "The generated Fenix APK is not a valid ZIP/APK archive."
 
 mkdir -p "$ARTIFACT_DIR"
-cp "$APK" "$ARTIFACT_DIR/Mozilla-Fenix-161.0.1-baseline-debug.apk"
+cp "$APK" "$ARTIFACT_DIR/Schleim-Fenix-Android-shell-debug.apk"
 cat > "$ARTIFACT_DIR/build-info.txt" <<EOF
 Upstream repository: https://github.com/mozilla-firefox/firefox
 Upstream tag: FIREFOX_161_0_1_RELEASE
