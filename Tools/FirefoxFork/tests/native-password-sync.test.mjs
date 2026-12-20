@@ -19,7 +19,7 @@ test("Android updatedAt is converted and newer passwords replace older Firefox l
   };
   const services = {
     logins: {
-      async getAllLoginsAsync() { return [local]; },
+      async getAllLogins() { return [local]; },
       async addLoginAsync(login) { this.items.push(login); },
       async modifyLoginAsync(oldLogin, newLogin) { Object.assign(oldLogin, newLogin); },
       items: [local]
@@ -64,7 +64,7 @@ test("imports legacy Android logins that only contain an origin", async () => {
   const services = {
     logins: {
       added: [],
-      async getAllLoginsAsync() { return []; },
+      async getAllLogins() { return []; },
       async addLoginAsync(login) { this.added.push(login); },
       async modifyLoginAsync() {}
     }
@@ -98,4 +98,63 @@ test("imports legacy Android logins that only contain an origin", async () => {
   assert.equal(services.logins.added.length, 1);
   assert.equal(services.logins.added[0].formActionOrigin, "https://legacy.example");
   assert.equal(services.logins.added[0].httpRealm, null);
+});
+
+
+test("uses the Firefox 161 getAllLogins Promise API without the obsolete Async-suffixed name", async () => {
+  const local = {
+    origin: "https://example.test",
+    formActionOrigin: "https://example.test/login",
+    httpRealm: "",
+    username: "schnecke",
+    password: "same-password",
+    usernameField: "user",
+    passwordField: "pass",
+    timePasswordChanged: 1_800_000_000_000
+  };
+  const services = {
+    logins: {
+      async getAllLogins() { return [local]; },
+      async getAllLoginsAsync() { throw new Error("The obsolete API must not be used when getAllLogins exists."); },
+      async addLoginAsync() { throw new Error("No login should be added."); },
+      async modifyLoginAsync() { throw new Error("No login should be modified."); }
+    }
+  };
+  class ExtensionAPI {}
+  const context = {
+    ExtensionAPI,
+    Services: services,
+    Ci: { nsILoginMetaInfo: {} },
+    CC: function () { throw new Error("No LoginInfo should be constructed."); },
+    console
+  };
+  vm.runInNewContext(adapterSource, context, { filename: "parent.js" });
+  const api = new context.schleimNative().getAPI({});
+  const passwords = await api.schleimNative.getPasswords();
+  assert.equal(passwords.length, 1);
+  assert.equal(passwords[0].password, "same-password");
+});
+
+test("reports a useful password-store error when Firefox cannot unlock its native logins", async () => {
+  const services = {
+    logins: {
+      async getAllLogins() {
+        throw new Error("Primary password locked");
+      }
+    }
+  };
+  class ExtensionAPI {}
+  const context = {
+    ExtensionAPI,
+    Services: services,
+    Ci: { nsILoginMetaInfo: {} },
+    CC: function () { throw new Error("No LoginInfo should be constructed."); },
+    console
+  };
+  vm.runInNewContext(adapterSource, context, { filename: "parent.js" });
+  const api = new context.schleimNative().getAPI({});
+  await assert.rejects(
+    api.schleimNative.getPasswords(),
+    /Firefox konnte den nativen Passwortspeicher nicht lesen.*Primary password locked/
+  );
 });
