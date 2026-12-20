@@ -13,18 +13,42 @@
           "items": {
             "type": "object",
             "properties": {
-              "origin": { "type": "string" },
-              "formActionOrigin": { "type": "string" },
-              "httpRealm": { "type": "string" },
-              "username": { "type": "string" },
-              "password": { "type": "string" },
-              "usernameField": { "type": "string" },
-              "passwordField": { "type": "string" },
-              "timeCreated": { "type": "number" },
-              "timeLastUsed": { "type": "number" },
-                "timePasswordChanged": { "type": "number" },
-                "updatedAt": { "type": "number" },
-              "timesUsed": { "type": "number" }
+              "origin": {
+                "type": "string"
+              },
+              "formActionOrigin": {
+                "type": "string"
+              },
+              "httpRealm": {
+                "type": "string"
+              },
+              "username": {
+                "type": "string"
+              },
+              "password": {
+                "type": "string"
+              },
+              "usernameField": {
+                "type": "string"
+              },
+              "passwordField": {
+                "type": "string"
+              },
+              "timeCreated": {
+                "type": "number"
+              },
+              "timeLastUsed": {
+                "type": "number"
+              },
+              "timePasswordChanged": {
+                "type": "number"
+              },
+              "updatedAt": {
+                "type": "number"
+              },
+              "timesUsed": {
+                "type": "number"
+              }
             }
           }
         }
@@ -40,18 +64,42 @@
             "items": {
               "type": "object",
               "properties": {
-                "origin": { "type": "string" },
-                "formActionOrigin": { "type": "string" },
-                "httpRealm": { "type": "string" },
-                "username": { "type": "string" },
-                "password": { "type": "string" },
-                "usernameField": { "type": "string" },
-                "passwordField": { "type": "string" },
-                "timeCreated": { "type": "number" },
-                "timeLastUsed": { "type": "number" },
-                "timePasswordChanged": { "type": "number" },
-              "updatedAt": { "type": "number" },
-                "timesUsed": { "type": "number" }
+                "origin": {
+                  "type": "string"
+                },
+                "formActionOrigin": {
+                  "type": "string"
+                },
+                "httpRealm": {
+                  "type": "string"
+                },
+                "username": {
+                  "type": "string"
+                },
+                "password": {
+                  "type": "string"
+                },
+                "usernameField": {
+                  "type": "string"
+                },
+                "passwordField": {
+                  "type": "string"
+                },
+                "timeCreated": {
+                  "type": "number"
+                },
+                "timeLastUsed": {
+                  "type": "number"
+                },
+                "timePasswordChanged": {
+                  "type": "number"
+                },
+                "updatedAt": {
+                  "type": "number"
+                },
+                "timesUsed": {
+                  "type": "number"
+                }
               }
             }
           }
@@ -59,10 +107,32 @@
         "returns": {
           "type": "object",
           "properties": {
-            "added": { "type": "integer" },
-            "updated": { "type": "integer" },
-            "unchanged": { "type": "integer" },
-            "rejected": { "type": "integer" }
+            "added": {
+              "type": "integer"
+            },
+            "updated": {
+              "type": "integer"
+            },
+            "unchanged": {
+              "type": "integer"
+            },
+            "rejected": {
+              "type": "integer"
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "origin": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
           }
         }
       }

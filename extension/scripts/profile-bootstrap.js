@@ -14,7 +14,15 @@
       }
       if (globalThis.browser?.runtime?.sendNativeMessage) {
         const response = await browser.runtime.sendNativeMessage('browser', { action: 'profile.current' });
-        if (response?.ok && response.profileId) return { profileId: response.profileId, profileName: response.profileName || 'Android-Profil', guest: !!response.guest, managed: true, desktop: false };
+        if (response?.ok && response.profileId) return {
+          profileId: response.profileId,
+          profileName: response.profileName || 'Android-Profil',
+          guest: !!response.guest,
+          managed: true,
+          desktop: false,
+          nativeFirefox: response.nativeFirefox === true && response.passwordStorage === 'geckoview',
+          nativeFenix: response.nativeFirefox === true && response.passwordStorage === 'geckoview'
+        };
       }
     } catch {}
     return { managed: false, desktop: false };

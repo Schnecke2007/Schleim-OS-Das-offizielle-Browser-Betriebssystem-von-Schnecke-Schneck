@@ -408,7 +408,13 @@ class NativeGeckoIntegrationTest(unittest.TestCase):
         self.assertIn("data-ssos-native-save", account)
         self.assertIn("data-ssos-native-restore", account)
         self.assertIn("data-ssos-native-sync", account)
-        self.assertIn("browser.schleimNative.getPasswords()", account)
+        # Desktop Firefox and Fenix use separate native transports behind
+        # the same profile export/import contract.
+        self.assertIn("async function nativeGetPasswords()", account)
+        self.assertIn("typeof nativeApi?.getPasswords === 'function'", account)
+        self.assertIn("browser.runtime.sendNativeMessage('browser', { action: 'passwords.get' })", account)
+        self.assertIn("async function nativeMergePasswords(entries)", account)
+        self.assertIn("action: 'passwords.merge'", account)
         self.assertNotIn("browser.cookies.getAllCookieStores()", account)
         self.assertIn("browser.bookmarks.getTree()", account)
         self.assertIn("browser.history.search", account)

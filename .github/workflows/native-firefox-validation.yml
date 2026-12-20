@@ -10,6 +10,7 @@ on:
       - 'extension/scripts/profile-bootstrap.js'
       - 'extension/scripts/app.js'
       - 'extension/scripts/schleim-account.js'
+      - 'extension/scripts/native-cloud-envelope.js'
       - 'extension/scripts/native-firefox-startup.js'
       - 'extension/experiments/**'
       - '.github/workflows/native-firefox-validation.yml'

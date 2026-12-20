@@ -6,22 +6,31 @@
 this.schleimNative = class extends ExtensionAPI {
   getAPI(context) {
     const isWebOrigin = value => /^https?:\/\//i.test(String(value || ""));
-    const normalize = item => ({
-      origin: String(item?.origin || ""),
-      formActionOrigin: String(item?.formActionOrigin || ""),
-      httpRealm: String(item?.httpRealm || ""),
-      username: String(item?.username || ""),
-      password: String(item?.password || ""),
-      usernameField: String(item?.usernameField || ""),
-      passwordField: String(item?.passwordField || ""),
-      timeCreated: Number(item?.timeCreated) || 0,
-      timeLastUsed: Number(item?.timeLastUsed) || 0,
-      // Android stores updatedAt in epoch milliseconds. Firefox 161 Login Manager
-      // metadata also expects epoch milliseconds; multiplying by 1000 makes the
-      // timestamp exceed LoginManager.MAX_DATE_MS and causes the import to fail.
-      timePasswordChanged: Number(item?.timePasswordChanged) || (Number(item?.updatedAt) > 0 ? Number(item.updatedAt) : 0),
-      timesUsed: Number(item?.timesUsed) || 0
-    });
+    const normalize = item => {
+      const origin = String(item?.origin || "");
+      const httpRealm = String(item?.httpRealm || "");
+      const suppliedFormActionOrigin = String(item?.formActionOrigin || "");
+      // Older Android exports stored only the login origin. Firefox's native
+      // Login Manager requires either formActionOrigin or httpRealm; for a
+      // normal web-form login the origin is the safe legacy fallback.
+      const formActionOrigin = suppliedFormActionOrigin || (!httpRealm && isWebOrigin(origin) ? origin : "");
+      return {
+        origin,
+        formActionOrigin,
+        httpRealm,
+        username: String(item?.username || ""),
+        password: String(item?.password || ""),
+        usernameField: String(item?.usernameField || ""),
+        passwordField: String(item?.passwordField || ""),
+        timeCreated: Number(item?.timeCreated) || 0,
+        timeLastUsed: Number(item?.timeLastUsed) || 0,
+        // Android stores updatedAt in epoch milliseconds. Firefox 161 Login Manager
+        // metadata also expects epoch milliseconds; multiplying by 1000 makes the
+        // timestamp exceed LoginManager.MAX_DATE_MS and causes the import to fail.
+        timePasswordChanged: Number(item?.timePasswordChanged) || (Number(item?.updatedAt) > 0 ? Number(item.updatedAt) : 0),
+        timesUsed: Number(item?.timesUsed) || 0
+      };
+    };
     const createLogin = entry => {
       const LoginInfo = new CC("@mozilla.org/login-manager/loginInfo;1", "nsILoginInfo", "init");
       const login = new LoginInfo(
@@ -41,10 +50,33 @@ this.schleimNative = class extends ExtensionAPI {
       return login;
     };
     const getAllLogins = async () => {
-      if (typeof Services.logins.getAllLoginsAsync === "function") {
-        return Services.logins.getAllLoginsAsync();
+      // Firefox 161 exposes getAllLogins() as an asynchronous Promise method.
+      // Some older development builds exposed getAllLoginsAsync(); support both,
+      // but never call the removed synchronous Login Manager API.
+      const manager = Services.logins;
+      const read = typeof manager.getAllLogins === "function"
+        ? manager.getAllLogins.bind(manager)
+        : typeof manager.getAllLoginsAsync === "function"
+          ? manager.getAllLoginsAsync.bind(manager)
+          : null;
+      if (!read) {
+        throw new Error("Firefox 161 stellt keine unterstützte Methode zum Lesen des nativen Passwortspeichers bereit.");
       }
-      return Services.logins.getAllLogins();
+      try {
+        const entries = await read();
+        if (!Array.isArray(entries)) {
+          throw new Error("Firefox hat keine gültige Passwortliste zurückgegeben.");
+        }
+        return entries;
+      } catch (error) {
+        const detail = String(error?.message || error || "");
+        throw new Error(
+          "Firefox konnte den nativen Passwortspeicher nicht lesen. " +
+          (detail && !/unexpected error occurred/i.test(detail)
+            ? detail
+            : "Prüfe, ob der Firefox-Passwortspeicher entsperrt ist und das Hauptpasswort akzeptiert wurde.")
+        );
+      }
     };
     const addLogin = async login => {
       if (typeof Services.logins.addLoginAsync === "function") {
@@ -66,10 +98,13 @@ this.schleimNative = class extends ExtensionAPI {
           // Firefox's current password store is asynchronous (and may use
           // the Rust-backed store). Prefer the async API and wait for it.
           const entries = await getAllLogins();
-          return entries
+          const passwords = entries
             .map(normalize)
-            .filter(entry => isWebOrigin(entry.origin))
-            .slice(0, 20000);
+            .filter(entry => isWebOrigin(entry.origin));
+          if (passwords.length > 20000) {
+            throw new Error("Der native Firefox-Passwortspeicher enthält mehr als 20.000 Web-Logins. Das Profil wurde nicht gekürzt gesichert.");
+          }
+          return passwords;
         },
 
         async mergePasswords(entries) {
@@ -81,6 +116,7 @@ this.schleimNative = class extends ExtensionAPI {
           let updated = 0;
           let unchanged = 0;
           let rejected = 0;
+          const errors = [];
 
           // Load once; refresh the in-memory snapshot after each successful
           // change to prevent duplicate imports within a single backup.
@@ -128,11 +164,17 @@ this.schleimNative = class extends ExtensionAPI {
               // Continue with the remaining records; the caller receives a
               // rejected count and can retry after unlocking the Primary Password.
               rejected++;
+              if (errors.length < 20) {
+                errors.push({
+                  origin: entry.origin.slice(0, 256),
+                  message: String(error?.message || error || "Unbekannter Firefox-Login-Manager-Fehler")
+                });
+              }
               console.error("[Schleim Native Sync] Login Manager import failed", error);
             }
           }
 
-          return { added, updated, unchanged, rejected };
+          return { added, updated, unchanged, rejected, errors };
         }
       }
     };

@@ -72,6 +72,7 @@
       nativeSyncLoading:'Verschlüsselte Firefox-Sicherung wird geladen …',
       nativeSyncMerging:'Lokale Firefox-Daten werden mit der Cloud abgeglichen …',
       nativeSyncRestored:'Firefox-Daten wurden mit dem lokalen Profil zusammengeführt.',
+      nativeSyncPartial:'Die Wiederherstellung wurde nur teilweise abgeschlossen. Nicht übernommene Daten werden ausdrücklich angezeigt.',
       nativeSyncCompleted:'Abgleich abgeschlossen. Die zusammengeführten Daten wurden erneut verschlüsselt in der Cloud gespeichert.',
       nativeSyncConfirm:'Das gemeinsame Browserprofil wird im privaten Schleim-Cloud-Repository gespeichert. Website-Cookies und aktive Website-Sitzungen werden nicht übertragen. Fortfahren?',
       nativeSyncRestoreConfirm:'Das gemeinsame Browserprofil wird mit dem aktuellen Firefox-Profil zusammengeführt. Vorhandene lokale Daten werden nicht pauschal gelöscht. Fortfahren?',
@@ -120,6 +121,7 @@
       nativeSyncLoading:'Loading encrypted Firefox backup …',
       nativeSyncMerging:'Reconciling local Firefox data with Schleim Cloud …',
       nativeSyncRestored:'Firefox data was merged into the local profile.',
+      nativeSyncPartial:'The restore only partially completed. Items that could not be imported are reported explicitly.',
       nativeSyncCompleted:'Synchronization finished. The merged data was encrypted and saved to the cloud again.',
       nativeSyncConfirm:'The shared browser profile will be saved to the private Schleim cloud repository. Website cookies and active website sessions are not transferred. Continue?',
       nativeSyncRestoreConfirm:'The shared browser profile will be merged with the current Firefox profile. Existing local data will not be deleted wholesale. Continue?',
@@ -168,6 +170,7 @@
       nativeSyncLoading:'Versleutelde Firefox-back-up laden …',
       nativeSyncMerging:'Lokale Firefox-gegevens met Schleim Cloud samenvoegen …',
       nativeSyncRestored:'Firefox-gegevens zijn samengevoegd met het lokale profiel.',
+      nativeSyncPartial:'De herstelactie is gedeeltelijk voltooid. Gegevens die niet konden worden geïmporteerd worden expliciet vermeld.',
       nativeSyncCompleted:'Synchronisatie voltooid. De samengevoegde gegevens zijn opnieuw versleuteld en opgeslagen in de cloud.',
       nativeSyncConfirm:'Het gedeelde browserprofiel wordt opgeslagen in de privérepository van Schleim Cloud. Websitecookies en actieve websitesessies worden niet overgedragen. Doorgaan?',
       nativeSyncRestoreConfirm:'Het gedeelde browserprofiel wordt samengevoegd met het huidige Firefox-profiel. Bestaande lokale gegevens worden niet in één keer verwijderd. Doorgaan?',
@@ -935,13 +938,108 @@
       return Array.isArray(value)?value:[];
     } catch { return []; }
   }
+
+  function hasNativeFirefoxPasswordBridge() {
+    const nativeApi = globalThis.browser?.schleimNative;
+    if (typeof nativeApi?.getPasswords === 'function' && typeof nativeApi?.mergePasswords === 'function') return true;
+    return window.SSOS_PROFILE_BOOTSTRAP?.nativeFenix === true &&
+      typeof globalThis.browser?.runtime?.sendNativeMessage === 'function';
+  }
+  async function nativeGetPasswords() {
+    const nativeApi = globalThis.browser?.schleimNative;
+    if (typeof nativeApi?.getPasswords === 'function') {
+      try {
+        const entries = await nativeApi.getPasswords();
+        if (!Array.isArray(entries)) throw new Error('Firefox hat keine gültige Passwortliste zurückgegeben.');
+        return entries;
+      } catch (error) {
+        const detail = String(error?.message || error || '');
+        throw new Error('Firefox konnte den nativen Passwortspeicher nicht lesen. ' +
+          (detail && !/unexpected error occurred/i.test(detail) ? detail : 'Firefox hat keine genaue Fehlerursache gemeldet. ' +
+            'Prüfe, ob der Firefox-Passwortspeicher entsperrt ist.'));
+      }
+    }
+    if (window.SSOS_PROFILE_BOOTSTRAP?.nativeFenix === true &&
+        typeof globalThis.browser?.runtime?.sendNativeMessage === 'function') {
+      let response;
+      try {
+        response = await browser.runtime.sendNativeMessage('browser', { action: 'passwords.get' });
+      } catch (error) {
+        throw new Error('Fenix konnte die verschlüsselten gespeicherten Passwörter nicht lesen: ' +
+          String(error?.message || error || 'Unbekannter GeckoView-Fehler'));
+      }
+      if (!response?.ok || !Array.isArray(response.passwords)) {
+        throw new Error(response?.error || 'Fenix hat keine gültige native Passwortliste zurückgegeben.');
+      }
+      if (response.truncated === true) {
+        throw new Error('Der native Fenix-Passwortspeicher enthält mehr als 20.000 Web-Logins. Das Profil wurde nicht gekürzt gesichert.');
+      }
+      return response.passwords;
+    }
+    throw new Error(t('nativeSyncUnavailable'));
+  }
+  async function nativeMergePasswords(entries) {
+    const nativeApi = globalThis.browser?.schleimNative;
+    if (typeof nativeApi?.mergePasswords === 'function') {
+      try {
+        return await nativeApi.mergePasswords(entries);
+      } catch (error) {
+        throw new Error('Firefox konnte die gesicherten Passwörter nicht in den nativen Passwortspeicher übernehmen: ' +
+          String(error?.message || error || 'Unbekannter Firefox-Fehler'));
+      }
+    }
+    if (window.SSOS_PROFILE_BOOTSTRAP?.nativeFenix === true &&
+        typeof globalThis.browser?.runtime?.sendNativeMessage === 'function') {
+      let response;
+      try {
+        response = await browser.runtime.sendNativeMessage('browser', {
+          action: 'passwords.merge',
+          entries
+        });
+      } catch (error) {
+        throw new Error('Fenix konnte die gesicherten Passwörter nicht in den nativen Passwortspeicher übernehmen: ' +
+          String(error?.message || error || 'Unbekannter GeckoView-Fehler'));
+      }
+      if (!response?.ok) {
+        throw new Error(response?.error || 'Fenix hat die native Passwortwiederherstellung abgelehnt.');
+      }
+      return response;
+    }
+    throw new Error(t('nativeSyncUnavailable'));
+  }
+  function summarizeNativeRestore(results) {
+    const names = {
+      bookmarks: 'Lesezeichen',
+      passwords: 'Passwörter',
+      tabs: 'Tabs',
+      history: 'Verlauf'
+    };
+    const pieces = [];
+    const failures = [];
+    for (const [key, value] of Object.entries(results || {})) {
+      const name = names[key] || key;
+      const item = value || {};
+      const added = Number(item.added ?? item.opened ?? 0);
+      const updated = Number(item.updated || 0);
+      const unchanged = Number(item.unchanged ?? item.skipped ?? 0);
+      const rejected = Number(item.rejected || 0);
+      pieces.push(name + ': +' + added + (updated ? ', aktualisiert ' + updated : '') +
+        (unchanged ? ', unverändert ' + unchanged : '') +
+        (rejected ? ', fehlgeschlagen ' + rejected : ''));
+      if (item.error || rejected > 0) {
+        const detail = item.error || item.errors?.slice?.(0, 2).map(error => error?.message).filter(Boolean).join(' / ');
+        failures.push(name + (detail ? ': ' + detail : ': ' + rejected + ' Einträge konnten nicht übernommen werden'));
+      }
+    }
+    return { text: pieces.join(' · '), failures };
+  }
   async function collectNativeFirefoxData() {
-    if (!window.SSOS_PROFILE_BOOTSTRAP?.nativeFirefox || !globalThis.browser?.schleimNative) throw new Error(t('nativeSyncUnavailable'));
+    if (!window.SSOS_PROFILE_BOOTSTRAP?.nativeFirefox || !hasNativeFirefoxPasswordBridge()) throw new Error(t('nativeSyncUnavailable'));
     const [bookmarkTree,historyItems,tabs,passwords]=await Promise.all([
       browser.bookmarks.getTree(),
       browser.history.search({text:'',startTime:0,maxResults:NATIVE_HISTORY_LIMIT}),
       browser.tabs.query({}),
-      browser.schleimNative.getPasswords()
+      nativeGetPasswords()
     ]);
     if (!Array.isArray(bookmarkTree)||!Array.isArray(historyItems)||!Array.isArray(tabs)||!Array.isArray(passwords)) throw new Error('Firefox hat unvollständige Profildaten zurückgegeben.');
     const bookmarks=[];
@@ -976,7 +1074,8 @@
       ownerLogin:String(session.user.login),
       preferences:{
         browser_bookmarks:JSON.stringify(bookmarks),browser_history:JSON.stringify(history),
-        saved_open_tabs:JSON.stringify(openTabs),saved_active_tab:activeTabIndex,desktop_mode:true
+        saved_open_tabs:JSON.stringify(openTabs),saved_active_tab:activeTabIndex,
+        desktop_mode:window.SSOS_PROFILE_BOOTSTRAP?.nativeFenix!==true
       },
       passwords:safePasswords,addons:[],windowsExtensions:[],firefoxData:{bookmarkTree}
     };
@@ -998,7 +1097,9 @@
     const localTree = await browser.bookmarks.getTree();
     const localRoot = localTree?.[0];
     const remoteRoot = remoteTree?.[0];
-    if (!localRoot?.id || !remoteRoot || !Array.isArray(remoteRoot.children)) return { added: 0, unchanged: 0 };
+    if (!localRoot?.id || !remoteRoot || !Array.isArray(remoteRoot.children)) {
+      return { added: 0, unchanged: 0, rejected: 0, errors: [] };
+    }
 
     // Firefox exposes a virtual Places root. Creating bookmarks directly below
     // it fails; imports must target one of its real top-level bookmark folders.
@@ -1011,27 +1112,39 @@
 
     let added = 0;
     let unchanged = 0;
+    let rejected = 0;
+    const errors = [];
     async function mergeNodes(nodes, parentId, depth) {
       if (depth > 20 || !Array.isArray(nodes)) return;
       for (const node of nodes.slice(0, 20000)) {
-        const title = String(node?.title || '').slice(0, 2048);
-        if (node?.url && nativeSafeUrl(node.url)) {
-          const existing = await browser.bookmarks.search({ url: node.url });
-          if (existing.some(item => item.parentId === parentId)) { unchanged++; continue; }
-          await browser.bookmarks.create({ parentId, title, url: node.url });
-          added++;
-          continue;
+        try {
+          const title = String(node?.title || '').slice(0, 2048);
+          if (node?.url && nativeSafeUrl(node.url)) {
+            const existing = await browser.bookmarks.search({ url: node.url });
+            if (existing.some(item => item.parentId === parentId)) { unchanged++; continue; }
+            await browser.bookmarks.create({ parentId, title, url: node.url });
+            added++;
+            continue;
+          }
+          if (!Array.isArray(node?.children)) continue;
+          const siblings = await browser.bookmarks.getChildren(parentId);
+          let folder = siblings.find(item => !item.url && item.title === title);
+          if (!folder) {
+            folder = await browser.bookmarks.create({ parentId, title: title || 'Schleim Cloud' });
+            added++;
+          } else {
+            unchanged++;
+          }
+          await mergeNodes(node.children, folder.id, depth + 1);
+        } catch (error) {
+          rejected++;
+          if (errors.length < 10) errors.push({
+            title: String(node?.title || ''),
+            url: String(node?.url || ''),
+            message: String(error?.message || error)
+          });
+          console.error('[Schleim Native Sync] Bookmark import failed', node, error);
         }
-        if (!Array.isArray(node?.children)) continue;
-        const siblings = await browser.bookmarks.getChildren(parentId);
-        let folder = siblings.find(item => !item.url && item.title === title);
-        if (!folder) {
-          folder = await browser.bookmarks.create({ parentId, title: title || 'Schleim Cloud' });
-          added++;
-        } else {
-          unchanged++;
-        }
-        await mergeNodes(node.children, folder.id, depth + 1);
       }
     }
 
@@ -1043,49 +1156,103 @@
     } else {
       const localTopLevel = localRoot.children || [];
       for (const remoteFolder of remoteRoot.children) {
-        const matchingFolder = localTopLevel.find(item => item.id === remoteFolder.id)
-          || localTopLevel.find(item => !item.url && item.title === remoteFolder.title);
-        if (matchingFolder?.id && Array.isArray(remoteFolder.children)) {
-          await mergeNodes(remoteFolder.children, matchingFolder.id, 0);
-        } else {
-          await mergeNodes([remoteFolder], destination.id, 0);
+        try {
+          const matchingFolder = localTopLevel.find(item => item.id === remoteFolder.id)
+            || localTopLevel.find(item => !item.url && item.title === remoteFolder.title);
+          if (matchingFolder?.id && Array.isArray(remoteFolder.children)) {
+            await mergeNodes(remoteFolder.children, matchingFolder.id, 0);
+          } else {
+            await mergeNodes([remoteFolder], destination.id, 0);
+          }
+        } catch (error) {
+          rejected++;
+          if (errors.length < 10) errors.push({
+            title: String(remoteFolder?.title || ''),
+            message: String(error?.message || error)
+          });
+          console.error('[Schleim Native Sync] Top-level bookmark folder import failed', remoteFolder, error);
         }
       }
     }
-    return { added, unchanged };
+    return { added, unchanged, rejected, errors };
   }
   async function mergeNativeHistory(entries) {
     let added = 0;
     let unchanged = 0;
-    const allowed = new Set(['link', 'typed', 'auto_bookmark', 'auto_subframe', 'manual_subframe', 'generated', 'auto_toplevel', 'form_submit', 'reload']);
+    let rejected = 0;
+    const errors = [];
+    const allowed = new Set(['link', 'typed', 'auto_bookmark', 'auto_subframe', 'manual_subframe', 'generated', 'auto_toplevel', 'form_submit', 'reload', 'keyword', 'keyword_generated']);
     for (const item of entries.slice(0, NATIVE_HISTORY_LIMIT)) {
-      if (!nativeSafeUrl(item?.url)) continue;
-      const incomingVisits = Array.isArray(item.visits) ? item.visits : [];
-      const currentVisits = await browser.history.getVisits({ url: item.url }).catch(() => []);
-      const currentTimes = new Set(currentVisits.map(visit => Math.round(Number(visit.visitTime) / 1000)));
-      const candidates = incomingVisits.length ? incomingVisits : [{ visitTime: Number(item.lastVisitTime) || 0, transition: 'link' }];
-      for (const visit of candidates.slice(-100)) {
-        const visitTime = Number(visit.visitTime) || 0;
-        const key = Math.round(visitTime / 1000);
-        if (!visitTime || currentTimes.has(key)) { unchanged++; continue; }
-        const transition = allowed.has(visit.transition) ? visit.transition : 'link';
-        await browser.history.addUrl({ url: item.url, title: String(item.title || ''), visitTime, transition });
-        currentTimes.add(key);
-        added++;
+      if (!nativeSafeUrl(item?.url)) { rejected++; continue; }
+      try {
+        const incomingVisits = Array.isArray(item.visits) ? item.visits : [];
+        const currentVisits = await browser.history.getVisits({ url: item.url }).catch(() => []);
+        const currentTimes = new Set((Array.isArray(currentVisits) ? currentVisits : [])
+          .map(visit => Math.round(Number(visit.visitTime) / 1000)));
+        const candidates = incomingVisits.length
+          ? incomingVisits
+          : [{ visitTime: Number(item.lastVisitTime) || 0, transition: 'link' }];
+        for (const visit of candidates.slice(-100)) {
+          const visitTime = Number(visit.visitTime) || 0;
+          const key = Math.round(visitTime / 1000);
+          if (!visitTime || currentTimes.has(key)) { unchanged++; continue; }
+          const transition = allowed.has(visit.transition) ? visit.transition : 'link';
+          try {
+            await browser.history.addUrl({
+              url: item.url,
+              title: String(item.title || ''),
+              visitTime,
+              transition
+            });
+            currentTimes.add(key);
+            added++;
+          } catch (error) {
+            rejected++;
+            if (errors.length < 10) errors.push({ url: item.url, message: String(error?.message || error) });
+            console.error('[Schleim Native Sync] History import failed for URL', item.url, error);
+          }
+        }
+      } catch (error) {
+        rejected++;
+        if (errors.length < 10) errors.push({ url: item.url, message: String(error?.message || error) });
+        console.error('[Schleim Native Sync] Could not process history item', item?.url, error);
       }
     }
-    return { added, unchanged };
+    return { added, unchanged, rejected, errors };
   }
   async function mergeNativeTabs(entries) {
     const existing=await browser.tabs.query({});
-    const urls=new Set((existing||[]).filter(tab=>!tab.incognito).map(tab=>String(tab.url||'')));
-    let opened=0,skipped=0;
+    const byUrl=new Map((existing||[])
+      .filter(tab=>!tab.incognito&&nativeSafeUrl(tab.url))
+      .map(tab=>[String(tab.url),tab]));
+    let opened=0,skipped=0,rejected=0;
+    const errors=[];
     for (const entry of entries.slice(0,1000)) {
       const url=String(entry?.url||'');
-      if (!nativeSafeUrl(url)||urls.has(url)) {skipped++;continue;}
-      await browser.tabs.create({url,active:false}); urls.add(url); opened++;
+      if (!nativeSafeUrl(url)) {
+        rejected++;
+        if(errors.length<10) errors.push({url,message:'Ungültige Tab-URL.'});
+        continue;
+      }
+      const existingTab=byUrl.get(url);
+      try {
+        if (existingTab) {
+          if (entry?.active && Number.isInteger(existingTab.id)) {
+            await browser.tabs.update(existingTab.id,{active:true});
+          }
+          skipped++;
+          continue;
+        }
+        const tab=await browser.tabs.create({url,active:entry?.active===true});
+        byUrl.set(url,tab);
+        opened++;
+      } catch(error) {
+        rejected++;
+        if(errors.length<10) errors.push({url,message:String(error?.message||error)});
+        console.error('[Schleim Native Sync] Tab restore failed',url,error);
+      }
     }
-    return {opened,skipped};
+    return {opened,skipped,rejected,errors};
   }
   async function mergeNativeFirefoxData(profile) {
     validateNativeFirefoxPayload(profile);
@@ -1103,12 +1270,29 @@
     const tabs=nativeProfileArray(profile,'saved_open_tabs').map((item,index)=>({
       url:String(item?.url||''),title:String(item?.title||''),active:index===activeIndex
     }));
-    return {
-      bookmarks:await mergeNativeBookmarks(bookmarkTree),
-      history:await mergeNativeHistory(history),
-      passwords:await browser.schleimNative.mergePasswords(profile.passwords||[]),
-      tabs:await mergeNativeTabs(tabs)
-    };
+
+    // Import each data class independently. A single invalid history entry or
+    // bookmark must not prevent saved passwords and open tabs from being restored.
+    const results = {};
+    async function runImport(name, operation) {
+      try {
+        results[name] = await operation();
+      } catch (error) {
+        console.error('[Schleim Native Sync] ' + name + ' restore failed', error);
+        results[name] = {
+          added: 0,
+          unchanged: 0,
+          rejected: 1,
+          error: String(error?.message || error)
+        };
+      }
+    }
+
+    await runImport('bookmarks', () => mergeNativeBookmarks(bookmarkTree));
+    await runImport('passwords', () => nativeMergePasswords(profile.passwords||[]));
+    await runImport('tabs', () => mergeNativeTabs(tabs));
+    await runImport('history', () => mergeNativeHistory(history));
+    return results;
   }
   function nativeCloudApiPath() {
     if (!session?.repo?.full_name || !session.repo.default_branch) throw new Error(t('authError'));
@@ -1148,11 +1332,14 @@
       { responseType: 'text', headers: { Accept: 'application/vnd.github.raw+json' } }
     );
     if (typeof raw !== 'string' || !raw.trim()) throw new Error('GitHub hat keine gültige Firefox-Cloud-Sicherung geliefert.');
-    return JSON.parse(raw);
+    if (!globalThis.SSOSNativeCloudEnvelope?.parse) {
+      throw new Error('Der Schleim-Cloud-Parser für Firefox-Sicherungen wurde nicht geladen. Starte Schleim Browser neu.');
+    }
+    return globalThis.SSOSNativeCloudEnvelope.parse(raw);
   }
   async function runNativeFirefoxCloudAction(action) {
     if (!session?.user || !session?.repo?.private) throw new Error(t('authError'));
-    if (!globalThis.browser?.schleimNative) throw new Error(t('nativeSyncUnavailable'));
+    if (!window.SSOS_PROFILE_BOOTSTRAP?.nativeFirefox || !hasNativeFirefoxPasswordBridge()) throw new Error(t('nativeSyncUnavailable'));
     const field = document.querySelector('[data-ssos-native-passphrase]');
     const passphrase = String(field?.value || '');
     if (passphrase.length < 12) throw new Error(t('nativeSyncPassphraseRequired'));
@@ -1176,9 +1363,25 @@
           if (error.status === 404) throw new Error(t('nativeSyncNoBackup'));
           throw error;
         }
-        const payload = validateNativeFirefoxPayload(await decryptNativeFirefoxPayload(envelope, passphrase));
+        let payload;
+        try {
+          payload = validateNativeFirefoxPayload(await decryptNativeFirefoxPayload(envelope, passphrase));
+        } catch (error) {
+          const detail = String(error?.message || error || '');
+          if (/unexpected error occurred/i.test(detail)) {
+            throw new Error('Die Cloud-Sicherung konnte nicht entschlüsselt oder gelesen werden. ' +
+              'Prüfe das Cloud-Passwort und die Integrität der Datei profile-v1.enc. ' +
+              'Technischer Fehler: ' + detail);
+          }
+          throw error;
+        }
         const results = await mergeNativeFirefoxData(payload);
-        setStatus(t('nativeSyncRestored') + ' ' + JSON.stringify(results));
+        const report = summarizeNativeRestore(results);
+        if (report.failures.length) {
+          throw new Error(t('nativeSyncPartial') + ' ' +
+            report.failures.join(' · ') + (report.text ? ' | Ergebnis: ' + report.text : ''));
+        }
+        setStatus(t('nativeSyncRestored') + ' ' + report.text);
         return;
       }
       if (action === 'sync') {
@@ -1188,7 +1391,12 @@
         catch (error) { if (error.status !== 404) throw error; }
         if (envelope) {
           const remote = validateNativeFirefoxPayload(await decryptNativeFirefoxPayload(envelope, passphrase));
-          await mergeNativeFirefoxData(remote);
+          const results = await mergeNativeFirefoxData(remote);
+          const report = summarizeNativeRestore(results);
+          if (report.failures.length) {
+            throw new Error(t('nativeSyncPartial') + ' ' +
+              report.failures.join(' · '));
+          }
         }
         const merged = await collectNativeFirefoxData();
         await uploadNativeFirefoxBackup(await encryptNativeFirefoxPayload(merged, passphrase));
@@ -1223,6 +1431,7 @@
       else if(action.matches('[data-ssos-native-sync]'))await runNativeFirefoxCloudAction('sync');
       else if(action.matches('[data-ssos-cloud-logout]'))await signOut();
     }catch(error){
+      console.error('[Schleim Account] Cloud/profile action failed', action?.dataset || {}, error);
       setStatus(cloudErrorMessage(error,t('backupError')),true);
     }finally{if(button?.isConnected)button.disabled=false;}
   }
