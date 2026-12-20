@@ -387,7 +387,11 @@ object SchleimFenixNativeBridge {
                         try {
                             result.complete(handle(context, payload))
                         } catch (error: Exception) {
-                            result.completeExceptionally(error)
+                            result.complete(
+                                JSONObject()
+                                    .put("ok", false)
+                                    .put("error", error.message ?: error.javaClass.simpleName)
+                            )
                         }
                     }
                     return result
@@ -492,8 +496,8 @@ object SchleimFenixNativeBridge {
 
             val entry = LoginEntry(
                 origin = origin,
-                formActionOrigin = formAction.ifBlank { null },
-                httpRealm = realm.ifBlank { null },
+                formActionOrigin = formAction.takeIf { it.isNotBlank() },
+                httpRealm = realm.takeIf { it.isNotBlank() },
                 usernameField = item.optString("usernameField"),
                 passwordField = item.optString("passwordField"),
                 username = username,
