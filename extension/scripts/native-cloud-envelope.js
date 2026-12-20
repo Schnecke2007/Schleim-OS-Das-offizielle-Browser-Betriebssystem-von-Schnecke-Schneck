@@ -22,7 +22,7 @@
     // The GitHub Contents endpoint can also return its standard file object.
     // Decode its Base64 content only; the payload itself remains AES-GCM sealed.
     if (response?.encoding === "base64" && typeof response.content === "string") {
-      const encoded = response.content.replace(/\\s/g, "");
+      const encoded = response.content.replace(/\s/g, "");
       if (!encoded || !/^[A-Za-z0-9+/]*={0,2}$/.test(encoded)) {
         throw new Error("Der Base64-Inhalt der Firefox-Cloud-Sicherung ist ungültig.");
       }
