@@ -1071,7 +1071,8 @@
       ownerLogin:String(session.user.login),
       preferences:{
         browser_bookmarks:JSON.stringify(bookmarks),browser_history:JSON.stringify(history),
-        saved_open_tabs:JSON.stringify(openTabs),saved_active_tab:activeTabIndex,desktop_mode:true
+        saved_open_tabs:JSON.stringify(openTabs),saved_active_tab:activeTabIndex,
+        desktop_mode:window.SSOS_PROFILE_BOOTSTRAP?.nativeFenix!==true
       },
       passwords:safePasswords,addons:[],windowsExtensions:[],firefoxData:{bookmarkTree}
     };
@@ -1218,15 +1219,29 @@
   }
   async function mergeNativeTabs(entries) {
     const existing=await browser.tabs.query({});
-    const urls=new Set((existing||[]).filter(tab=>!tab.incognito).map(tab=>String(tab.url||'')));
+    const byUrl=new Map((existing||[])
+      .filter(tab=>!tab.incognito&&nativeSafeUrl(tab.url))
+      .map(tab=>[String(tab.url),tab]));
     let opened=0,skipped=0,rejected=0;
     const errors=[];
     for (const entry of entries.slice(0,1000)) {
       const url=String(entry?.url||'');
-      if (!nativeSafeUrl(url)||urls.has(url)) {skipped++;continue;}
+      if (!nativeSafeUrl(url)) {
+        rejected++;
+        if(errors.length<10) errors.push({url,message:'Ungültige Tab-URL.'});
+        continue;
+      }
+      const existingTab=byUrl.get(url);
       try {
-        await browser.tabs.create({url,active:false});
-        urls.add(url);
+        if (existingTab) {
+          if (entry?.active && Number.isInteger(existingTab.id)) {
+            await browser.tabs.update(existingTab.id,{active:true});
+          }
+          skipped++;
+          continue;
+        }
+        const tab=await browser.tabs.create({url,active:entry?.active===true});
+        byUrl.set(url,tab);
         opened++;
       } catch(error) {
         rejected++;
