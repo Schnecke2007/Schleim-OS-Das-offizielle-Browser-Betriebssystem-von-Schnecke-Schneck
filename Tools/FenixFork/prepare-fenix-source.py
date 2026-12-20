@@ -762,6 +762,29 @@ def main() -> None:
     replace_once(build_gradle, 'applicationIdSuffix ".fenix.debug"', 'applicationIdSuffix ".debug"', "Debug package suffix")
     replace_once(build_gradle, 'applicationIdSuffix ".firefox_beta"', 'applicationIdSuffix ".beta"', "Beta package suffix")
     replace_once(build_gradle, 'applicationIdSuffix ".firefox"', 'applicationIdSuffix ""', "Stable package suffix")
+    replace_once(build_gradle, 'versionCode 1', 'versionCode 35', "Stable Schleim Browser version code")
+    replace_once(build_gradle, 'versionName Config.generateDebugVersionName()', 'versionName "3.23.0"', "Stable Schleim Browser version name")
+    replace_once(
+        build_gradle,
+        '''                if (gradle.mozconfig.substs.MOZILLA_OFFICIAL || System.getenv("MOZ_BUILD_CONFIG_LINT") == "1") {
+                    universalApk true
+                }''',
+        '''                universalApk true''',
+        "Universal Android release APK",
+    )
+    replace_once(
+        build_gradle,
+        '''                output.versionName.set(versionName)
+                output.versionCode.set(versionCodeOverride)''',
+        '''                output.versionName.set(versionName)
+                output.versionCode.set(versionCodeOverride)
+                if (buildType == 'release') {
+                    // Schleim OS 3.23.0 is a direct-download universal APK, not a Play Store ABI split.
+                    output.versionName.set("3.23.0")
+                    output.versionCode.set(35)
+                }''',
+        "Stable Schleim OS release metadata",
+    )
     replace_all(manifest, 'android:label="@string/app_name"', 'android:label="Schleim Browser"', "Launcher label")
     manifest_content = manifest.read_text(encoding="utf-8")
     for attribute in ("icon", "roundIcon"):
