@@ -275,18 +275,18 @@ def patch_native_fenix_features(app_root: Path) -> None:
 
     core_text = core.read_text(encoding="utf-8")
     core_imports = (
-        "import mozilla.components.browser.engine.gecko.webextension.GeckoWebExtension\\n"
-        "import org.mozilla.fenix.SchleimExtensionState\\n"
-        "import org.mozilla.fenix.SchleimFenixNativeBridge\\n"
+        "import mozilla.components.browser.engine.gecko.webextension.GeckoWebExtension\n"
+        "import org.mozilla.fenix.SchleimExtensionState\n"
+        "import org.mozilla.fenix.SchleimFenixNativeBridge\n"
     )
-    if "import org.mozilla.fenix.SchleimExtensionState\\n" not in core_text:
-        anchor = "import org.mozilla.fenix.Config\\n"
+    if "import org.mozilla.fenix.SchleimExtensionState\n" not in core_text:
+        anchor = "import org.mozilla.fenix.Config\n"
         if anchor not in core_text:
             raise RuntimeError("Fenix Core.kt import anchor was not found.")
         core_text = core_text.replace(anchor, anchor + core_imports, 1)
-    elif "import org.mozilla.fenix.SchleimFenixNativeBridge\\n" not in core_text:
+    elif "import org.mozilla.fenix.SchleimFenixNativeBridge\n" not in core_text:
         core_text = core_text.replace(
-            "import org.mozilla.fenix.SchleimExtensionState\\n",
+            "import org.mozilla.fenix.SchleimExtensionState\n",
             core_imports,
             1,
         )
@@ -616,9 +616,7 @@ def main() -> None:
     extension_call = """engine.installBuiltInWebExtension(
                         id = "schleim-os-android@schneckeschneck.de",
                         url = "resource://android/assets/schleim-extension/",
-                        onSuccess = { extension ->
-                            SchleimExtensionState.accountPageUrl =
-                                extension.metaData.baseUrl + "pages/account-preferences.html"
+                        onSuccess = {
                             android.util.Log.i("SchleimBrowser", "Built-in Schleim extension installed.")
                         },
                         onError = { error ->
