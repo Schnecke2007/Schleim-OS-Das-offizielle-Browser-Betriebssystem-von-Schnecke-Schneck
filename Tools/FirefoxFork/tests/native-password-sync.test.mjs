@@ -158,3 +158,36 @@ test("reports a useful password-store error when Firefox cannot unlock its nativ
     /Firefox konnte den nativen Passwortspeicher nicht lesen.*Primary password locked/
   );
 });
+
+
+test("refuses to truncate a native Firefox password snapshot above the supported limit", async () => {
+  const local = {
+    origin: "https://example.test",
+    formActionOrigin: "https://example.test/login",
+    httpRealm: "",
+    username: "user",
+    password: "pass",
+    usernameField: "user",
+    passwordField: "password",
+    timePasswordChanged: 1
+  };
+  const services = {
+    logins: {
+      async getAllLogins() { return Array.from({ length: 20001 }, (_, index) => ({ ...local, guid: String(index) })); }
+    }
+  };
+  class ExtensionAPI {}
+  const context = {
+    ExtensionAPI,
+    Services: services,
+    Ci: { nsILoginMetaInfo: {} },
+    CC: function () { throw new Error("No LoginInfo should be constructed."); },
+    console
+  };
+  vm.runInNewContext(adapterSource, context, { filename: "parent.js" });
+  const api = new context.schleimNative().getAPI({});
+  await assert.rejects(
+    api.schleimNative.getPasswords(),
+    /mehr als 20\.000 Web-Logins.*nicht gekürzt gesichert/
+  );
+});
