@@ -274,7 +274,11 @@ def patch_native_fenix_features(app_root: Path) -> None:
     settings_fragment.write_text(settings_text, encoding="utf-8")
 
     core_text = core.read_text(encoding="utf-8")
-    core_imports = "import org.mozilla.fenix.SchleimExtensionState\\nimport org.mozilla.fenix.SchleimFenixNativeBridge\\n"
+    core_imports = (
+        "import mozilla.components.browser.engine.gecko.webextension.GeckoWebExtension\\n"
+        "import org.mozilla.fenix.SchleimExtensionState\\n"
+        "import org.mozilla.fenix.SchleimFenixNativeBridge\\n"
+    )
     if "import org.mozilla.fenix.SchleimExtensionState\\n" not in core_text:
         anchor = "import org.mozilla.fenix.Config\\n"
         if anchor not in core_text:
@@ -291,8 +295,12 @@ def patch_native_fenix_features(app_root: Path) -> None:
                         },'''
     new_success = '''                        onSuccess = { extension ->
                             SchleimFenixNativeBridge.register(extension)
-                            SchleimExtensionState.accountPageUrl =
-                                extension.metaData.baseUrl + "pages/account-preferences.html"
+                            val extensionBaseUrl =
+                                (extension as? GeckoWebExtension)?.nativeExtension?.metaData?.baseUrl
+                            if (!extensionBaseUrl.isNullOrBlank()) {
+                                SchleimExtensionState.accountPageUrl =
+                                    extensionBaseUrl + "pages/account-preferences.html"
+                            }
                             android.util.Log.i("SchleimBrowser", "Built-in Schleim extension installed.")
                         },'''
     if new_success not in core_text:
