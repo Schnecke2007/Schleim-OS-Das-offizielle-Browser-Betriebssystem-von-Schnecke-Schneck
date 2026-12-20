@@ -1148,7 +1148,10 @@
       { responseType: 'text', headers: { Accept: 'application/vnd.github.raw+json' } }
     );
     if (typeof raw !== 'string' || !raw.trim()) throw new Error('GitHub hat keine gültige Firefox-Cloud-Sicherung geliefert.');
-    return JSON.parse(raw);
+    if (!globalThis.SSOSNativeCloudEnvelope?.parse) {
+      throw new Error('Der Schleim-Cloud-Parser für Firefox-Sicherungen wurde nicht geladen. Starte Schleim Browser neu.');
+    }
+    return globalThis.SSOSNativeCloudEnvelope.parse(raw);
   }
   async function runNativeFirefoxCloudAction(action) {
     if (!session?.user || !session?.repo?.private) throw new Error(t('authError'));
