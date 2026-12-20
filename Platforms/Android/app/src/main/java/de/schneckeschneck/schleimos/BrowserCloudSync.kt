@@ -8,6 +8,52 @@ import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
 /**
+ * Accepts both GitHub Contents API representations:
+ * - application/vnd.github.raw+json: the encrypted envelope file itself.
+ * - application/vnd.github+json: a file object whose content field is Base64.
+ *
+ * The payload remains encrypted; this function only normalizes the transport
+ * representation before SecureProfileStore performs AES-GCM decryption.
+ */
+internal fun parseEncryptedProfileBackupResponse(responseBody: String): JSONObject {
+    val parsed = try {
+        JSONObject(responseBody)
+    } catch (error: Exception) {
+        throw IllegalStateException("GitHub hat keine gültige JSON-Cloud-Sicherung geliefert.", error)
+    }
+
+    if (parsed.optString("format") == "schleim-browser-encrypted-profile") {
+        return parsed
+    }
+
+    if (parsed.optString("encoding").equals("base64", ignoreCase = true)) {
+        val encoded = parsed.optString("content").replace(Regex("\\s"), "")
+        require(encoded.isNotBlank()) {
+            "GitHub hat eine Datei ohne lesbaren Sicherungsinhalt zurückgegeben."
+        }
+        val decoded = try {
+            Base64.decode(encoded, Base64.DEFAULT)
+        } catch (error: Exception) {
+            throw IllegalStateException("Der Base64-Inhalt der Cloud-Sicherung ist beschädigt.", error)
+        }
+        val envelope = try {
+            JSONObject(String(decoded, StandardCharsets.UTF_8))
+        } catch (error: Exception) {
+            throw IllegalStateException("Der dekodierte Cloud-Sicherungsinhalt ist kein gültiges JSON.", error)
+        }
+        require(envelope.optString("format") == "schleim-browser-encrypted-profile") {
+            "Die Cloud-Datei enthält kein unterstütztes verschlüsseltes Schleim-Browser-Backup."
+        }
+        return envelope
+    }
+
+    throw IllegalStateException(
+        "GitHub hat eine unbekannte Antwort für die Browser-Sicherung geliefert. " +
+            "Erwartet wurde eine AES-256-GCM-Sicherung."
+    )
+}
+
+/**
  * Native counterpart of the Schleim OS account flow used by extension/scripts/schleim-account.js.
  * It uses the public GitHub App Device Flow; it never asks for or stores a GitHub account password.
  */
@@ -216,7 +262,7 @@ class BrowserCloudSync(
                 val text = stream?.bufferedReader(StandardCharsets.UTF_8)?.use { it.readText() }.orEmpty()
                 if (code == 404) continue
                 if (code !in 200..299) throw IllegalStateException("GitHub API HTTP $code: " + text.take(300))
-                return JSONObject(text)
+                return parseEncryptedProfileBackupResponse(text)
             } finally {
                 connection.disconnect()
             }
