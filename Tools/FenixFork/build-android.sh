@@ -40,8 +40,9 @@ Upstream repository: https://github.com/mozilla-firefox/firefox
 Upstream tag: FIREFOX_161_0_1_RELEASE
 Upstream revision: $PIN
 Build task: ./mach gradle fenix:assembleDebug
-Artifact: Mozilla-Fenix-161.0.1-baseline-debug.apk
-Status: upstream Fenix baseline only; not a Schleim Browser release.
+Build tasks: ./mach build; ./mach gradle fenix:assembleDebug
+Artifact: Schleim-Fenix-Android-shell-debug.apk
+Status: Schleim-branded Fenix development build; not a signed public release.
 EOF
 
-printf 'Fenix baseline APK: %s\n' "$ARTIFACT_DIR/Mozilla-Fenix-161.0.1-baseline-debug.apk"
+printf 'Schleim Fenix development APK: %s\n' "$ARTIFACT_DIR/Schleim-Fenix-Android-shell-debug.apk"
