@@ -48,8 +48,9 @@ jobs:
       - name: Upload Schleim Fenix development APK (not a public release)
         uses: actions/upload-artifact@v4
         with:
-          name: schleim-fenix-android-shell-dev
+          name: schleim-fenix-android-3.23.0
           path: |
+            artifacts/schleim-fenix-android-shell/Schleim-Browser-Android-3.23.0.apk
             artifacts/schleim-fenix-android-shell/Schleim-Fenix-Android-shell-debug.apk
             artifacts/schleim-fenix-android-shell/build-info.txt
           if-no-files-found: error
