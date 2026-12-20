@@ -1375,7 +1375,7 @@
         const results = await mergeNativeFirefoxData(payload);
         const report = summarizeNativeRestore(results);
         if (report.failures.length) {
-          throw new Error('Die Wiederherstellung wurde nur teilweise abgeschlossen. ' +
+          throw new Error(t('nativeSyncPartial') + ' ' +
             report.failures.join(' · ') + (report.text ? ' | Ergebnis: ' + report.text : ''));
         }
         setStatus(t('nativeSyncRestored') + ' ' + report.text);
@@ -1391,7 +1391,7 @@
           const results = await mergeNativeFirefoxData(remote);
           const report = summarizeNativeRestore(results);
           if (report.failures.length) {
-            throw new Error('Der Geräteabgleich wurde gestoppt, weil nicht alle Cloud-Daten übernommen werden konnten. ' +
+            throw new Error(t('nativeSyncPartial') + ' ' +
               report.failures.join(' · '));
           }
         }
