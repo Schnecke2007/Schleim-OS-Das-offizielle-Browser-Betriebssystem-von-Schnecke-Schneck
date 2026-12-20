@@ -98,10 +98,13 @@ this.schleimNative = class extends ExtensionAPI {
           // Firefox's current password store is asynchronous (and may use
           // the Rust-backed store). Prefer the async API and wait for it.
           const entries = await getAllLogins();
-          return entries
+          const passwords = entries
             .map(normalize)
-            .filter(entry => isWebOrigin(entry.origin))
-            .slice(0, 20000);
+            .filter(entry => isWebOrigin(entry.origin));
+          if (passwords.length > 20000) {
+            throw new Error("Der native Firefox-Passwortspeicher enthält mehr als 20.000 Web-Logins. Das Profil wurde nicht gekürzt gesichert.");
+          }
+          return passwords;
         },
 
         async mergePasswords(entries) {
